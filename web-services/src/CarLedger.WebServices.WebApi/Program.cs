@@ -104,6 +104,9 @@ if (app.Environment.IsDevelopment())
             await seeder.SeedAsync();
             var catalogReferenceSeeder = scope.ServiceProvider.GetRequiredService<CatalogReferenceSeeder>();
             await catalogReferenceSeeder.SeedAsync();
+            var colombiaCatalogSeeder =
+                scope.ServiceProvider.GetRequiredService<ColombiaVehicleCatalogSeeder>();
+            await colombiaCatalogSeeder.SeedAsync();
         }
         catch (Exception ex)
         {

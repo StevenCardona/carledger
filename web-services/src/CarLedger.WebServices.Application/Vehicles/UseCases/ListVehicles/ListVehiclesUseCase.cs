@@ -13,6 +13,7 @@ public sealed class ListVehiclesUseCase(
     IReadOnlyRepository<User> userReadRepository,
     IReadOnlyRepository<VehicleOwnership> ownershipReadRepository,
     IReadOnlyRepository<Vehicle> vehicleReadRepository,
+    IReadOnlyRepository<VehicleClass> classReadRepository,
     IReadOnlyRepository<VehicleTrim> trimReadRepository,
     IReadOnlyRepository<VehicleModel> modelReadRepository,
     IReadOnlyRepository<VehicleMake> makeReadRepository,
@@ -56,6 +57,12 @@ public sealed class ListVehiclesUseCase(
             vehicle => vehicleIds.Contains(vehicle.Id) && vehicle.Status == VehicleStatuses.Active,
             cancellationToken);
 
+        var classIds = vehicles.Select(vehicle => vehicle.VehicleClassId).ToHashSet();
+        var classes = await classReadRepository.ListAsync(
+            item => classIds.Contains(item.Id),
+            cancellationToken);
+        var classesById = classes.ToDictionary(item => item.Id);
+
         var monthSummary = MonthSummaryItem.StubForCurrentMonth();
         var items = new List<VehicleListItem>(vehicles.Count);
 
@@ -67,7 +74,13 @@ public sealed class ListVehiclesUseCase(
                 makeReadRepository,
                 vehicle.TrimId,
                 cancellationToken);
-            items.Add(VehicleMapper.ToListItem(vehicle, names, monthSummary));
+            classesById.TryGetValue(vehicle.VehicleClassId, out var vehicleClass);
+            items.Add(VehicleMapper.ToListItem(
+                vehicle,
+                names,
+                vehicleClass?.Name ?? "Vehículo",
+                vehicleClass?.Group ?? "light",
+                monthSummary));
         }
 
         return Result<ListVehiclesOutput>.Success(new ListVehiclesOutput { Items = items });

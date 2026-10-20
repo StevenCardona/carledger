@@ -7,6 +7,8 @@ internal static class VehicleMapper
     public static VehicleListItem ToListItem(
         Vehicle vehicle,
         VehicleNaming.CatalogNames names,
+        string className,
+        string classGroup,
         MonthSummaryItem monthSummary) =>
         new()
         {
@@ -17,6 +19,8 @@ internal static class VehicleMapper
             MakeName = names.MakeName,
             ModelName = names.ModelName,
             TrimName = names.TrimName,
+            ClassName = className,
+            ClassGroup = classGroup,
             Status = vehicle.Status,
             CurrentOdometer = vehicle.CurrentOdometer,
             MonthSummary = monthSummary

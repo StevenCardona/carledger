@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork.UnitOfWork>();
         services.AddScoped<DemoDataSeeder>();
         services.AddScoped<CatalogReferenceSeeder>();
+        services.AddScoped<ColombiaVehicleCatalogSeeder>();
 
         return services;
     }

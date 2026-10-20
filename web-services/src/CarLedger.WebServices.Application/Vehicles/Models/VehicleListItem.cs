@@ -16,6 +16,10 @@ public sealed class VehicleListItem
 
     public string? TrimName { get; init; }
 
+    public required string ClassName { get; init; }
+
+    public required string ClassGroup { get; init; }
+
     public required string Status { get; init; }
 
     public required int CurrentOdometer { get; init; }
