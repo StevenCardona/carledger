@@ -7,6 +7,10 @@ public sealed class CreateVehicleInput
 
     public Guid? TrimId { get; set; }
 
+    public required Guid MakeId { get; set; }
+
+    public required Guid ModelId { get; set; }
+
     public required Guid VehicleClassId { get; set; }
 
     public required Guid ServiceTypeId { get; set; }
@@ -25,7 +29,7 @@ public sealed class CreateVehicleInput
 
     public int? DisplacementCc { get; set; }
 
-    public string? FuelType { get; set; }
+    public required string FuelType { get; set; }
 
     public decimal? Capacity { get; set; }
 

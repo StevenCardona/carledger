@@ -2,6 +2,8 @@ using CarLedger.WebServices.Application.Expenses.UseCases.CreateExpense;
 using CarLedger.WebServices.Application.Expenses.UseCases.ListVehicleExpenses;
 using CarLedger.WebServices.Application.FuelLogs.UseCases.CreateFuelLog;
 using CarLedger.WebServices.Application.FuelLogs.UseCases.ListVehicleFuelLogs;
+using CarLedger.WebServices.Application.Incomes.UseCases.CreateIncome;
+using CarLedger.WebServices.Application.Incomes.UseCases.ListVehicleIncomes;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
 using CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
@@ -33,6 +35,8 @@ public sealed class VehiclesController(
     ICreateExpenseUseCase createExpense,
     IListVehicleFuelLogsUseCase listVehicleFuelLogs,
     ICreateFuelLogUseCase createFuelLog,
+    IListVehicleIncomesUseCase listVehicleIncomes,
+    ICreateIncomeUseCase createIncome,
     IClerkIdentityResolver identityResolver) : ControllerBase
 {
     /// <summary>Lists active vehicles owned by the caller, with monthSummary stub.</summary>
@@ -366,6 +370,73 @@ public sealed class VehiclesController(
         }
 
         return CreatedResult(result.Data!.FuelLog);
+    }
+
+    /// <summary>Lists incomes for a vehicle owned by the caller.</summary>
+    [HttpGet("{id:guid}/incomes")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ListIncomes(
+        Guid id,
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await listVehicleIncomes.ExecuteAsync(
+            new ListVehicleIncomesInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id,
+                From = from,
+                To = to
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Items));
+    }
+
+    /// <summary>Creates an income for a vehicle; may bump current odometer when provided.</summary>
+    [HttpPost("{id:guid}/incomes")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateIncome(
+        Guid id,
+        [FromBody] CreateIncomeInput input,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        var result = await createIncome.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return CreatedResult(result.Data!.Income);
     }
 
     private static IActionResult CreatedResult(object data)

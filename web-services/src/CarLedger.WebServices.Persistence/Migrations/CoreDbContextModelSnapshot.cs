@@ -1113,6 +1113,14 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("fuel_type");
 
+                    b.Property<Guid?>("MakeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("make_id");
+
+                    b.Property<Guid?>("ModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_id");
+
                     b.Property<int>("ModelYear")
                         .HasColumnType("integer")
                         .HasColumnName("model_year");
@@ -1170,6 +1178,12 @@ namespace CarLedger.WebServices.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_vehicles");
+
+                    b.HasIndex("MakeId")
+                        .HasDatabaseName("ix_vehicles_make_id");
+
+                    b.HasIndex("ModelId")
+                        .HasDatabaseName("ix_vehicles_model_id");
 
                     b.HasIndex("Plate")
                         .IsUnique()
@@ -1700,6 +1714,18 @@ namespace CarLedger.WebServices.Persistence.Migrations
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", b =>
                 {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Catalog.VehicleMake", "Make")
+                        .WithMany()
+                        .HasForeignKey("MakeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_vehicles_vehicle_makes_make_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Catalog.VehicleModel", "Model")
+                        .WithMany()
+                        .HasForeignKey("ModelId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_vehicles_vehicle_models_model_id");
+
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Geography.City", "RegistrationCity")
                         .WithMany()
                         .HasForeignKey("RegistrationCityId")
@@ -1749,6 +1775,10 @@ namespace CarLedger.WebServices.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("VehicleId");
                         });
+
+                    b.Navigation("Make");
+
+                    b.Navigation("Model");
 
                     b.Navigation("PurchasePrice");
 

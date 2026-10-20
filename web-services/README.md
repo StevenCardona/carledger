@@ -66,6 +66,7 @@ Migrations applied so far:
 1. `InitialCreate` — schema `core`
 2. `CoreDomainSchema` — domain tables
 3. `CoreDomainIndexes` — strategic indexes
+4. `MakeModelOnVehicles` — `make_id` / `model_id` on `vehicles` (+ backfill from trim)
 
 ### Demo seed
 

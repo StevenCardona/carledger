@@ -238,6 +238,8 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             {
                 Id = DemoSeedIds.VehicleSwift,
                 TrimId = DemoSeedIds.TrimDzire2023,
+                MakeId = DemoSeedIds.MakeSuzuki,
+                ModelId = DemoSeedIds.ModelSwift,
                 VehicleClassId = DemoSeedIds.ClassAutomobile,
                 ServiceTypeId = DemoSeedIds.ServiceParticular,
                 Plate = "ABC123",
@@ -258,6 +260,8 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             {
                 Id = DemoSeedIds.VehicleCb,
                 TrimId = DemoSeedIds.TrimCb1602020,
+                MakeId = DemoSeedIds.MakeHonda,
+                ModelId = DemoSeedIds.ModelCb,
                 VehicleClassId = DemoSeedIds.ClassMotorcycle,
                 ServiceTypeId = DemoSeedIds.ServiceParticular,
                 Plate = "XYZ45A",

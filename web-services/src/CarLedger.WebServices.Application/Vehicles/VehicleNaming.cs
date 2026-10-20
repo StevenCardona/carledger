@@ -1,5 +1,4 @@
 using CarLedger.WebServices.Domain.Entities.Catalog;
-using CarLedger.WebServices.Domain.Entities.Vehicles;
 using CarLedger.WebServices.Domain.Ports;
 
 namespace CarLedger.WebServices.Application.Vehicles;
@@ -11,32 +10,55 @@ internal static class VehicleNaming
         IReadOnlyRepository<VehicleModel> modelReadRepository,
         IReadOnlyRepository<VehicleMake> makeReadRepository,
         Guid? trimId,
+        Guid? makeId,
+        Guid? modelId,
         CancellationToken cancellationToken)
     {
-        if (trimId is null)
+        if (trimId is not null)
+        {
+            var trim = await trimReadRepository.GetByIdAsync(trimId.Value, cancellationToken);
+            if (trim is not null)
+            {
+                var trimModel = await modelReadRepository.GetByIdAsync(trim.ModelId, cancellationToken);
+                if (trimModel is null)
+                {
+                    return new CatalogNames(null, null, string.Empty, string.Empty, trim.Name);
+                }
+
+                var trimMake = await makeReadRepository.GetByIdAsync(trimModel.MakeId, cancellationToken);
+                return new CatalogNames(
+                    trimMake?.Id ?? makeId,
+                    trimModel.Id,
+                    trimMake?.Name ?? string.Empty,
+                    trimModel.Name,
+                    trim.Name);
+            }
+        }
+
+        if (modelId is null && makeId is null)
         {
             return CatalogNames.Empty;
         }
 
-        var trim = await trimReadRepository.GetByIdAsync(trimId.Value, cancellationToken);
-        if (trim is null)
+        VehicleModel? model = null;
+        if (modelId is not null)
         {
-            return CatalogNames.Empty;
+            model = await modelReadRepository.GetByIdAsync(modelId.Value, cancellationToken);
         }
 
-        var model = await modelReadRepository.GetByIdAsync(trim.ModelId, cancellationToken);
-        if (model is null)
+        var resolvedMakeId = makeId ?? model?.MakeId;
+        VehicleMake? make = null;
+        if (resolvedMakeId is not null)
         {
-            return new CatalogNames(null, null, string.Empty, string.Empty, trim.Name);
+            make = await makeReadRepository.GetByIdAsync(resolvedMakeId.Value, cancellationToken);
         }
 
-        var make = await makeReadRepository.GetByIdAsync(model.MakeId, cancellationToken);
         return new CatalogNames(
-            make?.Id,
-            model.Id,
+            make?.Id ?? resolvedMakeId,
+            model?.Id ?? modelId,
             make?.Name ?? string.Empty,
-            model.Name,
-            trim.Name);
+            model?.Name ?? string.Empty,
+            null);
     }
 
     public static string BuildDisplayName(CatalogNames names, string plate)

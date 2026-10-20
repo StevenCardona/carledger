@@ -73,6 +73,8 @@ public sealed class ListVehiclesUseCase(
                 modelReadRepository,
                 makeReadRepository,
                 vehicle.TrimId,
+                vehicle.MakeId,
+                vehicle.ModelId,
                 cancellationToken);
             classesById.TryGetValue(vehicle.VehicleClassId, out var vehicleClass);
             items.Add(VehicleMapper.ToListItem(

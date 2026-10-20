@@ -1,4 +1,5 @@
 using CarLedger.WebServices.Domain.Constants;
+using CarLedger.WebServices.Domain.Entities.Catalog;
 using CarLedger.WebServices.Domain.ValueObjects;
 
 namespace CarLedger.WebServices.Domain.Entities.Vehicles;
@@ -11,6 +12,14 @@ public sealed class Vehicle : AuditableEntity
     public Guid? TrimId { get; set; }
 
     public VehicleTrim? Trim { get; set; }
+
+    public Guid? MakeId { get; set; }
+
+    public VehicleMake? Make { get; set; }
+
+    public Guid? ModelId { get; set; }
+
+    public VehicleModel? Model { get; set; }
 
     public Guid VehicleClassId { get; set; }
 

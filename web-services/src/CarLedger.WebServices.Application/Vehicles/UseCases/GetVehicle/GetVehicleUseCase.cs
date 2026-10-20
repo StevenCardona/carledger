@@ -67,6 +67,8 @@ public sealed class GetVehicleUseCase(
             modelReadRepository,
             makeReadRepository,
             vehicle.TrimId,
+            vehicle.MakeId,
+            vehicle.ModelId,
             cancellationToken);
 
         return Result<GetVehicleOutput>.Success(new GetVehicleOutput

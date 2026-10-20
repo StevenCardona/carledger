@@ -65,12 +65,29 @@ public sealed class CreateVehicleUseCase(
                 new Message("PLATE_ALREADY_EXISTS", "An active vehicle already uses this plate."));
         }
 
+        var makeId = input.MakeId;
+        var modelId = input.ModelId;
+        if (input.TrimId is not null)
+        {
+            var trim = await trimReadRepository.GetByIdAsync(input.TrimId.Value, cancellationToken);
+            var trimModel = trim is null
+                ? null
+                : await modelReadRepository.GetByIdAsync(trim.ModelId, cancellationToken);
+            if (trim is not null && trimModel is not null)
+            {
+                modelId = trim.ModelId;
+                makeId = trimModel.MakeId;
+            }
+        }
+
         var vehicleId = Guid.NewGuid();
         var today = ColombiaCalendar.Today();
         var vehicle = new Vehicle
         {
             Id = vehicleId,
             TrimId = input.TrimId,
+            MakeId = makeId,
+            ModelId = modelId,
             VehicleClassId = input.VehicleClassId,
             ServiceTypeId = input.ServiceTypeId,
             Plate = plate,
@@ -80,7 +97,7 @@ public sealed class CreateVehicleUseCase(
             ModelYear = input.ModelYear,
             Color = NormalizeOptional(input.Color),
             DisplacementCc = input.DisplacementCc,
-            FuelType = NormalizeOptional(input.FuelType),
+            FuelType = input.FuelType.Trim(),
             Capacity = input.Capacity,
             RegistrationCityId = input.RegistrationCityId,
             RegistrationDate = input.RegistrationDate,
@@ -136,6 +153,8 @@ public sealed class CreateVehicleUseCase(
             modelReadRepository,
             makeReadRepository,
             vehicle.TrimId,
+            vehicle.MakeId,
+            vehicle.ModelId,
             cancellationToken);
 
         return Result<CreateVehicleOutput>.Success(new CreateVehicleOutput
@@ -153,12 +172,38 @@ public sealed class CreateVehicleUseCase(
         CreateVehicleInput input,
         CancellationToken cancellationToken)
     {
+        var make = await makeReadRepository.GetByIdAsync(input.MakeId, cancellationToken);
+        if (make is null)
+        {
+            return new Message("MAKE_NOT_FOUND", "Make was not found.");
+        }
+
+        var model = await modelReadRepository.GetByIdAsync(input.ModelId, cancellationToken);
+        if (model is null)
+        {
+            return new Message("MODEL_NOT_FOUND", "Model was not found.");
+        }
+
+        if (model.MakeId != input.MakeId)
+        {
+            return new Message(
+                "MODEL_MAKE_MISMATCH",
+                "Model does not belong to the selected make.");
+        }
+
         if (input.TrimId is not null)
         {
             var trim = await trimReadRepository.GetByIdAsync(input.TrimId.Value, cancellationToken);
             if (trim is null)
             {
                 return new Message("TRIM_NOT_FOUND", "Trim was not found.");
+            }
+
+            if (trim.ModelId != input.ModelId)
+            {
+                return new Message(
+                    "TRIM_MODEL_MISMATCH",
+                    "Trim does not belong to the selected model.");
             }
         }
 

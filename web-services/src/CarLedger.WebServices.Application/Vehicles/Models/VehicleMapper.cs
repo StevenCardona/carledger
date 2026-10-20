@@ -36,8 +36,8 @@ internal static class VehicleMapper
         {
             Id = vehicle.Id,
             TrimId = vehicle.TrimId,
-            MakeId = names.MakeId,
-            ModelId = names.ModelId,
+            MakeId = vehicle.MakeId ?? names.MakeId,
+            ModelId = vehicle.ModelId ?? names.ModelId,
             VehicleClassId = vehicle.VehicleClassId,
             ServiceTypeId = vehicle.ServiceTypeId,
             Plate = vehicle.Plate,

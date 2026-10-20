@@ -34,6 +34,19 @@ public sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
             .HasForeignKey(x => x.TrimId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        builder.HasOne(x => x.Make)
+            .WithMany()
+            .HasForeignKey(x => x.MakeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Model)
+            .WithMany()
+            .HasForeignKey(x => x.ModelId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => x.MakeId);
+        builder.HasIndex(x => x.ModelId);
+
         builder.HasOne(x => x.VehicleClass)
             .WithMany()
             .HasForeignKey(x => x.VehicleClassId)

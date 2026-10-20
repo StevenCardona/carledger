@@ -88,8 +88,26 @@ public sealed class UpdateVehicleUseCase(
             }
         }
 
+        var makeId = input.MakeId;
+        var modelId = input.ModelId;
+        if (input.TrimId is not null)
+        {
+            var trim = await trimReadRepository.GetByIdAsync(input.TrimId.Value, cancellationToken);
+            var trimModel = trim is null
+                ? null
+                : await modelReadRepository.GetByIdAsync(trim.ModelId, cancellationToken);
+            if (trim is not null && trimModel is not null)
+            {
+                modelId = trim.ModelId;
+                makeId = trimModel.MakeId;
+            }
+        }
+
+        var fuelType = input.FuelType.Trim();
         var changedAt = DateTimeOffset.UtcNow;
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "trim_id", FormatGuid(vehicle.TrimId), FormatGuid(input.TrimId), changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "make_id", FormatGuid(vehicle.MakeId), FormatGuid(makeId), changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "model_id", FormatGuid(vehicle.ModelId), FormatGuid(modelId), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "vehicle_class_id", vehicle.VehicleClassId.ToString(), input.VehicleClassId.ToString(), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "service_type_id", vehicle.ServiceTypeId.ToString(), input.ServiceTypeId.ToString(), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "plate", vehicle.Plate, plate, changedAt);
@@ -99,7 +117,7 @@ public sealed class UpdateVehicleUseCase(
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "model_year", vehicle.ModelYear.ToString(), input.ModelYear.ToString(), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "color", vehicle.Color, NormalizeOptional(input.Color), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "displacement_cc", FormatInt(vehicle.DisplacementCc), FormatInt(input.DisplacementCc), changedAt);
-        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "fuel_type", vehicle.FuelType, NormalizeOptional(input.FuelType), changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "fuel_type", vehicle.FuelType, fuelType, changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "capacity", FormatDecimal(vehicle.Capacity), FormatDecimal(input.Capacity), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "registration_city_id", FormatGuid(vehicle.RegistrationCityId), FormatGuid(input.RegistrationCityId), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "registration_date", FormatDate(vehicle.RegistrationDate), FormatDate(input.RegistrationDate), changedAt);
@@ -128,6 +146,8 @@ public sealed class UpdateVehicleUseCase(
             changedAt);
 
         vehicle.TrimId = input.TrimId;
+        vehicle.MakeId = makeId;
+        vehicle.ModelId = modelId;
         vehicle.VehicleClassId = input.VehicleClassId;
         vehicle.ServiceTypeId = input.ServiceTypeId;
         vehicle.Plate = plate;
@@ -137,7 +157,7 @@ public sealed class UpdateVehicleUseCase(
         vehicle.ModelYear = input.ModelYear;
         vehicle.Color = NormalizeOptional(input.Color);
         vehicle.DisplacementCc = input.DisplacementCc;
-        vehicle.FuelType = NormalizeOptional(input.FuelType);
+        vehicle.FuelType = fuelType;
         vehicle.Capacity = input.Capacity;
         vehicle.RegistrationCityId = input.RegistrationCityId;
         vehicle.RegistrationDate = input.RegistrationDate;
@@ -168,6 +188,8 @@ public sealed class UpdateVehicleUseCase(
             modelReadRepository,
             makeReadRepository,
             vehicle.TrimId,
+            vehicle.MakeId,
+            vehicle.ModelId,
             cancellationToken);
 
         return Result<UpdateVehicleOutput>.Success(new UpdateVehicleOutput
@@ -185,12 +207,38 @@ public sealed class UpdateVehicleUseCase(
         UpdateVehicleInput input,
         CancellationToken cancellationToken)
     {
+        var make = await makeReadRepository.GetByIdAsync(input.MakeId, cancellationToken);
+        if (make is null)
+        {
+            return new Message("MAKE_NOT_FOUND", "Make was not found.");
+        }
+
+        var model = await modelReadRepository.GetByIdAsync(input.ModelId, cancellationToken);
+        if (model is null)
+        {
+            return new Message("MODEL_NOT_FOUND", "Model was not found.");
+        }
+
+        if (model.MakeId != input.MakeId)
+        {
+            return new Message(
+                "MODEL_MAKE_MISMATCH",
+                "Model does not belong to the selected make.");
+        }
+
         if (input.TrimId is not null)
         {
             var trim = await trimReadRepository.GetByIdAsync(input.TrimId.Value, cancellationToken);
             if (trim is null)
             {
                 return new Message("TRIM_NOT_FOUND", "Trim was not found.");
+            }
+
+            if (trim.ModelId != input.ModelId)
+            {
+                return new Message(
+                    "TRIM_MODEL_MISMATCH",
+                    "Trim does not belong to the selected model.");
             }
         }
 

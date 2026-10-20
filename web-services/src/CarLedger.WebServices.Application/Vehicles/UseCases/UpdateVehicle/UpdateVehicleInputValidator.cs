@@ -8,6 +8,8 @@ public sealed class UpdateVehicleInputValidator : AbstractValidator<UpdateVehicl
     {
         RuleFor(x => x.ClerkUserId).NotEmpty().MaximumLength(128);
         RuleFor(x => x.VehicleId).NotEmpty();
+        RuleFor(x => x.MakeId).NotEmpty();
+        RuleFor(x => x.ModelId).NotEmpty();
         RuleFor(x => x.VehicleClassId).NotEmpty();
         RuleFor(x => x.ServiceTypeId).NotEmpty();
         RuleFor(x => x.Plate).NotEmpty().MaximumLength(16);
@@ -20,6 +22,10 @@ public sealed class UpdateVehicleInputValidator : AbstractValidator<UpdateVehicl
         RuleFor(x => x.EngineNumber).MaximumLength(64);
         RuleFor(x => x.ChassisNumber).MaximumLength(64);
         RuleFor(x => x.Color).MaximumLength(64);
-        RuleFor(x => x.FuelType).MaximumLength(40);
+        RuleFor(x => x.FuelType)
+            .NotEmpty()
+            .WithErrorCode("FUEL_TYPE_REQUIRED")
+            .WithMessage("Fuel type is required.")
+            .MaximumLength(40);
     }
 }

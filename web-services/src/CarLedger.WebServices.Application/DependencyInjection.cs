@@ -11,6 +11,10 @@ using CarLedger.WebServices.Application.Expenses.UseCases.ListVehicleExpenses;
 using CarLedger.WebServices.Application.Expenses.UseCases.UpdateExpense;
 using CarLedger.WebServices.Application.FuelLogs.UseCases.CreateFuelLog;
 using CarLedger.WebServices.Application.FuelLogs.UseCases.ListVehicleFuelLogs;
+using CarLedger.WebServices.Application.Incomes.UseCases.CreateIncome;
+using CarLedger.WebServices.Application.Incomes.UseCases.DeleteIncome;
+using CarLedger.WebServices.Application.Incomes.UseCases.ListVehicleIncomes;
+using CarLedger.WebServices.Application.Incomes.UseCases.UpdateIncome;
 using CarLedger.WebServices.Application.Users.UseCases.GetCurrentUser;
 using CarLedger.WebServices.Application.Users.UseCases.UpdateCurrentUser;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
@@ -52,6 +56,10 @@ public static class DependencyInjection
         services.AddScoped<IDeleteExpenseUseCase, DeleteExpenseUseCase>();
         services.AddScoped<IListVehicleFuelLogsUseCase, ListVehicleFuelLogsUseCase>();
         services.AddScoped<ICreateFuelLogUseCase, CreateFuelLogUseCase>();
+        services.AddScoped<IListVehicleIncomesUseCase, ListVehicleIncomesUseCase>();
+        services.AddScoped<ICreateIncomeUseCase, CreateIncomeUseCase>();
+        services.AddScoped<IUpdateIncomeUseCase, UpdateIncomeUseCase>();
+        services.AddScoped<IDeleteIncomeUseCase, DeleteIncomeUseCase>();
         return services;
     }
 }
