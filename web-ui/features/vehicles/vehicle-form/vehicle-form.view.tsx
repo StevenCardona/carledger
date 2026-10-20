@@ -25,6 +25,7 @@ import {
   type VehicleFormStepId,
   type VehicleFormValues,
 } from "@/features/vehicles/types/vehicle-form-schema";
+import { RequiredMark } from "@/shared/components/field-label";
 import { PageHeader } from "@/shared/components/page-header";
 import { VehiclePhoto } from "@/shared/components/vehicle-photo";
 import { Button } from "@/shared/components/ui/button";
@@ -170,6 +171,9 @@ export function VehicleFormView({
             className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
             onSubmit={(event) => {
               event.preventDefault();
+              if (step !== "legal") {
+                return;
+              }
               onSubmit();
             }}
             noValidate
@@ -182,8 +186,13 @@ export function VehicleFormView({
                   </h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     Clase física y tipo de servicio, por separado.
+                    <span className="sr-only"> Los campos con asterisco son obligatorios.</span>
                   </p>
                 </div>
+                <p className="text-sm font-medium text-foreground">
+                  Clase
+                  <RequiredMark />
+                </p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {classes.map((item) => {
                     const selected = values.vehicleClassId === item.id;
@@ -217,6 +226,7 @@ export function VehicleFormView({
                     className="block text-sm font-medium"
                   >
                     Tipo de servicio
+                    <RequiredMark />
                   </label>
                   <select
                     id="serviceTypeId"
@@ -248,6 +258,10 @@ export function VehicleFormView({
                   </h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     Identidad, odómetro y cómo lo usas.
+                    <span className="sr-only">
+                      {" "}
+                      Los campos con asterisco son obligatorios.
+                    </span>
                   </p>
                 </div>
 
@@ -255,6 +269,7 @@ export function VehicleFormView({
                   <div className="space-y-1.5">
                     <label htmlFor="plate" className="block text-sm font-medium">
                       Placa
+                      <RequiredMark />
                     </label>
                     <input
                       id="plate"
@@ -275,6 +290,7 @@ export function VehicleFormView({
                       className="block text-sm font-medium"
                     >
                       Año modelo
+                      <RequiredMark />
                     </label>
                     <input
                       id="modelYear"
@@ -292,6 +308,7 @@ export function VehicleFormView({
                   <div className="space-y-1.5">
                     <label htmlFor="makeId" className="block text-sm font-medium">
                       Marca
+                      <RequiredMark />
                     </label>
                     <select
                       id="makeId"
@@ -318,6 +335,7 @@ export function VehicleFormView({
                       className="block text-sm font-medium"
                     >
                       Modelo
+                      <RequiredMark />
                     </label>
                     <select
                       id="modelId"
@@ -366,6 +384,7 @@ export function VehicleFormView({
                       className="block text-sm font-medium"
                     >
                       Combustible
+                      <RequiredMark />
                     </label>
                     {selectedTrim?.fuelType ? (
                       <>
@@ -404,6 +423,7 @@ export function VehicleFormView({
                       className="block text-sm font-medium"
                     >
                       Odómetro (km)
+                      <RequiredMark />
                     </label>
                     <input
                       id="currentOdometer"
@@ -435,6 +455,7 @@ export function VehicleFormView({
                         className="block text-sm font-medium"
                       >
                         Tipo de actividad
+                        <RequiredMark />
                       </label>
                       <select
                         id="activityType"
@@ -460,6 +481,7 @@ export function VehicleFormView({
                         className="block text-sm font-medium"
                       >
                         Fecha de inicio
+                        <RequiredMark />
                       </label>
                       <input
                         id="activityStartedOn"
@@ -591,6 +613,7 @@ export function VehicleFormView({
               </Button>
               {stepIndex < VEHICLE_FORM_STEPS.length - 1 ? (
                 <Button
+                  key={step}
                   type="button"
                   onClick={() =>
                     onStepChange(
@@ -602,7 +625,7 @@ export function VehicleFormView({
                   <ArrowRight className="size-4" aria-hidden />
                 </Button>
               ) : (
-                <Button type="submit" disabled={isSubmitting}>
+                <Button key={step} type="submit" disabled={isSubmitting}>
                   {isSubmitting
                     ? "Guardando…"
                     : mode === "create"

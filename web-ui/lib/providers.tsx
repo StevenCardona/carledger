@@ -2,6 +2,7 @@
 
 import type { JSX, ReactNode } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { clerkAppearance } from "@/lib/clerk/appearance";
 import { clerkLocalization } from "@/lib/clerk/localization";
@@ -20,8 +21,10 @@ export function AppProviders({ children }: IAppProvidersProps): JSX.Element {
       appearance={clerkAppearance}
       localization={clerkLocalization}
     >
-      {children}
-      <Toaster richColors position="top-center" />
+      <NuqsAdapter>
+        {children}
+        <Toaster richColors position="top-center" />
+      </NuqsAdapter>
     </ClerkProvider>
   );
 }

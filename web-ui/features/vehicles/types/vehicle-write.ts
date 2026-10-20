@@ -6,6 +6,8 @@ export interface ICreateVehicleActivityBody {
 
 export interface ICreateVehicleBody {
   trimId?: string | null;
+  makeId: string;
+  modelId: string;
   vehicleClassId: string;
   serviceTypeId: string;
   plate: string;
@@ -15,7 +17,7 @@ export interface ICreateVehicleBody {
   modelYear: number;
   color?: string | null;
   displacementCc?: number | null;
-  fuelType?: string | null;
+  fuelType: string;
   capacity?: number | null;
   registrationCityId?: string | null;
   registrationDate?: string | null;
@@ -28,6 +30,8 @@ export interface ICreateVehicleBody {
 
 export interface IUpdateVehicleBody {
   trimId?: string | null;
+  makeId: string;
+  modelId: string;
   vehicleClassId: string;
   serviceTypeId: string;
   plate: string;
@@ -37,7 +41,7 @@ export interface IUpdateVehicleBody {
   modelYear: number;
   color?: string | null;
   displacementCc?: number | null;
-  fuelType?: string | null;
+  fuelType: string;
   capacity?: number | null;
   registrationCityId?: string | null;
   registrationDate?: string | null;

@@ -36,6 +36,11 @@ import { MetricCard } from "@/shared/components/metric-card";
 import { MoneyText } from "@/shared/components/money-text";
 import { RemindersCard } from "@/shared/components/reminders-card";
 import { TransactionRow } from "@/shared/components/transaction-row";
+import {
+  VEHICLE_ACTION_ADD_EXPENSE,
+  VEHICLE_ACTION_ADD_FUEL,
+  vehicleDetailHref,
+} from "@/features/vehicles/constants/vehicle-actions";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { APP_ROUTES } from "@/shared/layout/navigation";
@@ -197,8 +202,8 @@ export function VehicleDetailView({
 }: IVehicleDetailViewProps): JSX.Element {
   const breadcrumbName = header?.displayName ?? "Vehículo";
   const editHref = `${APP_ROUTES.vehicles}/${vehicleId}/edit`;
-  const expenseHref = `${APP_ROUTES.vehicles}/${vehicleId}/expenses/new`;
-  const fuelHref = `${APP_ROUTES.vehicles}/${vehicleId}/fuel/new`;
+  const expenseHref = vehicleDetailHref(vehicleId, VEHICLE_ACTION_ADD_EXPENSE);
+  const fuelHref = vehicleDetailHref(vehicleId, VEHICLE_ACTION_ADD_FUEL);
   const incomeHref = `${APP_ROUTES.vehicles}/${vehicleId}/incomes/new`;
 
   const sectionOptions = [

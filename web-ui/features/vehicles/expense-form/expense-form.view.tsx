@@ -7,12 +7,17 @@ import type {
   UseFormSetValue,
   UseFormWatch,
 } from "react-hook-form";
-import Link from "next/link";
 
 import type { IExpenseCategory } from "@/features/vehicles/types/expense-category";
 import type { ExpenseFormValues } from "@/features/vehicles/types/expense-form-schema";
-import { PageHeader } from "@/shared/components/page-header";
+import { FieldLabel } from "@/shared/components/field-label";
 import { Button } from "@/shared/components/ui/button";
+import {
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 
 export interface IExpenseFormViewProps {
@@ -28,14 +33,14 @@ export interface IExpenseFormViewProps {
   isSubmitting: boolean;
   submitError: string | null;
   onSubmit: () => void;
-  cancelHref: string;
+  onCancel: () => void;
 }
 
 const fieldClassName =
   "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 /**
- * Quick expense capture markup: category, amount, date, odometer.
+ * Quick expense capture markup for the detail dialog.
  */
 export function ExpenseFormView({
   vehicleLabel,
@@ -50,36 +55,36 @@ export function ExpenseFormView({
   isSubmitting,
   submitError,
   onSubmit,
-  cancelHref,
+  onCancel,
 }: IExpenseFormViewProps): JSX.Element {
   const categoryId = watch("categoryId");
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-6">
-      <PageHeader
-        title="Registrar gasto"
-        description={`Captura rápida para ${vehicleLabel}. Monto, categoría, odómetro y fecha.`}
-        actions={
-          <Button asChild variant="outline">
-            <Link href={cancelHref}>Cancelar</Link>
-          </Button>
-        }
-      />
+    <div className="space-y-4">
+      <DialogHeader>
+        <DialogTitle>Registrar gasto</DialogTitle>
+        <DialogDescription>
+          Captura rápida para {vehicleLabel}. Monto, categoría, odómetro y
+          fecha.
+          <span className="sr-only">
+            {" "}
+            Los campos con asterisco son obligatorios.
+          </span>
+        </DialogDescription>
+      </DialogHeader>
 
       {catalogStatus === "loading" ? (
-        <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+        <div className="space-y-3">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-4 w-16" />
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
         </div>
       ) : null}
 
       {catalogStatus === "error" ? (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+        <div className="space-y-3">
           <p className="text-sm text-destructive">
             {catalogErrorMessage ?? "No se pudieron cargar las categorías."}
           </p>
@@ -91,7 +96,7 @@ export function ExpenseFormView({
 
       {catalogStatus === "success" ? (
         <form
-          className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm"
+          className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit();
@@ -99,12 +104,9 @@ export function ExpenseFormView({
           noValidate
         >
           <div className="space-y-1.5">
-            <label
-              htmlFor="expense-category"
-              className="text-sm font-medium text-foreground"
-            >
+            <FieldLabel htmlFor="expense-category" required>
               Categoría
-            </label>
+            </FieldLabel>
             <select
               id="expense-category"
               className={fieldClassName}
@@ -134,12 +136,9 @@ export function ExpenseFormView({
           </div>
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="expense-amount"
-              className="text-sm font-medium text-foreground"
-            >
+            <FieldLabel htmlFor="expense-amount" required>
               Monto (COP)
-            </label>
+            </FieldLabel>
             <input
               id="expense-amount"
               type="number"
@@ -158,12 +157,9 @@ export function ExpenseFormView({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label
-                htmlFor="expense-date"
-                className="text-sm font-medium text-foreground"
-              >
+              <FieldLabel htmlFor="expense-date" required>
                 Fecha
-              </label>
+              </FieldLabel>
               <input
                 id="expense-date"
                 type="date"
@@ -177,12 +173,9 @@ export function ExpenseFormView({
             </div>
 
             <div className="space-y-1.5">
-              <label
-                htmlFor="expense-odometer"
-                className="text-sm font-medium text-foreground"
-              >
+              <FieldLabel htmlFor="expense-odometer" required>
                 Odómetro (km)
-              </label>
+              </FieldLabel>
               <input
                 id="expense-odometer"
                 type="number"
@@ -202,15 +195,12 @@ export function ExpenseFormView({
           </div>
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="expense-description"
-              className="text-sm font-medium text-foreground"
-            >
+            <FieldLabel htmlFor="expense-description">
               Descripción{" "}
               <span className="font-normal text-muted-foreground">
                 (opcional)
               </span>
-            </label>
+            </FieldLabel>
             <input
               id="expense-description"
               type="text"
@@ -233,14 +223,19 @@ export function ExpenseFormView({
             </p>
           ) : null}
 
-          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-            <Button asChild variant="outline" disabled={isSubmitting}>
-              <Link href={cancelHref}>Cancelar</Link>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={onCancel}
+            >
+              Cancelar
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Guardando…" : "Guardar gasto"}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       ) : null}
     </div>

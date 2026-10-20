@@ -4,7 +4,16 @@ import { useCallback, useEffect, useMemo, useState, type JSX } from "react";
 import { useSearchParams } from "next/navigation";
 import { isAxiosError } from "axios";
 import { Droplets, FileText, Wrench } from "lucide-react";
+import { useQueryState } from "nuqs";
 
+import { vehicleActionParser } from "@/features/vehicles/constants/vehicle-action-parsers";
+import {
+  VEHICLE_ACTION_ADD_EXPENSE,
+  VEHICLE_ACTION_ADD_FUEL,
+  VEHICLE_ACTION_QUERY_KEY,
+} from "@/features/vehicles/constants/vehicle-actions";
+import { ExpenseForm } from "@/features/vehicles/expense-form/expense-form";
+import { FuelForm } from "@/features/vehicles/fuel-form/fuel-form";
 import {
   EMPTY_VEHICLE_DETAIL,
   SAMPLE_VEHICLE_DETAIL,
@@ -26,6 +35,10 @@ import {
   VehicleDetailView,
   type VehicleDetailStatus,
 } from "@/features/vehicles/vehicle-detail/vehicle-detail.view";
+import {
+  Dialog,
+  DialogContent,
+} from "@/shared/components/ui/dialog";
 
 export interface IVehicleDetailProps {
   vehicleId: string;
@@ -315,20 +328,61 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
     }
   }, [expensesQuery, query, useLiveApi]);
 
+  const [action, setAction] = useQueryState(
+    VEHICLE_ACTION_QUERY_KEY,
+    vehicleActionParser,
+  );
+  const isAddExpenseOpen = action === VEHICLE_ACTION_ADD_EXPENSE;
+  const isAddFuelOpen = action === VEHICLE_ACTION_ADD_FUEL;
+
+  const closeAction = useCallback(() => {
+    void setAction(null);
+  }, [setAction]);
+
   return (
-    <VehicleDetailView
-      status={status}
-      vehicleId={vehicleId}
-      header={header}
-      sample={sample}
-      activeSection={activeSection}
-      onSectionChange={setActiveSection}
-      eventFilter={eventFilter}
-      onEventFilterChange={setEventFilter}
-      filteredEvents={filteredEvents}
-      expensesLoading={useLiveApi && expensesQuery.isLoading}
-      onRetry={onRetry}
-      errorMessage={errorMessage}
-    />
+    <>
+      <VehicleDetailView
+        status={status}
+        vehicleId={vehicleId}
+        header={header}
+        sample={sample}
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        eventFilter={eventFilter}
+        onEventFilterChange={setEventFilter}
+        filteredEvents={filteredEvents}
+        expensesLoading={useLiveApi && expensesQuery.isLoading}
+        onRetry={onRetry}
+        errorMessage={errorMessage}
+      />
+      <Dialog
+        open={isAddExpenseOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            closeAction();
+          }
+        }}
+      >
+        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
+          {isAddExpenseOpen ? (
+            <ExpenseForm vehicleId={vehicleId} onClose={closeAction} />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={isAddFuelOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            closeAction();
+          }
+        }}
+      >
+        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
+          {isAddFuelOpen ? (
+            <FuelForm vehicleId={vehicleId} onClose={closeAction} />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

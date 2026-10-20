@@ -77,21 +77,22 @@ export function VehicleSummaryCard({
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             {classLabel}
           </p>
-          <h2 className="mt-0.5 text-lg leading-7 font-semibold text-foreground">
-            <Link href={href} className="hover:text-primary">
-              {title}
-            </Link>
-          </h2>
+          <div className="mt-0.5 flex items-start justify-between gap-2">
+            <h2 className="min-w-0 text-lg leading-7 font-semibold text-foreground">
+              <Link href={href} className="hover:text-primary">
+                {title}
+              </Link>
+            </h2>
+            {statusLabel ? (
+              <StatusBadge
+                tone={statusTone}
+                className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium"
+              >
+                {statusLabel}
+              </StatusBadge>
+            ) : null}
+          </div>
         </div>
-
-        {statusLabel ? (
-          <StatusBadge
-            tone={statusTone}
-            className="w-fit rounded-lg px-3 py-2 text-sm font-medium"
-          >
-            {statusLabel}
-          </StatusBadge>
-        ) : null}
 
         <div className="grid grid-cols-2 gap-3">
           <div>

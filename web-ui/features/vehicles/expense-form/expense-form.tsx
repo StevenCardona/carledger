@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState, type JSX } from "react";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -22,17 +21,19 @@ import {
 } from "@/features/vehicles/types/expense-form-schema";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { ApiRequestError } from "@/lib/api/api-agent";
-import { APP_ROUTES } from "@/shared/layout/navigation";
 
 interface IExpenseFormProps {
   vehicleId: string;
+  onClose: () => void;
 }
 
 /**
- * Smart expense form: categories + POST /vehicles/{id}/expenses.
+ * Smart expense form for the detail dialog: categories + POST expenses.
  */
-export function ExpenseForm({ vehicleId }: IExpenseFormProps): JSX.Element {
-  const router = useRouter();
+export function ExpenseForm({
+  vehicleId,
+  onClose,
+}: IExpenseFormProps): JSX.Element {
   const queryClient = useQueryClient();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -88,7 +89,7 @@ export function ExpenseForm({ vehicleId }: IExpenseFormProps): JSX.Element {
         queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY }),
       ]);
       toast.success("Gasto registrado");
-      router.push(`${APP_ROUTES.vehicles}/${vehicleId}`);
+      onClose();
     } catch (error) {
       if (
         error instanceof ApiRequestError &&
@@ -179,7 +180,7 @@ export function ExpenseForm({ vehicleId }: IExpenseFormProps): JSX.Element {
       onSubmit={() => {
         void handleSubmit(onSubmit)();
       }}
-      cancelHref={`${APP_ROUTES.vehicles}/${vehicleId}`}
+      onCancel={onClose}
     />
   );
 }

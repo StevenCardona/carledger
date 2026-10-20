@@ -32,6 +32,8 @@ export function toCreateVehicleBody(
   const purchasePriceAmount = optionalNumber(values.purchasePriceAmount);
   return {
     trimId: optionalUuid(values.trimId) ?? null,
+    makeId: values.makeId,
+    modelId: values.modelId,
     vehicleClassId: values.vehicleClassId,
     serviceTypeId: values.serviceTypeId,
     plate: values.plate.trim(),
@@ -41,7 +43,7 @@ export function toCreateVehicleBody(
     modelYear: Number(values.modelYear),
     color: optionalText(values.color),
     displacementCc: displacementCc ?? undefined,
-    fuelType: optionalText(values.fuelType),
+    fuelType: values.fuelType.trim(),
     capacity: optionalNumber(values.capacity),
     registrationCityId: optionalUuid(values.registrationCityId),
     registrationDate: optionalText(values.registrationDate),

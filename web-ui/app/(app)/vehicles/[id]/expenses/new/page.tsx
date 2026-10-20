@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import type { JSX } from "react";
+import { redirect } from "next/navigation";
 
-import { ExpenseForm } from "@/features/vehicles/expense-form/expense-form";
+import {
+  VEHICLE_ACTION_ADD_EXPENSE,
+  vehicleDetailHref,
+} from "@/features/vehicles/constants/vehicle-actions";
 
 export const instant = false;
 
@@ -16,11 +19,11 @@ interface INewExpensePageProps {
 }
 
 /**
- * New expense route: mounts the quick expense form for a vehicle.
+ * Legacy expense route: redirects to the detail dialog query action.
  */
 export default async function NewExpensePage({
   params,
-}: INewExpensePageProps): Promise<JSX.Element> {
+}: INewExpensePageProps): Promise<never> {
   const { id } = await params;
-  return <ExpenseForm vehicleId={id} />;
+  redirect(vehicleDetailHref(id, VEHICLE_ACTION_ADD_EXPENSE));
 }

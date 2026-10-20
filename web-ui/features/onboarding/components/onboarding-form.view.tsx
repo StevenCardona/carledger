@@ -9,6 +9,7 @@ import type {
 
 import type { IOnboardingCityOption } from "@/features/onboarding/types/catalog-city";
 import type { OnboardingFormValues } from "@/features/onboarding/types/onboarding-form-schema";
+import { FieldLabel, RequiredMark } from "@/shared/components/field-label";
 import { Button } from "@/shared/components/ui/button";
 
 interface IOnboardingFormViewProps {
@@ -57,16 +58,17 @@ export function OnboardingFormView({
         <p className="mt-2 text-sm text-muted-foreground">
           Necesitamos estos datos para guardar tu información en CarLedger.
           No podrás continuar hasta completarlos.
+          <span className="sr-only">
+            {" "}
+            Los campos con asterisco son obligatorios.
+          </span>
         </p>
       </div>
 
       <div className="space-y-2">
-        <label
-          htmlFor="cityId"
-          className="block text-sm font-medium text-foreground"
-        >
+        <FieldLabel htmlFor="cityId" className="block" required>
           Ciudad de residencia
-        </label>
+        </FieldLabel>
         <select
           id="cityId"
           className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
@@ -114,13 +116,10 @@ export function OnboardingFormView({
       </div>
 
       <div className="space-y-2">
-        <label
-          htmlFor="phone"
-          className="block text-sm font-medium text-foreground"
-        >
+        <FieldLabel htmlFor="phone" className="block">
           Teléfono{" "}
           <span className="font-normal text-muted-foreground">(opcional)</span>
-        </label>
+        </FieldLabel>
         <input
           id="phone"
           type="tel"
@@ -148,6 +147,7 @@ export function OnboardingFormView({
           <span>
             Autorizo el tratamiento de mis datos personales conforme a la Ley
             1581 de 2012 (Habeas Data).
+            <RequiredMark />
           </span>
         </label>
         {errors.dataConsentGranted ? (
