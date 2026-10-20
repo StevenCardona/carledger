@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using System.Text.Json;
+using CarLedger.WebServices.Domain.Ports;
 using CarLedger.WebServices.Infrastructure.Authentication;
+using CarLedger.WebServices.Infrastructure.Caching;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -107,6 +109,11 @@ public static class DependencyInjection
         {
             services.AddSingleton<IConnectionMultiplexer>(_ =>
                 ConnectionMultiplexer.Connect(redisConnection));
+            services.AddSingleton<IVehicleSummaryCache, RedisVehicleSummaryCache>();
+        }
+        else
+        {
+            services.AddSingleton<IVehicleSummaryCache, NoOpVehicleSummaryCache>();
         }
 
         return services;

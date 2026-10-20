@@ -2,9 +2,11 @@ namespace CarLedger.WebServices.Application.Vehicles.UseCases.UpdateVehicle;
 
 public sealed class UpdateVehicleInput
 {
-    public required string ClerkUserId { get; set; }
+    /// <summary>Set by the API from the JWT; not accepted from the client body.</summary>
+    public string ClerkUserId { get; set; } = string.Empty;
 
-    public required Guid VehicleId { get; set; }
+    /// <summary>Set by the API from the route.</summary>
+    public Guid VehicleId { get; set; }
 
     public Guid? TrimId { get; set; }
 

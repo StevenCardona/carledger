@@ -2,7 +2,8 @@ namespace CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
 
 public sealed class CreateVehicleInput
 {
-    public required string ClerkUserId { get; set; }
+    /// <summary>Set by the API from the JWT; not accepted from the client body.</summary>
+    public string ClerkUserId { get; set; } = string.Empty;
 
     public Guid? TrimId { get; set; }
 

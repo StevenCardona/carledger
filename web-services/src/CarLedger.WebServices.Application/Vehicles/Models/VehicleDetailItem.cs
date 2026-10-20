@@ -6,6 +6,10 @@ public sealed class VehicleDetailItem
 
     public Guid? TrimId { get; init; }
 
+    public Guid? MakeId { get; init; }
+
+    public Guid? ModelId { get; init; }
+
     public required Guid VehicleClassId { get; init; }
 
     public required Guid ServiceTypeId { get; init; }

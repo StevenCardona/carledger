@@ -1,9 +1,14 @@
 using CarLedger.WebServices.Application.Catalog.UseCases.ListCities;
+using CarLedger.WebServices.Application.Catalog.UseCases.ListExpenseCategories;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListMakes;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListModels;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListServiceTypes;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListTrims;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListVehicleClasses;
+using CarLedger.WebServices.Application.Expenses.UseCases.CreateExpense;
+using CarLedger.WebServices.Application.Expenses.UseCases.DeleteExpense;
+using CarLedger.WebServices.Application.Expenses.UseCases.ListVehicleExpenses;
+using CarLedger.WebServices.Application.Expenses.UseCases.UpdateExpense;
 using CarLedger.WebServices.Application.Users.UseCases.GetCurrentUser;
 using CarLedger.WebServices.Application.Users.UseCases.UpdateCurrentUser;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
@@ -31,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IListVehicleClassesUseCase, ListVehicleClassesUseCase>();
         services.AddScoped<IListServiceTypesUseCase, ListServiceTypesUseCase>();
         services.AddScoped<IListCitiesUseCase, ListCitiesUseCase>();
+        services.AddScoped<IListExpenseCategoriesUseCase, ListExpenseCategoriesUseCase>();
         services.AddScoped<IListVehiclesUseCase, ListVehiclesUseCase>();
         services.AddScoped<ICreateVehicleUseCase, CreateVehicleUseCase>();
         services.AddScoped<IGetVehicleUseCase, GetVehicleUseCase>();
@@ -38,6 +44,10 @@ public static class DependencyInjection
         services.AddScoped<IDeleteVehicleUseCase, DeleteVehicleUseCase>();
         services.AddScoped<IListVehicleActivitiesUseCase, ListVehicleActivitiesUseCase>();
         services.AddScoped<IChangeVehicleActivityUseCase, ChangeVehicleActivityUseCase>();
+        services.AddScoped<IListVehicleExpensesUseCase, ListVehicleExpensesUseCase>();
+        services.AddScoped<ICreateExpenseUseCase, CreateExpenseUseCase>();
+        services.AddScoped<IUpdateExpenseUseCase, UpdateExpenseUseCase>();
+        services.AddScoped<IDeleteExpenseUseCase, DeleteExpenseUseCase>();
         return services;
     }
 }

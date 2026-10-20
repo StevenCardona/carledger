@@ -27,11 +27,13 @@ internal static class VehicleNaming
         var model = await modelReadRepository.GetByIdAsync(trim.ModelId, cancellationToken);
         if (model is null)
         {
-            return new CatalogNames(string.Empty, string.Empty, trim.Name);
+            return new CatalogNames(null, null, string.Empty, string.Empty, trim.Name);
         }
 
         var make = await makeReadRepository.GetByIdAsync(model.MakeId, cancellationToken);
         return new CatalogNames(
+            make?.Id,
+            model.Id,
             make?.Name ?? string.Empty,
             model.Name,
             trim.Name);
@@ -47,8 +49,13 @@ internal static class VehicleNaming
         return plate;
     }
 
-    public readonly record struct CatalogNames(string MakeName, string ModelName, string? TrimName)
+    public readonly record struct CatalogNames(
+        Guid? MakeId,
+        Guid? ModelId,
+        string MakeName,
+        string ModelName,
+        string? TrimName)
     {
-        public static CatalogNames Empty => new(string.Empty, string.Empty, null);
+        public static CatalogNames Empty => new(null, null, string.Empty, string.Empty, null);
     }
 }
