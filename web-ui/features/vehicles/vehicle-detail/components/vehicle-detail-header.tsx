@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   BadgeCheck,
-  Calendar,
   Droplets,
   Gauge,
   Palette,
@@ -17,24 +16,20 @@ export interface IVehicleDetailHeaderProps {
   header: IVehicleDetailHeader;
 }
 
-interface IMetaTile {
+interface IMetaItem {
   label: string;
   value: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
 }
 
 /**
- * Single-row header: left identity (photo, title, plate); right status + meta tiles.
+ * Single-row header: left photo/title/plate; right status + meta (previous light style).
  */
 export function VehicleDetailHeader({
   header,
 }: IVehicleDetailHeaderProps): JSX.Element {
-  const meta: readonly IMetaTile[] = [
-    {
-      label: "Año",
-      value: String(header.modelYear),
-      icon: Calendar,
-    },
+  const meta: readonly IMetaItem[] = [
+    { label: "Año", value: String(header.modelYear) },
     {
       label: "Odómetro",
       value: `${new Intl.NumberFormat("es-CO").format(header.currentOdometer)} km`,
@@ -59,11 +54,11 @@ export function VehicleDetailHeader({
 
   return (
     <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
         {/* Left: photo + title + plate */}
-        <div className="flex shrink-0 gap-3 lg:w-[220px] lg:flex-col lg:gap-3">
+        <div className="flex shrink-0 gap-4 lg:w-[240px] lg:flex-col lg:gap-3">
           <VehiclePhoto
-            className="size-20 shrink-0 rounded-xl sm:size-24 lg:size-28"
+            className="size-20 shrink-0 rounded-xl sm:size-24"
             iconClassName="size-8"
             label={`Foto de ${header.displayName}`}
           />
@@ -72,7 +67,7 @@ export function VehicleDetailHeader({
               {header.displayName}
             </h1>
             <div
-              className="inline-flex items-center rounded-md border-2 border-foreground bg-background px-3 py-1.5 font-mono text-sm font-bold tracking-[0.22em] text-foreground uppercase shadow-sm sm:text-base"
+              className="inline-flex items-center rounded-md border-2 border-foreground bg-background px-3 py-1.5 font-mono text-base font-bold tracking-[0.2em] text-foreground uppercase shadow-sm"
               aria-label={`Placa ${header.plate}`}
             >
               {header.plate}
@@ -80,9 +75,9 @@ export function VehicleDetailHeader({
           </div>
         </div>
 
-        {/* Right: status + meta grid */}
+        {/* Right: status + meta grid (same light style as before) */}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-end gap-2 lg:min-h-[1.75rem]">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <StatusBadge tone={header.statusTone}>
               {header.statusLabel}
             </StatusBadge>
@@ -94,24 +89,22 @@ export function VehicleDetailHeader({
             ) : null}
           </div>
 
-          <dl className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
             {meta.map((item) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.label}
-                  className="flex min-w-0 flex-col rounded-xl bg-muted/30 p-3 ring-1 ring-border/60"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <dt className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                      {item.label}
-                    </dt>
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
-                      <Icon className="size-4" aria-hidden />
-                    </span>
-                  </div>
-                  <dd className="mt-2 truncate text-sm font-semibold text-foreground">
-                    {item.value}
+                <div key={item.label} className="min-w-0">
+                  <dt className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-0.5 flex items-center gap-1.5 text-sm font-medium text-foreground">
+                    {Icon ? (
+                      <Icon
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        aria-hidden
+                      />
+                    ) : null}
+                    <span className="truncate">{item.value}</span>
                   </dd>
                 </div>
               );
