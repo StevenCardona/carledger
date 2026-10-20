@@ -1,6 +1,6 @@
 # Pendientes — backend (`web-services`)
 
-Cosas a validar o cerrar después del candado de ingreso (JIT + `GET`/`PUT /users/me`). La sincronización de este momento es el formulario de onboarding, no el webhook.
+Solo lo que aún falta implementar.
 
 ## Webhook Clerk (Svix)
 
@@ -9,19 +9,6 @@ Cosas a validar o cerrar después del candado de ingreso (JIT + `GET`/`PUT /user
 - **Consecuencia si falta:** un cambio de correo o nombre en Clerk, o un usuario borrado en Clerk, no actualiza `users`. La fila local solo se crea o completa vía JIT + `PUT /users/me`.
 
 Diferido desde el spec `web-services-02`.
-
-## Filtro de perfil incompleto en rutas de dominio
-
-- **Qué:** middleware o filtro en Application/Web API que, con JWT válido y perfil incompleto (`city_id` o consentimiento ausentes), responda `403` (`PROFILE_INCOMPLETE`) en endpoints de vehículos, gastos, etc.
-- **Validar:** excepciones explícitas para `GET`/`PUT /users/me`, health y (cuando exista) webhook.
-- **Cuándo:** exigir al implementar `web-services-04` (documentado en `docs/context/dominio/api.md` y en el spec 04).
-- **Consecuencia si falta:** un cliente con token Clerk puede llamar al API de dominio sin pasar por el formulario. El helper de dominio `IsProfileComplete` ya existe para reutilizarlo.
-
-## Catálogo de ciudades (spec 03) — resuelto
-
-- **Qué:** seed DIVIPOLA (departamentos + municipios DANE) y `GET /catalog/cities`.
-- **Estado:** cerrado en `web-services-03` (`CatalogReferenceSeeder` + endpoints de catálogo).
-- **Pendiente de UI:** el onboarding web sigue con lista fija hasta cablear `GET /catalog/cities` (ver `docs/pendientes/frontend.md`).
 
 ## Redis cache-aside de catálogo (spec 03 diferido)
 
@@ -38,23 +25,11 @@ Diferido desde el spec `web-services-02`.
 - **Cuándo:** al activar Redis en el entorno (junto con catálogo y spec 11).
 - **Consecuencia si falta:** cada summary y cada `monthSummary` se calculan en vivo desde PostgreSQL (comportamiento actual de `web-services-10`).
 
-## Usuario seed demo
-
-- **Qué:** Steven Cardona (`DemoSeedIds.ClerkUserSteven`) ya tiene ciudad y consentimiento.
-- **Validar:** al probar el candado de onboarding, usar una cuenta Clerk distinta a la del seed.
-- **Consecuencia:** con la cuenta demo se entra a la app sin formulario; sirve para flujos posteriores, no para el alta nueva.
-
 ## Carrera en alta JIT
 
 - **Qué:** dos `GET /users/me` concurrentes sin fila previa.
 - **Validar:** el único de `clerk_user_id` gana; el segundo request debe recuperar la fila sin duplicar.
 - **Consecuencia si no se maneja:** `409` o error 500 por violación de unicidad.
-
-## CORS para frontends
-
-- **Qué:** política CORS en Web API usando `Jwt:AuthorizedParties` (origen de `web-ui`).
-- **Validar:** producción con dominios reales; no usar `AllowAnyOrigin` con credenciales.
-- **Estado:** habilitado en el candado de perfil para que el browser pueda llamar a `/users/me`.
 
 ## Soft-delete y reingreso del mismo `sub`
 

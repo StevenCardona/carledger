@@ -77,7 +77,7 @@ Donde un spec diga `fetch`, la implementación usa Axios.
 
 - Acciones de UI en el detalle (p. ej. abrir modal de gasto) viven en search params tipados, no en rutas hijas.
 - `NuqsAdapter` envuelve la app en `lib/providers.tsx`.
-- Constantes/href (server-safe): `features/vehicles/constants/vehicle-actions.ts`. Parser nuqs (client): `vehicle-action-parsers.ts` (`?action=add-expense`).
+- Constantes/href (server-safe): `features/vehicles/shared/constants/vehicle-actions.ts`. Parser nuqs (client): `features/vehicles/shared/constants/vehicle-action-parsers.ts` (`?action=add-expense`).
 
 ## Iconos
 

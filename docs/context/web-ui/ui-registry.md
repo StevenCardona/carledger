@@ -27,21 +27,23 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `FieldLabel` / `RequiredMark` | `shared/components/field-label.tsx` | Label de formulario; `required` añade `*` rojo (`text-destructive`) |
 | `MoneyText` / `formatMoneyAmount` | `shared/components/money-text.tsx` | Formato COP y tonos semánticos |
 | `MetricCard` | `shared/components/metric-card.tsx` | KPI (label, icono, Number, footer) |
+| `EfficiencyMetricsCard` | `features/vehicles/vehicle-detail/components/efficiency-metrics-card.tsx` | KPI partido: costo/km + rendimiento (detalle de vehículo) |
 | `FilterChips` | `shared/components/filter-chips.tsx` | Pills de filtro (primario / outline) |
-| `VehicleSummaryCard` | `shared/components/vehicle-summary-card.tsx` | Tarjeta de vehículo (foto placeholder, métricas, CTA detalle) |
+| `VehicleSummaryCard` | `shared/components/vehicle-summary-card.tsx` | Tarjeta de vehículo clickable completa → detalle; foto, placa, métricas del mes |
 | `AddVehicleCard` | `shared/components/add-vehicle-card.tsx` | Tarjeta punteada de alta |
 | `StatusBadge` | `shared/components/status-badge.tsx` | Pill de estado con tonos semánticos |
-| `VehiclePhoto` | `shared/components/vehicle-photo.tsx` | Placeholder de foto de vehículo |
+| `VehiclePhoto` | `shared/components/vehicle-photo.tsx` | Foto del vehículo (`src`/`photoUrl`) o placeholder con icono |
 | `RemindersCard` | `shared/components/reminders-card.tsx` | Próximos vencimientos con chips de urgencia; slot opcional `rowAction` por fila |
-| `TransactionRow` | `shared/components/transaction-row.tsx` | Fila de evento / historial |
+| `TransactionRow` | `shared/components/transaction-row.tsx` | Fila de evento / historial; slots opcionales `titleAccessory` (adjunto) y `actions` (editar/eliminar) |
 | `CategoryBarChart` | `shared/components/category-bar-chart.tsx` | Barras CSS apiladas por categoría (sin lib de charts) |
 | `VehicleList` | `features/vehicles/vehicle-list/vehicle-list.tsx` | Lista / main de vehículos (smart + view) |
-| `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle de vehículo (smart + view); cabecera cableada a API |
+| `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle (smart + view): summary, pestañas gastos/combustible/ingresos, foto, baja con confirmación, preview de adjunto en gasto |
+| `AttachmentPreviewDialog` | `features/vehicles/vehicle-detail/components/attachment-preview-dialog.tsx` | Modal preview de factura/foto (`GET /attachments/{id}`) |
 | `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Actividad → Legal); catálogo + POST/PUT |
-| `ExpenseForm` | `features/vehicles/expense-form/expense-form.tsx` | Alta rápida de gasto en diálogo del detalle (`?action=add-expense` vía nuqs); categorías + POST expenses; foto diferida a spec 09 |
-| `FuelForm` | `features/vehicles/fuel-form/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |
-| `IncomeForm` | `features/vehicles/income-form/income-form.tsx` | Alta rápida de ingreso en diálogo del detalle (`?action=add-income` vía nuqs); actividades + POST incomes |
+| `ExpenseForm` | `features/vehicles/capture/expense/expense-form.tsx` | Alta/edición de gasto en diálogo; categorías + POST/PUT expenses; foto opcional vía `POST /attachments` |
+| `FuelForm` | `features/vehicles/capture/fuel/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |
+| `IncomeForm` | `features/vehicles/capture/income/income-form.tsx` | Alta/edición de ingreso en diálogo; actividades + POST/PUT incomes |
 | `VehicleReminders` | `features/vehicles/reminders/vehicle-reminders.tsx` | Recordatorios y costos recurrentes en `/vehicles/[id]/reminders`; alta en diálogo (nuqs); completar vía PUT |
 | `ReminderForm` | `features/vehicles/reminders/reminder-form.tsx` | Alta de reminder (fecha y/o km) |
 | `RecurringCostForm` | `features/vehicles/reminders/recurring-cost-form.tsx` | Alta básica de costo recurrente |
-| `VehicleReports` | `features/vehicles/reports/vehicle-reports.tsx` | Reportes en `/reports`: vehículo + mes/año, summary API, desglose por categoría, listas filtradas |
+| `HomeDashboard` | `features/home/home-dashboard.tsx` | Home `/`: dashboard de control (flota o vehículo), KPIs, comparativo, gráficas, vencimientos, movimientos |

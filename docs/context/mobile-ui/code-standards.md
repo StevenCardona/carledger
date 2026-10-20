@@ -7,7 +7,7 @@
 - Las rutas en `app/` (expo-router) son pantallas ligeras que montan la feature.
 - Identidad y sesión: **Clerk** (`@clerk/clerk-expo`). No hay `auth-service`.
 - Antes de cualquier componente o pantalla: leer `docs/design/design-system.md`.
-- Dentro de un spec: esqueleto y datos de ejemplo primero; cableado después.
+- Dentro de un spec: esqueleto y estados vacíos primero; **ningún payload de ejemplo en pantalla**; cableado después.
 - Código (archivos, identificadores, comentarios, JSDoc) en inglés. Textos de producto visibles al usuario en español, según el design system.
 - Proyecto independiente de `web-ui`; no compartir código.
 

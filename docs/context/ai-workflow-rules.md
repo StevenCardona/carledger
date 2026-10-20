@@ -9,7 +9,7 @@ Construir CarLedger por specs. El DDS y los archivos de `docs/context` definen q
 - Un solo spec y un solo proyecto por paso.
 - Preferir incrementos pequeños y verificables.
 - No mezclar `web-services`, `web-ui` y `mobile-ui` en el mismo paso de implementación.
-- Dentro de un spec de UI: primero la pantalla con esqueleto y datos de ejemplo (siguiendo `docs/design/design-system.md`), después el cableado al API.
+- Dentro de un spec de UI: primero esqueleto y estados vacíos (siguiendo `docs/design/design-system.md`); **ningún payload de ejemplo en pantalla**; después el cableado al API.
 
 ## Cuándo partir el trabajo
 

@@ -295,16 +295,16 @@ Las rutas siguientes son el **recurso**. En `web-services` se publican bajo `/ap
 
 ## 8. Plan sugerido
 
-La secuencia de construcción del MVP es [`docs/context/build-plan.md`](context/build-plan.md): primero `web-services` (specs 01 → 10), luego `web-ui` (01 → 09), luego `mobile-ui` (01 → 09). **Un solo spec y un solo proyecto por paso**; no mezclar backend y frontends en el mismo paso de implementación.
+La secuencia de construcción del MVP (Fase 1) es [`docs/context/build-plan.md`](context/build-plan.md): primero `web-services` (`fase-1/` specs 01 → 11), luego `web-ui` (`fase-1/` 01 → 10), luego `mobile-ui` (`fase-1/` 01 → 10). **Un solo spec y un solo proyecto por paso**; no mezclar backend y frontends en el mismo paso de implementación.
 
 | Etapa | Contenido |
 | --- | --- |
 | Fundación | Modelo de datos, proyectos independientes, Clerk + validación JWT en `web-services` (`01-fundacion-de-datos`) |
-| Dominio | Catálogo, vehículos, gastos, combustible, ingresos, recordatorios, adjuntos, resumen y datos de referencia (`web-services` 02 → 10) |
+| Dominio | Catálogo, vehículos, gastos, combustible, ingresos, recordatorios, adjuntos, resumen y datos de referencia (`web-services` 02 → 11) |
 | Web | Pantallas de `web-ui` contra el contrato ya publicado |
 | Móvil | Pantallas de `mobile-ui` (captura rápida), por separado de web |
 | Validación | Pruebas con 10-20 usuarios reales, ajustes |
-| Fase 2 | Insights en Express, proyecciones, comparador, simulador, hoja de vida pública |
+| Fase 2 | Proyecciones, comparador, simulador, hoja de vida compartible, transferencia, exportación, MFA (specs en `docs/specs/*/fase-2/`; cálculos en `web-services`) |
 
 ## 9. Preparación para el bot y el buscador
 

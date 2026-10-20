@@ -6,7 +6,7 @@
 - La lógica de negocio vive en `web-services`; el frontend orquesta UI, datos y estados.
 - Identidad y sesión: **Clerk**. No hay `auth-service`.
 - Antes de cualquier componente o página: leer `docs/design/design-system.md`.
-- Dentro de un spec: esqueleto y datos de ejemplo primero; cableado al API después.
+- Dentro de un spec: esqueleto y estados vacíos primero; **ningún payload de ejemplo en pantalla**; cableado al API después.
 - Código (archivos, identificadores, comentarios, JSDoc) en inglés. Textos de producto visibles al usuario en español, según el design system.
 - Proyecto independiente de `mobile-ui`; no compartir código.
 
@@ -28,15 +28,19 @@ features/<feature>/
   <screen>/                   pantalla (ej. vehicle-list, vehicle-detail)
     <screen>.tsx              smart
     <screen>.view.tsx         view
+    api/                      Axios tipado solo de esa pantalla
+    types/                    tipos solo de esa pantalla
     components/               solo de esa pantalla
     hooks/                    React Query de esa pantalla
     constants/                samples / constantes de esa pantalla
-  api/                        Axios tipado compartido en la feature
-  types/                      tipos compartidos en la feature
-  components/                 solo si lo usan varias pantallas de la feature
-  hooks/                      solo si lo usan varias pantallas
-  constants/                  claves de query u otras compartidas
-shared/
+    lib/                      helpers solo de esa pantalla
+  shared/                     solo lo que usan dos o más pantallas de la feature
+    api/                      Axios compartido (listados, summary, etc.)
+    types/
+    hooks/
+    constants/                claves de query, acciones compartidas
+    lib/
+shared/                       (raíz web-ui) lo que no pertenece a una sola feature
   components/ui/              shadcn
   layout/                     shell, sidebar, headers, chrome
     navigation.ts             APP_ROUTES + ítems de nav (sidebar / móvil)
@@ -51,7 +55,8 @@ types/                        tipos globales (sobre de API, sesión)
 | Carpeta | Posee |
 | --- | --- |
 | `app/` | Rutas, layouts y metadata SEO. Monta la feature; no contiene la lógica de la feature. |
-| `features/<feature>/` | Pantallas en subcarpetas; `api/` y `types/` compartidos al mismo nivel; hooks/components/constants por pantalla o compartidos. |
+| `features/<feature>/<screen>/` | Una pantalla: smart/view y su `api/`, `hooks/`, `types/`, `components/`, `constants/`, `lib/` propios. |
+| `features/<feature>/shared/` | Solo código usado por dos o más pantallas de esa feature. |
 | `shared/layout/` | Chrome de UI reutilizable (shell, sidebar, headers). Rutas e ítems en `navigation.ts`. |
 | `shared/guards/` | Componentes de ruta protegida (leen sesión de Clerk). |
 | `shared/components/ui/` | Primitivos de shadcn. |
@@ -87,12 +92,12 @@ app page → feature entry → smart component → hook (React Query) → api (a
 - `apiAgent` en `lib/api/api-agent.ts`: Axios + interceptores (Bearer Clerk, unwrap del sobre `{ data, messages, statusCode }`, errores). Métodos `get` / `put` / `post` / `patch` / `delete`.
 - `ApiProvider` registra el getter de token de Clerk en `apiAgent` y provee TanStack Query. No expone el Axios crudo.
 - Guards en `shared/guards/` redirigen a login si no hay sesión.
-- Shell MVP: nav Inicio, Vehículos, Reportes (`shared/layout/navigation.ts`). Pie del sidebar y slot móvil de cuenta: `UserButton` de Clerk (sin ítem Configuración ni logout manual).
+- Shell MVP: nav Inicio (`/`) y Mis vehículos (`/vehicles`) en `shared/layout/navigation.ts`. Pie del sidebar y slot móvil de cuenta: `UserButton` de Clerk (sin ítem Configuración ni logout manual).
 - No guardar ni renovar JWT a mano; Clerk gestiona la sesión.
 
 ## Datos
 
-- `features/<feature>/api/`: solo llama a `apiAgent` con la URL (y body). Sin unwrap del sobre ni helpers de error.
+- `features/<feature>/<screen>/api/` o `features/<feature>/shared/api/`: solo llama a `apiAgent` con la URL (y body). Sin unwrap del sobre ni helpers de error.
 - TanStack Query: consulta, caché, invalidación y mutaciones en el hook.
 - Claves de query como constantes reutilizables (`SCREAMING_SNAKE_CASE`).
 - Donde un spec diga `fetch`, la implementación usa `apiAgent`.

@@ -39,7 +39,9 @@ Fuente de alcance: [`docs/dds.md`](../dds.md).
 
 **Principio de UX:** registrar un tanqueo o gasto debe tomar menos de 15 segundos.
 
-## En alcance (Fase 1)
+## En alcance (Fase 1 = MVP)
+
+En el DDS, Fase 1 es el MVP. Estado de implementación: ver [`progress-tracker.md`](progress-tracker.md).
 
 - Registro, login, sesión y recuperación de acceso vía **Clerk**.
 - Un usuario tiene N vehículos; un vehículo tiene un solo propietario activo.
@@ -53,6 +55,9 @@ Fuente de alcance: [`docs/dds.md`](../dds.md).
 - Datos de referencia (pico y placa, SOAT, impuesto, gasolina) cargados por un administrador.
 - `web-ui` (consulta y reportes) y `mobile-ui` (captura rápida).
 - `web-services` como único backend de dominio.
+
+**Hecho hoy:** portal `web-ui` 01–10 y API `web-services` 01–10 (datos reales en pantallas autenticadas).
+**Pendiente para cerrar Fase 1:** `web-services-11`, Redis diferido, webhook Clerk, y todo `mobile-ui` 01–10.
 
 ## Fuera de alcance (Fase 1)
 

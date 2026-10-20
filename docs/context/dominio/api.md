@@ -219,7 +219,19 @@ Exigen JWT + perfil completo (`403` `PROFILE_INCOMPLETE` si no). Ownership activ
     "className": "Automóvil",
     "classGroup": "light | moto | …",
     "status": "active",
+    "color": "string | null",
+    "fuelType": "gasoline",
     "currentOdometer": 45000,
+    "currentActivity": {
+      "id": "uuid",
+      "vehicleId": "uuid",
+      "activityType": "personal",
+      "platformOrClient": "string | null",
+      "startedOn": "ISO-date",
+      "endedOn": null
+    },
+    "upcomingReminderCount": 0,
+    "photoUrl": "string | null",
     "monthSummary": {
       "from": "ISO-date",
       "to": "ISO-date",
@@ -234,6 +246,10 @@ Exigen JWT + perfil completo (`403` `PROFILE_INCOMPLETE` si no). Ownership activ
 ```
 
 `monthSummary` usa las mismas fórmulas que `GET /vehicles/{id}/summary` para el mes calendario en curso (Colombia). Sin Redis, se calcula en vivo desde PostgreSQL.
+
+`upcomingReminderCount`: recordatorios `pending` próximos (fecha vencida o dentro de 60 días, o odómetro dentro de 2.000 km, o sin disparador). Sirve para el KPI de vencimientos de la flota sin N llamadas a reminders.
+
+`photoUrl`: URL de lectura de corta duración del adjunto `vehicle_photo` más reciente del vehículo, o `null` si no hay foto.
 
 ### `POST /vehicles`
 
@@ -275,7 +291,7 @@ Body (orientativo):
 
 ### `GET /vehicles/{id}`
 
-Detalle del vehículo + actividad vigente + ownership activo (sin historial completo de ownership en MVP). Incluye `makeId` y `modelId` persistidos en el vehículo (y, si hay trim, nombres resueltos desde catálogo) para selects encadenados en edición. `404` si no es propietario activo.
+Detalle del vehículo + actividad vigente + ownership activo (sin historial completo de ownership en MVP). Incluye `makeId` y `modelId` persistidos en el vehículo (y, si hay trim, nombres resueltos desde catálogo) para selects encadenados en edición. Incluye `photoUrl` (misma regla que en el listado). `404` si no es propietario activo.
 
 ### `PUT /vehicles/{id}`
 
@@ -356,7 +372,7 @@ Body:
 | Estado | Publicado |
 | Códigos | `200`, `400`, `401`, `403`, `404` |
 
-Update (reemplaza `maintenance` si se envía; `null` lo elimina) y soft delete. Ownership vía el vehículo del gasto. Invalidan summary. Borrar un gasto no baja el odómetro del vehículo.
+Update (reemplaza `maintenance` si se envía; `null` lo elimina) y soft delete. Ownership vía el vehículo del gasto. Invalidan summary. Borrar un gasto no baja el odómetro del vehículo. Si el gasto tiene `fuel_log` ligado (tanqueo), el soft delete también retira ese `fuel_log` en la misma operación.
 
 ---
 
@@ -540,11 +556,23 @@ Exigen JWT + perfil completo (salvo la lectura de contenido local con token). Ow
 | Estado | Publicado |
 | Códigos | `201`, `400`, `401`, `403`, `404`, `413` |
 
-`multipart/form-data`: `file`, `vehicleId`, `type` (`invoice` \| `document`), `relatedEntityType?`, `relatedEntityId?`.
+`multipart/form-data`: `file`, `vehicleId`, `type` (`invoice` \| `document` \| `vehicle_photo`), `relatedEntityType?`, `relatedEntityId?`.
 
-MIME allowlist: `image/jpeg`, `image/png`, `image/webp`, `application/pdf`. Tamaño máx. 5 MB. `201` con `{ "id", "vehicleId", "type", "contentType", "sizeBytes", "url", "relatedEntityType", "relatedEntityId" }`. `url` es de corta duración (~15 min): SAS/presign en Azure/AWS, o URL de contenido con token cuando el proveedor es `local`.
+MIME allowlist: `image/jpeg`, `image/png`, `image/webp`, `application/pdf`. Tamaño máx. 5 MB. `vehicle_photo` solo admite imágenes (JPEG/PNG/WebP). `201` con `{ "id", "vehicleId", "type", "contentType", "sizeBytes", "url", "relatedEntityType", "relatedEntityId" }`. `url` es de corta duración (~15 min): SAS/presign en Azure/AWS, o URL de contenido con token cuando el proveedor es `local`.
+
+La foto del vehículo no tiene columna en `vehicles`: se resuelve como el `vehicle_photo` más reciente; subir otra en edición reemplaza visualmente (gana la más nueva).
 
 Almacenamiento detrás de `Storage:Provider` (`local` \| `azure` \| `aws`). Por defecto `local` escribe en `C:\car-ledger`.
+
+### `GET /vehicles/{id}/attachments`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `401`, `403`, `404` |
+
+Lista adjuntos del vehículo (sin soft-deleted), cada uno con metadatos y URL de lectura de corta duración. Ownership activo; acceso ajeno → `404`.
 
 ### `GET /attachments/{id}` / `DELETE /attachments/{id}`
 
@@ -627,28 +655,31 @@ Misma autenticación de carga. Publica la regla e invalida claves Redis del domi
 
 ## Índice rápido
 
-| Método | Ruta | Estado | Spec |
-| --- | --- | --- | --- |
-| GET | `/health` | Publicado | 01 |
-| GET | `/secure` | Publicado | 01 |
-| GET/PUT | `/users/me` | Publicado | 02 |
-| POST | `/webhooks/clerk` | Diferido | 02 / pendientes |
-| GET | `/catalog/makes` … `/catalog/cities` | Publicado | 03 |
-| GET | `/catalog/expense-categories` | Publicado | 05 |
-| GET/POST | `/vehicles` | Publicado | 04 |
-| GET/PUT/DELETE | `/vehicles/{id}` | Publicado | 04 |
-| GET/POST | `/vehicles/{id}/activities` | Publicado | 04 |
-| GET/POST | `/vehicles/{id}/expenses` | Publicado | 05 |
-| PUT/DELETE | `/expenses/{id}` | Publicado | 05 |
-| GET/POST | `/vehicles/{id}/fuel-logs` | Publicado | 06 |
-| GET/POST | `/vehicles/{id}/incomes` | Publicado | 07 |
-| PUT/DELETE | `/incomes/{id}` | Publicado | 07 |
-| GET/POST | `/vehicles/{id}/reminders` | Publicado | 08 |
-| PUT | `/reminders/{id}` | Publicado | 08 |
-| GET/POST | `/vehicles/{id}/recurring-costs` | Publicado | 08 |
-| PUT | `/recurring-costs/{id}` | Publicado | 08 |
-| POST/GET/DELETE | `/attachments`… | Publicado | 09 |
-| GET | `/attachments/{id}/content` | Publicado | 09 |
-| GET | `/vehicles/{id}/summary` | Publicado | 10 |
-| GET | `/reference/rules` | Previsto | 11 |
-| POST | `/admin/reference/rules`… | Previsto | 11 |
+| Método | Ruta | Estado | Spec | Portal web (`web-ui`) |
+| --- | --- | --- | --- | --- |
+| GET | `/health` | Publicado | 01 | Operativo (sin UI) |
+| GET | `/secure` | Publicado | 01 | Operativo (sin UI) |
+| GET/PUT | `/users/me` | Publicado | 02 | Onboarding; sin pantalla de cuenta posterior |
+| POST | `/webhooks/clerk` | Diferido | 02 / pendientes | N/A (servidor) |
+| GET | `/catalog/makes` … `/catalog/cities` | Publicado | 03 | Alta/edición + onboarding |
+| GET | `/catalog/expense-categories` | Publicado | 05 | Formulario de gasto |
+| GET/POST | `/vehicles` | Publicado | 04 | Lista + alta |
+| GET/PUT/DELETE | `/vehicles/{id}` | Publicado | 04 | Detalle, edición, baja |
+| GET/POST | `/vehicles/{id}/activities` | Publicado | 04 | Edición + selector en ingreso |
+| GET/POST | `/vehicles/{id}/expenses` | Publicado | 05 | Detalle + captura |
+| PUT/DELETE | `/expenses/{id}` | Publicado | 05 | Editar/eliminar en detalle |
+| GET/POST | `/vehicles/{id}/fuel-logs` | Publicado | 06 | Listar + alta; sin PUT fuel-logs |
+| GET/POST | `/vehicles/{id}/incomes` | Publicado | 07 | Detalle + captura |
+| PUT/DELETE | `/incomes/{id}` | Publicado | 07 | Editar/eliminar en detalle |
+| GET/POST | `/vehicles/{id}/reminders` | Publicado | 08 | Pantalla + detalle |
+| PUT | `/reminders/{id}` | Publicado | 08 | Completar |
+| GET/POST | `/vehicles/{id}/recurring-costs` | Publicado | 08 | Listar + alta |
+| PUT | `/recurring-costs/{id}` | Publicado | 08 | **Sin UI** (pendiente Fase 1) |
+| POST/GET/DELETE | `/attachments`… | Publicado | 09 | Foto vehículo/gasto + preview |
+| GET | `/vehicles/{id}/attachments` | Publicado | 09 | Usado en detalle |
+| GET | `/attachments/{id}/content` | Publicado | 09 | Preview |
+| GET | `/vehicles/{id}/summary` | Publicado | 10 | Home `/` + detalle |
+| GET | `/reference/rules` | Previsto | 11 | Sin UI admin (correcto); lectura UI pendiente tras 11 |
+| POST | `/admin/reference/rules`… | Previsto | 11 | Sin UI (API key de carga) |
+
+Borrar un tanqueo en el portal: `DELETE /expenses/{id}` (el API limpia el `fuel_log` ligado). No hay `PUT/DELETE /fuel-logs`.

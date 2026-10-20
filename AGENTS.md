@@ -7,7 +7,7 @@ Cuando el usuario diga implementar, empezar, continuar o cerrar un spec (o “el
 1. **Resolver el spec**
    - Si nombra uno (ej. “fundación de datos”, “lista de vehículos web”, `web-services-01`): localízalo en `docs/specs/` con el índice de `docs/specs/README.md` y el orden de `docs/context/build-plan.md`.
    - Si no nombra spec: toma el **siguiente abierto** en `docs/context/progress-tracker.md`.
-   - Carpetas: `docs/specs/web-services/`, `docs/specs/web-ui/`, `docs/specs/mobile-ui/`.
+   - Carpetas: `docs/specs/web-services/fase-1|fase-2/`, `docs/specs/web-ui/fase-1|fase-2/`, `docs/specs/mobile-ui/fase-1/` (fase-2 móvil = solo índice).
 
 2. **Leer siempre (en este orden)**
    1. `docs/context/project-overview.md`
@@ -28,7 +28,7 @@ Cuando el usuario diga implementar, empezar, continuar o cerrar un spec (o “el
    - Un solo spec y un solo proyecto por paso.
    - No inventar comportamiento: solo DDS (`docs/dds.md`), contexto y el spec activo.
    - Lo que ya define `docs/context/` o el design system **se aplica aunque el spec no lo repita** (ver “Reglas heredadas” en `docs/specs/README.md`).
-   - UI: esqueleto y datos de ejemplo primero; cableado al API después.
+   - UI: esqueleto y estados vacíos primero; **ningún payload de ejemplo en pantalla**; cableado al API después.
    - Dependencias solo las de `library-docs.md` del proyecto.
 
 5. **Al cerrar el spec**
@@ -56,9 +56,10 @@ Detalle: `docs/context/ai-workflow-rules.md` y `.cursor/rules/git-spec-branches.
 
 | Si el usuario dice… | Carpeta / pista |
 | --- | --- |
-| Fundación, modelo/usuario, catálogo, vehículos API, gastos, combustible, ingresos, recordatorios API, adjuntos, resumen, referencia/caché | `docs/specs/web-services/` |
-| Auth web, perfil de dominio, lista/detalle/alta vehículo web, registrar gasto/tanqueo/ingreso web, recordatorios web, reportes web | `docs/specs/web-ui/` |
-| Lo mismo en móvil / Expo / captura rápida | `docs/specs/mobile-ui/` |
+| Fundación, modelo/usuario, catálogo, vehículos API, gastos, combustible, ingresos, recordatorios API, adjuntos, resumen, referencia/caché | `docs/specs/web-services/fase-1/` |
+| Auth web, perfil, lista/detalle/alta, captura, recordatorios, Home/reportes | `docs/specs/web-ui/fase-1/` |
+| Lo mismo en móvil / Expo / captura rápida | `docs/specs/mobile-ui/fase-1/` |
+| Proyección, comparador, simulador, hoja de vida, transferencia, export, MFA | `docs/specs/*/fase-2/` |
 
 Secuencia completa: `docs/context/build-plan.md`.
 

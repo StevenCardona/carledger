@@ -2,13 +2,17 @@
 
 Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué está hecho, qué sigue y qué quedó abierto.
 
+Specs por fase: `docs/specs/<proyecto>/fase-1/` y `fase-2/`. Índice: [`docs/specs/README.md`](../specs/README.md).
+
 ## Estado actual
 
-**Fase:** Implementación MVP
-**Último cerrado:** `web-services-10` (resumen) + `web-ui-10` (reportes).
-**Siguiente:** `web-services-11` (datos de referencia y caché).
+**Fase:** Fase 1 (MVP) — **incompleta**
+**Último cerrado:** `web-services-10` + `web-ui-10` (portal web de dominio cableado a datos reales).
+**Siguiente (Fase 1):** `web-services-11` (datos de referencia y caché). Después: Redis diferido (catálogo/summary), webhook Clerk, luego `mobile-ui` 01 → 10.
 
-Resumen determinista `GET /vehicles/{id}/summary` y `monthSummary` real en listado/detalle. Reportes web en `/reports` (mes/año, métricas, desglose). Redis cache-aside de catálogo y vehicle-summary diferidos (`docs/pendientes/backend.md`).
+En el DDS, **Fase 1 = MVP**. El portal web (specs `web-ui` 01–10 y `web-services` 01–10) está cerrado. Falta cerrar backend 11 + Redis/webhook pendientes y todo `mobile-ui`.
+
+Lista y detalle del portal leen solo datos reales (sin samples). `GET /vehicles` expone color, combustible, actividad y `upcomingReminderCount`. Pestañas del detalle cableadas a expenses / fuel-logs / incomes / attachments. Redis cache-aside de catálogo y vehicle-summary diferidos (`docs/pendientes/backend.md`).
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -19,11 +23,12 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] Carpetas de proyecto (sin `auth-service`)
 - [x] DDS actualizado (Clerk + tres proyectos)
 - [x] Contexto compartido y por proyecto
-- [x] Specs del MVP (web-services, web-ui, mobile-ui)
+- [x] Specs Fase 1 agrupados en `fase-1/` (web-services, web-ui, mobile-ui)
+- [x] Specs Fase 2 redactados (web-services + web-ui); mobile solo índice
 - [x] Documento de modelo de datos (`docs/context/dominio/modelo-de-datos.md`)
 - [x] Contrato HTTP de dominio (`docs/context/dominio/api.md`)
 
-### web-services
+### web-services — Fase 1
 
 - [x] 01 Fundación de datos (JWT Clerk)
 - [x] 02 Modelo de datos y usuario (JIT + `GET`/`PUT /users/me`; webhook → `docs/pendientes/backend.md`)
@@ -37,20 +42,20 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 10 Resumen y cálculos (Redis summary diferido)
 - [ ] 11 Datos de referencia y caché
 
-### web-ui
+### web-ui — Fase 1
 
 - [x] 01 Autenticación (Clerk)
-- [x] 02 Perfil de dominio (gate post-login; ciudades temporales hasta catálogo)
+- [x] 02 Perfil de dominio (gate post-login)
 - [x] 03 Lista de vehículos (cableada a `GET /vehicles`; empty = cero del usuario)
 - [x] 04 Detalle de vehículo
 - [x] 05 Alta y edición de vehículo
-- [x] 06 Registrar gasto (foto diferida a `web-services-09`)
+- [x] 06 Registrar gasto
 - [x] 07 Registrar tanqueo
 - [x] 08 Registrar ingreso
 - [x] 09 Recordatorios
-- [x] 10 Reportes
+- [x] 10 Reportes (Home `/`)
 
-### mobile-ui
+### mobile-ui — Fase 1
 
 - [ ] 01 Autenticación (Clerk)
 - [ ] 02 Perfil de dominio
@@ -62,6 +67,26 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [ ] 08 Registrar ingreso
 - [ ] 09 Recordatorios
 - [ ] 10 Reportes (resumen corto)
+
+### Fase 2
+
+Specs redactados en `docs/specs/web-services/fase-2/` y `docs/specs/web-ui/fase-2/`. Ninguno implementado. No empezar hasta cerrar Fase 1 (salvo pedido explícito).
+
+## Cobertura API ↔ portal (Fase 1)
+
+| Endpoint / grupo | Portal web |
+| --- | --- |
+| `GET/PUT /users/me` | Onboarding; sin pantalla de cuenta posterior |
+| Catálogo | Alta/edición de vehículo + ciudades onboarding |
+| Vehículos CRUD + activities | Lista, detalle, wizard, cambio de actividad |
+| Expenses / incomes CRUD | Alta, edición, baja en detalle |
+| Fuel-logs GET/POST | Alta; baja vía `DELETE /expenses/{id}` |
+| Reminders + completar | Pantalla + detalle |
+| Recurring-costs GET/POST | Listar y alta; **sin `PUT /recurring-costs/{id}` en UI** |
+| Attachments | Foto vehículo, foto gasto, preview |
+| Summary | Home `/` + detalle |
+| `GET /reference/rules` | Sin implementar (spec 11); sin pantalla admin (correcto) |
+| Health / secure | Operativos; sin UI de producto |
 
 ## Preguntas abiertas
 
@@ -81,7 +106,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - Pendientes de diseño/validación: `docs/pendientes/backend.md` y `docs/pendientes/frontend.md`.
 - Sin monorepo ni paquete compartido entre Next.js y Expo.
 - Diseño visual: única fuente `docs/design/design-system.md`; Clerk Appearance usa esos tokens.
-- Insights y gateway en Fase 2.
+- Insights Express y gateway: el DDS los nombra; en esta secuencia de specs, Fase 2 se implementa en `web-services` + `web-ui` (sin servicio Express ni BFF).
 - `web-services`: Clean Architecture en seis capas (Common, Domain, Application, Persistence, Infrastructure, Web API); **.NET 8**.
 - Casos de uso con interfaz, `ExecuteAsync`, `{Nombre}Input` / `{Nombre}Output`; puertos en Domain y adaptadores en Persistence / Infrastructure.
 - Persistencia: `IReadOnlyRepository<T>` (lectura), `IRepository<T>` (mutaciones), `IUnitOfWork` (`SaveChangesAsync`); DI open-generic; sin `DbContext` en Application.
@@ -93,17 +118,16 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - Baja de vehículo: soft delete (`deleted_at`) + `status = inactive`.
 - Escritura de reglas de referencia: API key de carga, no rol en `users`.
 - Frontends: arquitectura por features; `app/` ligero; `apiAgent` (Axios) + TanStack Query; React Hook Form + Zod; Zustand en `lib/stores`; Lucide para iconos; Tailwind (NativeWind en móvil); shadcn / primitivos; Sonner / toast; ApiProvider + Clerk; `shared/layout`, `shared/guards`; smart/view; código en inglés; estados carga → reintento automático → recarga manual → error.
+- UI: esqueleto y estados vacíos primero; **ningún payload de ejemplo en pantallas autenticadas**; luego cableado al API.
 - `web-ui`: mobile-first, metadata/SEO en cada página.
 - `mobile-ui`: uso a una mano (zona del pulgar, ≥ 44 pt, bottom sheets).
 
 ## Skills recomendadas (instalar / crear)
 
-No instaladas aún; checklist para el equipo:
-
 ### web-ui (Next.js + Vercel)
 
-- [ ] Skill `auth` del plugin Vercel (Clerk / Next.js)
-- [ ] `react-best-practices` (calidad React/TSX)
+- [x] Skill de proyecto `.cursor/skills/clerk-nextjs` (Clerk + Next; complementa plugin Vercel `auth`)
+- [x] Skill de proyecto `.cursor/skills/react-best-practices` (calidad React/TSX; complementa plugin Vercel)
 - [ ] Si el deploy es Vercel: `vercel-cli` y `deployments-cicd`
 
 ### mobile-ui (Expo)
@@ -117,29 +141,12 @@ No instaladas aún; checklist para el equipo:
 
 ## Notas de sesión
 
-- `web-services-01` cerrado: solución `CarLedger.WebServices.*` (.NET 8, seis capas), esquema PostgreSQL `core`, soft delete/timestamps/`Money`, JWT Clerk (JWKS), `GET /api/v1/health`, stub `GET /api/v1/secure`, Swagger en Development. Criterios del spec marcados.
-- Entidades de dominio fase 1 + migración `CoreDomainSchema` aplicadas en Neon. Documento movido a `docs/context/dominio/modelo-de-datos.md`. Specs reordenados: `02` = modelo/usuario; catálogo pasa a `03`; web-ui/mobile-ui `02` = perfil de dominio.
-- Entidades/configs agrupadas por contexto; migración `CoreDomainIndexes`; `DemoDataSeeder` (Steven Cardona / Clerk, Swift Dzire + CB 160, historial completo) idempotente en Development (`Seed:DemoData`).
-- Backend documentado en inglés: [`web-services/README.md`](../../web-services/README.md) + XML docs en entidades/puertos/API. Neon verificado al día (`dotnet ef database update` → already up to date; migraciones InitialCreate, CoreDomainSchema, CoreDomainIndexes).
-- `web-ui-01` cerrado: Clerk app `app_3KmwHdRSH1oecBxwWif22rSfH0P`, layout partido, `proxy.ts`, `AppShell`, `ApiContext`. Criterios del spec marcados. Consentimiento Ley 1581 en `web-ui-02`.
+- `web-services-01` cerrado: solución `CarLedger.WebServices.*` (.NET 8, seis capas), esquema PostgreSQL `core`, soft delete/timestamps/`Money`, JWT Clerk (JWKS), `GET /api/v1/health`, stub `GET /api/v1/secure`, Swagger en Development.
+- Entidades de dominio fase 1 + migración `CoreDomainSchema` aplicadas en Neon. Specs reordenados: `02` = modelo/usuario; catálogo pasa a `03`; web-ui/mobile-ui `02` = perfil de dominio.
+- `DemoDataSeeder` (Steven Cardona / Clerk, Swift Dzire + CB 160) idempotente en Development (`Seed:DemoData`).
+- `web-ui-01` cerrado: Clerk, layout partido, `proxy.ts`, `AppShell`, `ApiContext`. Consentimiento Ley 1581 en `web-ui-02`.
 - Eliminado `auth-service`. Identidad = Clerk.
-- Candado de ingreso: sesión Clerk + perfil completo (ciudad + consentimiento) antes de usar la app. Pendientes en `docs/pendientes/`.
+- Candado de ingreso: sesión Clerk + perfil completo (ciudad + consentimiento) antes de usar la app.
 - `GET`/`PUT /api/v1/users/me` con `profileComplete`; UI gate en `/onboarding` + `ProfileGate` en `(app)`.
-- Docs alineados: contrato HTTP en `docs/context/dominio/api.md`; specs 03+ reescritos contra esquema ya existente.
-- `web-services-03` cerrado: GET `/catalog/*` (makes, models, trims, classes, service-types, cities), DIVIPOLA embebido, service types completos. Redis cache-aside diferido.
-- `web-ui-03` cerrado (cableado): `/vehicles` → `GET /vehicles`; filtros/sort client; empty real; invalidación al crear/editar.
-- `web-services-04` cerrado: `GET/POST /vehicles`, `GET/PUT/DELETE /vehicles/{id}`, actividades; perfil incompleto → `403`; `monthSummary` stub hasta spec 10. Lista incluye `className`/`classGroup`.
-- `web-ui-04` + detalle UX: cabecera/ficha esencial → API; CTAs gasto/tanqueo/ingreso; timeline → `GET .../expenses`; docs/servicio en columna derecha; sin `CategoryBarChart`. Sample acotado para reminders/servicio hasta 08/10.
-- `web-services-05` cerrado: `GET /catalog/expense-categories`; `GET/POST /vehicles/{id}/expenses`; `PUT/DELETE /expenses/{id}`; odómetro + `ODOMETER_REGRESSION`; soft delete; invalidación `vehicle-summary` (no-op sin Redis). `GET /vehicles/{id}` incluye `makeId`/`modelId`.
-- `web-ui-05` + wizard UX: pasos con `trigger` por campo; Legal = «Más datos» (compra/ciudad/color); versión opcional; combustible manual sin trim.
-- `ColombiaVehicleCatalogSeeder`: ~35 marcas × 5 modelos CO; upsert por `code`; trims demo intactos. Geografía documentada: DB = runtime; JSON = seed bootstrap.
-- `web-services-06` cerrado: `GET/POST /vehicles/{id}/fuel-logs`; crea `fuel_logs` + expense `fuel` en una transacción; monto redondeado 2 decimales; `FuelTypes` cerrado; invalidación summary.
-- `web-ui-06` cerrado: `/vehicles/[id]/expenses/new` (RHF+Zod, categorías, POST expenses); foto diferida a `web-services-09`.
-- `web-services-07` cerrado: CRUD incomes con actividad vigente/explícita, odómetro opcional, soft delete e invalidación summary.
-- `web-ui-07` cerrado: diálogo tanqueo `?action=add-fuel` (nuqs), switch tanque lleno, total estimado, POST fuel-logs.
-- `web-services-08` cerrado: CRUD reminders (fecha/km, completar) y recurring-costs; listado por proximidad.
-- `web-ui-08` cerrado: diálogo ingreso `?action=add-income` (nuqs), selector de actividad, POST incomes; timeline + utilidad del mes en cliente.
-- `web-services-09` cerrado: adjuntos multipart; `IObjectStorage` con fábrica local/Azure/AWS; gasto valida `attachmentId` del mismo vehículo.
-- `web-ui-09` cerrado: `/vehicles/[id]/reminders` (listar/alta/completar + recurring costs); detalle muestra pendientes reales. Siguiente: resumen/reportes (`10`).
-- `web-services-10` cerrado: `GET /vehicles/{id}/summary`; fórmulas DDS; `monthSummary` real; Redis cache-aside del summary diferido a `docs/pendientes/backend.md`.
-- `web-ui-10` cerrado: `/reports` (vehículo + mes/año, métricas desde summary, desglose por categoría, listas); detalle usa `monthSummary` del API. Siguiente: `web-services-11`.
+- `web-services-03`…`10` y `web-ui-03`…`10` cerrados; portal sin samples; Home en `/`.
+- Docs reorganizados: specs en `fase-1/` / `fase-2/`; Fase 1 marcada incompleta hasta 11 + Redis/webhook + mobile.
