@@ -1,0 +1,32 @@
+## Build
+bin/
+obj/
+out/
+
+## IDE
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Secrets / local config
+appsettings.*.local.json
+!appsettings.*.local.json.example
+.env
+.env.*
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Test / coverage
+TestResults/
+coverage/
+
+## NuGet
+*.nupkg
+packages/
+project.lock.json
+project.fragment.lock.json

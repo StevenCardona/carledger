@@ -1,0 +1,503 @@
+# Contrato HTTP — `web-services` (`/api/v1`)
+
+Fuente de verdad del contrato REST del dominio. Los specs listan rutas; el detalle de request/response vive aquí. Modelo de tablas: [`modelo-de-datos.md`](modelo-de-datos.md).
+
+Estado: **publicado** = implementado y usable; **previsto** = contrato acordado, aún sin controlador.
+
+## Convenciones
+
+- Prefijo: `/api/v1`. Ejemplo: `GET /vehicles` se publica como `GET /api/v1/vehicles`.
+- Auth: `Authorization: Bearer` = JWT de sesión de Clerk. `web-services` solo valida (JWKS); no emite tokens.
+- Respuesta siempre con el sobre:
+
+```json
+{
+  "data": {},
+  "messages": [{ "code": "EXAMPLE", "text": "Human-readable message." }],
+  "statusCode": 200
+}
+```
+
+- `data` es `null` cuando no hay carga útil. `messages` es siempre un arreglo (vacío si no hay nada que decir).
+- JSON en camelCase. Montos: número decimal + `currency` (`COP` por defecto). Fechas: ISO-8601.
+- Guids como string UUID.
+- Soft-deleted no aparecen en listados.
+- Códigos habituales: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `413`, `500`.
+
+### Decisiones de producto (MVP)
+
+- Mercado: Colombia (COP, DANE, SOAT / tecnomecánica / pico y placa).
+- Ingresos: un registro ligado a la actividad del vehículo. Conductores y repartos fuera de Fase 1.
+- Consentimiento Ley 1581: pantalla de onboarding (`PUT /users/me`), no metadata de Clerk.
+- Redis: cache-aside; sin Redis las lecturas siguen desde PostgreSQL.
+- Perfil incompleto (`cityId` o consentimiento ausentes): desde el spec de vehículos, las rutas de dominio responden `403` con código `PROFILE_INCOMPLETE`. Excepciones: health, `users/me` y el webhook Clerk cuando exista.
+
+### Redis (claves)
+
+Formato: `cl:{entorno}:{dominio}:{id}`.
+
+| Dominio | TTL | Quién escribe / invalida |
+| --- | --- | --- |
+| `catalog:*` | 24 h | Spec 03 (lectura); invalidación al recargar seed |
+| `vehicle-summary:{vehicleId}:{rango}` | 5 min | Spec 10; invalidan specs 05–07 al mutar eventos |
+| `pico-placa`, `fuel-price`, `tariffs` | ver DDS | Spec 11 |
+
+---
+
+## Publicados
+
+### `GET /health`
+
+| | |
+| --- | --- |
+| Auth | Anónimo |
+| Estado | Publicado |
+| `data` | Estado del servicio (p. ej. `{ "status": "ok" }`) |
+| Códigos | `200` |
+
+### `GET /secure`
+
+| | |
+| --- | --- |
+| Auth | JWT |
+| Estado | Publicado (stub de prueba JWT) |
+| `data` | Confirmación mínima de identidad |
+| Códigos | `200`, `401` |
+
+### `GET /users/me`
+
+| | |
+| --- | --- |
+| Auth | JWT |
+| Estado | Publicado |
+| Comportamiento | Alta JIT: si no hay fila `users` para el `sub`, la crea con email/nombre del token |
+| Códigos | `200`, `401` |
+
+`data`:
+
+```json
+{
+  "id": "uuid",
+  "clerkUserId": "user_...",
+  "displayName": "string | null",
+  "email": "string | null",
+  "phone": "string | null",
+  "countryCode": "CO",
+  "cityId": "uuid | null",
+  "dataConsentGranted": false,
+  "dataConsentGrantedAt": "ISO-8601 | null",
+  "profileComplete": false
+}
+```
+
+`profileComplete` = ciudad presente y consentimiento concedido.
+
+### `PUT /users/me`
+
+| | |
+| --- | --- |
+| Auth | JWT |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401` |
+
+Body (la identidad sale del JWT; no reenviar `clerkUserId`):
+
+```json
+{
+  "cityId": "uuid",
+  "phone": "string | null",
+  "dataConsentGranted": true
+}
+```
+
+`data`: mismo shape que `GET /users/me`. Validaciones: `cityId` debe existir en `cities` (activo); si `dataConsentGranted` es true, el servidor fija `dataConsentGrantedAt`.
+
+### `POST /webhooks/clerk`
+
+| | |
+| --- | --- |
+| Auth | Firma Svix |
+| Estado | Diferido — ver `docs/pendientes/backend.md` |
+| Eventos previstos | `user.created`, `user.updated`, `user.deleted` |
+
+---
+
+## Publicado — catálogo (`web-services-03`)
+
+Todos autenticados. Lectura desde PostgreSQL. Cache-aside Redis 24 h diferido (`docs/pendientes/backend.md`). El seed demo deja un camino marca → modelo → trim; `CatalogReferenceSeeder` asegura DIVIPOLA y los cuatro tipos de servicio.
+
+### `GET /catalog/makes`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk |
+| Estado | Publicado |
+| Códigos | `200`, `401` |
+
+`data`: arreglo de `{ "id", "code", "name" }`.
+
+### `GET /catalog/models?makeId=`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401` |
+
+Query: `makeId` (uuid, obligatorio). `data`: `{ "id", "makeId", "code", "name" }[]`. `400` si `makeId` inválido o no existe.
+
+### `GET /catalog/trims?modelId=`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401` |
+
+Query: `modelId` (uuid, obligatorio). `data`: trim con años, motor, cilindraje, combustible, transmisión, consumo oficial. `400` si `modelId` inválido o no existe.
+
+### `GET /catalog/vehicle-classes`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk |
+| Estado | Publicado |
+| Códigos | `200`, `401` |
+
+`data`: `{ "id", "code", "name", "group" }[]`.
+
+### `GET /catalog/service-types`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk |
+| Estado | Publicado |
+| Códigos | `200`, `401` |
+
+`data`: `{ "id", "code", "name" }[]` (particular, público, oficial, diplomático).
+
+### `GET /catalog/cities?q=`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401` |
+
+Query: `q` opcional (búsqueda por nombre o código DANE). `data`: `{ "id", "daneCode", "name", "departmentId", "departmentName" }[]` (DIVIPOLA).
+
+### `GET /catalog/expense-categories`
+
+Puede vivir en el spec 05; se documenta aquí. `data`: `{ "id", "code", "name", "group" }[]`.
+
+---
+
+## Publicados — vehículos (`web-services-04`)
+
+Exigen JWT + perfil completo (`403` `PROFILE_INCOMPLETE` si no). Ownership activo obligatorio; acceso ajeno → `404`.
+
+### `GET /vehicles`
+
+`data`: arreglo de vehículos del usuario con **resumen del mes calendario en curso** embebido (evita N llamadas a summary):
+
+```json
+[
+  {
+    "id": "uuid",
+    "plate": "ABC123",
+    "displayName": "Suzuki Swift Dzire",
+    "modelYear": 2019,
+    "makeName": "Suzuki",
+    "modelName": "Swift Dzire",
+    "trimName": "string | null",
+    "status": "active",
+    "currentOdometer": 45000,
+    "monthSummary": {
+      "from": "ISO-date",
+      "to": "ISO-date",
+      "totalExpenses": 0,
+      "totalIncomes": 0,
+      "profit": 0,
+      "currency": "COP",
+      "costPerKm": null
+    }
+  }
+]
+```
+
+Hasta que exista el spec 10, `monthSummary` puede devolver ceros/`null` calculados en vivo o un stub coherente; la UI no inventa fórmulas.
+
+### `POST /vehicles`
+
+Crea `vehicles` + `vehicle_ownerships` (activo) + `vehicle_activities` (actividad inicial). `201`.
+
+Body (orientativo):
+
+```json
+{
+  "trimId": "uuid | null",
+  "vehicleClassId": "uuid",
+  "serviceTypeId": "uuid",
+  "plate": "ABC123",
+  "vin": "string | null",
+  "engineNumber": "string | null",
+  "chassisNumber": "string | null",
+  "modelYear": 2019,
+  "color": "string | null",
+  "displacementCc": 1200,
+  "fuelType": "gasoline",
+  "capacity": 5,
+  "registrationCityId": "uuid | null",
+  "registrationDate": "ISO-date | null",
+  "currentOdometer": 0,
+  "purchaseDate": "ISO-date | null",
+  "purchasePriceAmount": 0,
+  "purchasePriceCurrency": "COP",
+  "activity": {
+    "activityType": "personal",
+    "platformOrClient": "string | null",
+    "startedOn": "ISO-date"
+  }
+}
+```
+
+`409` placa duplicada entre activos. `400` odómetro menor que 0 o FKs inexistentes.
+
+### `GET /vehicles/{id}`
+
+Detalle del vehículo + actividad vigente + ownership activo (sin historial completo de ownership en MVP). `404` si no es propietario activo.
+
+### `PUT /vehicles/{id}`
+
+Actualiza campos declarados. Escribe una fila en `vehicle_field_changes` por cada campo modificado. No cambia ownership.
+
+### `DELETE /vehicles/{id}`
+
+Soft delete: fija `deleted_at` y `status = inactive`. El listado deja de mostrarlo. Historial de eventos se conserva.
+
+### `POST /vehicles/{id}/activities`
+
+Cierra la actividad vigente (`ended_on` = hoy) y abre una nueva. Body: `{ "activityType", "platformOrClient", "startedOn" }`. `201`. Necesario para ingresos del spec 07.
+
+### `GET /vehicles/{id}/activities`
+
+Listado de actividades del vehículo (historial).
+
+---
+
+## Previstos — gastos (`web-services-05`)
+
+### `GET /vehicles/{id}/expenses?from=&to=`
+
+Query: rango de fechas opcional. `data`: lista de gastos (sin soft-deleted).
+
+### `POST /vehicles/{id}/expenses`
+
+Body:
+
+```json
+{
+  "categoryId": "uuid",
+  "amount": 150000,
+  "currency": "COP",
+  "date": "ISO-date",
+  "odometer": 45100,
+  "description": "string | null",
+  "providerName": "string | null",
+  "paymentMethod": "cash | card | transfer | other | null",
+  "attachmentId": "uuid | null",
+  "maintenance": {
+    "type": "preventive | corrective",
+    "notes": "string | null",
+    "items": [
+      {
+        "itemType": "labor | part",
+        "description": "string",
+        "quantity": 1,
+        "unitPrice": 0,
+        "currency": "COP"
+      }
+    ]
+  }
+}
+```
+
+`maintenance` opcional. Actualiza `current_odometer` si el odómetro del evento es mayor. Invalida caché de summary. `201`. `400` con `ODOMETER_REGRESSION` si el odómetro baja.
+
+### `PUT /expenses/{id}` / `DELETE /expenses/{id}`
+
+Update y soft delete. Ownership vía el vehículo del gasto. Invalidan summary.
+
+---
+
+## Previstos — combustible (`web-services-06`)
+
+### `GET /vehicles/{id}/fuel-logs`
+
+### `POST /vehicles/{id}/fuel-logs`
+
+Crea `fuel_logs` + `expenses` de categoría combustible en la misma transacción.
+
+Body:
+
+```json
+{
+  "date": "ISO-date",
+  "odometer": 45200,
+  "gallons": 8.5,
+  "pricePerGallon": 14500,
+  "isFullTank": true,
+  "fuelType": "corriente | extra | diesel | gas"
+}
+```
+
+Monto del gasto = `gallons × pricePerGallon` (redondeo a 2 decimales COP). Invalida summary. Consumo km/galón entre dos tanques llenos se calcula en `GET .../summary` (spec 10).
+
+---
+
+## Previstos — ingresos (`web-services-07`)
+
+### `GET /vehicles/{id}/incomes?from=&to=`
+
+### `POST /vehicles/{id}/incomes`
+
+```json
+{
+  "amount": 200000,
+  "currency": "COP",
+  "date": "ISO-date",
+  "period": "daily | weekly | monthly | contract",
+  "description": "string | null",
+  "activityId": "uuid | null",
+  "odometer": null
+}
+```
+
+Si no se envía `activityId`, se usa la actividad vigente. Soft delete vía `DELETE /incomes/{id}`. `PUT /incomes/{id}` para edición. Invalida summary.
+
+---
+
+## Previstos — recordatorios y costos recurrentes (`web-services-08`)
+
+### `GET /vehicles/{id}/reminders` / `POST /vehicles/{id}/reminders`
+
+Body alta:
+
+```json
+{
+  "type": "soat | technomechanical | tax | insurance | oil | other",
+  "dueDate": "ISO-date | null",
+  "dueOdometer": "number | null",
+  "notes": "string | null"
+}
+```
+
+Al menos un disparador (fecha o km). `dueOdometer` ≥ odómetro actual.
+
+### `PUT /reminders/{id}`
+
+Cambio de estado (`pending` | `completed` | `cancelled`) y edición de disparadores.
+
+### `GET/POST /vehicles/{id}/recurring-costs` / `PUT /recurring-costs/{id}`
+
+```json
+{
+  "category": "soat | technomechanical | tax | insurance",
+  "estimatedAmount": 0,
+  "currency": "COP",
+  "dueDate": "ISO-date",
+  "frequency": "yearly | monthly | once"
+}
+```
+
+---
+
+## Previstos — adjuntos (`web-services-09`)
+
+### `POST /attachments`
+
+`multipart/form-data`: `file`, `vehicleId`, `type`, `relatedEntityType?`, `relatedEntityId?`.
+
+MIME allowlist: `image/jpeg`, `image/png`, `image/webp`, `application/pdf`. Tamaño máx. 5 MB. `201` con `{ "id", "vehicleId", "type", "contentType", "sizeBytes", "url" }` (`url` firmada de corta duración).
+
+### `GET /attachments/{id}` / `DELETE /attachments/{id}`
+
+Metadatos (+ URL firmada) y soft delete. Solo propietario del vehículo.
+
+---
+
+## Previstos — resumen (`web-services-10`)
+
+### `GET /vehicles/{id}/summary?from=&to=`
+
+Query: `from` y `to` (ISO-date), `from` ≤ `to`, rango máx. 366 días.
+
+`data`:
+
+```json
+{
+  "from": "...",
+  "to": "...",
+  "totalExpenses": 0,
+  "totalIncomes": 0,
+  "profit": 0,
+  "currency": "COP",
+  "kmDriven": 0,
+  "costPerKm": null,
+  "fuelConsumptionKmPerGallon": null
+}
+```
+
+Fórmulas:
+
+- `profit` = ingresos − gastos del periodo (tanqueos incluidos vía expenses).
+- `costPerKm` = gastos ÷ km recorridos (diferencia de odómetro); `null` si no hay km.
+- `fuelConsumptionKmPerGallon` = km entre dos tanques llenos ÷ galones del segundo; `null` si hay menos de dos llenados.
+
+Caché 5 min; sin Redis se calcula desde DB.
+
+---
+
+## Previstos — referencia (`web-services-11`)
+
+### `GET /reference/rules?cityId=&type=`
+
+Usuario autenticado. `data`: reglas vigentes filtradas.
+
+### `POST /admin/reference/rules`
+
+Escritura con **clave de carga** (header de API key / secreto de configuración), no con un rol en `users`. Body: tipo, alcance (ciudad/departamento, clase/servicio), `parametersJson`, vigencia, fuente.
+
+### `POST /admin/reference/rules/{id}/approve`
+
+Misma autenticación de carga. Publica la regla e invalida claves Redis del dominio.
+
+---
+
+## Índice rápido
+
+| Método | Ruta | Estado | Spec |
+| --- | --- | --- | --- |
+| GET | `/health` | Publicado | 01 |
+| GET | `/secure` | Publicado | 01 |
+| GET/PUT | `/users/me` | Publicado | 02 |
+| POST | `/webhooks/clerk` | Diferido | 02 / pendientes |
+| GET | `/catalog/makes` … `/catalog/cities` | Publicado | 03 |
+| GET | `/catalog/*` (resto) | Previsto | 03 / 05 |
+| GET/POST | `/vehicles` | Publicado | 04 |
+| GET/PUT/DELETE | `/vehicles/{id}` | Publicado | 04 |
+| GET/POST | `/vehicles/{id}/activities` | Publicado | 04 |
+| GET/POST | `/vehicles/{id}/expenses` | Previsto | 05 |
+| PUT/DELETE | `/expenses/{id}` | Previsto | 05 |
+| GET | `/catalog/expense-categories` | Previsto | 05 |
+| GET/POST | `/vehicles/{id}/fuel-logs` | Previsto | 06 |
+| GET/POST | `/vehicles/{id}/incomes` | Previsto | 07 |
+| PUT/DELETE | `/incomes/{id}` | Previsto | 07 |
+| GET/POST | `/vehicles/{id}/reminders` | Previsto | 08 |
+| PUT | `/reminders/{id}` | Previsto | 08 |
+| GET/POST | `/vehicles/{id}/recurring-costs` | Previsto | 08 |
+| PUT | `/recurring-costs/{id}` | Previsto | 08 |
+| POST/GET/DELETE | `/attachments`… | Previsto | 09 |
+| GET | `/vehicles/{id}/summary` | Previsto | 10 |
+| GET | `/reference/rules` | Previsto | 11 |
+| POST | `/admin/reference/rules`… | Previsto | 11 |

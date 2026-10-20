@@ -1,0 +1,246 @@
+using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
+using CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.GetVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicleActivities;
+using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicles;
+using CarLedger.WebServices.Application.Vehicles.UseCases.UpdateVehicle;
+using CarLedger.WebServices.Common.Results;
+using CarLedger.WebServices.WebApi.Contracts;
+using CarLedger.WebServices.WebApi.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CarLedger.WebServices.WebApi.Api.V1.Vehicles;
+
+/// <summary>Vehicle CRUD and activity history for the authenticated owner.</summary>
+[ApiController]
+[Authorize]
+[Route("api/v1/vehicles")]
+public sealed class VehiclesController(
+    IListVehiclesUseCase listVehicles,
+    ICreateVehicleUseCase createVehicle,
+    IGetVehicleUseCase getVehicle,
+    IUpdateVehicleUseCase updateVehicle,
+    IDeleteVehicleUseCase deleteVehicle,
+    IListVehicleActivitiesUseCase listVehicleActivities,
+    IChangeVehicleActivityUseCase changeVehicleActivity,
+    IClerkIdentityResolver identityResolver) : ControllerBase
+{
+    /// <summary>Lists active vehicles owned by the caller, with monthSummary stub.</summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> List(CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await listVehicles.ExecuteAsync(
+            new ListVehiclesInput { ClerkUserId = identity.ClerkUserId },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Items));
+    }
+
+    /// <summary>Creates a vehicle with active ownership and initial activity.</summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreateVehicleInput input,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        var result = await createVehicle.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return CreatedResult(result.Data!.Vehicle);
+    }
+
+    /// <summary>Returns vehicle detail when the caller is the active owner.</summary>
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await getVehicle.ExecuteAsync(
+            new GetVehicleInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Vehicle));
+    }
+
+    /// <summary>Updates declared vehicle fields and appends vehicle_field_changes.</summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Update(
+        Guid id,
+        [FromBody] UpdateVehicleInput input,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        var result = await updateVehicle.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Vehicle));
+    }
+
+    /// <summary>Soft-deletes the vehicle and sets status to inactive.</summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await deleteVehicle.ExecuteAsync(
+            new DeleteVehicleInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(Result<object>.Success());
+    }
+
+    /// <summary>Lists activity history for a vehicle.</summary>
+    [HttpGet("{id:guid}/activities")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ListActivities(Guid id, CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await listVehicleActivities.ExecuteAsync(
+            new ListVehicleActivitiesInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Items));
+    }
+
+    /// <summary>Closes the current activity and opens a new one.</summary>
+    [HttpPost("{id:guid}/activities")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ChangeActivity(
+        Guid id,
+        [FromBody] ChangeVehicleActivityInput input,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        var result = await changeVehicleActivity.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return CreatedResult(result.Data!.Activity);
+    }
+
+    private static IActionResult CreatedResult(object data)
+    {
+        var response = ApiResponse.From(data, Array.Empty<Message>(), StatusCodes.Status201Created);
+        return new ObjectResult(response) { StatusCode = StatusCodes.Status201Created };
+    }
+
+    private static IActionResult UnauthorizedResult() =>
+        ResultHttpMapper.ToActionResult(
+            Result<object>.Failure(
+                ResultStatus.Unauthorized,
+                new Message("UNAUTHORIZED", "Authentication is required.")));
+}

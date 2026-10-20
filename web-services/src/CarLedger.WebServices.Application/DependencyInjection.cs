@@ -1,0 +1,43 @@
+using CarLedger.WebServices.Application.Catalog.UseCases.ListCities;
+using CarLedger.WebServices.Application.Catalog.UseCases.ListMakes;
+using CarLedger.WebServices.Application.Catalog.UseCases.ListModels;
+using CarLedger.WebServices.Application.Catalog.UseCases.ListServiceTypes;
+using CarLedger.WebServices.Application.Catalog.UseCases.ListTrims;
+using CarLedger.WebServices.Application.Catalog.UseCases.ListVehicleClasses;
+using CarLedger.WebServices.Application.Users.UseCases.GetCurrentUser;
+using CarLedger.WebServices.Application.Users.UseCases.UpdateCurrentUser;
+using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
+using CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.GetVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicleActivities;
+using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicles;
+using CarLedger.WebServices.Application.Vehicles.UseCases.UpdateVehicle;
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CarLedger.WebServices.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
+        services.AddScoped<IGetCurrentUserUseCase, GetCurrentUserUseCase>();
+        services.AddScoped<IUpdateCurrentUserUseCase, UpdateCurrentUserUseCase>();
+        services.AddScoped<IListMakesUseCase, ListMakesUseCase>();
+        services.AddScoped<IListModelsUseCase, ListModelsUseCase>();
+        services.AddScoped<IListTrimsUseCase, ListTrimsUseCase>();
+        services.AddScoped<IListVehicleClassesUseCase, ListVehicleClassesUseCase>();
+        services.AddScoped<IListServiceTypesUseCase, ListServiceTypesUseCase>();
+        services.AddScoped<IListCitiesUseCase, ListCitiesUseCase>();
+        services.AddScoped<IListVehiclesUseCase, ListVehiclesUseCase>();
+        services.AddScoped<ICreateVehicleUseCase, CreateVehicleUseCase>();
+        services.AddScoped<IGetVehicleUseCase, GetVehicleUseCase>();
+        services.AddScoped<IUpdateVehicleUseCase, UpdateVehicleUseCase>();
+        services.AddScoped<IDeleteVehicleUseCase, DeleteVehicleUseCase>();
+        services.AddScoped<IListVehicleActivitiesUseCase, ListVehicleActivitiesUseCase>();
+        services.AddScoped<IChangeVehicleActivityUseCase, ChangeVehicleActivityUseCase>();
+        return services;
+    }
+}

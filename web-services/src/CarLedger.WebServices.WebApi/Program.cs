@@ -1,0 +1,123 @@
+// CarLedger Web API host: composes Application, Persistence, and Infrastructure;
+// validates Clerk JWTs; migrates and optionally seeds demo data in Development.
+using System.Text.Json;
+using CarLedger.WebServices.Application;
+using CarLedger.WebServices.Infrastructure;
+using CarLedger.WebServices.Persistence;
+using CarLedger.WebServices.Persistence.Seed;
+using CarLedger.WebServices.WebApi;
+using CarLedger.WebServices.WebApi.Middleware;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddJsonFile(
+    "appsettings.Development.local.json",
+    optional: true,
+    reloadOnChange: true);
+
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    });
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "CarLedger Web Services",
+        Version = "v1"
+    });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "Clerk session JWT. Example: Bearer {token}",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+builder.Services.AddApplication();
+builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddWebApi();
+
+var corsOrigins = builder.Configuration.GetSection("Jwt:AuthorizedParties").Get<string[]>()
+    ?? [];
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        if (corsOrigins.Length > 0)
+        {
+            policy.WithOrigins(corsOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        }
+    });
+});
+
+var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "CarLedger Web Services v1");
+    });
+
+    var seedDemo = app.Configuration.GetValue("Seed:DemoData", true);
+    if (seedDemo)
+    {
+        using var scope = app.Services.CreateScope();
+        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("CarLedger.Seed");
+        try
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
+            await db.Database.MigrateAsync();
+            var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
+            await seeder.SeedAsync();
+            var catalogReferenceSeeder = scope.ServiceProvider.GetRequiredService<CatalogReferenceSeeder>();
+            await catalogReferenceSeeder.SeedAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "Development migrate/seed failed. API will start; retry seed on next restart.");
+        }
+    }
+}
+
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
