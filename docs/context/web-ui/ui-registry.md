@@ -13,12 +13,15 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `Button` | `shared/components/ui/button.tsx` | Primitivo shadcn |
 | `Skeleton` | `shared/components/ui/skeleton.tsx` | Esqueletos de carga |
 | `Dialog` | `shared/components/ui/dialog.tsx` | Diálogo shadcn (Radix); acciones de captura en detalle |
+| `FormDialog` | `shared/components/form-dialog.tsx` | Shell scrollable estándar para formularios de captura/edición |
+| `CaptureFormShell` | `shared/components/capture-form-shell.tsx` | Header + loading/error de catálogo + children en success |
+| `QueryErrorState` | `shared/components/query-error-state.tsx` | Error / reintento; `variant="card"` (lista, detalle, Home) o `page` (ProfileGate); onboarding usa card |
 | `Switch` | `shared/components/ui/switch.tsx` | Switch shadcn (Radix); ON usa `bg-primary` |
 | `Toaster` | `shared/components/ui/sonner.tsx` | Toasts (Sonner), tema claro |
 | `AuthScreen` | `features/auth/auth-screen.tsx` | Layout partido auth (marketing + Clerk); sin tabs propias |
 | `AuthMarketingPanelView` | `features/auth/components/auth-marketing-panel.view.tsx` | Panel lavanda; centrado en móvil |
 | `ProtectedRoute` | `shared/guards/protected-route.tsx` | Gate de sesión Clerk (cliente) |
-| `ProfileGate` | `shared/guards/profile-gate.tsx` | Redirect a `/onboarding` si el perfil de dominio está incompleto |
+| `ProfileGate` | `shared/guards/profile-gate.tsx` | Redirect a `/onboarding` si el perfil está incompleto; error de red vía `QueryErrorState` page |
 | `OnboardingScreen` | `features/onboarding/onboarding-screen.tsx` | Formulario post-login (ciudad, teléfono, consentimiento) |
 | `AppShell` | `shared/layout/app-shell.tsx` | Shell autenticado; pie con `SidebarAccount` |
 | `SidebarAccount` | `shared/layout/sidebar-account.tsx` | Nombre + email; fila completa abre `UserButton` |
@@ -39,6 +42,7 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `VehicleList` | `features/vehicles/vehicle-list/vehicle-list.tsx` | Lista / main de vehículos (smart + view) |
 | `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle (smart + view): summary, pestañas gastos/combustible/ingresos, foto, baja con confirmación, preview de adjunto en gasto |
 | `AttachmentPreviewDialog` | `features/vehicles/vehicle-detail/components/attachment-preview-dialog.tsx` | Modal preview de factura/foto (`GET /attachments/{id}`) |
+| `DetailMovementTabs` | `features/vehicles/vehicle-detail/components/detail-movement-tabs.tsx` | Pestañas gastos / combustible / ingresos del detalle |
 | `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Actividad → Legal); catálogo + POST/PUT |
 | `ExpenseForm` | `features/vehicles/capture/expense/expense-form.tsx` | Alta/edición de gasto en diálogo; categorías + POST/PUT expenses; foto opcional vía `POST /attachments` |
 | `FuelForm` | `features/vehicles/capture/fuel/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |

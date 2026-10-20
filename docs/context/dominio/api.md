@@ -429,7 +429,7 @@ Exigen JWT + perfil completo. Ownership activo vía el vehículo; acceso ajeno �
 | Estado | Publicado |
 | Códigos | `200`, `400`, `401`, `403`, `404` |
 
-`data`: lista de ingresos (sin soft-deleted), cada uno con `id`, `vehicleId`, `activityId`, `amount`, `currency`, `date`, `period`, `description`, `odometer`. `from`/`to` opcionales; `from` > `to` → `DATE_RANGE_INVALID`.
+`data`: lista de ingresos (sin soft-deleted), cada uno con `id`, `vehicleId`, `activityId`, `amount`, `currency`, `date`, `period`, `description`, `odometer`. `from`/`to` opcionales; `from` > `to` → `INVALID_DATE_RANGE`.
 
 ### `POST /vehicles/{id}/incomes`
 
