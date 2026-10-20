@@ -72,10 +72,10 @@ No aplica.
 
 ## Criterios de aceptación
 
-- [ ] Usuario sube una imagen y recibe `attachmentId`.
-- [ ] Otro usuario no puede leer el adjunto.
-- [ ] Archivo no permitido se rechaza.
-- [ ] Un gasto puede referenciar el adjunto (`attachmentId` en spec 05).
+- [x] Usuario sube una imagen y recibe `attachmentId`.
+- [x] Otro usuario no puede leer el adjunto.
+- [x] Archivo no permitido se rechaza.
+- [x] Un gasto puede referenciar el adjunto (`attachmentId` en spec 05).
 
 ## Pruebas mínimas
 

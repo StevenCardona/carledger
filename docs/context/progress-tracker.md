@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-services-08` (recordatorios) + `web-ui-08` (registrar ingreso).
-**Siguiente:** `web-services-09` / `web-ui-09` (adjuntos / recordatorios UI).
+**Último cerrado:** `web-services-09` (adjuntos).
+**Siguiente:** `web-ui-09` (recordatorios UI).
 
-CRUD reminders y recurring-costs publicado. Formulario web de ingreso en `/vehicles/[id]?action=add-income` (nuqs) → `POST .../incomes`; timeline mezcla gastos e ingresos y calcula utilidad del mes en cliente. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+Adjuntos publicados: `POST/GET/DELETE /attachments` + contenido local con token; fábrica `Storage:Provider` (`local` por defecto en `C:\car-ledger`, `azure`, `aws`). Foto del gasto en UI sigue opcional (campo diferido). Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -33,7 +33,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 06 Combustible
 - [x] 07 Ingresos
 - [x] 08 Recordatorios
-- [ ] 09 Adjuntos
+- [x] 09 Adjuntos
 - [ ] 10 Resumen y cálculos
 - [ ] 11 Datos de referencia y caché
 
@@ -138,4 +138,5 @@ No instaladas aún; checklist para el equipo:
 - `web-services-07` cerrado: CRUD incomes con actividad vigente/explícita, odómetro opcional, soft delete e invalidación summary.
 - `web-ui-07` cerrado: diálogo tanqueo `?action=add-fuel` (nuqs), switch tanque lleno, total estimado, POST fuel-logs.
 - `web-services-08` cerrado: CRUD reminders (fecha/km, completar) y recurring-costs; listado por proximidad.
-- `web-ui-08` cerrado: diálogo ingreso `?action=add-income` (nuqs), selector de actividad, POST incomes; timeline + utilidad del mes en cliente. Siguiente: adjuntos / recordatorios UI (`09`).
+- `web-ui-08` cerrado: diálogo ingreso `?action=add-income` (nuqs), selector de actividad, POST incomes; timeline + utilidad del mes en cliente.
+- `web-services-09` cerrado: adjuntos multipart; `IObjectStorage` con fábrica local/Azure/AWS; gasto valida `attachmentId` del mismo vehículo. Siguiente: recordatorios UI (`web-ui-09`).

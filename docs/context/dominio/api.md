@@ -528,17 +528,43 @@ Edición del costo recurrente. Ownership vía el vehículo.
 
 ---
 
-## Previstos — adjuntos (`web-services-09`)
+## Publicados — adjuntos (`web-services-09`)
+
+Exigen JWT + perfil completo (salvo la lectura de contenido local con token). Ownership activo vía el vehículo; acceso ajeno → `404`.
 
 ### `POST /attachments`
 
-`multipart/form-data`: `file`, `vehicleId`, `type`, `relatedEntityType?`, `relatedEntityId?`.
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `201`, `400`, `401`, `403`, `404`, `413` |
 
-MIME allowlist: `image/jpeg`, `image/png`, `image/webp`, `application/pdf`. Tamaño máx. 5 MB. `201` con `{ "id", "vehicleId", "type", "contentType", "sizeBytes", "url" }` (`url` firmada de corta duración).
+`multipart/form-data`: `file`, `vehicleId`, `type` (`invoice` \| `document`), `relatedEntityType?`, `relatedEntityId?`.
+
+MIME allowlist: `image/jpeg`, `image/png`, `image/webp`, `application/pdf`. Tamaño máx. 5 MB. `201` con `{ "id", "vehicleId", "type", "contentType", "sizeBytes", "url", "relatedEntityType", "relatedEntityId" }`. `url` es de corta duración (~15 min): SAS/presign en Azure/AWS, o URL de contenido con token cuando el proveedor es `local`.
+
+Almacenamiento detrás de `Storage:Provider` (`local` \| `azure` \| `aws`). Por defecto `local` escribe en `C:\car-ledger`.
 
 ### `GET /attachments/{id}` / `DELETE /attachments/{id}`
 
-Metadatos (+ URL firmada) y soft delete. Solo propietario del vehículo.
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `401`, `403`, `404` |
+
+Metadatos (+ URL de lectura de corta duración) y soft delete del metadato + borrado del objeto. Solo propietario del vehículo. Un gasto solo puede referenciar un `attachmentId` del mismo vehículo.
+
+### `GET /attachments/{id}/content?token=`
+
+| | |
+| --- | --- |
+| Auth | Token de corta duración (sin JWT); usado por el proveedor `local` |
+| Estado | Publicado |
+| Códigos | `200`, `401`, `404` |
+
+Stream del binario. En Azure/AWS los clientes usan la URL firmada de `GET /attachments/{id}`.
 
 ---
 
@@ -612,7 +638,8 @@ Misma autenticación de carga. Publica la regla e invalida claves Redis del domi
 | PUT | `/reminders/{id}` | Publicado | 08 |
 | GET/POST | `/vehicles/{id}/recurring-costs` | Publicado | 08 |
 | PUT | `/recurring-costs/{id}` | Publicado | 08 |
-| POST/GET/DELETE | `/attachments`… | Previsto | 09 |
+| POST/GET/DELETE | `/attachments`… | Publicado | 09 |
+| GET | `/attachments/{id}/content` | Publicado | 09 |
 | GET | `/vehicles/{id}/summary` | Previsto | 10 |
 | GET | `/reference/rules` | Previsto | 11 |
 | POST | `/admin/reference/rules`… | Previsto | 11 |

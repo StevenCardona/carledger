@@ -17,7 +17,9 @@ Target framework: **.NET 8** (LTS).
 | ASP.NET Core | Host HTTP, autenticación JWT (validación vía JWKS de Clerk) |
 | EF Core + Npgsql | Esquema `core`, repositorios, migraciones |
 | Redis (`StackExchange.Redis`) | Cache-aside de catálogo, reglas, resumen |
-| SDK S3 compatible (`AWSSDK.S3`) | Subida y lectura de adjuntos (cuando entre el spec) |
+| SDK S3 compatible (`AWSSDK.S3`) | Proveedor `aws` de adjuntos |
+| Azure Blob Storage (`Azure.Storage.Blobs`) | Proveedor `azure` de adjuntos |
+| Disco local (BCL) | Proveedor `local` de adjuntos (`C:\car-ledger` por defecto) |
 | Swashbuckle.AspNetCore | Swagger UI + documento OpenAPI |
 | FluentValidation | Validación de los `Input` de cada caso de uso |
 | JwtBearer | Validación del JWT de Clerk |
@@ -34,7 +36,7 @@ Versiones: las estables alineadas a .NET 8 al instalar. El doc fija el **id** de
 | `CarLedger.WebServices.Domain` | Ninguno (solo BCL; define `IRepository<T>`, `IReadOnlyRepository<T>`, `IUnitOfWork`) |
 | `CarLedger.WebServices.Application` | `FluentValidation`, `FluentValidation.DependencyInjectionExtensions`, `Microsoft.Extensions.DependencyInjection.Abstractions` |
 | `CarLedger.WebServices.Persistence` | `Microsoft.EntityFrameworkCore`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `Microsoft.EntityFrameworkCore.Design` (`PrivateAssets=all`), `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Configuration.Abstractions`, `Microsoft.Extensions.Configuration.Json`, `Microsoft.Extensions.Configuration.EnvironmentVariables` (design-time factory) |
-| `CarLedger.WebServices.Infrastructure` | `StackExchange.Redis`, `Microsoft.AspNetCore.Authentication.JwtBearer`; `AWSSDK.S3` cuando entre el spec de adjuntos |
+| `CarLedger.WebServices.Infrastructure` | `StackExchange.Redis`, `Microsoft.AspNetCore.Authentication.JwtBearer`, `AWSSDK.S3`, `Azure.Storage.Blobs` |
 | `CarLedger.WebServices.WebApi` | SDK `Microsoft.NET.Sdk.Web`; `Swashbuckle.AspNetCore`; `Microsoft.AspNetCore.Authentication.JwtBearer`; `Microsoft.EntityFrameworkCore.Design` (`PrivateAssets=all`, solo para `dotnet ef` con startup WebApi); project refs a Application, Persistence, Infrastructure |
 
 Herramienta CLI (no es dependencia de runtime): `dotnet-ef` como **local tool** preferible, para crear y aplicar migraciones.
@@ -43,7 +45,7 @@ Herramienta CLI (no es dependencia de runtime): `dotnet-ef` como **local tool** 
 
 - FluentValidation vive en Application (validadores de `Input`).
 - EF Core, repositorios genéricos y Unit of Work viven en Persistence.
-- Redis, S3 y la configuración de validación JWT viven en Infrastructure, detrás de puertos de Domain.
+- Redis, object storage (local / Azure / AWS) y la configuración de validación JWT viven en Infrastructure, detrás de puertos de Domain.
 - ASP.NET Core y Swashbuckle viven en Web API.
 
 ## Swagger (Swashbuckle)
@@ -89,12 +91,14 @@ dotnet ef database update --project src/CarLedger.WebServices.Persistence --star
 
 Invalidar al escribir el dato fuente. Claves: `cl:{entorno}:{dominio}:{id}`.
 
-## S3
+## Object storage (adjuntos)
 
-- Subir el archivo; guardar en `attachments` la URL/key y metadatos.
-- No almacenar el binario en PostgreSQL.
+- Puerto de dominio: `IObjectStorage`. Infrastructure elige la implementación con `Storage:Provider` (`local` \| `azure` \| `aws`) al arrancar.
+- Subir el archivo; guardar en `attachments` la `storage_key` y metadatos. El binario no vive en PostgreSQL.
 - Acceso restringido al propietario del vehículo.
-- Instalar `AWSSDK.S3` (o el SDK S3 compatible elegido) solo al implementar el spec de adjuntos; actualizar esta tabla si el id del paquete cambia.
+- `local` (defecto): disco en `Storage:Local:Root` (`C:\car-ledger`). La `url` apunta a `GET /api/v1/attachments/{id}/content?token=…`.
+- `azure`: `Azure.Storage.Blobs` + SAS de lectura.
+- `aws`: `AWSSDK.S3` (o endpoint S3 compatible) + URL firmada.
 
 ## Variables de entorno (nombres orientativos)
 
@@ -104,6 +108,8 @@ Invalidar al escribir el dato fuente. Claves: `cl:{entorno}:{dominio}:{id}`.
 | `ConnectionStrings__CoreDbMigrations` | PostgreSQL directo sin pooler (solo `dotnet ef` / DDL) |
 | `Redis__Connection` | Redis |
 | `Jwt__Authority` (Clerk Issuer / JWKS) | Validación del JWT de Clerk |
-| `Storage__Bucket` / credenciales | S3 |
+| `Storage__Provider` | `local` \| `azure` \| `aws` |
+| `Storage__Local__Root` / `ContentBaseUrl` | Disco local y base URL del API |
+| `Storage__Azure__*` / `Storage__Aws__*` | Credenciales del proveedor cloud |
 
 Nunca hardcodear secretos.
