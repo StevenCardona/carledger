@@ -14,15 +14,11 @@ import {
 } from "@/features/vehicles/capture/income/types/income-form-schema";
 import type { IVehicleActivityApiItem } from "@/features/vehicles/capture/income/types/vehicle-activity";
 import { ACTIVITY_TYPE_OPTIONS } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
+import { CaptureFormShell } from "@/shared/components/capture-form-shell";
 import { FieldLabel } from "@/shared/components/field-label";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { Button } from "@/shared/components/ui/button";
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { DialogFooter } from "@/shared/components/ui/dialog";
 
 export interface IIncomeFormViewProps {
   vehicleLabel: string;
@@ -40,9 +36,6 @@ export interface IIncomeFormViewProps {
   onSubmit: () => void;
   onCancel: () => void;
 }
-
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 function activityOptionLabel(activity: IVehicleActivityApiItem): string {
   const typeLabel =
@@ -80,44 +73,17 @@ export function IncomeFormView({
   const isEdit = mode === "edit";
 
   return (
-    <div className="space-y-4">
-      <DialogHeader>
-        <DialogTitle>
-          {isEdit ? "Editar ingreso" : "Registrar ingreso"}
-        </DialogTitle>
-        <DialogDescription>
-          {isEdit
-            ? `Actualiza el ingreso de ${vehicleLabel}.`
-            : `Captura rápida para ${vehicleLabel}. Monto, fecha, periodo y actividad.`}
-          <span className="sr-only">
-            {" "}
-            Los campos con asterisco son obligatorios.
-          </span>
-        </DialogDescription>
-      </DialogHeader>
-
-      {catalogStatus === "loading" ? (
-        <div className="space-y-3">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-      ) : null}
-
-      {catalogStatus === "error" ? (
-        <div className="space-y-3">
-          <p className="text-sm text-destructive">
-            {catalogErrorMessage ?? "No se pudieron cargar las actividades."}
-          </p>
-          <Button type="button" variant="outline" onClick={onRetryCatalog}>
-            Reintentar
-          </Button>
-        </div>
-      ) : null}
-
-      {catalogStatus === "success" ? (
+    <CaptureFormShell
+      title={isEdit ? "Editar ingreso" : "Registrar ingreso"}
+      description={
+        isEdit
+          ? `Actualiza el ingreso de ${vehicleLabel}.`
+          : `Captura rápida para ${vehicleLabel}. Monto, fecha, periodo y actividad.`
+      }
+      catalogStatus={catalogStatus}
+      catalogErrorMessage={catalogErrorMessage}
+      onRetryCatalog={onRetryCatalog}
+    >
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -137,7 +103,7 @@ export function IncomeFormView({
                 inputMode="decimal"
                 min={0}
                 step="1"
-                className={fieldClassName}
+                className={formFieldClassName}
                 aria-invalid={Boolean(errors.amount)}
                 {...register("amount")}
               />
@@ -153,7 +119,7 @@ export function IncomeFormView({
               <input
                 id="income-date"
                 type="date"
-                className={fieldClassName}
+                className={formFieldClassName}
                 aria-invalid={Boolean(errors.date)}
                 {...register("date")}
               />
@@ -170,7 +136,7 @@ export function IncomeFormView({
               </FieldLabel>
               <select
                 id="income-period"
-                className={fieldClassName}
+                className={formFieldClassName}
                 aria-invalid={Boolean(errors.period)}
                 value={period}
                 onChange={(event) => {
@@ -196,7 +162,7 @@ export function IncomeFormView({
               </FieldLabel>
               <select
                 id="income-activity"
-                className={fieldClassName}
+                className={formFieldClassName}
                 aria-invalid={Boolean(errors.activityId)}
                 value={activityId}
                 onChange={(event) => {
@@ -230,7 +196,7 @@ export function IncomeFormView({
             <input
               id="income-description"
               type="text"
-              className={fieldClassName}
+              className={formFieldClassName}
               placeholder="Opcional"
               aria-invalid={Boolean(errors.description)}
               {...register("description")}
@@ -266,7 +232,6 @@ export function IncomeFormView({
             </Button>
           </DialogFooter>
         </form>
-      ) : null}
-    </div>
+    </CaptureFormShell>
   );
 }

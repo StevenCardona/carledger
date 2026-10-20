@@ -12,16 +12,12 @@ import {
   FUEL_LOG_TYPE_OPTIONS,
   type FuelFormValues,
 } from "@/features/vehicles/capture/fuel/types/fuel-form-schema";
+import { CaptureFormShell } from "@/shared/components/capture-form-shell";
 import { FieldLabel } from "@/shared/components/field-label";
 import { formatMoneyAmount } from "@/shared/components/money-text";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { Button } from "@/shared/components/ui/button";
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { DialogFooter } from "@/shared/components/ui/dialog";
 import { Switch } from "@/shared/components/ui/switch";
 
 export interface IFuelFormViewProps {
@@ -39,9 +35,6 @@ export interface IFuelFormViewProps {
   onSubmit: () => void;
   onCancel: () => void;
 }
-
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 /**
  * Quick fuel fill-up markup for the detail dialog.
@@ -65,40 +58,13 @@ export function FuelFormView({
   const isFullTank = watch("isFullTank");
 
   return (
-    <div className="space-y-4">
-      <DialogHeader>
-        <DialogTitle>Registrar tanqueo</DialogTitle>
-        <DialogDescription>
-          Captura rápida para {vehicleLabel}. Galones, precio, odómetro y tipo.
-          <span className="sr-only">
-            {" "}
-            Los campos con asterisco son obligatorios.
-          </span>
-        </DialogDescription>
-      </DialogHeader>
-
-      {catalogStatus === "loading" ? (
-        <div className="space-y-3">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-      ) : null}
-
-      {catalogStatus === "error" ? (
-        <div className="space-y-3">
-          <p className="text-sm text-destructive">
-            {catalogErrorMessage ?? "No se pudo cargar el vehículo."}
-          </p>
-          <Button type="button" variant="outline" onClick={onRetryCatalog}>
-            Reintentar
-          </Button>
-        </div>
-      ) : null}
-
-      {catalogStatus === "success" ? (
+    <CaptureFormShell
+      title="Registrar tanqueo"
+      description={`Captura rápida para ${vehicleLabel}. Galones, precio, odómetro y tipo.`}
+      catalogStatus={catalogStatus}
+      catalogErrorMessage={catalogErrorMessage}
+      onRetryCatalog={onRetryCatalog}
+    >
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -119,7 +85,7 @@ export function FuelFormView({
                 min={0}
                 step="0.01"
                 placeholder="8.5"
-                className={fieldClassName}
+                className={formFieldClassName}
                 disabled={isSubmitting}
                 {...register("gallons")}
               />
@@ -141,7 +107,7 @@ export function FuelFormView({
                 min={0}
                 step="1"
                 placeholder="14500"
-                className={fieldClassName}
+                className={formFieldClassName}
                 disabled={isSubmitting}
                 {...register("pricePerGallon")}
               />
@@ -173,7 +139,7 @@ export function FuelFormView({
               <input
                 id="fuel-date"
                 type="date"
-                className={fieldClassName}
+                className={formFieldClassName}
                 disabled={isSubmitting}
                 {...register("date")}
               />
@@ -192,7 +158,7 @@ export function FuelFormView({
                 inputMode="numeric"
                 min={0}
                 step="1"
-                className={fieldClassName}
+                className={formFieldClassName}
                 disabled={isSubmitting}
                 {...register("odometer")}
               />
@@ -210,7 +176,7 @@ export function FuelFormView({
             </FieldLabel>
             <select
               id="fuel-type"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               value={fuelType}
               onChange={(event) => {
@@ -272,7 +238,6 @@ export function FuelFormView({
             </Button>
           </DialogFooter>
         </form>
-      ) : null}
-    </div>
+    </CaptureFormShell>
   );
 }

@@ -21,20 +21,13 @@ import { IncomeForm } from "@/features/vehicles/capture/income/income-form";
 import { deleteExpense } from "@/features/vehicles/shared/api/delete-expense";
 import { deleteIncome } from "@/features/vehicles/shared/api/delete-income";
 import { deleteVehicle } from "@/features/vehicles/shared/api/delete-vehicle";
-import {
-  VEHICLE_DETAIL_QUERY_KEY,
-  VEHICLE_EXPENSES_QUERY_KEY,
-  VEHICLE_FUEL_LOGS_QUERY_KEY,
-  VEHICLE_INCOMES_QUERY_KEY,
-  VEHICLE_SUMMARY_QUERY_KEY,
-  VEHICLES_QUERY_KEY,
-} from "@/features/vehicles/shared/constants/query-keys";
 import { useVehicleSummary } from "@/features/vehicles/shared/hooks/use-vehicle-summary";
 import { resolveExpenseCategoryStyle } from "@/features/vehicles/shared/lib/expense-category-style";
 import {
   colombiaParts,
   monthRange,
 } from "@/features/vehicles/shared/lib/colombia-period";
+import { invalidateVehicleQueries } from "@/features/vehicles/shared/lib/invalidate-vehicle-queries";
 import { mapReminderToRow } from "@/features/vehicles/shared/lib/map-reminder-to-row";
 import { useVehicleReminders } from "@/features/vehicles/reminders/hooks/use-vehicle-reminders";
 import { AttachmentPreviewDialog } from "@/features/vehicles/vehicle-detail/components/attachment-preview-dialog";
@@ -64,10 +57,8 @@ import {
   VehicleDetailView,
   type VehicleDetailStatus,
 } from "@/features/vehicles/vehicle-detail/vehicle-detail.view";
-import {
-  Dialog,
-  DialogContent,
-} from "@/shared/components/ui/dialog";
+import { VEHICLES_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
+import { FormDialog } from "@/shared/components/form-dialog";
 import { APP_ROUTES } from "@/shared/layout/navigation";
 
 export interface IVehicleDetailProps {
@@ -131,9 +122,7 @@ function mapExpenseToEvent(expense: IVehicleExpenseApiItem): IVehicleDetailEvent
   );
   const filter: Exclude<VehicleDetailEventFilter, "all"> = fuel
     ? "fuel"
-    : workshop
-      ? "workshop"
-      : "other";
+    : "expense";
 
   return {
     id: expense.id,
@@ -442,14 +431,7 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   ]);
 
   const invalidateAll = useCallback(async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: VEHICLE_DETAIL_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: VEHICLE_EXPENSES_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: VEHICLE_INCOMES_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: VEHICLE_FUEL_LOGS_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: VEHICLE_SUMMARY_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY }),
-    ]);
+    await invalidateVehicleQueries(queryClient);
   }, [queryClient]);
 
   const deleteExpenseMutation = useMutation({
@@ -584,7 +566,7 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
         attachmentId={previewAttachmentId}
         onClose={() => setPreviewAttachmentId(null)}
       />
-      <Dialog
+      <FormDialog
         open={isAddExpenseOpen}
         onOpenChange={(open) => {
           if (!open) {
@@ -592,13 +574,11 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
           }
         }}
       >
-        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-          {isAddExpenseOpen ? (
-            <ExpenseForm vehicleId={vehicleId} onClose={closeAction} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
-      <Dialog
+        {isAddExpenseOpen ? (
+          <ExpenseForm vehicleId={vehicleId} onClose={closeAction} />
+        ) : null}
+      </FormDialog>
+      <FormDialog
         open={isAddFuelOpen}
         onOpenChange={(open) => {
           if (!open) {
@@ -606,13 +586,11 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
           }
         }}
       >
-        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-          {isAddFuelOpen ? (
-            <FuelForm vehicleId={vehicleId} onClose={closeAction} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
-      <Dialog
+        {isAddFuelOpen ? (
+          <FuelForm vehicleId={vehicleId} onClose={closeAction} />
+        ) : null}
+      </FormDialog>
+      <FormDialog
         open={isAddIncomeOpen}
         onOpenChange={(open) => {
           if (!open) {
@@ -620,13 +598,11 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
           }
         }}
       >
-        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-          {isAddIncomeOpen ? (
-            <IncomeForm vehicleId={vehicleId} onClose={closeAction} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
-      <Dialog
+        {isAddIncomeOpen ? (
+          <IncomeForm vehicleId={vehicleId} onClose={closeAction} />
+        ) : null}
+      </FormDialog>
+      <FormDialog
         open={Boolean(editingExpense)}
         onOpenChange={(open) => {
           if (!open) {
@@ -634,17 +610,15 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
           }
         }}
       >
-        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-          {editingExpense ? (
-            <ExpenseForm
-              vehicleId={vehicleId}
-              initialExpense={editingExpense}
-              onClose={() => setEditingExpense(null)}
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
-      <Dialog
+        {editingExpense ? (
+          <ExpenseForm
+            vehicleId={vehicleId}
+            initialExpense={editingExpense}
+            onClose={() => setEditingExpense(null)}
+          />
+        ) : null}
+      </FormDialog>
+      <FormDialog
         open={Boolean(editingIncome)}
         onOpenChange={(open) => {
           if (!open) {
@@ -652,16 +626,14 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
           }
         }}
       >
-        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-          {editingIncome ? (
-            <IncomeForm
-              vehicleId={vehicleId}
-              initialIncome={editingIncome}
-              onClose={() => setEditingIncome(null)}
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+        {editingIncome ? (
+          <IncomeForm
+            vehicleId={vehicleId}
+            initialIncome={editingIncome}
+            onClose={() => setEditingIncome(null)}
+          />
+        ) : null}
+      </FormDialog>
     </>
   );
 }

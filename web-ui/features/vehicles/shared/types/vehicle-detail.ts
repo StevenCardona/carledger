@@ -11,10 +11,9 @@ export type VehicleDetailSectionId =
 
 export type VehicleDetailEventFilter =
   | "all"
+  | "expense"
   | "fuel"
-  | "workshop"
-  | "income"
-  | "other";
+  | "income";
 
 export interface IVehicleDetailHeader {
   id: string;

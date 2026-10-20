@@ -26,6 +26,8 @@ import {
 import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
 import { PageHeader } from "@/shared/components/page-header";
+import { QueryErrorState } from "@/shared/components/query-error-state";
+import { formatIsoDateEsCO, formatKm } from "@/shared/lib/format-es-co";
 import {
   RemindersCard,
   type IReminderRow,
@@ -93,26 +95,6 @@ export interface IHomeDashboardViewProps {
 }
 
 const LIST_LIMIT = 15;
-
-function formatDateLabel(isoDate: string): string {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  if (!year || !month || !day) {
-    return isoDate;
-  }
-  return new Intl.DateTimeFormat("es-CO", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
-}
-
-function formatKm(value: number | null | undefined): string {
-  if (value === null || value === undefined) {
-    return "—";
-  }
-  return `${new Intl.NumberFormat("es-CO").format(value)} km`;
-}
 
 function formatConsumption(value: number | null | undefined): string {
   if (value === null || value === undefined) {
@@ -230,19 +212,12 @@ export function HomeDashboardView({
       ) : null}
 
       {status === "error_retry" || status === "error" ? (
-        <section className="rounded-2xl bg-surface-card p-6 text-center shadow-sm ring-1 ring-border/60">
-          <p className="text-base font-medium text-foreground">
-            No se pudo cargar el resumen
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Revisa tu conexión e inténtalo de nuevo.
-          </p>
-          {status === "error_retry" ? (
-            <Button className="mt-4" type="button" onClick={onRetry}>
-              Reintentar
-            </Button>
-          ) : null}
-        </section>
+        <QueryErrorState
+          title="No se pudo cargar el resumen"
+          message="Revisa tu conexión e inténtalo de nuevo."
+          onRetry={onRetry}
+          isRetrying={status === "error_retry"}
+        />
       ) : null}
 
       {status === "success" || status === "empty_period" ? (
@@ -612,7 +587,7 @@ export function HomeDashboardView({
                             iconAccent={style.iconAccent}
                             amount={-Math.abs(expense.amount)}
                             currency={expense.currency}
-                            dateLabel={formatDateLabel(expense.date)}
+                            dateLabel={formatIsoDateEsCO(expense.date)}
                           />
                         );
                       })}
@@ -648,7 +623,7 @@ export function HomeDashboardView({
                             iconAccent="success"
                             amount={Math.abs(income.amount)}
                             currency={income.currency}
-                            dateLabel={formatDateLabel(income.date)}
+                            dateLabel={formatIsoDateEsCO(income.date)}
                           />
                         );
                       })}

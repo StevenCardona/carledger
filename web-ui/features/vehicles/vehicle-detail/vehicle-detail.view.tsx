@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { JSX } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -7,15 +7,13 @@ import {
   LayoutDashboard,
   LayoutList,
   Paperclip,
-  Pencil,
   Plus,
-  RefreshCw,
   Trash2,
   TrendingUp,
   Wallet,
-  Wrench,
 } from "lucide-react";
 
+import { DetailMovementTabs } from "@/features/vehicles/vehicle-detail/components/detail-movement-tabs";
 import { EfficiencyMetricsCard } from "@/features/vehicles/vehicle-detail/components/efficiency-metrics-card";
 import { SectionTabs } from "@/features/vehicles/vehicle-detail/components/section-tabs";
 import { ServiceProgress } from "@/features/vehicles/vehicle-detail/components/service-progress";
@@ -32,7 +30,6 @@ import type {
 import type { IVehicleExpenseApiItem } from "@/features/vehicles/shared/types/vehicle-expense";
 import type { IVehicleFuelLogApiItem } from "@/features/vehicles/shared/types/vehicle-fuel-log";
 import type { IVehicleIncomeApiItem } from "@/features/vehicles/shared/types/vehicle-income";
-import { INCOME_PERIOD_OPTIONS } from "@/features/vehicles/capture/income/types/income-form-schema";
 import {
   FilterChips,
   type FilterChipAccent,
@@ -46,6 +43,8 @@ import {
   VEHICLE_ACTION_ADD_INCOME,
   vehicleDetailHref,
 } from "@/features/vehicles/shared/constants/vehicle-actions";
+import { QueryErrorState } from "@/shared/components/query-error-state";
+import { formatIsoDateEsCO } from "@/shared/lib/format-es-co";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -104,25 +103,13 @@ function eventAccent(
   if (filter === "fuel") {
     return "warning";
   }
-  if (filter === "workshop") {
-    return "info";
+  if (filter === "expense") {
+    return "primary";
   }
   if (filter === "income") {
     return "success";
   }
   return "muted";
-}
-
-function formatDate(isoDate: string): string {
-  const date = new Date(`${isoDate}T12:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return isoDate;
-  }
-  return date.toLocaleDateString("es-CO", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
 }
 
 function DetailSkeleton(): JSX.Element {
@@ -158,37 +145,6 @@ function SectionEmpty({
   );
 }
 
-function RowActions({
-  onEdit,
-  onDelete,
-}: {
-  onEdit?: () => void;
-  onDelete: () => void;
-}): JSX.Element {
-  return (
-    <>
-      {onEdit ? (
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-          onClick={onEdit}
-        >
-          <Pencil className="size-3" aria-hidden />
-          Editar
-        </button>
-      ) : null}
-      <button
-        type="button"
-        className="inline-flex items-center gap-1 text-xs font-semibold text-destructive hover:underline"
-        onClick={onDelete}
-      >
-        <Trash2 className="size-3" aria-hidden />
-        Eliminar
-      </button>
-    </>
-  );
-}
-
 function AttachmentButton({
   onClick,
 }: {
@@ -205,31 +161,6 @@ function AttachmentButton({
       <Paperclip className="size-4" aria-hidden />
     </button>
   );
-}
-
-function expenseSubtitle(expense: IVehicleExpenseApiItem): string {
-  if (expense.maintenance) {
-    const lineCount = expense.maintenance.items.length;
-    const linesHint =
-      lineCount > 0
-        ? `${lineCount} ${lineCount === 1 ? "línea" : "líneas"}`
-        : null;
-    return [
-      expense.maintenance.type,
-      expense.maintenance.notes,
-      linesHint,
-      `${new Intl.NumberFormat("es-CO").format(expense.odometer)} km`,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  }
-
-  return [
-    expense.providerName,
-    `${new Intl.NumberFormat("es-CO").format(expense.odometer)} km`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 }
 
 function MetricsRow({ metrics }: { metrics: IVehicleDetailMetrics }): JSX.Element {
@@ -378,36 +309,28 @@ export function VehicleDetailView({
       ) : null}
 
       {status === "error_retry" || status === "error" ? (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-surface-card px-6 py-16 text-center shadow-sm ring-1 ring-border/60">
-          <AlertTriangle className="size-10 text-destructive" aria-hidden />
-          <div className="space-y-1">
-            <p className="text-lg font-semibold text-foreground">
-              No pudimos cargar el vehículo
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {errorMessage ??
-                (status === "error_retry"
-                  ? "Reintentando automáticamente…"
-                  : "Revisa tu conexión e inténtalo de nuevo.")}
-            </p>
-          </div>
-          {status === "error" ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onRetry}
-              className="gap-1.5"
-            >
-              <RefreshCw className="size-4" aria-hidden />
-              Recargar
-            </Button>
-          ) : null}
-        </div>
+        <QueryErrorState
+          title="No pudimos cargar el vehículo"
+          message={
+            errorMessage ??
+            (status === "error_retry"
+              ? "Reintentando automáticamente…"
+              : "Revisa tu conexión e inténtalo de nuevo.")
+          }
+          onRetry={onRetry}
+          isRetrying={status === "error_retry"}
+        />
       ) : null}
 
       {status === "success" ? (
         <>
-          {header ? <VehicleDetailHeader header={header} /> : null}
+          {header ? (
+            <VehicleDetailHeader
+              header={header}
+              editHref={editHref}
+              onDelete={() => onDeleteConfirmOpenChange(true)}
+            />
+          ) : null}
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <Button asChild size="lg" className="gap-1.5 sm:min-w-[10rem]">
@@ -436,26 +359,6 @@ export function VehicleDetailView({
                 Registrar ingreso
               </Link>
             </Button>
-            <Button
-              asChild
-              size="lg"
-              className="gap-1.5 border-transparent bg-info/15 text-info hover:bg-info/25 sm:min-w-[10rem]"
-            >
-              <Link href={editHref}>
-                <Pencil className="size-4" aria-hidden />
-                Editar
-              </Link>
-            </Button>
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 sm:min-w-[10rem]"
-              onClick={() => onDeleteConfirmOpenChange(true)}
-            >
-              <Trash2 className="size-4" aria-hidden />
-              Eliminar vehículo
-            </Button>
           </div>
 
           <SectionTabs
@@ -472,126 +375,19 @@ export function VehicleDetailView({
             </div>
           ) : null}
 
-          {!sectionLoading && activeSection === "expenses" ? (
-            tabExpenses.length === 0 ? (
-              <SectionEmpty
-                title="Sin gastos"
-                description="Aún no hay gastos registrados (el combustible tiene su propia pestaña)."
-              />
-            ) : (
-              <section className="rounded-2xl bg-surface-card p-5 shadow-sm ring-1 ring-border/60 sm:p-6">
-                {tabExpenses.map((expense) => {
-                  const style = resolveExpenseCategoryStyle(
-                    expense.categoryCode,
-                    Boolean(expense.maintenance),
-                  );
-                  const titleAccessory: ReactNode = expense.attachmentId ? (
-                    <AttachmentButton
-                      onClick={() =>
-                        onPreviewAttachment(expense.attachmentId!)
-                      }
-                    />
-                  ) : null;
-                  return (
-                    <TransactionRow
-                      key={expense.id}
-                      icon={style.icon}
-                      title={
-                        expense.description?.trim() || expense.categoryName
-                      }
-                      subtitle={expenseSubtitle(expense)}
-                      categoryLabel={expense.categoryName}
-                      categoryTone={style.categoryTone}
-                      iconAccent={style.iconAccent}
-                      amount={-Math.abs(expense.amount)}
-                      currency={expense.currency}
-                      dateLabel={formatDate(expense.date)}
-                      titleAccessory={titleAccessory}
-                      actions={
-                        <RowActions
-                          onEdit={() => onEditExpense(expense)}
-                          onDelete={() => onDeleteExpense(expense.id)}
-                        />
-                      }
-                    />
-                  );
-                })}
-              </section>
-            )
-          ) : null}
-
-          {!sectionLoading && activeSection === "fuel" ? (
-            fuelLogs.length === 0 ? (
-              <SectionEmpty
-                title="Sin tanqueos"
-                description="Aún no hay registros de combustible para este vehículo."
-              />
-            ) : (
-              <section className="rounded-2xl bg-surface-card p-5 shadow-sm ring-1 ring-border/60 sm:p-6">
-                {fuelLogs.map((log) => (
-                  <TransactionRow
-                    key={log.id}
-                    icon={Droplets}
-                    title={`${log.gallons.toLocaleString("es-CO", { maximumFractionDigits: 2 })} gal · ${log.fuelType}`}
-                    subtitle={[
-                      `${new Intl.NumberFormat("es-CO").format(log.odometer)} km`,
-                      log.isFullTank ? "Tanque lleno" : "Parcial",
-                      `$${new Intl.NumberFormat("es-CO").format(log.pricePerGallon)}/gal`,
-                    ].join(" · ")}
-                    categoryLabel="Combustible"
-                    categoryTone="info"
-                    iconAccent="warning"
-                    amount={-Math.abs(log.amount)}
-                    currency={log.currency}
-                    dateLabel={formatDate(log.date)}
-                    actions={
-                      <RowActions
-                        onDelete={() => onDeleteFuel(log.expenseId)}
-                      />
-                    }
-                  />
-                ))}
-              </section>
-            )
-          ) : null}
-
-          {!sectionLoading && activeSection === "incomes" ? (
-            incomes.length === 0 ? (
-              <SectionEmpty
-                title="Sin ingresos"
-                description="Aún no hay ingresos registrados para este vehículo."
-              />
-            ) : (
-              <section className="rounded-2xl bg-surface-card p-5 shadow-sm ring-1 ring-border/60 sm:p-6">
-                {incomes.map((income) => {
-                  const periodLabel =
-                    INCOME_PERIOD_OPTIONS.find(
-                      (option) => option.value === income.period,
-                    )?.label ?? income.period;
-                  return (
-                    <TransactionRow
-                      key={income.id}
-                      icon={Banknote}
-                      title={income.description?.trim() || "Ingreso"}
-                      subtitle={periodLabel}
-                      categoryLabel="Ingreso"
-                      categoryTone="success"
-                      iconAccent="success"
-                      amount={Math.abs(income.amount)}
-                      currency={income.currency}
-                      dateLabel={formatDate(income.date)}
-                      actions={
-                        <RowActions
-                          onEdit={() => onEditIncome(income)}
-                          onDelete={() => onDeleteIncome(income.id)}
-                        />
-                      }
-                    />
-                  );
-                })}
-              </section>
-            )
-          ) : null}
+          <DetailMovementTabs
+            activeSection={activeSection}
+            sectionLoading={sectionLoading}
+            tabExpenses={tabExpenses}
+            fuelLogs={fuelLogs}
+            incomes={incomes}
+            onPreviewAttachment={onPreviewAttachment}
+            onEditExpense={onEditExpense}
+            onDeleteExpense={onDeleteExpense}
+            onDeleteFuel={onDeleteFuel}
+            onEditIncome={onEditIncome}
+            onDeleteIncome={onDeleteIncome}
+          />
 
           {!sectionLoading && activeSection === "summary" ? (
             <>
@@ -612,28 +408,22 @@ export function VehicleDetailView({
                           accent: "primary",
                         },
                         {
+                          id: "expense",
+                          label: "Gastos",
+                          icon: Wallet,
+                          accent: "primary",
+                        },
+                        {
                           id: "fuel",
                           label: "Combustible",
                           icon: Droplets,
                           accent: "warning",
                         },
                         {
-                          id: "workshop",
-                          label: "Taller",
-                          icon: Wrench,
-                          accent: "info",
-                        },
-                        {
                           id: "income",
                           label: "Ingresos",
                           icon: Banknote,
                           accent: "success",
-                        },
-                        {
-                          id: "other",
-                          label: "Otros",
-                          icon: Wallet,
-                          accent: "muted",
                         },
                       ]}
                       value={eventFilter}
@@ -702,7 +492,7 @@ export function VehicleDetailView({
 
                   <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
                     <h2 className="text-base font-semibold text-foreground">
-                      Próximo servicio
+                      Próximo aviso
                     </h2>
                     {nextServiceProgress ? (
                       <div className="mt-3">
@@ -714,7 +504,7 @@ export function VehicleDetailView({
                       </p>
                     ) : (
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Sin próximo servicio registrado.
+                        Sin próximo aviso registrado.
                       </p>
                     )}
                   </section>
@@ -733,9 +523,8 @@ export function VehicleDetailView({
           <DialogHeader>
             <DialogTitle>Eliminar vehículo</DialogTitle>
             <DialogDescription>
-              El vehículo dejará de aparecer en tu lista (baja lógica). El
-              historial de gastos e ingresos se conserva. Esta acción no se
-              puede deshacer desde el portal.
+              ¿Seguro que quieres eliminar este vehículo? Dejará de aparecer en
+              tu lista.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">

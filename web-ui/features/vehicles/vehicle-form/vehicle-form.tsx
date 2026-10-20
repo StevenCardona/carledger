@@ -319,8 +319,14 @@ export function VehicleForm({
       makeName={makeName}
       modelName={modelName}
       photoPreviewUrl={photoPreviewUrl}
+      photoError={
+        typeof errors.photoFile?.message === "string"
+          ? errors.photoFile.message
+          : null
+      }
       onPhotoChange={(file) => {
         setPhotoFile(file);
+        setValue("photoFile", file ?? undefined, { shouldValidate: true });
         setPhotoObjectUrl((previous) => {
           if (previous) {
             URL.revokeObjectURL(previous);

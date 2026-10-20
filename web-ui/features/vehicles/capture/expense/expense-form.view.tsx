@@ -10,15 +10,11 @@ import type {
 
 import type { IExpenseCategory } from "@/features/vehicles/capture/expense/types/expense-category";
 import type { ExpenseFormValues } from "@/features/vehicles/capture/expense/types/expense-form-schema";
+import { CaptureFormShell } from "@/shared/components/capture-form-shell";
 import { FieldLabel } from "@/shared/components/field-label";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { Button } from "@/shared/components/ui/button";
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { DialogFooter } from "@/shared/components/ui/dialog";
 
 export interface IExpenseFormViewProps {
   vehicleLabel: string;
@@ -37,9 +33,6 @@ export interface IExpenseFormViewProps {
   onSubmit: () => void;
   onCancel: () => void;
 }
-
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 /**
  * Quick expense capture markup for the detail dialog.
@@ -67,42 +60,17 @@ export function ExpenseFormView({
   const isEdit = mode === "edit";
 
   return (
-    <div className="space-y-4">
-      <DialogHeader>
-        <DialogTitle>{isEdit ? "Editar gasto" : "Registrar gasto"}</DialogTitle>
-        <DialogDescription>
-          {isEdit
-            ? `Actualiza el gasto de ${vehicleLabel}.`
-            : `Captura rápida para ${vehicleLabel}. Monto, categoría, odómetro y fecha.`}
-          <span className="sr-only">
-            {" "}
-            Los campos con asterisco son obligatorios.
-          </span>
-        </DialogDescription>
-      </DialogHeader>
-
-      {catalogStatus === "loading" ? (
-        <div className="space-y-3">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-      ) : null}
-
-      {catalogStatus === "error" ? (
-        <div className="space-y-3">
-          <p className="text-sm text-destructive">
-            {catalogErrorMessage ?? "No se pudieron cargar las categorías."}
-          </p>
-          <Button type="button" variant="outline" onClick={onRetryCatalog}>
-            Reintentar
-          </Button>
-        </div>
-      ) : null}
-
-      {catalogStatus === "success" ? (
+    <CaptureFormShell
+      title={isEdit ? "Editar gasto" : "Registrar gasto"}
+      description={
+        isEdit
+          ? `Actualiza el gasto de ${vehicleLabel}.`
+          : `Captura rápida para ${vehicleLabel}. Monto, categoría, odómetro y fecha.`
+      }
+      catalogStatus={catalogStatus}
+      catalogErrorMessage={catalogErrorMessage}
+      onRetryCatalog={onRetryCatalog}
+    >
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -117,7 +85,7 @@ export function ExpenseFormView({
             </FieldLabel>
             <select
               id="expense-category"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               value={categoryId}
               onChange={(event) => {
@@ -154,7 +122,7 @@ export function ExpenseFormView({
               min={0}
               step="1"
               placeholder="150000"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("amount")}
             />
@@ -171,7 +139,7 @@ export function ExpenseFormView({
               <input
                 id="expense-date"
                 type="date"
-                className={fieldClassName}
+                className={formFieldClassName}
                 disabled={isSubmitting}
                 {...register("date")}
               />
@@ -190,7 +158,7 @@ export function ExpenseFormView({
                 inputMode="numeric"
                 min={0}
                 step="1"
-                className={fieldClassName}
+                className={formFieldClassName}
                 disabled={isSubmitting}
                 {...register("odometer")}
               />
@@ -214,7 +182,7 @@ export function ExpenseFormView({
               type="text"
               maxLength={1000}
               placeholder="Ej. cambio de aceite"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("description")}
             />
@@ -298,7 +266,6 @@ export function ExpenseFormView({
             </Button>
           </DialogFooter>
         </form>
-      ) : null}
-    </div>
+    </CaptureFormShell>
   );
 }

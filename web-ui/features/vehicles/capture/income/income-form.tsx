@@ -8,13 +8,8 @@ import { toast } from "sonner";
 
 import { createVehicleIncome } from "@/features/vehicles/capture/income/api/create-vehicle-income";
 import { updateIncome } from "@/features/vehicles/shared/api/update-income";
-import {
-  VEHICLE_ACTIVITIES_QUERY_KEY,
-  VEHICLE_DETAIL_QUERY_KEY,
-  VEHICLE_INCOMES_QUERY_KEY,
-  VEHICLE_SUMMARY_QUERY_KEY,
-  VEHICLES_QUERY_KEY,
-} from "@/features/vehicles/shared/constants/query-keys";
+import { VEHICLE_ACTIVITIES_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
+import { invalidateVehicleQueries } from "@/features/vehicles/shared/lib/invalidate-vehicle-queries";
 import { IncomeFormView } from "@/features/vehicles/capture/income/income-form.view";
 import { useVehicleActivities } from "@/features/vehicles/capture/income/hooks/use-vehicle-activities";
 import {
@@ -23,6 +18,7 @@ import {
   type IncomeFormValues,
 } from "@/features/vehicles/capture/income/types/income-form-schema";
 import type { IVehicleIncomeApiItem } from "@/features/vehicles/shared/types/vehicle-income";
+import { useVehicleLabel } from "@/features/vehicles/shared/hooks/use-vehicle-label";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { ApiRequestError } from "@/lib/api/api-agent";
 
@@ -111,14 +107,8 @@ export function IncomeForm({
     setSubmitError(null);
     try {
       await saveMutation.mutateAsync(values);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: VEHICLE_INCOMES_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_DETAIL_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_SUMMARY_QUERY_KEY }),
-        queryClient.invalidateQueries({
-          queryKey: VEHICLE_ACTIVITIES_QUERY_KEY,
-        }),
+      await invalidateVehicleQueries(queryClient, [
+        VEHICLE_ACTIVITIES_QUERY_KEY,
       ]);
       toast.success(isEdit ? "Ingreso actualizado" : "Ingreso registrado");
       onClose();
@@ -196,14 +186,7 @@ export function IncomeForm({
     detailQuery.isError,
   ]);
 
-  const vehicleLabel = useMemo(() => {
-    const detail = detailQuery.data;
-    if (!detail) {
-      return "el vehículo";
-    }
-    const name = [detail.makeName, detail.modelName].filter(Boolean).join(" ");
-    return name || detail.plate || "el vehículo";
-  }, [detailQuery.data]);
+  const vehicleLabel = useVehicleLabel(detailQuery.data);
 
   function onRetryCatalog(): void {
     void detailQuery.refetch();

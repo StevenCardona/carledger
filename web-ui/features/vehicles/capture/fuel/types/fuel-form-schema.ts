@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+import { todayColombiaIsoDate } from "@/features/vehicles/shared/lib/colombia-period";
+import {
+  isoDateString,
+  odometerString,
+} from "@/features/vehicles/shared/lib/form-zod";
+
 export const FUEL_LOG_TYPES = [
   "corriente",
   "extra",
@@ -36,18 +42,8 @@ export const fuelFormSchema = z.object({
       const parsed = Number(value.replace(",", "."));
       return Number.isFinite(parsed) && parsed > 0;
     }, "El precio debe ser mayor que 0."),
-  date: z
-    .string()
-    .min(1, "Ingresa la fecha.")
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida."),
-  odometer: z
-    .string()
-    .trim()
-    .min(1, "Ingresa el odómetro.")
-    .refine((value) => {
-      const parsed = Number(value);
-      return Number.isInteger(parsed) && parsed >= 0;
-    }, "El odómetro debe ser un número entero mayor o igual a 0."),
+  date: isoDateString,
+  odometer: odometerString,
   fuelType: z.enum(FUEL_LOG_TYPES, {
     message: "Selecciona el tipo de combustible.",
   }),
@@ -101,7 +97,7 @@ export function computeFuelAmountPreview(
 export function emptyFuelFormValues(
   odometer = 0,
   fuelType: FuelLogType = "corriente",
-  date = todayIsoDate(),
+  date = todayColombiaIsoDate(),
 ): FuelFormValues {
   return {
     gallons: "",
@@ -111,12 +107,4 @@ export function emptyFuelFormValues(
     fuelType,
     isFullTank: true,
   };
-}
-
-function todayIsoDate(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
 }

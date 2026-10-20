@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { Car } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { assertSafeMediaUrl } from "@/shared/lib/assert-safe-media-url";
 
 export interface IVehiclePhotoProps {
   className?: string;
@@ -21,11 +22,13 @@ export function VehiclePhoto({
   label = "Foto del vehículo",
   src,
 }: IVehiclePhotoProps): JSX.Element {
-  if (src) {
+  const safeSrc = assertSafeMediaUrl(src);
+
+  if (safeSrc) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- signed blob URLs from object storage
       <img
-        src={src}
+        src={safeSrc}
         alt={label}
         className={cn("object-cover", className)}
       />

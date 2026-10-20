@@ -24,6 +24,9 @@ export const VEHICLE_ATTACHMENTS_QUERY_KEY = [
   "attachments",
 ] as const;
 
+/** Single attachment metadata + signed URL (preview modal). */
+export const ATTACHMENT_QUERY_KEY = ["attachment"] as const;
+
 export const EXPENSE_CATEGORIES_QUERY_KEY = [
   "catalog",
   "expense-categories",

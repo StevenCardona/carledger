@@ -1,13 +1,6 @@
 import type { JSX } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Banknote,
-  Plus,
-  RefreshCw,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { Banknote, Plus, TrendingUp, Wallet } from "lucide-react";
 
 import type { IVehicleListItem } from "@/features/vehicles/shared/types/vehicle-list-item";
 import type { VehicleListSortValue } from "@/features/vehicles/vehicle-list/types/vehicle-list";
@@ -15,6 +8,7 @@ import { AddVehicleCard } from "@/shared/components/add-vehicle-card";
 import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
 import { PageHeader } from "@/shared/components/page-header";
+import { QueryErrorState } from "@/shared/components/query-error-state";
 import { VehicleSummaryCard } from "@/shared/components/vehicle-summary-card";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -104,26 +98,17 @@ export function VehicleListView({
       {status === "loading" ? <VehicleGridSkeleton /> : null}
 
       {status === "error_retry" || status === "error" ? (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-surface-card px-6 py-16 text-center shadow-sm ring-1 ring-border/60">
-          <AlertTriangle className="size-10 text-destructive" aria-hidden />
-          <div className="space-y-1">
-            <p className="text-lg font-semibold text-foreground">
-              No pudimos cargar tus vehículos
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {errorMessage ??
-                (status === "error_retry"
-                  ? "Reintentando automáticamente…"
-                  : "Revisa tu conexión e inténtalo de nuevo.")}
-            </p>
-          </div>
-          {status === "error" ? (
-            <Button type="button" variant="outline" onClick={onRetry} className="gap-1.5">
-              <RefreshCw className="size-4" aria-hidden />
-              Recargar
-            </Button>
-          ) : null}
-        </div>
+        <QueryErrorState
+          title="No pudimos cargar tus vehículos"
+          message={
+            errorMessage ??
+            (status === "error_retry"
+              ? "Reintentando automáticamente…"
+              : "Revisa tu conexión e inténtalo de nuevo.")
+          }
+          onRetry={onRetry}
+          isRetrying={status === "error_retry"}
+        />
       ) : null}
 
       {status === "empty" ? (

@@ -4,16 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 import type { JSX } from "react";
 
 import { getAttachment } from "@/features/vehicles/shared/api/get-attachment";
+import { ATTACHMENT_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
+import { FormDialog } from "@/shared/components/form-dialog";
 import { Button } from "@/shared/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { assertSafeMediaUrl } from "@/shared/lib/assert-safe-media-url";
 
 export interface IAttachmentPreviewDialogProps {
   attachmentId: string | null;
@@ -32,7 +33,7 @@ export function AttachmentPreviewDialog({
   onClose,
 }: IAttachmentPreviewDialogProps): JSX.Element {
   const query = useQuery({
-    queryKey: ["attachment", attachmentId],
+    queryKey: [...ATTACHMENT_QUERY_KEY, attachmentId],
     queryFn: () => getAttachment(attachmentId!),
     enabled: Boolean(attachmentId),
   });
@@ -40,9 +41,10 @@ export function AttachmentPreviewDialog({
   const open = Boolean(attachmentId);
   const attachment = query.data;
   const isImage = attachment ? isImageContentType(attachment.contentType) : false;
+  const safeUrl = assertSafeMediaUrl(attachment?.url);
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={(next) => {
         if (!next) {
@@ -50,7 +52,6 @@ export function AttachmentPreviewDialog({
         }
       }}
     >
-      <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Foto del gasto</DialogTitle>
           <DialogDescription>
@@ -70,15 +71,21 @@ export function AttachmentPreviewDialog({
           </p>
         ) : null}
 
-        {attachment && isImage ? (
+        {attachment && isImage && safeUrl ? (
           <div className="flex items-center justify-center overflow-hidden rounded-xl bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element -- signed blob URL */}
             <img
-              src={attachment.url}
+              src={safeUrl}
               alt="Vista previa de la foto del gasto"
               className="max-h-[min(24rem,60vh)] w-full object-contain"
             />
           </div>
+        ) : null}
+
+        {attachment && isImage && !safeUrl ? (
+          <p className="rounded-xl bg-muted px-4 py-6 text-sm text-muted-foreground">
+            La URL del adjunto no es segura para previsualizar.
+          </p>
         ) : null}
 
         {attachment && !isImage ? (
@@ -92,15 +99,14 @@ export function AttachmentPreviewDialog({
           <Button type="button" variant="outline" onClick={onClose}>
             Cerrar
           </Button>
-          {attachment ? (
+          {safeUrl ? (
             <Button asChild>
-              <a href={attachment.url} target="_blank" rel="noreferrer">
+              <a href={safeUrl} target="_blank" rel="noreferrer">
                 Abrir
               </a>
             </Button>
           ) : null}
         </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </FormDialog>
   );
 }

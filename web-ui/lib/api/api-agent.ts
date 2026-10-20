@@ -120,11 +120,12 @@ class ApiAgent {
     try {
       const { data: envelope, status } = await execute();
       if (isDevApiTrace) {
+        // Do not log response bodies (may include short-lived attachment URLs/tokens).
         console.info("[api] loaded", {
           status,
           statusCode: envelope.statusCode,
-          data: envelope.data,
-          messages: envelope.messages,
+          hasData: envelope.data != null,
+          messageCount: envelope.messages?.length ?? 0,
         });
       }
       if (envelope.data === null || envelope.data === undefined) {
@@ -157,7 +158,32 @@ class ApiAgent {
   }
 }
 
+const NETWORK_ERROR_MESSAGE =
+  "No pudimos conectar con el servidor. Revisa tu conexión o que el API esté en marcha.";
+
+function isAxiosNetworkError(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) {
+    return false;
+  }
+  if (error.response) {
+    return false;
+  }
+  const code = error.code ?? "";
+  if (code === "ERR_NETWORK" || code === "ECONNABORTED" || code === "ETIMEDOUT") {
+    return true;
+  }
+  const message = (error.message ?? "").toLowerCase();
+  return (
+    message === "network error"
+    || message.includes("timeout")
+    || message.includes("network error")
+  );
+}
+
 function resolveApiError(error: unknown): { message: string; code?: string } {
+  if (isAxiosNetworkError(error)) {
+    return { message: NETWORK_ERROR_MESSAGE, code: "NETWORK_ERROR" };
+  }
   if (axios.isAxiosError(error)) {
     const envelope = error.response?.data as IApiEnvelope<unknown> | undefined;
     const fromApi = envelope?.messages?.[0];
@@ -169,6 +195,9 @@ function resolveApiError(error: unknown): { message: string; code?: string } {
     }
   }
   if (error instanceof Error && error.message) {
+    if (error.message.toLowerCase() === "network error") {
+      return { message: NETWORK_ERROR_MESSAGE, code: "NETWORK_ERROR" };
+    }
     return { message: error.message };
   }
   return { message: "No se pudo completar la solicitud." };

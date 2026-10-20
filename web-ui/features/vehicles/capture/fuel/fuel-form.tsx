@@ -7,13 +7,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { createVehicleFuelLog } from "@/features/vehicles/capture/fuel/api/create-vehicle-fuel-log";
-import {
-  VEHICLE_DETAIL_QUERY_KEY,
-  VEHICLE_EXPENSES_QUERY_KEY,
-  VEHICLE_FUEL_LOGS_QUERY_KEY,
-  VEHICLE_SUMMARY_QUERY_KEY,
-  VEHICLES_QUERY_KEY,
-} from "@/features/vehicles/shared/constants/query-keys";
+import { invalidateVehicleQueries } from "@/features/vehicles/shared/lib/invalidate-vehicle-queries";
 import { FuelFormView } from "@/features/vehicles/capture/fuel/fuel-form.view";
 import {
   computeFuelAmountPreview,
@@ -22,6 +16,7 @@ import {
   mapVehicleFuelTypeToLogType,
   type FuelFormValues,
 } from "@/features/vehicles/capture/fuel/types/fuel-form-schema";
+import { useVehicleLabel } from "@/features/vehicles/shared/hooks/use-vehicle-label";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { ApiRequestError } from "@/lib/api/api-agent";
 
@@ -97,13 +92,7 @@ export function FuelForm({
     setSubmitError(null);
     try {
       await saveMutation.mutateAsync(values);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: VEHICLE_EXPENSES_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_FUEL_LOGS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_DETAIL_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_SUMMARY_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY }),
-      ]);
+      await invalidateVehicleQueries(queryClient);
       toast.success("Tanqueo registrado");
       onClose();
     } catch (error) {
@@ -151,14 +140,7 @@ export function FuelForm({
     return undefined;
   }, [detailQuery.error, detailQuery.isError]);
 
-  const vehicleLabel = useMemo(() => {
-    const detail = detailQuery.data;
-    if (!detail) {
-      return "el vehículo";
-    }
-    const name = [detail.makeName, detail.modelName].filter(Boolean).join(" ");
-    return name || detail.plate || "el vehículo";
-  }, [detailQuery.data]);
+  const vehicleLabel = useVehicleLabel(detailQuery.data);
 
   function onRetryCatalog(): void {
     void detailQuery.refetch();

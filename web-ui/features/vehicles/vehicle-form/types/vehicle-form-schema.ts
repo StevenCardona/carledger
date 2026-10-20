@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { optionalMediaImageFileSchema } from "@/shared/lib/media-file-schema";
+
 /** Accepts seed demo GUIDs (not only RFC variant/version bits). */
 const uuidRegex =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -104,6 +106,7 @@ export const vehicleFormSchema = z.object({
         value === "" || (!Number.isNaN(Number(value)) && Number(value) >= 0),
       { message: "Precio inválido." },
     ),
+  photoFile: optionalMediaImageFileSchema,
 });
 
 export type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
@@ -138,6 +141,7 @@ export const VEHICLE_FORM_STEP_FIELDS: Record<
     "registrationCityId",
     "purchaseDate",
     "purchasePriceAmount",
+    "photoFile",
   ],
 };
 
@@ -186,6 +190,7 @@ export function emptyVehicleFormValues(): VehicleFormValues {
     registrationDate: "",
     purchaseDate: "",
     purchasePriceAmount: "",
+    photoFile: undefined,
   };
 }
 

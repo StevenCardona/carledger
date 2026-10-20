@@ -25,6 +25,7 @@ import {
   type VehicleFormStepId,
   type VehicleFormValues,
 } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { RequiredMark } from "@/shared/components/field-label";
 import { PageHeader } from "@/shared/components/page-header";
 import { VehiclePhoto } from "@/shared/components/vehicle-photo";
@@ -58,11 +59,9 @@ export interface IVehicleFormViewProps {
   makeName: string;
   modelName: string;
   photoPreviewUrl: string | null;
+  photoError?: string | null;
   onPhotoChange: (file: File | null) => void;
 }
-
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 function classIcon(code: string): JSX.Element {
   if (code.includes("moto")) {
@@ -99,6 +98,7 @@ export function VehicleFormView({
   makeName,
   modelName,
   photoPreviewUrl,
+  photoError = null,
   onPhotoChange,
 }: IVehicleFormViewProps): JSX.Element {
   const stepIndex = VEHICLE_FORM_STEPS.findIndex((item) => item.id === step);
@@ -246,7 +246,7 @@ export function VehicleFormView({
                   </label>
                   <select
                     id="serviceTypeId"
-                    className={fieldClassName}
+                    className={formFieldClassName}
                     aria-invalid={Boolean(errors.serviceTypeId)}
                     {...register("serviceTypeId")}
                   >
@@ -289,7 +289,7 @@ export function VehicleFormView({
                     </label>
                     <input
                       id="plate"
-                      className={cn(fieldClassName, "uppercase")}
+                      className={cn(formFieldClassName, "uppercase")}
                       autoComplete="off"
                       aria-invalid={Boolean(errors.plate)}
                       {...register("plate")}
@@ -311,7 +311,7 @@ export function VehicleFormView({
                     <input
                       id="modelYear"
                       type="number"
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       aria-invalid={Boolean(errors.modelYear)}
                       {...register("modelYear")}
                     />
@@ -328,7 +328,7 @@ export function VehicleFormView({
                     </label>
                     <select
                       id="makeId"
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       aria-invalid={Boolean(errors.makeId)}
                       {...register("makeId")}
                     >
@@ -355,7 +355,7 @@ export function VehicleFormView({
                     </label>
                     <select
                       id="modelId"
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       disabled={!values.makeId}
                       aria-invalid={Boolean(errors.modelId)}
                       {...register("modelId")}
@@ -379,7 +379,7 @@ export function VehicleFormView({
                     </label>
                     <select
                       id="trimId"
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       disabled={!values.modelId}
                       {...register("trimId")}
                     >
@@ -407,7 +407,7 @@ export function VehicleFormView({
                         <input type="hidden" {...register("fuelType")} />
                         <input
                           id="fuelType"
-                          className={fieldClassName}
+                          className={formFieldClassName}
                           readOnly
                           value={fuelTypeLabel(values.fuelType)}
                         />
@@ -415,7 +415,7 @@ export function VehicleFormView({
                     ) : (
                       <select
                         id="fuelType"
-                        className={fieldClassName}
+                        className={formFieldClassName}
                         aria-invalid={Boolean(errors.fuelType)}
                         {...register("fuelType")}
                       >
@@ -445,7 +445,7 @@ export function VehicleFormView({
                       id="currentOdometer"
                       type="number"
                       min={0}
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       aria-invalid={Boolean(errors.currentOdometer)}
                       {...register("currentOdometer")}
                     />
@@ -475,7 +475,7 @@ export function VehicleFormView({
                       </label>
                       <select
                         id="activityType"
-                        className={fieldClassName}
+                        className={formFieldClassName}
                         aria-invalid={Boolean(errors.activityType)}
                         {...register("activityType")}
                       >
@@ -502,7 +502,7 @@ export function VehicleFormView({
                       <input
                         id="activityStartedOn"
                         type="date"
-                        className={fieldClassName}
+                        className={formFieldClassName}
                         aria-invalid={Boolean(errors.activityStartedOn)}
                         {...register("activityStartedOn")}
                       />
@@ -521,7 +521,7 @@ export function VehicleFormView({
                       </label>
                       <input
                         id="platformOrClient"
-                        className={fieldClassName}
+                        className={formFieldClassName}
                         {...register("platformOrClient")}
                       />
                     </div>
@@ -551,7 +551,7 @@ export function VehicleFormView({
                     <input
                       id="purchaseDate"
                       type="date"
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       {...register("purchaseDate")}
                     />
                   </div>
@@ -566,7 +566,7 @@ export function VehicleFormView({
                       id="purchasePriceAmount"
                       type="number"
                       min={0}
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       {...register("purchasePriceAmount")}
                     />
                   </div>
@@ -579,7 +579,7 @@ export function VehicleFormView({
                     </label>
                     <select
                       id="registrationCityId"
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       {...register("registrationCityId")}
                     >
                       <option value="">Sin ciudad</option>
@@ -596,7 +596,7 @@ export function VehicleFormView({
                     </label>
                     <input
                       id="color"
-                      className={fieldClassName}
+                      className={formFieldClassName}
                       {...register("color")}
                     />
                   </div>
@@ -611,16 +611,21 @@ export function VehicleFormView({
                       id="vehiclePhoto"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      className={cn(fieldClassName, "py-2 file:mr-3")}
+                      className={cn(formFieldClassName, "py-2 file:mr-3")}
                       onChange={(event) => {
                         const file = event.target.files?.[0] ?? null;
                         onPhotoChange(file);
                       }}
                     />
                     <p className="text-xs text-muted-foreground">
-                      JPEG, PNG o WebP. Opcional; en edición reemplaza la foto
-                      actual.
+                      Solo fotos JPG, PNG o WebP, de hasta 2 MB. Opcional; en
+                      edición reemplaza la foto actual.
                     </p>
+                    {photoError ? (
+                      <p className="text-sm text-destructive" role="alert">
+                        {photoError}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <input type="hidden" {...register("vin")} />

@@ -8,6 +8,7 @@ import {
   RECURRING_COST_FREQUENCY_OPTIONS,
   type RecurringCostFormValues,
 } from "@/features/vehicles/reminders/types/recurring-cost-form-schema";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { FieldLabel } from "@/shared/components/field-label";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -26,9 +27,6 @@ export interface IRecurringCostFormViewProps {
   onSubmit: () => void;
   onCancel: () => void;
 }
-
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 /**
  * Quick recurring-cost create markup for the reminders dialog.
@@ -65,7 +63,7 @@ export function RecurringCostFormView({
           </FieldLabel>
           <select
             id="cost-category"
-            className={fieldClassName}
+            className={formFieldClassName}
             disabled={isSubmitting}
             {...register("category")}
           >
@@ -91,7 +89,7 @@ export function RecurringCostFormView({
               id="cost-amount"
               type="text"
               inputMode="decimal"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("estimatedAmount")}
             />
@@ -108,7 +106,7 @@ export function RecurringCostFormView({
             <input
               id="cost-due-date"
               type="date"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("dueDate")}
             />
@@ -126,7 +124,7 @@ export function RecurringCostFormView({
           </FieldLabel>
           <select
             id="cost-frequency"
-            className={fieldClassName}
+            className={formFieldClassName}
             disabled={isSubmitting}
             {...register("frequency")}
           >

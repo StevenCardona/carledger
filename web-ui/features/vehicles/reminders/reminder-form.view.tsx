@@ -7,6 +7,7 @@ import {
   REMINDER_TYPE_OPTIONS,
   type ReminderFormValues,
 } from "@/features/vehicles/reminders/types/reminder-form-schema";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { FieldLabel } from "@/shared/components/field-label";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -26,9 +27,6 @@ export interface IReminderFormViewProps {
   onSubmit: () => void;
   onCancel: () => void;
 }
-
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 /**
  * Quick reminder create markup for the reminders dialog.
@@ -66,7 +64,7 @@ export function ReminderFormView({
           </FieldLabel>
           <select
             id="reminder-type"
-            className={fieldClassName}
+            className={formFieldClassName}
             disabled={isSubmitting}
             {...register("type")}
           >
@@ -87,7 +85,7 @@ export function ReminderFormView({
             <input
               id="reminder-due-date"
               type="date"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("dueDate")}
             />
@@ -105,7 +103,7 @@ export function ReminderFormView({
               inputMode="numeric"
               min={0}
               step={1}
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("dueOdometer")}
             />

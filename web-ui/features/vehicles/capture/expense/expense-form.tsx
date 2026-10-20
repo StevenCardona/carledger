@@ -9,13 +9,8 @@ import { toast } from "sonner";
 import { createVehicleExpense } from "@/features/vehicles/capture/expense/api/create-vehicle-expense";
 import { createAttachment } from "@/features/vehicles/shared/api/create-attachment";
 import { updateExpense } from "@/features/vehicles/shared/api/update-expense";
-import {
-  VEHICLE_ATTACHMENTS_QUERY_KEY,
-  VEHICLE_DETAIL_QUERY_KEY,
-  VEHICLE_EXPENSES_QUERY_KEY,
-  VEHICLE_SUMMARY_QUERY_KEY,
-  VEHICLES_QUERY_KEY,
-} from "@/features/vehicles/shared/constants/query-keys";
+import { VEHICLE_ATTACHMENTS_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
+import { invalidateVehicleQueries } from "@/features/vehicles/shared/lib/invalidate-vehicle-queries";
 import { ExpenseFormView } from "@/features/vehicles/capture/expense/expense-form.view";
 import { useExpenseCategories } from "@/features/vehicles/capture/expense/hooks/use-expense-categories";
 import {
@@ -24,6 +19,7 @@ import {
   type ExpenseFormValues,
 } from "@/features/vehicles/capture/expense/types/expense-form-schema";
 import type { IVehicleExpenseApiItem } from "@/features/vehicles/shared/types/vehicle-expense";
+import { useVehicleLabel } from "@/features/vehicles/shared/hooks/use-vehicle-label";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { ApiRequestError } from "@/lib/api/api-agent";
 
@@ -121,14 +117,8 @@ export function ExpenseForm({
     setSubmitError(null);
     try {
       await saveMutation.mutateAsync(values);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: VEHICLE_EXPENSES_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_DETAIL_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_SUMMARY_QUERY_KEY }),
-        queryClient.invalidateQueries({
-          queryKey: VEHICLE_ATTACHMENTS_QUERY_KEY,
-        }),
+      await invalidateVehicleQueries(queryClient, [
+        VEHICLE_ATTACHMENTS_QUERY_KEY,
       ]);
       toast.success(isEdit ? "Gasto actualizado" : "Gasto registrado");
       onClose();
@@ -196,14 +186,7 @@ export function ExpenseForm({
     detailQuery.isError,
   ]);
 
-  const vehicleLabel = useMemo(() => {
-    const detail = detailQuery.data;
-    if (!detail) {
-      return "el vehículo";
-    }
-    const name = [detail.makeName, detail.modelName].filter(Boolean).join(" ");
-    return name || detail.plate || "el vehículo";
-  }, [detailQuery.data]);
+  const vehicleLabel = useVehicleLabel(detailQuery.data);
 
   function onRetryCatalog(): void {
     void detailQuery.refetch();
