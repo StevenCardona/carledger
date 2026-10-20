@@ -181,19 +181,6 @@ function mapIncomeToEvent(income: IVehicleIncomeApiItem): IVehicleDetailEvent {
   };
 }
 
-function sumInDateRange(
-  items: readonly { date: string; amount: number }[],
-  from: string,
-  to: string,
-): number {
-  return items.reduce((total, item) => {
-    if (item.date < from || item.date > to) {
-      return total;
-    }
-    return total + item.amount;
-  }, 0);
-}
-
 /**
  * Smart vehicle detail: GET /vehicles/{id}, expenses/incomes timeline, live reminders.
  */
@@ -293,18 +280,12 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
 
     let metrics: IVehicleDetailMetrics = sampleBase.metrics;
     if (useLiveApi && summary) {
-      const monthExpenses = sumInDateRange(
-        expenses,
-        summary.from,
-        summary.to,
-      );
-      const monthIncomes = sumInDateRange(incomes, summary.from, summary.to);
       metrics = {
-        monthExpense: monthExpenses,
+        monthExpense: summary.totalExpenses,
         monthExpenseTrendLabel: "Gastos del mes en curso",
-        monthProfit: monthIncomes - monthExpenses,
+        monthProfit: summary.profit,
         monthProfitTrendLabel: "Ingresos − gastos del mes",
-        costPerKm: null,
+        costPerKm: summary.costPerKm,
         consumptionKmPerGallon: null,
         currency: summary.currency,
       };

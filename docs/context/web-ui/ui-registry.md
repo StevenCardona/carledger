@@ -32,7 +32,7 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `AddVehicleCard` | `shared/components/add-vehicle-card.tsx` | Tarjeta punteada de alta |
 | `StatusBadge` | `shared/components/status-badge.tsx` | Pill de estado con tonos semánticos |
 | `VehiclePhoto` | `shared/components/vehicle-photo.tsx` | Placeholder de foto de vehículo |
-| `RemindersCard` | `shared/components/reminders-card.tsx` | Próximos vencimientos con chips de urgencia |
+| `RemindersCard` | `shared/components/reminders-card.tsx` | Próximos vencimientos con chips de urgencia; slot opcional `rowAction` por fila |
 | `TransactionRow` | `shared/components/transaction-row.tsx` | Fila de evento / historial |
 | `CategoryBarChart` | `shared/components/category-bar-chart.tsx` | Barras CSS apiladas por categoría (sin lib de charts) |
 | `VehicleList` | `features/vehicles/vehicle-list/vehicle-list.tsx` | Lista / main de vehículos (smart + view) |
@@ -44,3 +44,4 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `VehicleReminders` | `features/vehicles/reminders/vehicle-reminders.tsx` | Recordatorios y costos recurrentes en `/vehicles/[id]/reminders`; alta en diálogo (nuqs); completar vía PUT |
 | `ReminderForm` | `features/vehicles/reminders/reminder-form.tsx` | Alta de reminder (fecha y/o km) |
 | `RecurringCostForm` | `features/vehicles/reminders/recurring-cost-form.tsx` | Alta básica de costo recurrente |
+| `VehicleReports` | `features/vehicles/reports/vehicle-reports.tsx` | Reportes en `/reports`: vehículo + mes/año, summary API, desglose por categoría, listas filtradas |

@@ -6,6 +6,8 @@ export const VEHICLE_EXPENSES_QUERY_KEY = ["vehicles", "expenses"] as const;
 
 export const VEHICLE_INCOMES_QUERY_KEY = ["vehicles", "incomes"] as const;
 
+export const VEHICLE_SUMMARY_QUERY_KEY = ["vehicles", "summary"] as const;
+
 export const VEHICLE_ACTIVITIES_QUERY_KEY = ["vehicles", "activities"] as const;
 
 export const VEHICLE_REMINDERS_QUERY_KEY = ["vehicles", "reminders"] as const;

@@ -58,10 +58,10 @@ Ruta protegida.
 
 ## Criterios de aceptación
 
-- [ ] Vista mensual y anual funcionan.
-- [ ] Métricas coinciden con el summary del API.
-- [ ] Desglose por categoría visible cuando hay gastos.
-- [ ] Sin exportación en este spec.
+- [x] Vista mensual y anual funcionan.
+- [x] Métricas coinciden con el summary del API.
+- [x] Desglose por categoría visible cuando hay gastos.
+- [x] Sin exportación en este spec.
 
 ## Pruebas mínimas
 

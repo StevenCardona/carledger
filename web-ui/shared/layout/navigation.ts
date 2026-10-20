@@ -48,7 +48,7 @@ export const SIDEBAR_NAV_ITEMS: readonly INavItem[] = [
     href: APP_ROUTES.reports,
     label: "Reportes",
     icon: BarChart3,
-    enabled: false,
+    enabled: true,
   },
 ] as const;
 
@@ -72,6 +72,6 @@ export const MOBILE_NAV_ITEMS: readonly INavItem[] = [
     href: APP_ROUTES.reports,
     label: "Reportes",
     icon: BarChart3,
-    enabled: false,
+    enabled: true,
   },
 ] as const;
