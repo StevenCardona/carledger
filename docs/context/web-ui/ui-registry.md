@@ -34,3 +34,4 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `CategoryBarChart` | `shared/components/category-bar-chart.tsx` | Barras CSS apiladas por categoría (sin lib de charts) |
 | `VehicleList` | `features/vehicles/vehicle-list/vehicle-list.tsx` | Lista / main de vehículos (smart + view) |
 | `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle de vehículo (smart + view); cabecera cableada a API |
+| `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Actividad → Legal); catálogo + POST/PUT |

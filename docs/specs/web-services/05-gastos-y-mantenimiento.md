@@ -73,11 +73,11 @@ Ownership + perfil completo. No filtrar datos de otros usuarios.
 
 ## Criterios de aceptación
 
-- [ ] Categorías del seed disponibles vía `GET /catalog/expense-categories`.
-- [ ] Alta de gasto actualiza listado y odómetro del vehículo.
-- [ ] Odómetro menor al último se rechaza (`ODOMETER_REGRESSION`).
-- [ ] Soft delete excluye el gasto de totales posteriores.
-- [ ] Caché de resumen se invalida (o no-op seguro si aún no hay summary).
+- [x] Categorías del seed disponibles vía `GET /catalog/expense-categories`.
+- [x] Alta de gasto actualiza listado y odómetro del vehículo.
+- [x] Odómetro menor al último se rechaza (`ODOMETER_REGRESSION`).
+- [x] Soft delete excluye el gasto de totales posteriores.
+- [x] Caché de resumen se invalida (o no-op seguro si aún no hay summary).
 
 ## Pruebas mínimas
 

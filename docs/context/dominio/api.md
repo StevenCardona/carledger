@@ -188,7 +188,13 @@ Query: `q` opcional (búsqueda por nombre o código DANE). `data`: `{ "id", "dan
 
 ### `GET /catalog/expense-categories`
 
-Puede vivir en el spec 05; se documenta aquí. `data`: `{ "id", "code", "name", "group" }[]`.
+| | |
+| --- | --- |
+| Auth | JWT Clerk |
+| Estado | Publicado |
+| Códigos | `200`, `401` |
+
+`data`: `{ "id", "code", "name", "group" }[]`.
 
 ---
 
@@ -265,7 +271,7 @@ Body (orientativo):
 
 ### `GET /vehicles/{id}`
 
-Detalle del vehículo + actividad vigente + ownership activo (sin historial completo de ownership en MVP). `404` si no es propietario activo.
+Detalle del vehículo + actividad vigente + ownership activo (sin historial completo de ownership en MVP). Incluye `makeId` y `modelId` (nullable) resueltos desde el trim para selects encadenados en edición. `404` si no es propietario activo.
 
 ### `PUT /vehicles/{id}`
 
@@ -285,13 +291,27 @@ Listado de actividades del vehículo (historial).
 
 ---
 
-## Previstos — gastos (`web-services-05`)
+## Publicados — gastos (`web-services-05`)
+
+Exigen JWT + perfil completo. Ownership activo vía el vehículo; acceso ajeno → `404`.
 
 ### `GET /vehicles/{id}/expenses?from=&to=`
 
-Query: rango de fechas opcional. `data`: lista de gastos (sin soft-deleted).
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+Query: rango de fechas opcional (`from`, `to`, inclusive sobre `event_date`). `data`: lista de gastos (sin soft-deleted), cada uno con categoría, monto, fecha, odómetro y `maintenance` opcional.
 
 ### `POST /vehicles/{id}/expenses`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `201`, `400`, `401`, `403`, `404` |
 
 Body:
 
@@ -322,11 +342,17 @@ Body:
 }
 ```
 
-`maintenance` opcional. Actualiza `current_odometer` si el odómetro del evento es mayor. Invalida caché de summary. `201`. `400` con `ODOMETER_REGRESSION` si el odómetro baja.
+`maintenance` opcional. Fecha no futura (calendario Colombia). Actualiza `current_odometer` si el odómetro del evento es mayor. Invalida caché de summary (`cl:{env}:vehicle-summary:{vehicleId}:*`; no-op sin Redis). `201`. `400` con `ODOMETER_REGRESSION` si el odómetro baja respecto al actual del vehículo.
 
 ### `PUT /expenses/{id}` / `DELETE /expenses/{id}`
 
-Update y soft delete. Ownership vía el vehículo del gasto. Invalidan summary.
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+Update (reemplaza `maintenance` si se envía; `null` lo elimina) y soft delete. Ownership vía el vehículo del gasto. Invalidan summary. Borrar un gasto no baja el odómetro del vehículo.
 
 ---
 
@@ -483,13 +509,12 @@ Misma autenticación de carga. Publica la regla e invalida claves Redis del domi
 | GET/PUT | `/users/me` | Publicado | 02 |
 | POST | `/webhooks/clerk` | Diferido | 02 / pendientes |
 | GET | `/catalog/makes` … `/catalog/cities` | Publicado | 03 |
-| GET | `/catalog/*` (resto) | Previsto | 03 / 05 |
+| GET | `/catalog/expense-categories` | Publicado | 05 |
 | GET/POST | `/vehicles` | Publicado | 04 |
 | GET/PUT/DELETE | `/vehicles/{id}` | Publicado | 04 |
 | GET/POST | `/vehicles/{id}/activities` | Publicado | 04 |
-| GET/POST | `/vehicles/{id}/expenses` | Previsto | 05 |
-| PUT/DELETE | `/expenses/{id}` | Previsto | 05 |
-| GET | `/catalog/expense-categories` | Previsto | 05 |
+| GET/POST | `/vehicles/{id}/expenses` | Publicado | 05 |
+| PUT/DELETE | `/expenses/{id}` | Publicado | 05 |
 | GET/POST | `/vehicles/{id}/fuel-logs` | Previsto | 06 |
 | GET/POST | `/vehicles/{id}/incomes` | Previsto | 07 |
 | PUT/DELETE | `/incomes/{id}` | Previsto | 07 |

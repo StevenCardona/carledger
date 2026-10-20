@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-ui-04` (detalle con esqueleto + cabecera cableada a `GET /vehicles/{id}`).
-**Siguiente:** Cablear lista `web-ui-03` a `GET /vehicles`; luego `web-ui-05` / `web-services-05`.
+**Último cerrado:** `web-ui-05` / `web-services-05` (gastos API + wizard alta/edición de vehículo).
+**Siguiente:** Cablear lista `web-ui-03` a `GET /vehicles`; luego `web-services-06` / `web-ui-06`.
 
-API de vehículos publicada. Lista web aún con datos de ejemplo. Detalle: métricas/timeline/recordatorios de ejemplo hasta specs 05–08 y 10. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+API de gastos y categorías publicada. Alta/edición de vehículo en `/vehicles/new` y `/vehicles/[id]/edit`. Lista web aún con datos de ejemplo. Detalle: métricas/timeline/recordatorios de ejemplo hasta specs 06–08 y 10. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -29,7 +29,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 02 Modelo de datos y usuario (JIT + `GET`/`PUT /users/me`; webhook → `docs/pendientes/backend.md`)
 - [x] 03 Catálogo y clasificación (API + DIVIPOLA; Redis diferido)
 - [x] 04 Vehículos y propiedad
-- [ ] 05 Gastos y mantenimiento
+- [x] 05 Gastos y mantenimiento
 - [ ] 06 Combustible
 - [ ] 07 Ingresos
 - [ ] 08 Recordatorios
@@ -43,7 +43,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 02 Perfil de dominio (gate post-login; ciudades temporales hasta catálogo)
 - [ ] 03 Lista de vehículos (esqueleto con datos de ejemplo; cableado pendiente)
 - [x] 04 Detalle de vehículo
-- [ ] 05 Alta y edición de vehículo
+- [x] 05 Alta y edición de vehículo
 - [ ] 06 Registrar gasto
 - [ ] 07 Registrar tanqueo
 - [ ] 08 Registrar ingreso
@@ -130,4 +130,6 @@ No instaladas aún; checklist para el equipo:
 - `web-ui-03` esqueleto: main `/vehicles` con KPIs, chips, tarjetas reutilizables y datos de ejemplo; cableado a `GET /vehicles` pendiente.
 - `web-services-04` cerrado: `GET/POST /vehicles`, `GET/PUT/DELETE /vehicles/{id}`, actividades; perfil incompleto → `403`; `monthSummary` stub hasta spec 10.
 - `web-ui-04` cerrado: `/vehicles/[id]` según detalle-web; `StatusBadge`/`VehiclePhoto`/`RemindersCard`/`TransactionRow`/`CategoryBarChart`; cabecera → API; resto datos de ejemplo.
-- Siguiente: cablear lista `web-ui-03`.
+- `web-services-05` cerrado: `GET /catalog/expense-categories`; `GET/POST /vehicles/{id}/expenses`; `PUT/DELETE /expenses/{id}`; odómetro + `ODOMETER_REGRESSION`; soft delete; invalidación `vehicle-summary` (no-op sin Redis). `GET /vehicles/{id}` incluye `makeId`/`modelId`.
+- `web-ui-05` cerrado: wizard `/vehicles/new` y `/vehicles/[id]/edit` (Tipo → Ficha → Actividad → Legal); catálogo encadenado; `POST`/`PUT /vehicles` + `POST .../activities` en edición; placa duplicada en campo.
+- Siguiente: cablear lista `web-ui-03`; luego combustible (`06`).

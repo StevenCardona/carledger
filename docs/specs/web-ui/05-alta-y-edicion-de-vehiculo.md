@@ -64,11 +64,11 @@ Ruta protegida; perfil completo.
 
 ## Criterios de aceptación
 
-- [ ] Alta crea el vehículo y aparece en la lista.
-- [ ] Selects marca → modelo → trim funcionan.
-- [ ] Clase, servicio y actividad se capturan por separado.
-- [ ] Edición persiste cambios.
-- [ ] Errores de placa duplicada se muestran.
+- [x] Alta crea el vehículo y aparece en la lista.
+- [x] Selects marca → modelo → trim funcionan.
+- [x] Clase, servicio y actividad se capturan por separado.
+- [x] Edición persiste cambios.
+- [x] Errores de placa duplicada se muestran.
 
 ## Pruebas mínimas
 
