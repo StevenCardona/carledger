@@ -66,26 +66,28 @@ public sealed class UpdateIncomeUseCase(
             return NotFound();
         }
 
-        var today = ColombiaCalendar.Today();
-        if (input.Date > today)
+        var futureDate = VehicleEventGuards.RejectFutureDate(
+            input.Date,
+            "Income date cannot be in the future.");
+        if (futureDate is not null)
         {
-            return Result<UpdateIncomeOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message("DATE_IN_FUTURE", "Income date cannot be in the future."));
+            return Result<UpdateIncomeOutput>.Failure(ResultStatus.ValidationError, futureDate);
         }
 
-        if (input.Odometer is not null
-            && input.Odometer.Value < vehicle.CurrentOdometer
-            && input.Odometer != income.Odometer)
+        var odometerError = VehicleEventGuards.RejectOdometerRegression(
+            input.Odometer,
+            vehicle.CurrentOdometer,
+            allowIfEquals: income.Odometer);
+        if (odometerError is not null)
         {
-            return Result<UpdateIncomeOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message(
-                    "ODOMETER_REGRESSION",
-                    "Odometer cannot be less than the vehicle current odometer."));
+            return Result<UpdateIncomeOutput>.Failure(ResultStatus.ValidationError, odometerError);
         }
 
-        var activityResult = await ResolveActivityAsync(input, income.VehicleId, cancellationToken);
+        var activityResult = await IncomeActivityResolver.ResolveAsync(
+            activityReadRepository,
+            income.VehicleId,
+            input.ActivityId,
+            cancellationToken);
         if (!activityResult.IsSuccess)
         {
             return Result<UpdateIncomeOutput>.Failure(activityResult.Status, activityResult.Messages);
@@ -104,9 +106,8 @@ public sealed class UpdateIncomeUseCase(
 
         incomeRepository.Update(income);
 
-        if (input.Odometer is not null && input.Odometer.Value > vehicle.CurrentOdometer)
+        if (VehicleEventGuards.ApplyOdometerBump(vehicle, input.Odometer))
         {
-            vehicle.CurrentOdometer = input.Odometer.Value;
             vehicleRepository.Update(vehicle);
         }
 
@@ -117,44 +118,6 @@ public sealed class UpdateIncomeUseCase(
         {
             Income = IncomeMapper.ToItem(income)
         });
-    }
-
-    private async Task<Result<Guid>> ResolveActivityAsync(
-        UpdateIncomeInput input,
-        Guid vehicleId,
-        CancellationToken cancellationToken)
-    {
-        if (input.ActivityId is not null)
-        {
-            var activity = await activityReadRepository.GetByIdAsync(
-                input.ActivityId.Value,
-                cancellationToken);
-            if (activity is null || activity.VehicleId != vehicleId)
-            {
-                return Result<Guid>.Failure(
-                    ResultStatus.ValidationError,
-                    new Message(
-                        "ACTIVITY_INVALID",
-                        "Activity does not belong to this vehicle."));
-            }
-
-            return Result<Guid>.Success(activity.Id);
-        }
-
-        var current = await activityReadRepository.ListAsync(
-            activity => activity.VehicleId == vehicleId && activity.EndedOn == null,
-            cancellationToken);
-        var currentActivity = current.FirstOrDefault();
-        if (currentActivity is null)
-        {
-            return Result<Guid>.Failure(
-                ResultStatus.ValidationError,
-                new Message(
-                    "ACTIVITY_NOT_FOUND",
-                    "Vehicle has no current activity."));
-        }
-
-        return Result<Guid>.Success(currentActivity.Id);
     }
 
     private static Result<UpdateIncomeOutput> NotFound() =>

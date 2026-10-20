@@ -1,4 +1,5 @@
 using CarLedger.WebServices.Application.Users.Models;
+using CarLedger.WebServices.Common.Exceptions;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Entities.Identity;
 using CarLedger.WebServices.Domain.Ports;
@@ -45,7 +46,7 @@ public sealed class GetCurrentUserUseCase(
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception ex) when (IsUniqueViolation(ex))
+        catch (Exception ex) when (ExceptionClassification.IsUniqueViolation(ex))
         {
             var raced = await FindByClerkUserIdAsync(input.ClerkUserId, cancellationToken);
             if (raced is null)
@@ -73,20 +74,4 @@ public sealed class GetCurrentUserUseCase(
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    private static bool IsUniqueViolation(Exception exception)
-    {
-        for (var current = exception; current is not null; current = current.InnerException)
-        {
-            var message = current.Message;
-            if (message.Contains("23505", StringComparison.Ordinal)
-                || message.Contains("unique", StringComparison.OrdinalIgnoreCase)
-                || message.Contains("duplicate", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

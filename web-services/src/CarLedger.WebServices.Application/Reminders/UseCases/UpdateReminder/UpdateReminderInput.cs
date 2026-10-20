@@ -1,6 +1,8 @@
+using CarLedger.WebServices.Application.Reminders.Validation;
+
 namespace CarLedger.WebServices.Application.Reminders.UseCases.UpdateReminder;
 
-public sealed class UpdateReminderInput
+public sealed class UpdateReminderInput : IReminderTriggerFields
 {
     /// <summary>Set by the API from the JWT; not accepted from the client body.</summary>
     public string ClerkUserId { get; set; } = string.Empty;

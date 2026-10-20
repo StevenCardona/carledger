@@ -13,4 +13,13 @@ public interface IVehiclePeriodSummaryCalculator
         DateOnly from,
         DateOnly to,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Batch variant of <see cref="CalculateAsync"/> for list hot paths.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, VehiclePeriodSummary>> CalculateManyAsync(
+        IReadOnlyCollection<Guid> vehicleIds,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default);
 }

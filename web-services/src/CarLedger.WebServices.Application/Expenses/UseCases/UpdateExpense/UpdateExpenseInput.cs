@@ -1,8 +1,9 @@
 using CarLedger.WebServices.Application.Expenses.Models;
+using CarLedger.WebServices.Application.Expenses.Validation;
 
 namespace CarLedger.WebServices.Application.Expenses.UseCases.UpdateExpense;
 
-public sealed class UpdateExpenseInput
+public sealed class UpdateExpenseInput : IExpenseWritableFields
 {
     /// <summary>Set by the API from the JWT; not accepted from the client body.</summary>
     public string ClerkUserId { get; set; } = string.Empty;

@@ -8,6 +8,7 @@ using CarLedger.WebServices.WebApi.Contracts;
 using CarLedger.WebServices.WebApi.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CarLedger.WebServices.WebApi.Api.V1.Attachments;
 
@@ -20,7 +21,7 @@ public sealed class AttachmentsController(
     IGetAttachmentUseCase getAttachment,
     IDeleteAttachmentUseCase deleteAttachment,
     IGetAttachmentContentUseCase getAttachmentContent,
-    IClerkIdentityResolver identityResolver) : ControllerBase
+    IClerkIdentityResolver identityResolver) : ClerkApiController(identityResolver)
 {
     private const long MultipartLimitBytes = AttachmentContentTypes.MaxSizeBytes + (100 * 1024);
 
@@ -38,8 +39,7 @@ public sealed class AttachmentsController(
         [FromForm] CreateAttachmentForm form,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -91,8 +91,7 @@ public sealed class AttachmentsController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -120,9 +119,11 @@ public sealed class AttachmentsController(
     /// </summary>
     [HttpGet("{id:guid}/content")]
     [AllowAnonymous]
+    [EnableRateLimiting("attachment-content")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> GetContent(
         Guid id,
         [FromQuery] string token,
@@ -142,7 +143,8 @@ public sealed class AttachmentsController(
         }
 
         var payload = result.Data!;
-        return File(payload.Content, payload.ContentType, payload.FileName);
+        Response.Headers.Append("X-Content-Type-Options", "nosniff");
+        return File(payload.Content, payload.ContentType, fileDownloadName: payload.FileName);
     }
 
     /// <summary>Soft-deletes attachment metadata and removes the stored object.</summary>
@@ -153,8 +155,7 @@ public sealed class AttachmentsController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -175,15 +176,4 @@ public sealed class AttachmentsController(
         return ResultHttpMapper.ToActionResult(Result<object>.Success());
     }
 
-    private static IActionResult CreatedResult(object data)
-    {
-        var response = ApiResponse.From(data, Array.Empty<Message>(), StatusCodes.Status201Created);
-        return new ObjectResult(response) { StatusCode = StatusCodes.Status201Created };
-    }
-
-    private static IActionResult UnauthorizedResult() =>
-        ResultHttpMapper.ToActionResult(
-            Result<object>.Failure(
-                ResultStatus.Unauthorized,
-                new Message("UNAUTHORIZED", "Authentication is required.")));
 }

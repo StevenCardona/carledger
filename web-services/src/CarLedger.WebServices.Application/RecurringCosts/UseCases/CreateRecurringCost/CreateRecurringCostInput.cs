@@ -1,6 +1,8 @@
+using CarLedger.WebServices.Application.RecurringCosts.Validation;
+
 namespace CarLedger.WebServices.Application.RecurringCosts.UseCases.CreateRecurringCost;
 
-public sealed class CreateRecurringCostInput
+public sealed class CreateRecurringCostInput : IRecurringCostWritableFields
 {
     /// <summary>Set by the API from the JWT; not accepted from the client body.</summary>
     public string ClerkUserId { get; set; } = string.Empty;

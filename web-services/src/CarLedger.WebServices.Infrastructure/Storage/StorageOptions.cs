@@ -32,7 +32,7 @@ public sealed class LocalStorageOptions
     public string ContentBaseUrl { get; set; } = "http://localhost:5080";
 
     /// <summary>
-    /// HMAC secret for content tokens. When empty, a development default is used (local provider only).
+    /// HMAC secret for content tokens. Required when Provider is local (no hardcoded fallback).
     /// </summary>
     public string TokenSigningKey { get; set; } = string.Empty;
 }

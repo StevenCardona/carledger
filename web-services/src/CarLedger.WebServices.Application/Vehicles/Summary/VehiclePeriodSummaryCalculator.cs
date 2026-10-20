@@ -23,27 +23,75 @@ public sealed class VehiclePeriodSummaryCalculator(
         DateOnly to,
         CancellationToken cancellationToken = default)
     {
+        var map = await CalculateManyAsync([vehicleId], from, to, cancellationToken);
+        return map[vehicleId];
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, VehiclePeriodSummary>> CalculateManyAsync(
+        IReadOnlyCollection<Guid> vehicleIds,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default)
+    {
+        if (vehicleIds.Count == 0)
+        {
+            return new Dictionary<Guid, VehiclePeriodSummary>();
+        }
+
+        var idSet = vehicleIds.ToHashSet();
+
         var expenses = await expenseReadRepository.ListAsync(
             expense =>
-                expense.VehicleId == vehicleId
+                idSet.Contains(expense.VehicleId)
                 && expense.EventDate >= from
                 && expense.EventDate <= to,
             cancellationToken);
 
         var incomes = await incomeReadRepository.ListAsync(
             income =>
-                income.VehicleId == vehicleId
+                idSet.Contains(income.VehicleId)
                 && income.EventDate >= from
                 && income.EventDate <= to,
             cancellationToken);
 
         var fuelLogs = await fuelLogReadRepository.ListAsync(
             log =>
-                log.VehicleId == vehicleId
+                idSet.Contains(log.VehicleId)
                 && log.EventDate >= from
                 && log.EventDate <= to,
             cancellationToken);
 
+        var expensesByVehicle = expenses.GroupBy(expense => expense.VehicleId)
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<Expense>)group.ToArray());
+        var incomesByVehicle = incomes.GroupBy(income => income.VehicleId)
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<Income>)group.ToArray());
+        var fuelLogsByVehicle = fuelLogs.GroupBy(log => log.VehicleId)
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<FuelLog>)group.ToArray());
+
+        var result = new Dictionary<Guid, VehiclePeriodSummary>(idSet.Count);
+        foreach (var vehicleId in idSet)
+        {
+            expensesByVehicle.TryGetValue(vehicleId, out var vehicleExpenses);
+            incomesByVehicle.TryGetValue(vehicleId, out var vehicleIncomes);
+            fuelLogsByVehicle.TryGetValue(vehicleId, out var vehicleFuelLogs);
+            result[vehicleId] = BuildSummary(
+                from,
+                to,
+                vehicleExpenses ?? Array.Empty<Expense>(),
+                vehicleIncomes ?? Array.Empty<Income>(),
+                vehicleFuelLogs ?? Array.Empty<FuelLog>());
+        }
+
+        return result;
+    }
+
+    private static VehiclePeriodSummary BuildSummary(
+        DateOnly from,
+        DateOnly to,
+        IReadOnlyList<Expense> expenses,
+        IReadOnlyList<Income> incomes,
+        IReadOnlyList<FuelLog> fuelLogs)
+    {
         var totalExpenses = RoundMoney(expenses.Sum(expense => expense.Amount.Amount));
         var totalIncomes = RoundMoney(incomes.Sum(income => income.Amount.Amount));
         var profit = RoundMoney(totalIncomes - totalExpenses);

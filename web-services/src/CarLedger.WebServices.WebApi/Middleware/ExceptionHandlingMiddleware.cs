@@ -10,13 +10,16 @@ public sealed class ExceptionHandlingMiddleware
 
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+    private readonly IHostEnvironment _environment;
 
     public ExceptionHandlingMiddleware(
         RequestDelegate next,
-        ILogger<ExceptionHandlingMiddleware> logger)
+        ILogger<ExceptionHandlingMiddleware> logger,
+        IHostEnvironment environment)
     {
         _next = next;
         _logger = logger;
+        _environment = environment;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -27,7 +30,18 @@ public sealed class ExceptionHandlingMiddleware
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Unhandled exception.");
+            if (_environment.IsDevelopment())
+            {
+                _logger.LogError(exception, "Unhandled exception.");
+            }
+            else
+            {
+                // Avoid logging EF parameter values / query strings that may include secrets.
+                _logger.LogError(
+                    "Unhandled exception {ExceptionType}: {Message}",
+                    exception.GetType().Name,
+                    exception.Message);
+            }
 
             if (context.Response.HasStarted)
             {

@@ -95,37 +95,52 @@ public sealed class ListVehiclesUseCase(
 
         var upcomingCutoff = ColombiaCalendar.Today().AddDays(UpcomingDateWindowDays);
         var (from, to) = ColombiaCalendar.CurrentMonthRange();
+        var orderedVehicles = vehicles
+            .OrderBy(v => v.Plate, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        var namesByVehicleId = await VehicleNaming.ResolveManyAsync(
+            trimReadRepository,
+            modelReadRepository,
+            makeReadRepository,
+            orderedVehicles,
+            cancellationToken);
+        var summariesByVehicleId = await summaryCalculator.CalculateManyAsync(
+            orderedVehicles.Select(vehicle => vehicle.Id).ToArray(),
+            from,
+            to,
+            cancellationToken);
         var photoUrls = await VehiclePhotoResolver.ResolveUrlsAsync(
             attachmentReadRepository,
             objectStorage,
-            vehicles.Select(vehicle => vehicle.Id).ToArray(),
+            orderedVehicles.Select(vehicle => vehicle.Id).ToArray(),
             cancellationToken);
-        var items = new List<VehicleListItem>(vehicles.Count);
+        var items = new List<VehicleListItem>(orderedVehicles.Length);
 
-        foreach (var vehicle in vehicles.OrderBy(v => v.Plate, StringComparer.OrdinalIgnoreCase))
+        foreach (var vehicle in orderedVehicles)
         {
-            var names = await VehicleNaming.ResolveAsync(
-                trimReadRepository,
-                modelReadRepository,
-                makeReadRepository,
-                vehicle.TrimId,
-                vehicle.MakeId,
-                vehicle.ModelId,
-                cancellationToken);
+            namesByVehicleId.TryGetValue(vehicle.Id, out var names);
             classesById.TryGetValue(vehicle.VehicleClassId, out var vehicleClass);
             activityByVehicleId.TryGetValue(vehicle.Id, out var currentActivity);
             remindersByVehicleId.TryGetValue(vehicle.Id, out var vehicleReminders);
             vehicleReminders ??= Array.Empty<Reminder>();
             photoUrls.TryGetValue(vehicle.Id, out var photoUrl);
+            summariesByVehicleId.TryGetValue(vehicle.Id, out var periodSummary);
+            periodSummary ??= new VehiclePeriodSummary
+            {
+                From = from,
+                To = to,
+                TotalExpenses = 0,
+                TotalIncomes = 0,
+                Profit = 0,
+                Currency = "COP",
+                KmDriven = 0,
+                CostPerKm = null,
+                FuelConsumptionKmPerGallon = null
+            };
 
             var upcomingCount = vehicleReminders.Count(reminder =>
                 IsUpcoming(reminder, vehicle.CurrentOdometer, upcomingCutoff));
 
-            var periodSummary = await summaryCalculator.CalculateAsync(
-                vehicle.Id,
-                from,
-                to,
-                cancellationToken);
             items.Add(VehicleMapper.ToListItem(
                 vehicle,
                 names,

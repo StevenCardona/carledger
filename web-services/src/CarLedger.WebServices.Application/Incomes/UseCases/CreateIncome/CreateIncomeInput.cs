@@ -1,6 +1,8 @@
+using CarLedger.WebServices.Application.Incomes.Validation;
+
 namespace CarLedger.WebServices.Application.Incomes.UseCases.CreateIncome;
 
-public sealed class CreateIncomeInput
+public sealed class CreateIncomeInput : IIncomeWritableFields
 {
     /// <summary>Set by the API from the JWT; not accepted from the client body.</summary>
     public string ClerkUserId { get; set; } = string.Empty;

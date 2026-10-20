@@ -5,6 +5,7 @@ using CarLedger.WebServices.Infrastructure.Authentication;
 using CarLedger.WebServices.Infrastructure.Caching;
 using CarLedger.WebServices.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -103,7 +104,12 @@ public static class DependencyInjection
                 };
             });
 
-        services.AddAuthorization();
+        services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+        });
 
         var redisConnection = configuration["Redis:Connection"];
         if (!string.IsNullOrWhiteSpace(redisConnection))

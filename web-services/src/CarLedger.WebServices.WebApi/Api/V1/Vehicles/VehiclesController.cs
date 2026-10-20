@@ -49,7 +49,7 @@ public sealed class VehiclesController(
     IListVehicleRecurringCostsUseCase listVehicleRecurringCosts,
     ICreateRecurringCostUseCase createRecurringCost,
     IListVehicleAttachmentsUseCase listVehicleAttachments,
-    IClerkIdentityResolver identityResolver) : ControllerBase
+    IClerkIdentityResolver identityResolver) : ClerkApiController(identityResolver)
 {
     /// <summary>Lists active vehicles owned by the caller, with current-month summary.</summary>
     [HttpGet]
@@ -58,8 +58,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -88,8 +87,7 @@ public sealed class VehiclesController(
         [FromBody] CreateVehicleInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -112,8 +110,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -150,8 +147,7 @@ public sealed class VehiclesController(
         [FromQuery] DateOnly to,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -188,8 +184,7 @@ public sealed class VehiclesController(
         [FromBody] UpdateVehicleInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -214,8 +209,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -244,8 +238,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ListActivities(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -279,8 +272,7 @@ public sealed class VehiclesController(
         [FromBody] ChangeVehicleActivityInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -309,8 +301,7 @@ public sealed class VehiclesController(
         [FromQuery] DateOnly? to,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -346,8 +337,7 @@ public sealed class VehiclesController(
         [FromBody] CreateExpenseInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -372,8 +362,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ListFuelLogs(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -407,8 +396,7 @@ public sealed class VehiclesController(
         [FromBody] CreateFuelLogInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -437,8 +425,7 @@ public sealed class VehiclesController(
         [FromQuery] DateOnly? to,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -474,8 +461,7 @@ public sealed class VehiclesController(
         [FromBody] CreateIncomeInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -500,8 +486,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ListReminders(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -535,8 +520,7 @@ public sealed class VehiclesController(
         [FromBody] CreateReminderInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -561,8 +545,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ListRecurringCosts(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -596,8 +579,7 @@ public sealed class VehiclesController(
         [FromBody] CreateRecurringCostInput input,
         CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -622,8 +604,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ListAttachments(Guid id, CancellationToken cancellationToken)
     {
-        var identity = identityResolver.Resolve(User);
-        if (identity is null)
+        if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
@@ -645,15 +626,4 @@ public sealed class VehiclesController(
             Result<object>.Success(result.Data!.Items));
     }
 
-    private static IActionResult CreatedResult(object data)
-    {
-        var response = ApiResponse.From(data, Array.Empty<Message>(), StatusCodes.Status201Created);
-        return new ObjectResult(response) { StatusCode = StatusCodes.Status201Created };
-    }
-
-    private static IActionResult UnauthorizedResult() =>
-        ResultHttpMapper.ToActionResult(
-            Result<object>.Failure(
-                ResultStatus.Unauthorized,
-                new Message("UNAUTHORIZED", "Authentication is required.")));
 }

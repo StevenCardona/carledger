@@ -1,5 +1,6 @@
 using CarLedger.WebServices.Application.Vehicles.Models;
 using CarLedger.WebServices.Application.Vehicles.Summary;
+using CarLedger.WebServices.Common.Exceptions;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Catalog;
@@ -70,7 +71,21 @@ public sealed class UpdateVehicleUseCase(
             return NotFound();
         }
 
-        var fkError = await ValidateForeignKeysAsync(input, cancellationToken);
+        var fkError = await VehicleCatalogForeignKeys.ValidateAsync(
+            new VehicleCatalogForeignKeys.KeySet(
+                input.MakeId,
+                input.ModelId,
+                input.TrimId,
+                input.VehicleClassId,
+                input.ServiceTypeId,
+                input.RegistrationCityId),
+            makeReadRepository,
+            modelReadRepository,
+            trimReadRepository,
+            classReadRepository,
+            serviceTypeReadRepository,
+            cityReadRepository,
+            cancellationToken);
         if (fkError is not null)
         {
             return Result<UpdateVehicleOutput>.Failure(ResultStatus.ValidationError, fkError);
@@ -178,7 +193,7 @@ public sealed class UpdateVehicleUseCase(
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception ex) when (IsUniqueViolation(ex))
+        catch (Exception ex) when (ExceptionClassification.IsUniqueViolation(ex))
         {
             return Result<UpdateVehicleOutput>.Failure(
                 ResultStatus.Conflict,
@@ -219,75 +234,6 @@ public sealed class UpdateVehicleUseCase(
                 MonthSummaryItem.FromPeriodSummary(periodSummary),
                 photoUrl)
         });
-    }
-
-    private async Task<Message?> ValidateForeignKeysAsync(
-        UpdateVehicleInput input,
-        CancellationToken cancellationToken)
-    {
-        var make = await makeReadRepository.GetByIdAsync(input.MakeId, cancellationToken);
-        if (make is null)
-        {
-            return new Message("MAKE_NOT_FOUND", "Make was not found.");
-        }
-
-        var model = await modelReadRepository.GetByIdAsync(input.ModelId, cancellationToken);
-        if (model is null)
-        {
-            return new Message("MODEL_NOT_FOUND", "Model was not found.");
-        }
-
-        if (model.MakeId != input.MakeId)
-        {
-            return new Message(
-                "MODEL_MAKE_MISMATCH",
-                "Model does not belong to the selected make.");
-        }
-
-        if (input.TrimId is not null)
-        {
-            var trim = await trimReadRepository.GetByIdAsync(input.TrimId.Value, cancellationToken);
-            if (trim is null)
-            {
-                return new Message("TRIM_NOT_FOUND", "Trim was not found.");
-            }
-
-            if (trim.ModelId != input.ModelId)
-            {
-                return new Message(
-                    "TRIM_MODEL_MISMATCH",
-                    "Trim does not belong to the selected model.");
-            }
-        }
-
-        var vehicleClass = await classReadRepository.GetByIdAsync(
-            input.VehicleClassId,
-            cancellationToken);
-        if (vehicleClass is null)
-        {
-            return new Message("VEHICLE_CLASS_NOT_FOUND", "Vehicle class was not found.");
-        }
-
-        var serviceType = await serviceTypeReadRepository.GetByIdAsync(
-            input.ServiceTypeId,
-            cancellationToken);
-        if (serviceType is null)
-        {
-            return new Message("SERVICE_TYPE_NOT_FOUND", "Service type was not found.");
-        }
-
-        if (input.RegistrationCityId is not null)
-        {
-            var city = await cityReadRepository.GetByIdAsync(
-                input.RegistrationCityId.Value,
-                cancellationToken);
-            if (city is null)
-            {
-                return new Message("CITY_NOT_FOUND", "Registration city was not found.");
-            }
-        }
-
-        return null;
     }
 
     private static void TrackChange(
@@ -331,20 +277,4 @@ public sealed class UpdateVehicleUseCase(
     private static string? FormatDecimal(decimal? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private static string? FormatDate(DateOnly? value) => value?.ToString("yyyy-MM-dd");
-
-    private static bool IsUniqueViolation(Exception exception)
-    {
-        for (var current = exception; current is not null; current = current.InnerException)
-        {
-            var message = current.Message;
-            if (message.Contains("23505", StringComparison.Ordinal)
-                || message.Contains("unique", StringComparison.OrdinalIgnoreCase)
-                || message.Contains("duplicate", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

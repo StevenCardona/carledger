@@ -10,7 +10,7 @@ namespace CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
 public sealed class DeleteVehicleUseCase(
     IReadOnlyRepository<User> userReadRepository,
     IRepository<Vehicle> vehicleRepository,
-    IReadOnlyRepository<VehicleOwnership> ownershipReadRepository,
+    IRepository<VehicleOwnership> ownershipRepository,
     IUnitOfWork unitOfWork,
     IValidator<DeleteVehicleInput> validator) : IDeleteVehicleUseCase
 {
@@ -38,7 +38,7 @@ public sealed class DeleteVehicleUseCase(
         }
 
         var ownership = await VehicleOwnershipAccess.FindActiveAsync(
-            ownershipReadRepository,
+            ownershipRepository,
             input.VehicleId,
             profile.Data!.Id,
             cancellationToken);
@@ -55,6 +55,14 @@ public sealed class DeleteVehicleUseCase(
             return Result<DeleteVehicleOutput>.Failure(
                 ResultStatus.NotFound,
                 new Message("VEHICLE_NOT_FOUND", "Vehicle was not found."));
+        }
+
+        // ListAsync uses AsNoTracking; reload for update.
+        var trackedOwnership = await ownershipRepository.GetByIdAsync(ownership.Id, cancellationToken);
+        if (trackedOwnership is not null && trackedOwnership.EndedOn is null)
+        {
+            trackedOwnership.EndedOn = ColombiaCalendar.Today();
+            ownershipRepository.Update(trackedOwnership);
         }
 
         vehicle.Status = VehicleStatuses.Inactive;

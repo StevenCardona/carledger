@@ -64,21 +64,20 @@ public sealed class CreateFuelLogUseCase(
             return NotFound();
         }
 
-        var today = ColombiaCalendar.Today();
-        if (input.Date > today)
+        var futureDate = VehicleEventGuards.RejectFutureDate(
+            input.Date,
+            "Fuel log date cannot be in the future.");
+        if (futureDate is not null)
         {
-            return Result<CreateFuelLogOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message("DATE_IN_FUTURE", "Fuel log date cannot be in the future."));
+            return Result<CreateFuelLogOutput>.Failure(ResultStatus.ValidationError, futureDate);
         }
 
-        if (input.Odometer < vehicle.CurrentOdometer)
+        var odometerError = VehicleEventGuards.RejectOdometerRegression(
+            input.Odometer,
+            vehicle.CurrentOdometer);
+        if (odometerError is not null)
         {
-            return Result<CreateFuelLogOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message(
-                    "ODOMETER_REGRESSION",
-                    "Odometer cannot be less than the vehicle current odometer."));
+            return Result<CreateFuelLogOutput>.Failure(ResultStatus.ValidationError, odometerError);
         }
 
         var categories = await categoryReadRepository.ListAsync(
@@ -128,9 +127,8 @@ public sealed class CreateFuelLogUseCase(
         expenseRepository.Add(expense);
         fuelLogRepository.Add(fuelLog);
 
-        if (input.Odometer > vehicle.CurrentOdometer)
+        if (VehicleEventGuards.ApplyOdometerBump(vehicle, input.Odometer))
         {
-            vehicle.CurrentOdometer = input.Odometer;
             vehicleRepository.Update(vehicle);
         }
 

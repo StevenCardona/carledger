@@ -71,21 +71,21 @@ public sealed class UpdateExpenseUseCase(
             return NotFound();
         }
 
-        var today = ColombiaCalendar.Today();
-        if (input.Date > today)
+        var futureDate = VehicleEventGuards.RejectFutureDate(
+            input.Date,
+            "Expense date cannot be in the future.");
+        if (futureDate is not null)
         {
-            return Result<UpdateExpenseOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message("DATE_IN_FUTURE", "Expense date cannot be in the future."));
+            return Result<UpdateExpenseOutput>.Failure(ResultStatus.ValidationError, futureDate);
         }
 
-        if (input.Odometer < vehicle.CurrentOdometer && input.Odometer != expense.Odometer)
+        var odometerError = VehicleEventGuards.RejectOdometerRegression(
+            input.Odometer,
+            vehicle.CurrentOdometer,
+            allowIfEquals: expense.Odometer);
+        if (odometerError is not null)
         {
-            return Result<UpdateExpenseOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message(
-                    "ODOMETER_REGRESSION",
-                    "Odometer cannot be less than the vehicle current odometer."));
+            return Result<UpdateExpenseOutput>.Failure(ResultStatus.ValidationError, odometerError);
         }
 
         var category = await categoryReadRepository.GetByIdAsync(input.CategoryId, cancellationToken);
@@ -130,9 +130,8 @@ public sealed class UpdateExpenseUseCase(
             input.Maintenance,
             cancellationToken);
 
-        if (input.Odometer > vehicle.CurrentOdometer)
+        if (VehicleEventGuards.ApplyOdometerBump(vehicle, input.Odometer))
         {
-            vehicle.CurrentOdometer = input.Odometer;
             vehicleRepository.Update(vehicle);
         }
 
