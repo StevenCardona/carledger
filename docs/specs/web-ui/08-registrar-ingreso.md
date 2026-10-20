@@ -57,8 +57,8 @@ Ruta protegida.
 
 ## Criterios de aceptación
 
-- [ ] Ingreso aparece en timeline y afecta utilidad.
-- [ ] Periodo y actividad se capturan.
+- [x] Ingreso aparece en timeline y afecta utilidad.
+- [x] Periodo y actividad se capturan.
 
 ## Pruebas mínimas
 

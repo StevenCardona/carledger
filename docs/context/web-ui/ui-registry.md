@@ -40,3 +40,4 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Actividad → Legal); catálogo + POST/PUT |
 | `ExpenseForm` | `features/vehicles/expense-form/expense-form.tsx` | Alta rápida de gasto en diálogo del detalle (`?action=add-expense` vía nuqs); categorías + POST expenses; foto diferida a spec 09 |
 | `FuelForm` | `features/vehicles/fuel-form/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |
+| `IncomeForm` | `features/vehicles/income-form/income-form.tsx` | Alta rápida de ingreso en diálogo del detalle (`?action=add-income` vía nuqs); actividades + POST incomes |

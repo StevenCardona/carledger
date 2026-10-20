@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-services-08` (recordatorios).
-**Siguiente:** `web-ui-08` (registrar ingreso).
+**Último cerrado:** `web-services-08` (recordatorios) + `web-ui-08` (registrar ingreso).
+**Siguiente:** `web-services-09` / `web-ui-09` (adjuntos / recordatorios UI).
 
-CRUD reminders (`GET/POST /vehicles/{id}/reminders`, `PUT /reminders/{id}`) y recurring-costs (`GET/POST /vehicles/{id}/recurring-costs`, `PUT /recurring-costs/{id}`) con disparadores fecha/km y listado por proximidad. Formulario web de ingreso pendiente. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+CRUD reminders y recurring-costs publicado. Formulario web de ingreso en `/vehicles/[id]?action=add-income` (nuqs) → `POST .../incomes`; timeline mezcla gastos e ingresos y calcula utilidad del mes en cliente. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -46,7 +46,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 05 Alta y edición de vehículo
 - [x] 06 Registrar gasto (foto diferida a `web-services-09`)
 - [x] 07 Registrar tanqueo
-- [ ] 08 Registrar ingreso
+- [x] 08 Registrar ingreso
 - [ ] 09 Recordatorios
 - [ ] 10 Reportes
 
@@ -137,4 +137,5 @@ No instaladas aún; checklist para el equipo:
 - `web-ui-06` cerrado: `/vehicles/[id]/expenses/new` (RHF+Zod, categorías, POST expenses); foto diferida a `web-services-09`.
 - `web-services-07` cerrado: CRUD incomes con actividad vigente/explícita, odómetro opcional, soft delete e invalidación summary.
 - `web-ui-07` cerrado: diálogo tanqueo `?action=add-fuel` (nuqs), switch tanque lleno, total estimado, POST fuel-logs.
-- `web-services-08` cerrado: CRUD reminders (fecha/km, completar) y recurring-costs; listado por proximidad. Siguiente: ingreso UI (`web-ui-08`).
+- `web-services-08` cerrado: CRUD reminders (fecha/km, completar) y recurring-costs; listado por proximidad.
+- `web-ui-08` cerrado: diálogo ingreso `?action=add-income` (nuqs), selector de actividad, POST incomes; timeline + utilidad del mes en cliente. Siguiente: adjuntos / recordatorios UI (`09`).
