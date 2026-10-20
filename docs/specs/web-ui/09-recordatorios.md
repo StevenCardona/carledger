@@ -57,10 +57,10 @@ Ruta protegida.
 
 ## Criterios de aceptación
 
-- [ ] Se listan recordatorios próximos.
-- [ ] Alta por fecha y por km.
-- [ ] Completar cambia el estado.
-- [ ] Colores semánticos según proximidad (design system).
+- [x] Se listan recordatorios próximos.
+- [x] Alta por fecha y por km.
+- [x] Completar cambia el estado.
+- [x] Colores semánticos según proximidad (design system).
 
 ## Pruebas mínimas
 

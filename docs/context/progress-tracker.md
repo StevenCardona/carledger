@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-services-09` (adjuntos).
-**Siguiente:** `web-ui-09` (recordatorios UI).
+**Último cerrado:** `web-services-09` (adjuntos) + `web-ui-09` (recordatorios UI).
+**Siguiente:** `web-services-10` / `web-ui-10` (resumen / reportes).
 
-Adjuntos publicados: `POST/GET/DELETE /attachments` + contenido local con token; fábrica `Storage:Provider` (`local` por defecto en `C:\car-ledger`, `azure`, `aws`). Foto del gasto en UI sigue opcional (campo diferido). Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+Adjuntos publicados con fábrica local/Azure/AWS. Recordatorios web en `/vehicles/[id]/reminders` (listar, alta, completar, costos recurrentes) y columna del detalle cableada. Foto del gasto en UI sigue opcional. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -47,7 +47,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 06 Registrar gasto (foto diferida a `web-services-09`)
 - [x] 07 Registrar tanqueo
 - [x] 08 Registrar ingreso
-- [ ] 09 Recordatorios
+- [x] 09 Recordatorios
 - [ ] 10 Reportes
 
 ### mobile-ui
@@ -139,4 +139,5 @@ No instaladas aún; checklist para el equipo:
 - `web-ui-07` cerrado: diálogo tanqueo `?action=add-fuel` (nuqs), switch tanque lleno, total estimado, POST fuel-logs.
 - `web-services-08` cerrado: CRUD reminders (fecha/km, completar) y recurring-costs; listado por proximidad.
 - `web-ui-08` cerrado: diálogo ingreso `?action=add-income` (nuqs), selector de actividad, POST incomes; timeline + utilidad del mes en cliente.
-- `web-services-09` cerrado: adjuntos multipart; `IObjectStorage` con fábrica local/Azure/AWS; gasto valida `attachmentId` del mismo vehículo. Siguiente: recordatorios UI (`web-ui-09`).
+- `web-services-09` cerrado: adjuntos multipart; `IObjectStorage` con fábrica local/Azure/AWS; gasto valida `attachmentId` del mismo vehículo.
+- `web-ui-09` cerrado: `/vehicles/[id]/reminders` (listar/alta/completar + recurring costs); detalle muestra pendientes reales. Siguiente: resumen/reportes (`10`).

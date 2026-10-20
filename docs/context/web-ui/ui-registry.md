@@ -41,3 +41,6 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `ExpenseForm` | `features/vehicles/expense-form/expense-form.tsx` | Alta rápida de gasto en diálogo del detalle (`?action=add-expense` vía nuqs); categorías + POST expenses; foto diferida a spec 09 |
 | `FuelForm` | `features/vehicles/fuel-form/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |
 | `IncomeForm` | `features/vehicles/income-form/income-form.tsx` | Alta rápida de ingreso en diálogo del detalle (`?action=add-income` vía nuqs); actividades + POST incomes |
+| `VehicleReminders` | `features/vehicles/reminders/vehicle-reminders.tsx` | Recordatorios y costos recurrentes en `/vehicles/[id]/reminders`; alta en diálogo (nuqs); completar vía PUT |
+| `ReminderForm` | `features/vehicles/reminders/reminder-form.tsx` | Alta de reminder (fecha y/o km) |
+| `RecurringCostForm` | `features/vehicles/reminders/recurring-cost-form.tsx` | Alta básica de costo recurrente |
