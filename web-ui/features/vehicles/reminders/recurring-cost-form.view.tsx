@@ -7,7 +7,7 @@ import {
   RECURRING_COST_CATEGORY_OPTIONS,
   RECURRING_COST_FREQUENCY_OPTIONS,
   type RecurringCostFormValues,
-} from "@/features/vehicles/types/recurring-cost-form-schema";
+} from "@/features/vehicles/reminders/types/recurring-cost-form-schema";
 import { FieldLabel } from "@/shared/components/field-label";
 import { Button } from "@/shared/components/ui/button";
 import {

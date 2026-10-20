@@ -4,18 +4,18 @@ import type { JSX } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Plus, RefreshCw } from "lucide-react";
 
-import type { IVehicleRecurringCostApiItem } from "@/features/vehicles/types/vehicle-recurring-cost";
+import type { IVehicleRecurringCostApiItem } from "@/features/vehicles/reminders/types/vehicle-recurring-cost";
 import {
   RECURRING_COST_CATEGORY_OPTIONS,
   RECURRING_COST_FREQUENCY_OPTIONS,
-} from "@/features/vehicles/types/recurring-cost-form-schema";
+} from "@/features/vehicles/reminders/types/recurring-cost-form-schema";
 import type { IReminderRow } from "@/shared/components/reminders-card";
 import { RemindersCard } from "@/shared/components/reminders-card";
 import { MoneyText } from "@/shared/components/money-text";
 import { PageHeader } from "@/shared/components/page-header";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { vehicleDetailHref } from "@/features/vehicles/constants/vehicle-actions";
+import { vehicleDetailHref } from "@/features/vehicles/shared/constants/vehicle-actions";
 
 export type VehicleRemindersStatus =
   | "loading"

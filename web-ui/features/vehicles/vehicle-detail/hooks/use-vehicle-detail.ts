@@ -6,9 +6,9 @@ import {
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/nextjs";
 
-import { getVehicle } from "@/features/vehicles/api/get-vehicle";
-import { VEHICLE_DETAIL_QUERY_KEY } from "@/features/vehicles/constants/query-keys";
-import type { IVehicleApiDetail } from "@/features/vehicles/types/vehicle-detail";
+import { getVehicle } from "@/features/vehicles/shared/api/get-vehicle";
+import { VEHICLE_DETAIL_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
+import type { IVehicleApiDetail } from "@/features/vehicles/shared/types/vehicle-detail";
 
 /**
  * Fetches vehicle detail for the header. Waits for Clerk session.

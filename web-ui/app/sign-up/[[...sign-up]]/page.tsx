@@ -21,7 +21,7 @@ export default function SignUpPage(): JSX.Element {
           routing="path"
           path="/sign-up"
           signInUrl="/sign-in"
-          fallbackRedirectUrl="/vehicles"
+          fallbackRedirectUrl="/"
           forceRedirectUrl="/vehicles"
         />
       </Suspense>

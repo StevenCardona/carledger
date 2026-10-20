@@ -80,6 +80,24 @@ class ApiAgent {
     );
   }
 
+  /**
+   * Multipart upload. Clears the JSON Content-Type so the boundary is set.
+   */
+  postFormData<T>(url: string, formData: FormData): Promise<T> {
+    return this.request<T>(() =>
+      this.axios.post<IApiEnvelope<T>>(url, formData, {
+        transformRequest: [
+          (data, headers) => {
+            if (typeof FormData !== "undefined" && data instanceof FormData) {
+              delete headers["Content-Type"];
+            }
+            return data;
+          },
+        ],
+      }),
+    );
+  }
+
   patch<T>(
     url: string,
     body?: unknown,
@@ -110,6 +128,10 @@ class ApiAgent {
         });
       }
       if (envelope.data === null || envelope.data === undefined) {
+        // Soft-deletes and some mutations return an empty envelope body.
+        if (status >= 200 && status < 300) {
+          return undefined as T;
+        }
         throw new ApiRequestError(
           envelope.messages[0]?.text ?? "La respuesta del servidor está vacía.",
           envelope.messages[0]?.code,

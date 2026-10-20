@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import type { IRegulatoryStatusRow } from "@/features/vehicles/types/vehicle-detail";
+import type { IRegulatoryStatusRow } from "@/features/vehicles/shared/types/vehicle-detail";
 import { StatusBadge } from "@/shared/components/status-badge";
 import { cn } from "@/lib/utils";
 

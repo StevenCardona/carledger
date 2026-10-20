@@ -8,7 +8,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Vehículos",
+  title: "Mis vehículos",
   description:
     "Lista de tus vehículos en CarLedger: gastos, ingresos y vencimientos del mes.",
 };

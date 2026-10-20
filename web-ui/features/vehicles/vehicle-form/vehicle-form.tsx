@@ -7,13 +7,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { changeVehicleActivity } from "@/features/vehicles/api/change-vehicle-activity";
-import { createVehicle } from "@/features/vehicles/api/create-vehicle";
-import { updateVehicle } from "@/features/vehicles/api/update-vehicle";
+import { changeVehicleActivity } from "@/features/vehicles/vehicle-form/api/change-vehicle-activity";
+import { createVehicle } from "@/features/vehicles/vehicle-form/api/create-vehicle";
+import { updateVehicle } from "@/features/vehicles/vehicle-form/api/update-vehicle";
+import { createAttachment } from "@/features/vehicles/shared/api/create-attachment";
 import {
   VEHICLE_DETAIL_QUERY_KEY,
   VEHICLES_QUERY_KEY,
-} from "@/features/vehicles/constants/query-keys";
+} from "@/features/vehicles/shared/constants/query-keys";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { useVehicleFormCatalog } from "@/features/vehicles/vehicle-form/hooks/use-vehicle-form-catalog";
 import {
@@ -21,7 +22,7 @@ import {
   toCreateVehicleBody,
   toFormValuesFromDetail,
   toUpdateVehicleBody,
-} from "@/features/vehicles/vehicle-form/map-vehicle-form";
+} from "@/features/vehicles/vehicle-form/lib/map-vehicle-form";
 import { VehicleFormView } from "@/features/vehicles/vehicle-form/vehicle-form.view";
 import {
   emptyVehicleFormValues,
@@ -30,7 +31,7 @@ import {
   vehicleFormSchema,
   type VehicleFormStepId,
   type VehicleFormValues,
-} from "@/features/vehicles/types/vehicle-form-schema";
+} from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
 import { ApiRequestError } from "@/lib/api/api-agent";
 import { APP_ROUTES } from "@/shared/layout/navigation";
 
@@ -51,6 +52,8 @@ export function VehicleForm({
   const [step, setStep] = useState<VehicleFormStepId>("type");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(mode === "create");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoObjectUrl, setPhotoObjectUrl] = useState<string | null>(null);
   const prevMakeId = useRef<string | null>(null);
   const prevModelId = useRef<string | null>(null);
 
@@ -173,27 +176,42 @@ export function VehicleForm({
     hydrated,
   ]);
 
+  useEffect(() => {
+    return () => {
+      if (photoObjectUrl) {
+        URL.revokeObjectURL(photoObjectUrl);
+      }
+    };
+  }, [photoObjectUrl]);
+
+  const photoPreviewUrl = photoObjectUrl ?? detailQuery.data?.photoUrl ?? null;
+
   const saveMutation = useMutation({
     mutationFn: async (values: VehicleFormValues) => {
       const displacementCc = selectedTrim?.displacementCc ?? null;
+      let saved;
       if (mode === "create") {
-        return createVehicle(toCreateVehicleBody(values, displacementCc));
+        saved = await createVehicle(toCreateVehicleBody(values, displacementCc));
+      } else {
+        if (!vehicleId || !detailQuery.data) {
+          throw new Error("No se encontró el vehículo.");
+        }
+        saved = await updateVehicle(
+          vehicleId,
+          toUpdateVehicleBody(values, displacementCc),
+        );
+        if (hasActivityChanged(values, detailQuery.data)) {
+          await changeVehicleActivity(vehicleId, {
+            activityType: values.activityType,
+            platformOrClient: values.platformOrClient.trim() || null,
+            startedOn: values.activityStartedOn,
+          });
+        }
       }
-      if (!vehicleId || !detailQuery.data) {
-        throw new Error("No se encontró el vehículo.");
+      if (photoFile) {
+        await createAttachment(saved.id, photoFile, "vehicle_photo");
       }
-      const updated = await updateVehicle(
-        vehicleId,
-        toUpdateVehicleBody(values, displacementCc),
-      );
-      if (hasActivityChanged(values, detailQuery.data)) {
-        await changeVehicleActivity(vehicleId, {
-          activityType: values.activityType,
-          platformOrClient: values.platformOrClient.trim() || null,
-          startedOn: values.activityStartedOn,
-        });
-      }
-      return updated;
+      return saved;
     },
   });
 
@@ -300,6 +318,16 @@ export function VehicleForm({
       selectedTrim={selectedTrim}
       makeName={makeName}
       modelName={modelName}
+      photoPreviewUrl={photoPreviewUrl}
+      onPhotoChange={(file) => {
+        setPhotoFile(file);
+        setPhotoObjectUrl((previous) => {
+          if (previous) {
+            URL.revokeObjectURL(previous);
+          }
+          return file ? URL.createObjectURL(file) : null;
+        });
+      }}
     />
   );
 }

@@ -6,17 +6,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { createVehicleReminder } from "@/features/vehicles/api/create-vehicle-reminder";
+import { createVehicleReminder } from "@/features/vehicles/reminders/api/create-vehicle-reminder";
 import {
   VEHICLE_DETAIL_QUERY_KEY,
   VEHICLE_REMINDERS_QUERY_KEY,
-} from "@/features/vehicles/constants/query-keys";
+} from "@/features/vehicles/shared/constants/query-keys";
 import { ReminderFormView } from "@/features/vehicles/reminders/reminder-form.view";
 import {
   emptyReminderFormValues,
   reminderFormSchema,
   type ReminderFormValues,
-} from "@/features/vehicles/types/reminder-form-schema";
+} from "@/features/vehicles/reminders/types/reminder-form-schema";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { ApiRequestError } from "@/lib/api/api-agent";
 

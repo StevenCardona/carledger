@@ -6,7 +6,7 @@ import type {
   UseFormRegister,
   UseFormWatch,
 } from "react-hook-form";
-import { ArrowLeft, ArrowRight, Bike, Car } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bike, Car, X } from "lucide-react";
 import Link from "next/link";
 
 import type { ICatalogCity } from "@/features/onboarding/types/catalog-city";
@@ -16,7 +16,7 @@ import type {
   ICatalogServiceType,
   ICatalogTrim,
   ICatalogVehicleClass,
-} from "@/features/vehicles/types/catalog";
+} from "@/features/vehicles/vehicle-form/types/catalog";
 import {
   ACTIVITY_TYPE_OPTIONS,
   FUEL_TYPE_OPTIONS,
@@ -24,7 +24,7 @@ import {
   fuelTypeLabel,
   type VehicleFormStepId,
   type VehicleFormValues,
-} from "@/features/vehicles/types/vehicle-form-schema";
+} from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
 import { RequiredMark } from "@/shared/components/field-label";
 import { PageHeader } from "@/shared/components/page-header";
 import { VehiclePhoto } from "@/shared/components/vehicle-photo";
@@ -57,6 +57,8 @@ export interface IVehicleFormViewProps {
   selectedTrim: ICatalogTrim | null;
   makeName: string;
   modelName: string;
+  photoPreviewUrl: string | null;
+  onPhotoChange: (file: File | null) => void;
 }
 
 const fieldClassName =
@@ -96,6 +98,8 @@ export function VehicleFormView({
   selectedTrim,
   makeName,
   modelName,
+  photoPreviewUrl,
+  onPhotoChange,
 }: IVehicleFormViewProps): JSX.Element {
   const stepIndex = VEHICLE_FORM_STEPS.findIndex((item) => item.id === step);
   const values = watch();
@@ -114,9 +118,21 @@ export function VehicleFormView({
             : "Actualiza la ficha del vehículo. Los cambios se guardan en el API."
         }
         actions={
-          <Button asChild variant="outline">
-            <Link href={onCancelHref}>Cancelar</Link>
-          </Button>
+          mode === "edit" ? (
+            <Button asChild variant="outline" className="gap-1.5 text-muted-foreground">
+              <Link href={onCancelHref}>
+                <ArrowLeft className="size-4" aria-hidden />
+                Volver al detalle
+              </Link>
+            </Button>
+          ) : (
+            <Button asChild variant="destructive" className="gap-1.5">
+              <Link href={onCancelHref}>
+                <X className="size-4" aria-hidden />
+                Cancelar
+              </Link>
+            </Button>
+          )
         }
       />
 
@@ -584,6 +600,28 @@ export function VehicleFormView({
                       {...register("color")}
                     />
                   </div>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <label
+                      htmlFor="vehiclePhoto"
+                      className="block text-sm font-medium"
+                    >
+                      Foto del vehículo
+                    </label>
+                    <input
+                      id="vehiclePhoto"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className={cn(fieldClassName, "py-2 file:mr-3")}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0] ?? null;
+                        onPhotoChange(file);
+                      }}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      JPEG, PNG o WebP. Opcional; en edición reemplaza la foto
+                      actual.
+                    </p>
+                  </div>
                 </div>
                 <input type="hidden" {...register("vin")} />
                 <input type="hidden" {...register("engineNumber")} />
@@ -641,7 +679,10 @@ export function VehicleFormView({
               Vista previa
             </p>
             <div className="mt-3 overflow-hidden rounded-xl">
-              <VehiclePhoto className="aspect-[16/10] w-full" />
+              <VehiclePhoto
+                className="aspect-[16/10] w-full"
+                src={photoPreviewUrl}
+              />
             </div>
             <div className="mt-3 space-y-1">
               <p className="text-base font-semibold text-foreground">
@@ -673,11 +714,18 @@ export function VehicleFormView({
         </div>
       ) : null}
 
-      <p className="text-center text-sm text-muted-foreground">
-        <Link href={APP_ROUTES.vehicles} className="underline-offset-2 hover:underline">
-          Volver a la lista
-        </Link>
-      </p>
+      <div className="flex justify-center">
+        <Button
+          asChild
+          variant="outline"
+          className="gap-1.5 text-muted-foreground"
+        >
+          <Link href={APP_ROUTES.vehicles}>
+            <ArrowLeft className="size-4" aria-hidden />
+            Volver a la lista
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

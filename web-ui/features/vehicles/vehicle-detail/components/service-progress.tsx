@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import type { IServiceProgress } from "@/features/vehicles/types/vehicle-detail";
+import type { IServiceProgress } from "@/features/vehicles/shared/types/vehicle-detail";
 import { cn } from "@/lib/utils";
 
 export interface IServiceProgressProps {

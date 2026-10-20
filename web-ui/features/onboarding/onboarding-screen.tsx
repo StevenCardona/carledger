@@ -22,7 +22,7 @@ export function OnboardingScreen(): JSX.Element {
 
   useEffect(() => {
     if (data?.profileComplete) {
-      router.replace(APP_ROUTES.vehicles);
+      router.replace(APP_ROUTES.home);
     }
   }, [data?.profileComplete, router]);
 
@@ -72,7 +72,7 @@ export function OnboardingScreen(): JSX.Element {
     <OnboardingScreenView accountSlot={accountSlot}>
       <OnboardingForm
         onCompleted={() => {
-          router.replace(APP_ROUTES.vehicles);
+          router.replace(APP_ROUTES.home);
         }}
       />
     </OnboardingScreenView>

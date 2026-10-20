@@ -8,7 +8,7 @@ import {
   Route,
 } from "lucide-react";
 
-import type { IVehicleDetailHeader } from "@/features/vehicles/types/vehicle-detail";
+import type { IVehicleDetailHeader } from "@/features/vehicles/shared/types/vehicle-detail";
 import { StatusBadge } from "@/shared/components/status-badge";
 import { VehiclePhoto } from "@/shared/components/vehicle-photo";
 
@@ -61,6 +61,7 @@ export function VehicleDetailHeader({
             className="size-20 shrink-0 rounded-xl sm:size-24"
             iconClassName="size-8"
             label={`Foto de ${header.displayName}`}
+            src={header.photoUrl}
           />
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">

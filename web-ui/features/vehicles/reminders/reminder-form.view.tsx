@@ -6,7 +6,7 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import {
   REMINDER_TYPE_OPTIONS,
   type ReminderFormValues,
-} from "@/features/vehicles/types/reminder-form-schema";
+} from "@/features/vehicles/reminders/types/reminder-form-schema";
 import { FieldLabel } from "@/shared/components/field-label";
 import { Button } from "@/shared/components/ui/button";
 import {

@@ -17,6 +17,13 @@ interface IAppShellViewProps {
   activePath: string;
 }
 
+function isNavItemActive(href: string, activePath: string): boolean {
+  if (href === "/") {
+    return activePath === "/";
+  }
+  return activePath === href || activePath.startsWith(`${href}/`);
+}
+
 /**
  * Authenticated chrome: dark sidebar (desktop) and bottom bar (mobile).
  */
@@ -42,7 +49,7 @@ export function AppShellView({
         <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Principal">
           {SIDEBAR_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isActive = item.enabled && activePath.startsWith(item.href);
+            const isActive = item.enabled && isNavItemActive(item.href, activePath);
             const className = cn(
               "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
               isActive
@@ -82,10 +89,11 @@ export function AppShellView({
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white md:hidden"
         aria-label="Móvil"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-3">
           {MOBILE_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isActive = item.enabled && activePath.startsWith(item.href);
+            const isActive =
+              item.enabled && isNavItemActive(item.href, activePath);
             return (
               <li key={item.label}>
                 {item.enabled ? (

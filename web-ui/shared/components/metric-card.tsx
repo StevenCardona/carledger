@@ -31,7 +31,7 @@ export function MetricCard({
   return (
     <article
       className={cn(
-        "rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60",
+        "rounded-2xl bg-surface-card p-5 shadow-sm ring-1 ring-border/60",
         className,
       )}
     >
@@ -49,7 +49,7 @@ export function MetricCard({
         )}
       </div>
       {footer ? (
-        <div className="mt-2 text-sm text-muted-foreground">{footer}</div>
+        <div className="mt-2.5 text-sm text-muted-foreground">{footer}</div>
       ) : null}
     </article>
   );

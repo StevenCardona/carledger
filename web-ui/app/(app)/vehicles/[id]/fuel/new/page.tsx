@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import {
   VEHICLE_ACTION_ADD_FUEL,
   vehicleDetailHref,
-} from "@/features/vehicles/constants/vehicle-actions";
+} from "@/features/vehicles/shared/constants/vehicle-actions";
 
 export const instant = false;
 

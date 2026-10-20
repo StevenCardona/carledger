@@ -1,8 +1,8 @@
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import type { FilterChipAccent } from "@/shared/components/filter-chips";
-import { MoneyText } from "@/shared/components/money-text";
+import { MoneyText, type MoneyTone } from "@/shared/components/money-text";
 import {
   StatusBadge,
   type StatusBadgeTone,
@@ -19,6 +19,9 @@ export interface ITransactionRowProps {
   amount: number | null;
   currency?: string;
   dateLabel: string;
+  /** Optional control next to the title (e.g. attachment preview). */
+  titleAccessory?: ReactNode;
+  actions?: ReactNode;
   className?: string;
 }
 
@@ -26,8 +29,19 @@ const iconAccentClass: Record<FilterChipAccent, string> = {
   primary: "bg-primary/15 text-primary",
   warning: "bg-warning/15 text-warning",
   success: "bg-success/15 text-success",
+  info: "bg-info/15 text-info",
   muted: "bg-muted text-muted-foreground",
 };
+
+function amountTone(amount: number | null): MoneyTone {
+  if (amount == null || amount === 0) {
+    return "default";
+  }
+  if (amount < 0) {
+    return "destructive";
+  }
+  return "success";
+}
 
 /**
  * Compact timeline row: icon, labels, optional category badge, amount and date.
@@ -42,18 +56,20 @@ export function TransactionRow({
   amount,
   currency = "COP",
   dateLabel,
+  titleAccessory,
+  actions,
   className,
 }: ITransactionRowProps): JSX.Element {
   return (
     <article
       className={cn(
-        "flex items-center gap-3 border-b border-border/60 py-2 last:border-0",
+        "flex items-center gap-3.5 border-b border-border/60 py-3 last:border-0",
         className,
       )}
     >
       <span
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-xl",
+          "flex size-10 shrink-0 items-center justify-center rounded-xl",
           iconAccentClass[iconAccent],
         )}
       >
@@ -63,9 +79,10 @@ export function TransactionRow({
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-              <p className="truncate text-sm font-semibold text-foreground">
+              <p className="truncate text-base font-semibold text-foreground">
                 {title}
               </p>
+              {titleAccessory}
               {categoryLabel ? (
                 <StatusBadge tone={categoryTone} className="shrink-0">
                   {categoryLabel}
@@ -73,16 +90,22 @@ export function TransactionRow({
               ) : null}
             </div>
             {subtitle ? (
-              <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+              <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                {subtitle}
+              </p>
             ) : null}
           </div>
           <div className="shrink-0 text-right">
             <MoneyText
               amount={amount}
               currency={currency}
+              tone={amountTone(amount)}
               className="text-sm font-semibold"
             />
             <p className="text-xs text-muted-foreground">{dateLabel}</p>
+            {actions ? (
+              <div className="mt-1.5 flex justify-end gap-2">{actions}</div>
+            ) : null}
           </div>
         </div>
       </div>

@@ -2,9 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { getVehicleReminders } from "@/features/vehicles/api/get-vehicle-reminders";
-import { VEHICLE_REMINDERS_QUERY_KEY } from "@/features/vehicles/constants/query-keys";
-import type { IVehicleReminderApiItem } from "@/features/vehicles/types/vehicle-reminder";
+import { getVehicleReminders } from "@/features/vehicles/shared/api/get-vehicle-reminders";
+import { VEHICLE_REMINDERS_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
+import type { IVehicleReminderApiItem } from "@/features/vehicles/shared/types/vehicle-reminder";
 
 /**
  * Loads reminders for a vehicle from GET /vehicles/{id}/reminders.

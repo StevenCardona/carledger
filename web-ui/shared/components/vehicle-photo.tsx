@@ -6,18 +6,32 @@ import { cn } from "@/lib/utils";
 export interface IVehiclePhotoProps {
   className?: string;
   iconClassName?: string;
-  /** Accessible label for the placeholder. */
+  /** Accessible label for the placeholder or image. */
   label?: string;
+  /** Short-lived photo URL from the API; omit for placeholder. */
+  src?: string | null;
 }
 
 /**
- * Vehicle photo placeholder (no media pipeline in MVP).
+ * Vehicle photo: real image when `src` is set, otherwise muted car placeholder.
  */
 export function VehiclePhoto({
   className,
   iconClassName,
   label = "Foto del vehículo",
+  src,
 }: IVehiclePhotoProps): JSX.Element {
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- signed blob URLs from object storage
+      <img
+        src={src}
+        alt={label}
+        className={cn("object-cover", className)}
+      />
+    );
+  }
+
   return (
     <div
       role="img"

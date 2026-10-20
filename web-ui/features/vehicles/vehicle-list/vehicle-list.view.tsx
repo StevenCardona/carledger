@@ -9,8 +9,8 @@ import {
   Wallet,
 } from "lucide-react";
 
-import type { IVehicleListItem } from "@/features/vehicles/types/vehicle-list-item";
-import type { VehicleListSortValue } from "@/features/vehicles/types/vehicle-list";
+import type { IVehicleListItem } from "@/features/vehicles/shared/types/vehicle-list-item";
+import type { VehicleListSortValue } from "@/features/vehicles/vehicle-list/types/vehicle-list";
 import { AddVehicleCard } from "@/shared/components/add-vehicle-card";
 import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
@@ -150,20 +150,20 @@ export function VehicleListView({
               label="Gastos del mes"
               icon={Wallet}
               amount={totals.expenses}
-              footer="Suma de la flota (ejemplo)"
+              footer="Suma de la flota (mes en curso)"
             />
             <MetricCard
               label="Ingresos del mes"
               icon={Banknote}
               amount={totals.incomes}
-              footer="Suma de la flota (ejemplo)"
+              footer="Suma de la flota (mes en curso)"
             />
             <MetricCard
               label="Utilidad neta"
               icon={TrendingUp}
               amount={totals.profit}
               tone={profitTone}
-              footer="Ingresos − gastos"
+              footer="Ingresos − gastos del mes"
             />
             <MetricCard
               label="Vencimientos"
@@ -174,8 +174,8 @@ export function VehicleListView({
               }
               footer={
                 totals.expiringDocuments === 1
-                  ? "documento por vencer"
-                  : "documentos por vencer"
+                  ? "recordatorio próximo"
+                  : "recordatorios próximos"
               }
             />
           </div>
@@ -210,14 +210,21 @@ export function VehicleListView({
                 plate={vehicle.plate}
                 classLabel={vehicle.classLabel}
                 title={`${vehicle.makeName} ${vehicle.modelName} · ${vehicle.modelYear}`}
+                modelLabel={
+                  vehicle.trimName
+                    ? `Versión ${vehicle.trimName}`
+                    : `Modelo ${vehicle.modelName}`
+                }
                 activityLabel={vehicle.activityLabel}
                 statusLabel={vehicle.statusLabel}
                 statusTone={vehicle.statusTone}
+                color={vehicle.color}
+                fuelTypeLabel={vehicle.fuelTypeLabel}
                 monthExpense={vehicle.monthExpense}
                 monthProfit={vehicle.monthProfit}
                 currency={vehicle.currency}
                 currentOdometer={vehicle.currentOdometer}
-                consumptionKmPerLiter={vehicle.consumptionKmPerLiter}
+                photoUrl={vehicle.photoUrl}
               />
             ))}
             <AddVehicleCard href={addHref} />

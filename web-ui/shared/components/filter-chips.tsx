@@ -5,7 +5,12 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export type FilterChipAccent = "primary" | "warning" | "success" | "muted";
+export type FilterChipAccent =
+  | "primary"
+  | "warning"
+  | "success"
+  | "info"
+  | "muted";
 
 export interface IFilterChipOption {
   id: string;
@@ -27,7 +32,8 @@ const accentSelected: Record<FilterChipAccent, string> = {
   primary: "bg-primary text-primary-foreground border-transparent",
   warning: "bg-warning text-white border-transparent",
   success: "bg-success text-white border-transparent",
-  muted: "bg-muted-foreground text-background border-transparent",
+  info: "bg-info text-white border-transparent",
+  muted: "bg-muted-foreground/70 text-background border-transparent",
 };
 
 const accentIdle: Record<FilterChipAccent, string> = {
@@ -37,8 +43,9 @@ const accentIdle: Record<FilterChipAccent, string> = {
     "border-warning/40 bg-warning/10 text-warning hover:bg-warning/15",
   success:
     "border-success/40 bg-success/10 text-success hover:bg-success/15",
+  info: "border-info/40 bg-info/10 text-info hover:bg-info/15",
   muted:
-    "border-border bg-surface-card text-muted-foreground hover:bg-muted hover:text-foreground",
+    "border-border/80 bg-muted/60 text-muted-foreground hover:bg-muted hover:text-muted-foreground",
 };
 
 /**
@@ -72,7 +79,7 @@ export function FilterChips({
             aria-selected={selected}
             onClick={() => onChange(option.id)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
               selected
                 ? option.accent
                   ? accentSelected[accent]

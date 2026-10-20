@@ -6,14 +6,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { createVehicleRecurringCost } from "@/features/vehicles/api/create-vehicle-recurring-cost";
-import { VEHICLE_RECURRING_COSTS_QUERY_KEY } from "@/features/vehicles/constants/query-keys";
+import { createVehicleRecurringCost } from "@/features/vehicles/reminders/api/create-vehicle-recurring-cost";
+import { VEHICLE_RECURRING_COSTS_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
 import { RecurringCostFormView } from "@/features/vehicles/reminders/recurring-cost-form.view";
 import {
   emptyRecurringCostFormValues,
   recurringCostFormSchema,
   type RecurringCostFormValues,
-} from "@/features/vehicles/types/recurring-cost-form-schema";
+} from "@/features/vehicles/reminders/types/recurring-cost-form-schema";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { ApiRequestError } from "@/lib/api/api-agent";
 

@@ -3,11 +3,11 @@
 import { useAuth } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
 
-import { getCatalogMakes } from "@/features/vehicles/api/get-catalog-makes";
-import { getCatalogModels } from "@/features/vehicles/api/get-catalog-models";
-import { getCatalogServiceTypes } from "@/features/vehicles/api/get-catalog-service-types";
-import { getCatalogTrims } from "@/features/vehicles/api/get-catalog-trims";
-import { getCatalogVehicleClasses } from "@/features/vehicles/api/get-catalog-vehicle-classes";
+import { getCatalogMakes } from "@/features/vehicles/vehicle-form/api/get-catalog-makes";
+import { getCatalogModels } from "@/features/vehicles/vehicle-form/api/get-catalog-models";
+import { getCatalogServiceTypes } from "@/features/vehicles/vehicle-form/api/get-catalog-service-types";
+import { getCatalogTrims } from "@/features/vehicles/vehicle-form/api/get-catalog-trims";
+import { getCatalogVehicleClasses } from "@/features/vehicles/vehicle-form/api/get-catalog-vehicle-classes";
 import { getCatalogCities } from "@/features/onboarding/api/get-catalog-cities";
 
 export const VEHICLE_FORM_CATALOG_KEYS = {

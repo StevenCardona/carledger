@@ -49,9 +49,9 @@ export function MoneyText({
 
   const toneClass =
     tone === "success"
-      ? "text-success"
+      ? "text-success/90"
       : tone === "destructive"
-        ? "text-destructive"
+        ? "text-destructive/85"
         : tone === "muted"
           ? "text-muted-foreground"
           : "text-foreground";

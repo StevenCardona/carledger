@@ -5,12 +5,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import { toast } from "sonner";
 
-import { updateReminder } from "@/features/vehicles/api/update-reminder";
+import { updateReminder } from "@/features/vehicles/reminders/api/update-reminder";
 import {
   VEHICLE_DETAIL_QUERY_KEY,
   VEHICLE_REMINDERS_QUERY_KEY,
-} from "@/features/vehicles/constants/query-keys";
-import { mapReminderToRow } from "@/features/vehicles/lib/map-reminder-to-row";
+} from "@/features/vehicles/shared/constants/query-keys";
+import { mapReminderToRow } from "@/features/vehicles/shared/lib/map-reminder-to-row";
 import { reminderPageActionParser } from "@/features/vehicles/reminders/constants/reminder-page-action-parsers";
 import {
   REMINDER_PAGE_ACTION_ADD,
