@@ -1,4 +1,5 @@
 using CarLedger.WebServices.Application.Vehicles.Models;
+using CarLedger.WebServices.Application.Vehicles.Summary;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Entities.Catalog;
 using CarLedger.WebServices.Domain.Entities.Identity;
@@ -16,6 +17,7 @@ public sealed class GetVehicleUseCase(
     IReadOnlyRepository<VehicleTrim> trimReadRepository,
     IReadOnlyRepository<VehicleModel> modelReadRepository,
     IReadOnlyRepository<VehicleMake> makeReadRepository,
+    IVehiclePeriodSummaryCalculator summaryCalculator,
     IValidator<GetVehicleInput> validator) : IGetVehicleUseCase
 {
     public async Task<Result<GetVehicleOutput>> ExecuteAsync(
@@ -71,6 +73,13 @@ public sealed class GetVehicleUseCase(
             vehicle.ModelId,
             cancellationToken);
 
+        var (from, to) = ColombiaCalendar.CurrentMonthRange();
+        var periodSummary = await summaryCalculator.CalculateAsync(
+            vehicle.Id,
+            from,
+            to,
+            cancellationToken);
+
         return Result<GetVehicleOutput>.Success(new GetVehicleOutput
         {
             Vehicle = VehicleMapper.ToDetailItem(
@@ -78,7 +87,7 @@ public sealed class GetVehicleUseCase(
                 names,
                 currentActivity,
                 ownership,
-                MonthSummaryItem.StubForCurrentMonth())
+                MonthSummaryItem.FromPeriodSummary(periodSummary))
         });
     }
 

@@ -25,7 +25,7 @@ Fórmulas del DDS:
 - Costo por km = gastos del periodo ÷ km recorridos (diferencia de odómetro en el periodo).
 - Consumo real = km entre dos tanques llenos ÷ galones del segundo tanque (si hay al menos dos llenados; documentar ventana en implementación).
 
-Caché Redis 5 min con invalidación ya disparada desde specs 05–07.
+Cálculo desde PostgreSQL. Cache-aside Redis 5 min diferido (`docs/pendientes/backend.md`); invalidación de clave ya disparada desde specs 05–07 (no-op sin Redis).
 
 ## Fuera de alcance
 
@@ -46,7 +46,7 @@ Detalle: [`docs/context/dominio/api.md`](../../context/dominio/api.md).
 
 ## Interfaz y lógica
 
-Auth + ownership + perfil completo → intentar caché → calcular → guardar caché 5 min. Sin Redis, calcular desde DB.
+Auth + ownership + perfil completo → calcular desde DB. Redis get/set diferido.
 
 ## Validaciones
 
@@ -70,12 +70,12 @@ Ownership + perfil completo.
 
 ## Criterios de aceptación
 
-- [ ] Con ingresos y gastos en el mes, `profit` = ingresos − gastos.
-- [ ] Con odómetros crecientes, `costPerKm` se calcula.
-- [ ] Con dos tanques llenos, se calcula consumo real (km/galón).
-- [ ] Sin datos suficientes, campos numéricos opcionales vienen `null`, no error.
-- [ ] Tras un gasto nuevo, el resumen deja de servir el valor viejo en caché.
-- [ ] `monthSummary` de `GET /vehicles` usa las mismas fórmulas para el mes en curso.
+- [x] Con ingresos y gastos en el mes, `profit` = ingresos − gastos.
+- [x] Con odómetros crecientes, `costPerKm` se calcula.
+- [x] Con dos tanques llenos, se calcula consumo real (km/galón).
+- [x] Sin datos suficientes, campos numéricos opcionales vienen `null`, no error.
+- [ ] Tras un gasto nuevo, el resumen deja de servir el valor viejo en caché. *(Redis cache-aside diferido — `docs/pendientes/backend.md`.)*
+- [x] `monthSummary` de `GET /vehicles` usa las mismas fórmulas para el mes en curso.
 
 ## Pruebas mínimas
 

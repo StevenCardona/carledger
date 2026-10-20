@@ -1,4 +1,5 @@
 using CarLedger.WebServices.Application.Vehicles.Models;
+using CarLedger.WebServices.Application.Vehicles.Summary;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Catalog;
@@ -17,6 +18,7 @@ public sealed class ListVehiclesUseCase(
     IReadOnlyRepository<VehicleTrim> trimReadRepository,
     IReadOnlyRepository<VehicleModel> modelReadRepository,
     IReadOnlyRepository<VehicleMake> makeReadRepository,
+    IVehiclePeriodSummaryCalculator summaryCalculator,
     IValidator<ListVehiclesInput> validator) : IListVehiclesUseCase
 {
     public async Task<Result<ListVehiclesOutput>> ExecuteAsync(
@@ -63,7 +65,7 @@ public sealed class ListVehiclesUseCase(
             cancellationToken);
         var classesById = classes.ToDictionary(item => item.Id);
 
-        var monthSummary = MonthSummaryItem.StubForCurrentMonth();
+        var (from, to) = ColombiaCalendar.CurrentMonthRange();
         var items = new List<VehicleListItem>(vehicles.Count);
 
         foreach (var vehicle in vehicles.OrderBy(v => v.Plate, StringComparer.OrdinalIgnoreCase))
@@ -77,12 +79,17 @@ public sealed class ListVehiclesUseCase(
                 vehicle.ModelId,
                 cancellationToken);
             classesById.TryGetValue(vehicle.VehicleClassId, out var vehicleClass);
+            var periodSummary = await summaryCalculator.CalculateAsync(
+                vehicle.Id,
+                from,
+                to,
+                cancellationToken);
             items.Add(VehicleMapper.ToListItem(
                 vehicle,
                 names,
                 vehicleClass?.Name ?? "Vehículo",
                 vehicleClass?.Group ?? "light",
-                monthSummary));
+                MonthSummaryItem.FromPeriodSummary(periodSummary)));
         }
 
         return Result<ListVehiclesOutput>.Success(new ListVehiclesOutput { Items = items });

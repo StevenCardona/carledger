@@ -1,3 +1,5 @@
+using CarLedger.WebServices.Application.Vehicles.Summary;
+
 namespace CarLedger.WebServices.Application.Vehicles.Models;
 
 public sealed class MonthSummaryItem
@@ -16,18 +18,15 @@ public sealed class MonthSummaryItem
 
     public decimal? CostPerKm { get; init; }
 
-    public static MonthSummaryItem StubForCurrentMonth()
-    {
-        var (from, to) = ColombiaCalendar.CurrentMonthRange();
-        return new MonthSummaryItem
+    public static MonthSummaryItem FromPeriodSummary(VehiclePeriodSummary summary) =>
+        new()
         {
-            From = from,
-            To = to,
-            TotalExpenses = 0,
-            TotalIncomes = 0,
-            Profit = 0,
-            Currency = "COP",
-            CostPerKm = null
+            From = summary.From,
+            To = summary.To,
+            TotalExpenses = summary.TotalExpenses,
+            TotalIncomes = summary.TotalIncomes,
+            Profit = summary.Profit,
+            Currency = summary.Currency,
+            CostPerKm = summary.CostPerKm
         };
-    }
 }

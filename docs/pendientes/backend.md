@@ -30,6 +30,14 @@ Diferido desde el spec `web-services-02`.
 - **Cuándo:** al activar Redis en el entorno (también lo usan specs 10 summary y 11 reglas/tarifas).
 - **Consecuencia si falta:** cada GET de catálogo consulta PostgreSQL. Con ~1.100 municipios el listado de ciudades sigue siendo viable; el filtro `q` se aplica en memoria.
 
+## Redis cache-aside de vehicle-summary (spec 10 diferido)
+
+- **Qué:** cache-aside 5 min para `GET /vehicles/{id}/summary` (y opcionalmente reutilizar clave para `monthSummary`). Clave `cl:{env}:vehicle-summary:{vehicleId}:{from}:{to}`. Miss → calcular desde PostgreSQL → set TTL. Hit → devolver sin ir a DB.
+- **Invalidación:** ya existe `IVehicleSummaryCache.InvalidateAsync` (patrón `vehicle-summary:{vehicleId}:*`) disparada desde gastos, tanqueos e ingresos; hoy es no-op sin Redis. Al activar Redis, get/set en el puerto y que la invalidación borre el valor viejo.
+- **Validar:** tras POST/PUT/DELETE de gasto, tanqueo o ingreso, el siguiente summary no sirve un payload cacheado previo.
+- **Cuándo:** al activar Redis en el entorno (junto con catálogo y spec 11).
+- **Consecuencia si falta:** cada summary y cada `monthSummary` se calculan en vivo desde PostgreSQL (comportamiento actual de `web-services-10`).
+
 ## Usuario seed demo
 
 - **Qué:** Steven Cardona (`DemoSeedIds.ClerkUserSteven`) ya tiene ciudad y consentimiento.

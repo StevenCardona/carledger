@@ -39,7 +39,7 @@ Formato: `cl:{entorno}:{dominio}:{id}`.
 | Dominio | TTL | Quién escribe / invalida |
 | --- | --- | --- |
 | `catalog:*` | 24 h | Spec 03 (lectura); invalidación al recargar seed |
-| `vehicle-summary:{vehicleId}:{rango}` | 5 min | Spec 10; invalidan specs 05–07 al mutar eventos |
+| `vehicle-summary:{vehicleId}:{rango}` | 5 min | Spec 10 fórmulas publicadas; cache-aside Redis diferido (`docs/pendientes/backend.md`); invalidan specs 05–07 al mutar eventos |
 | `pico-placa`, `fuel-price`, `tariffs` | ver DDS | Spec 11 |
 
 ---
@@ -233,7 +233,7 @@ Exigen JWT + perfil completo (`403` `PROFILE_INCOMPLETE` si no). Ownership activ
 ]
 ```
 
-Hasta que exista el spec 10, `monthSummary` puede devolver ceros/`null` calculados en vivo o un stub coherente; la UI no inventa fórmulas.
+`monthSummary` usa las mismas fórmulas que `GET /vehicles/{id}/summary` para el mes calendario en curso (Colombia). Sin Redis, se calcula en vivo desde PostgreSQL.
 
 ### `POST /vehicles`
 
@@ -568,11 +568,19 @@ Stream del binario. En Azure/AWS los clientes usan la URL firmada de `GET /attac
 
 ---
 
-## Previstos — resumen (`web-services-10`)
+## Publicados — resumen (`web-services-10`)
+
+Exigen JWT + perfil completo. Ownership activo; acceso ajeno → `404`.
 
 ### `GET /vehicles/{id}/summary?from=&to=`
 
-Query: `from` y `to` (ISO-date), `from` ≤ `to`, rango máx. 366 días.
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+Query: `from` y `to` (ISO-date), `from` ≤ `to`, rango máx. 366 días inclusivos. `400` `INVALID_DATE_RANGE` si el rango es inválido.
 
 `data`:
 
@@ -593,10 +601,11 @@ Query: `from` y `to` (ISO-date), `from` ≤ `to`, rango máx. 366 días.
 Fórmulas:
 
 - `profit` = ingresos − gastos del periodo (tanqueos incluidos vía expenses).
-- `costPerKm` = gastos ÷ km recorridos (diferencia de odómetro); `null` si no hay km.
-- `fuelConsumptionKmPerGallon` = km entre dos tanques llenos ÷ galones del segundo; `null` si hay menos de dos llenados.
+- `kmDriven` = max − min odómetro entre gastos e ingresos del periodo que traigan lectura; `0` si no hay al menos dos lecturas.
+- `costPerKm` = gastos ÷ km recorridos; `null` si no hay km.
+- `fuelConsumptionKmPerGallon` = km entre el último par consecutivo de tanques llenos en el rango ÷ galones del segundo; `null` si hay menos de dos llenados o datos insuficientes.
 
-Caché 5 min; sin Redis se calcula desde DB.
+Cálculo en vivo desde PostgreSQL. Cache-aside Redis 5 min diferido (`docs/pendientes/backend.md`).
 
 ---
 
@@ -640,6 +649,6 @@ Misma autenticación de carga. Publica la regla e invalida claves Redis del domi
 | PUT | `/recurring-costs/{id}` | Publicado | 08 |
 | POST/GET/DELETE | `/attachments`… | Publicado | 09 |
 | GET | `/attachments/{id}/content` | Publicado | 09 |
-| GET | `/vehicles/{id}/summary` | Previsto | 10 |
+| GET | `/vehicles/{id}/summary` | Publicado | 10 |
 | GET | `/reference/rules` | Previsto | 11 |
 | POST | `/admin/reference/rules`… | Previsto | 11 |

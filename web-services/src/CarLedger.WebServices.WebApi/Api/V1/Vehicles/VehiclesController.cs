@@ -12,6 +12,7 @@ using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
 using CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
 using CarLedger.WebServices.Application.Vehicles.UseCases.GetVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.GetVehicleSummary;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicleActivities;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicles;
 using CarLedger.WebServices.Application.Vehicles.UseCases.UpdateVehicle;
@@ -31,6 +32,7 @@ public sealed class VehiclesController(
     IListVehiclesUseCase listVehicles,
     ICreateVehicleUseCase createVehicle,
     IGetVehicleUseCase getVehicle,
+    IGetVehicleSummaryUseCase getVehicleSummary,
     IUpdateVehicleUseCase updateVehicle,
     IDeleteVehicleUseCase deleteVehicle,
     IListVehicleActivitiesUseCase listVehicleActivities,
@@ -47,7 +49,7 @@ public sealed class VehiclesController(
     ICreateRecurringCostUseCase createRecurringCost,
     IClerkIdentityResolver identityResolver) : ControllerBase
 {
-    /// <summary>Lists active vehicles owned by the caller, with monthSummary stub.</summary>
+    /// <summary>Lists active vehicles owned by the caller, with current-month summary.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
@@ -129,6 +131,46 @@ public sealed class VehiclesController(
 
         return ResultHttpMapper.ToActionResult(
             Result<object>.Success(result.Data!.Vehicle));
+    }
+
+    /// <summary>
+    /// Returns deterministic period summary (profit, cost/km, fuel consumption) from PostgreSQL.
+    /// </summary>
+    [HttpGet("{id:guid}/summary")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetSummary(
+        Guid id,
+        [FromQuery] DateOnly from,
+        [FromQuery] DateOnly to,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await getVehicleSummary.ExecuteAsync(
+            new GetVehicleSummaryInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id,
+                From = from,
+                To = to
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Summary));
     }
 
     /// <summary>Updates declared vehicle fields and appends vehicle_field_changes.</summary>
