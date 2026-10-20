@@ -449,9 +449,27 @@ Update y soft delete. Ownership vía el vehículo del ingreso. Invalidan summary
 
 ---
 
-## Previstos — recordatorios y costos recurrentes (`web-services-08`)
+## Publicados — recordatorios y costos recurrentes (`web-services-08`)
 
-### `GET /vehicles/{id}/reminders` / `POST /vehicles/{id}/reminders`
+Exigen JWT + perfil completo. Ownership activo vía el vehículo; acceso ajeno → `404`.
+
+### `GET /vehicles/{id}/reminders`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+`data`: lista de recordatorios (sin soft-deleted). Pendientes primero; entre ellos, por proximidad (fecha Colombia si hay `dueDate`, km restante si solo hay odómetro; si hay ambos, la fecha manda y el km desempata). Completados y cancelados después.
+
+### `POST /vehicles/{id}/reminders`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `201`, `400`, `401`, `403`, `404` |
 
 Body alta:
 
@@ -464,13 +482,27 @@ Body alta:
 }
 ```
 
-Al menos un disparador (fecha o km). `dueOdometer` ≥ odómetro actual.
+Al menos un disparador (fecha o km) → `TRIGGER_REQUIRED` si faltan ambos. `dueOdometer` ≥ odómetro actual (`ODOMETER_REGRESSION` si baja). Estado inicial `pending`.
 
 ### `PUT /reminders/{id}`
 
-Cambio de estado (`pending` | `completed` | `cancelled`) y edición de disparadores.
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
 
-### `GET/POST /vehicles/{id}/recurring-costs` / `PUT /recurring-costs/{id}`
+Cambio de estado (`pending` | `completed` | `cancelled`) y edición de tipo, disparadores y notas. La regla de km aplica solo si `dueOdometer` cambia a un valor menor que el odómetro actual (completar un recordatorio cuyo km ya quedó atrás no se rechaza).
+
+### `GET /vehicles/{id}/recurring-costs` / `POST /vehicles/{id}/recurring-costs`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`/`201`, `400`, `401`, `403`, `404` |
+
+Listado ordenado por `dueDate`. Body alta / edición:
 
 ```json
 {
@@ -481,6 +513,18 @@ Cambio de estado (`pending` | `completed` | `cancelled`) y edición de disparado
   "frequency": "yearly | monthly | once"
 }
 ```
+
+Monto ≥ 0. `currency` por defecto `COP`.
+
+### `PUT /recurring-costs/{id}`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+Edición del costo recurrente. Ownership vía el vehículo.
 
 ---
 
@@ -564,10 +608,10 @@ Misma autenticación de carga. Publica la regla e invalida claves Redis del domi
 | GET/POST | `/vehicles/{id}/fuel-logs` | Publicado | 06 |
 | GET/POST | `/vehicles/{id}/incomes` | Publicado | 07 |
 | PUT/DELETE | `/incomes/{id}` | Publicado | 07 |
-| GET/POST | `/vehicles/{id}/reminders` | Previsto | 08 |
-| PUT | `/reminders/{id}` | Previsto | 08 |
-| GET/POST | `/vehicles/{id}/recurring-costs` | Previsto | 08 |
-| PUT | `/recurring-costs/{id}` | Previsto | 08 |
+| GET/POST | `/vehicles/{id}/reminders` | Publicado | 08 |
+| PUT | `/reminders/{id}` | Publicado | 08 |
+| GET/POST | `/vehicles/{id}/recurring-costs` | Publicado | 08 |
+| PUT | `/recurring-costs/{id}` | Publicado | 08 |
 | POST/GET/DELETE | `/attachments`… | Previsto | 09 |
 | GET | `/vehicles/{id}/summary` | Previsto | 10 |
 | GET | `/reference/rules` | Previsto | 11 |

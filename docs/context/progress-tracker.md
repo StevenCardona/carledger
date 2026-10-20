@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-services-07` (ingresos) + `web-ui-07` (registrar tanqueo).
-**Siguiente:** `web-services-08` / `web-ui-08` (recordatorios / registrar ingreso).
+**Último cerrado:** `web-services-08` (recordatorios).
+**Siguiente:** `web-ui-08` (registrar ingreso).
 
-CRUD `GET/POST /vehicles/{id}/incomes` y `PUT/DELETE /incomes/{id}` con actividad vigente o explícita, odómetro opcional e invalidación de summary. Formulario web de tanqueo en `/vehicles/[id]?action=add-fuel` (nuqs) → `POST .../fuel-logs`. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+CRUD reminders (`GET/POST /vehicles/{id}/reminders`, `PUT /reminders/{id}`) y recurring-costs (`GET/POST /vehicles/{id}/recurring-costs`, `PUT /recurring-costs/{id}`) con disparadores fecha/km y listado por proximidad. Formulario web de ingreso pendiente. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -32,7 +32,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 05 Gastos y mantenimiento
 - [x] 06 Combustible
 - [x] 07 Ingresos
-- [ ] 08 Recordatorios
+- [x] 08 Recordatorios
 - [ ] 09 Adjuntos
 - [ ] 10 Resumen y cálculos
 - [ ] 11 Datos de referencia y caché
@@ -136,4 +136,5 @@ No instaladas aún; checklist para el equipo:
 - `web-services-06` cerrado: `GET/POST /vehicles/{id}/fuel-logs`; crea `fuel_logs` + expense `fuel` en una transacción; monto redondeado 2 decimales; `FuelTypes` cerrado; invalidación summary.
 - `web-ui-06` cerrado: `/vehicles/[id]/expenses/new` (RHF+Zod, categorías, POST expenses); foto diferida a `web-services-09`.
 - `web-services-07` cerrado: CRUD incomes con actividad vigente/explícita, odómetro opcional, soft delete e invalidación summary.
-- `web-ui-07` cerrado: diálogo tanqueo `?action=add-fuel` (nuqs), switch tanque lleno, total estimado, POST fuel-logs. Siguiente: recordatorios / ingreso UI (`08`).
+- `web-ui-07` cerrado: diálogo tanqueo `?action=add-fuel` (nuqs), switch tanque lleno, total estimado, POST fuel-logs.
+- `web-services-08` cerrado: CRUD reminders (fecha/km, completar) y recurring-costs; listado por proximidad. Siguiente: ingreso UI (`web-ui-08`).

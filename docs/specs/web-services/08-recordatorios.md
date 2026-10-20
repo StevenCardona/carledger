@@ -69,10 +69,10 @@ Ownership + perfil completo.
 
 ## Criterios de aceptación
 
-- [ ] Recordatorio por fecha y por km se pueden crear.
-- [ ] Cambio de estado a completado funciona.
-- [ ] Costos recurrentes quedan asociados al vehículo.
-- [ ] Listado muestra próximos vencimientos relevantes.
+- [x] Recordatorio por fecha y por km se pueden crear.
+- [x] Cambio de estado a completado funciona.
+- [x] Costos recurrentes quedan asociados al vehículo.
+- [x] Listado muestra próximos vencimientos relevantes.
 
 ## Pruebas mínimas
 
