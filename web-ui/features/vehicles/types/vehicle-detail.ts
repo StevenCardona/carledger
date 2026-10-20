@@ -32,19 +32,11 @@ export interface IVehicleDetailHeader {
   modelYear: number;
   currentOdometer: number;
   fuelTypeLabel: string;
+  activityLabel: string;
+  color: string | null;
   statusLabel: string;
   statusTone: StatusBadgeTone;
   verified: boolean;
-}
-
-/** Essential fiche fields shown on the detail summary (no VIN/chassis dump). */
-export interface IVehicleDetailFiche {
-  plate: string;
-  modelYear: number;
-  currentOdometer: number;
-  fuelTypeLabel: string;
-  activityLabel: string;
-  color: string | null;
 }
 
 export interface IVehicleDetailMetrics {

@@ -111,7 +111,6 @@ export type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
 export const VEHICLE_FORM_STEPS = [
   { id: "type", label: "Tipo" },
   { id: "specs", label: "Ficha" },
-  { id: "activity", label: "Actividad" },
   { id: "legal", label: "Legal" },
 ] as const;
 
@@ -130,8 +129,10 @@ export const VEHICLE_FORM_STEP_FIELDS: Record<
     "modelYear",
     "fuelType",
     "currentOdometer",
+    "activityType",
+    "activityStartedOn",
+    "platformOrClient",
   ],
-  activity: ["activityType", "activityStartedOn", "platformOrClient"],
   legal: [
     "color",
     "registrationCityId",

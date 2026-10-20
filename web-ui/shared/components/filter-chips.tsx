@@ -1,13 +1,18 @@
 "use client";
 
 import type { JSX } from "react";
+import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+
+export type FilterChipAccent = "primary" | "warning" | "success" | "muted";
 
 export interface IFilterChipOption {
   id: string;
   label: string;
   count?: number;
+  icon?: LucideIcon;
+  accent?: FilterChipAccent;
 }
 
 export interface IFilterChipsProps {
@@ -18,8 +23,26 @@ export interface IFilterChipsProps {
   ariaLabel?: string;
 }
 
+const accentSelected: Record<FilterChipAccent, string> = {
+  primary: "bg-primary text-primary-foreground border-transparent",
+  warning: "bg-warning text-white border-transparent",
+  success: "bg-success text-white border-transparent",
+  muted: "bg-muted-foreground text-background border-transparent",
+};
+
+const accentIdle: Record<FilterChipAccent, string> = {
+  primary:
+    "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10",
+  warning:
+    "border-warning/40 bg-warning/10 text-warning hover:bg-warning/15",
+  success:
+    "border-success/40 bg-success/10 text-success hover:bg-success/15",
+  muted:
+    "border-border bg-surface-card text-muted-foreground hover:bg-muted hover:text-foreground",
+};
+
 /**
- * Pill filter chips. Selected uses brand primary; others are outline.
+ * Pill filter chips. Optional icon/accent; selected uses brand primary by default.
  */
 export function FilterChips({
   options,
@@ -38,6 +61,8 @@ export function FilterChips({
         const selected = option.id === value;
         const countSuffix =
           typeof option.count === "number" ? ` (${option.count})` : "";
+        const accent = option.accent ?? "primary";
+        const Icon = option.icon;
 
         return (
           <button
@@ -47,12 +72,17 @@ export function FilterChips({
             aria-selected={selected}
             onClick={() => onChange(option.id)}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
               selected
-                ? "bg-primary text-primary-foreground"
-                : "border border-border bg-surface-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? option.accent
+                  ? accentSelected[accent]
+                  : "border-transparent bg-primary text-primary-foreground"
+                : option.accent
+                  ? accentIdle[accent]
+                  : "border-border bg-surface-card text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
+            {Icon ? <Icon className="size-3.5 shrink-0" aria-hidden /> : null}
             {option.label}
             {countSuffix}
           </button>

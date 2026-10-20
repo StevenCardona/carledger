@@ -8,6 +8,7 @@ import {
   Fuel,
   Gauge,
   LayoutDashboard,
+  LayoutList,
   Pencil,
   Plus,
   RefreshCw,
@@ -16,20 +17,21 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { RegulatoryStatusRow } from "@/features/vehicles/vehicle-detail/components/regulatory-status-row";
 import { SectionTabs } from "@/features/vehicles/vehicle-detail/components/section-tabs";
 import { ServiceProgress } from "@/features/vehicles/vehicle-detail/components/service-progress";
 import { VehicleDetailHeader } from "@/features/vehicles/vehicle-detail/components/vehicle-detail-header";
 import type {
   IVehicleDetailEvent,
-  IVehicleDetailFiche,
   IVehicleDetailHeader,
   IVehicleDetailMetrics,
   IVehicleDetailSample,
   VehicleDetailEventFilter,
   VehicleDetailSectionId,
 } from "@/features/vehicles/types/vehicle-detail";
-import { FilterChips } from "@/shared/components/filter-chips";
+import {
+  FilterChips,
+  type FilterChipAccent,
+} from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
 import { MoneyText } from "@/shared/components/money-text";
 import { RemindersCard } from "@/shared/components/reminders-card";
@@ -50,7 +52,6 @@ export interface IVehicleDetailViewProps {
   status: VehicleDetailStatus;
   vehicleId: string;
   header: IVehicleDetailHeader | null;
-  fiche: IVehicleDetailFiche | null;
   sample: IVehicleDetailSample;
   activeSection: VehicleDetailSectionId;
   onSectionChange: (id: VehicleDetailSectionId) => void;
@@ -60,6 +61,18 @@ export interface IVehicleDetailViewProps {
   expensesLoading: boolean;
   onRetry: () => void;
   errorMessage?: string;
+}
+
+function eventAccent(
+  filter: IVehicleDetailEvent["filter"],
+): FilterChipAccent {
+  if (filter === "fuel") {
+    return "warning";
+  }
+  if (filter === "workshop") {
+    return "success";
+  }
+  return "muted";
 }
 
 function DetailSkeleton(): JSX.Element {
@@ -165,46 +178,13 @@ function MetricsRow({ metrics }: { metrics: IVehicleDetailMetrics }): JSX.Elemen
   );
 }
 
-function EssentialFiche({ fiche }: { fiche: IVehicleDetailFiche }): JSX.Element {
-  const rows = [
-    { label: "Placa", value: fiche.plate },
-    { label: "Año modelo", value: String(fiche.modelYear) },
-    {
-      label: "Odómetro",
-      value: `${new Intl.NumberFormat("es-CO").format(fiche.currentOdometer)} km`,
-    },
-    { label: "Combustible", value: fiche.fuelTypeLabel },
-    { label: "Actividad", value: fiche.activityLabel },
-    { label: "Color", value: fiche.color?.trim() || "—" },
-  ];
-
-  return (
-    <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
-      <h2 className="text-base font-semibold text-foreground">Ficha esencial</h2>
-      <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {rows.map((row) => (
-          <div key={row.label}>
-            <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              {row.label}
-            </dt>
-            <dd className="mt-0.5 text-sm font-medium text-foreground">
-              {row.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
 /**
- * Presentational vehicle detail: CTAs, KPIs, essential fiche, timeline + side panel.
+ * Presentational vehicle detail: unified header, colored CTAs, compact timeline.
  */
 export function VehicleDetailView({
   status,
   vehicleId,
   header,
-  fiche,
   sample,
   activeSection,
   onSectionChange,
@@ -330,8 +310,7 @@ export function VehicleDetailView({
             <Button
               asChild
               size="lg"
-              variant="secondary"
-              className="gap-1.5 sm:min-w-[10rem]"
+              className="gap-1.5 bg-warning text-white hover:bg-warning/90 sm:min-w-[10rem]"
             >
               <Link href={fuelHref}>
                 <Droplets className="size-4" aria-hidden />
@@ -341,8 +320,7 @@ export function VehicleDetailView({
             <Button
               asChild
               size="lg"
-              variant="secondary"
-              className="gap-1.5 sm:min-w-[10rem]"
+              className="gap-1.5 bg-success text-white hover:bg-success/90 sm:min-w-[10rem]"
             >
               <Link href={incomeHref}>
                 <Banknote className="size-4" aria-hidden />
@@ -352,8 +330,7 @@ export function VehicleDetailView({
             <Button
               asChild
               size="lg"
-              variant="outline"
-              className="gap-1.5 sm:min-w-[10rem]"
+              className="gap-1.5 border-transparent bg-info/15 text-info hover:bg-info/25 sm:min-w-[10rem]"
             >
               <Link href={editHref}>
                 <Pencil className="size-4" aria-hidden />
@@ -377,8 +354,6 @@ export function VehicleDetailView({
             <>
               <MetricsRow metrics={sample.metrics} />
 
-              {fiche ? <EssentialFiche fiche={fiche} /> : null}
-
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
                 <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -387,10 +362,30 @@ export function VehicleDetailView({
                     </h2>
                     <FilterChips
                       options={[
-                        { id: "all", label: "Todos" },
-                        { id: "fuel", label: "Combustible" },
-                        { id: "workshop", label: "Taller" },
-                        { id: "documents", label: "Documentos" },
+                        {
+                          id: "all",
+                          label: "Todos",
+                          icon: LayoutList,
+                          accent: "primary",
+                        },
+                        {
+                          id: "fuel",
+                          label: "Combustible",
+                          icon: Droplets,
+                          accent: "warning",
+                        },
+                        {
+                          id: "workshop",
+                          label: "Taller",
+                          icon: Wrench,
+                          accent: "success",
+                        },
+                        {
+                          id: "documents",
+                          label: "Documentos",
+                          icon: FileText,
+                          accent: "muted",
+                        },
                       ]}
                       value={eventFilter}
                       onChange={(id) =>
@@ -401,10 +396,10 @@ export function VehicleDetailView({
                   </div>
 
                   {expensesLoading ? (
-                    <div className="mt-4 space-y-3">
-                      <Skeleton className="h-14 w-full rounded-xl" />
-                      <Skeleton className="h-14 w-full rounded-xl" />
-                      <Skeleton className="h-14 w-full rounded-xl" />
+                    <div className="mt-4 space-y-2">
+                      <Skeleton className="h-12 w-full rounded-xl" />
+                      <Skeleton className="h-12 w-full rounded-xl" />
+                      <Skeleton className="h-12 w-full rounded-xl" />
                     </div>
                   ) : null}
 
@@ -422,8 +417,7 @@ export function VehicleDetailView({
                           icon={event.icon}
                           title={event.title}
                           subtitle={event.subtitle}
-                          categoryLabel={event.categoryLabel}
-                          categoryTone={event.categoryTone}
+                          iconAccent={eventAccent(event.filter)}
                           amount={event.amount}
                           currency={event.currency}
                           dateLabel={event.dateLabel}
@@ -438,9 +432,6 @@ export function VehicleDetailView({
                     title="Documentos y vencimientos"
                     items={sample.reminders}
                     emptyLabel="Sin vencimientos. Los recordatorios reales llegan con el spec 08."
-                    footer={
-                      <RegulatoryStatusRow rows={sample.regulatoryRows} />
-                    }
                   />
 
                   <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">

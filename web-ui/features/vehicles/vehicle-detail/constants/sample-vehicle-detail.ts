@@ -24,6 +24,8 @@ export const SAMPLE_VEHICLE_DETAIL: IVehicleDetailSample = {
     modelYear: 2023,
     currentOdometer: 48320,
     fuelTypeLabel: "Gasolina corriente",
+    activityLabel: "Particular / personal",
+    color: "Blanco",
     statusLabel: "Activo",
     statusTone: "success",
     verified: true,

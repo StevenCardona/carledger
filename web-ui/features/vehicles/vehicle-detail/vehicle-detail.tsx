@@ -15,9 +15,9 @@ import { ACTIVITY_TYPE_OPTIONS } from "@/features/vehicles/types/vehicle-form-sc
 import type { IVehicleExpenseApiItem } from "@/features/vehicles/types/vehicle-expense";
 import type {
   IVehicleDetailEvent,
-  IVehicleDetailFiche,
   IVehicleDetailHeader,
   IVehicleDetailMetrics,
+  IVehicleApiDetail,
   VehicleDetailEventFilter,
   VehicleDetailPreview,
   VehicleDetailSectionId,
@@ -76,16 +76,7 @@ function activityLabel(activityType: string | null | undefined): string {
   );
 }
 
-function mapApiHeader(vehicle: {
-  id: string;
-  displayName: string;
-  plate: string;
-  modelYear: number;
-  currentOdometer: number;
-  fuelType: string | null;
-  status: string;
-  verificationStatus: string;
-}): IVehicleDetailHeader {
+function mapApiHeader(vehicle: IVehicleApiDetail): IVehicleDetailHeader {
   return {
     id: vehicle.id,
     displayName: vehicle.displayName,
@@ -93,6 +84,8 @@ function mapApiHeader(vehicle: {
     modelYear: vehicle.modelYear,
     currentOdometer: vehicle.currentOdometer,
     fuelTypeLabel: fuelTypeLabel(vehicle.fuelType),
+    activityLabel: activityLabel(vehicle.currentActivity?.activityType),
+    color: vehicle.color,
     statusLabel: vehicle.status === "active" ? "Activo" : vehicle.status,
     statusTone: vehicle.status === "active" ? "success" : "muted",
     verified: vehicle.verificationStatus === "verified",
@@ -188,30 +181,6 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
     }
     return null;
   }, [preview, query.data, sampleBase.header, useSampleOnly]);
-
-  const fiche = useMemo((): IVehicleDetailFiche | null => {
-    if (useSampleOnly) {
-      return {
-        plate: sampleBase.header.plate,
-        modelYear: sampleBase.header.modelYear,
-        currentOdometer: sampleBase.header.currentOdometer,
-        fuelTypeLabel: sampleBase.header.fuelTypeLabel,
-        activityLabel: "Particular / personal",
-        color: null,
-      };
-    }
-    if (!query.data) {
-      return null;
-    }
-    return {
-      plate: query.data.plate,
-      modelYear: query.data.modelYear,
-      currentOdometer: query.data.currentOdometer,
-      fuelTypeLabel: fuelTypeLabel(query.data.fuelType),
-      activityLabel: activityLabel(query.data.currentActivity?.activityType),
-      color: query.data.color,
-    };
-  }, [query.data, sampleBase.header, useSampleOnly]);
 
   const liveEvents = useMemo(() => {
     if (useSampleOnly) {
@@ -351,7 +320,6 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
       status={status}
       vehicleId={vehicleId}
       header={header}
-      fiche={fiche}
       sample={sample}
       activeSection={activeSection}
       onSectionChange={setActiveSection}

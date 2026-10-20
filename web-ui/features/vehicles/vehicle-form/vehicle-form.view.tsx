@@ -69,7 +69,7 @@ function classIcon(code: string): JSX.Element {
 }
 
 /**
- * Vehicle create/edit wizard markup (Tipo → Ficha → Actividad → Legal).
+ * Vehicle create/edit wizard markup (Tipo → Ficha → Legal).
  */
 export function VehicleFormView({
   mode,
@@ -167,7 +167,7 @@ export function VehicleFormView({
       {catalogStatus === "success" ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
           <form
-            className="space-y-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+            className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
             onSubmit={(event) => {
               event.preventDefault();
               onSubmit();
@@ -175,16 +175,16 @@ export function VehicleFormView({
             noValidate
           >
             {step === "type" ? (
-              <section className="space-y-5">
+              <section className="space-y-3">
                 <div>
                   <h2 className="text-lg font-semibold text-foreground">
                     Tipo de vehículo
                   </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-0.5 text-sm text-muted-foreground">
                     Clase física y tipo de servicio, por separado.
                   </p>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-2 sm:grid-cols-2">
                   {classes.map((item) => {
                     const selected = values.vehicleClassId === item.id;
                     return (
@@ -193,7 +193,7 @@ export function VehicleFormView({
                         type="button"
                         onClick={() => setValue("vehicleClassId", item.id)}
                         className={cn(
-                          "flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
+                          "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors",
                           selected
                             ? "border-primary bg-primary/5 text-foreground"
                             : "border-border bg-background text-muted-foreground hover:border-primary/40",
@@ -211,7 +211,7 @@ export function VehicleFormView({
                   </p>
                 ) : null}
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <label
                     htmlFor="serviceTypeId"
                     className="block text-sm font-medium"
@@ -241,36 +241,55 @@ export function VehicleFormView({
             ) : null}
 
             {step === "specs" ? (
-              <section className="space-y-4">
+              <section className="space-y-3">
                 <div>
                   <h2 className="text-lg font-semibold text-foreground">
                     Ficha del vehículo
                   </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Placa, marca, modelo, año, odómetro y combustible.
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    Identidad, odómetro y cómo lo usas.
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <label htmlFor="plate" className="block text-sm font-medium">
-                    Placa
-                  </label>
-                  <input
-                    id="plate"
-                    className={cn(fieldClassName, "uppercase")}
-                    autoComplete="off"
-                    aria-invalid={Boolean(errors.plate)}
-                    {...register("plate")}
-                  />
-                  {errors.plate ? (
-                    <p className="text-sm text-destructive">
-                      {errors.plate.message}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor="plate" className="block text-sm font-medium">
+                      Placa
+                    </label>
+                    <input
+                      id="plate"
+                      className={cn(fieldClassName, "uppercase")}
+                      autoComplete="off"
+                      aria-invalid={Boolean(errors.plate)}
+                      {...register("plate")}
+                    />
+                    {errors.plate ? (
+                      <p className="text-sm text-destructive">
+                        {errors.plate.message}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="modelYear"
+                      className="block text-sm font-medium"
+                    >
+                      Año modelo
+                    </label>
+                    <input
+                      id="modelYear"
+                      type="number"
+                      className={fieldClassName}
+                      aria-invalid={Boolean(errors.modelYear)}
+                      {...register("modelYear")}
+                    />
+                    {errors.modelYear ? (
+                      <p className="text-sm text-destructive">
+                        {errors.modelYear.message}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="space-y-1.5">
                     <label htmlFor="makeId" className="block text-sm font-medium">
                       Marca
                     </label>
@@ -293,7 +312,7 @@ export function VehicleFormView({
                       </p>
                     ) : null}
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="modelId"
                       className="block text-sm font-medium"
@@ -320,7 +339,7 @@ export function VehicleFormView({
                       </p>
                     ) : null}
                   </div>
-                  <div className="space-y-2 sm:col-span-2">
+                  <div className="space-y-1.5">
                     <label htmlFor="trimId" className="block text-sm font-medium">
                       Versión (opcional)
                     </label>
@@ -338,31 +357,10 @@ export function VehicleFormView({
                       ))}
                     </select>
                     <p className="text-xs text-muted-foreground">
-                      Variante comercial (XEI, GLX…). Si no eliges una, indica el
-                      combustible a mano.
+                      XEI, GLX… Sin versión, elige el combustible a mano.
                     </p>
                   </div>
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="modelYear"
-                      className="block text-sm font-medium"
-                    >
-                      Año modelo
-                    </label>
-                    <input
-                      id="modelYear"
-                      type="number"
-                      className={fieldClassName}
-                      aria-invalid={Boolean(errors.modelYear)}
-                      {...register("modelYear")}
-                    />
-                    {errors.modelYear ? (
-                      <p className="text-sm text-destructive">
-                        {errors.modelYear.message}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="fuelType"
                       className="block text-sm font-medium"
@@ -378,9 +376,6 @@ export function VehicleFormView({
                           readOnly
                           value={fuelTypeLabel(values.fuelType)}
                         />
-                        <p className="text-xs text-muted-foreground">
-                          Tomado de la versión seleccionada.
-                        </p>
                       </>
                     ) : (
                       <select
@@ -403,7 +398,7 @@ export function VehicleFormView({
                       </p>
                     ) : null}
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="currentOdometer"
                       className="block text-sm font-medium"
@@ -425,163 +420,149 @@ export function VehicleFormView({
                     ) : null}
                   </div>
                 </div>
-              </section>
-            ) : null}
 
-            {step === "activity" ? (
-              <section className="space-y-4">
-                <div>
-                  <h2 className="text-lg font-semibold text-foreground">
+                <div className="border-t border-border pt-3">
+                  <h3 className="text-sm font-semibold text-foreground">
                     Actividad
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Cómo usas el vehículo. En edición, un cambio abre una nueva
-                    actividad.
+                  </h3>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    En edición, un cambio abre una nueva actividad.
                   </p>
-                </div>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="activityType"
-                    className="block text-sm font-medium"
-                  >
-                    Tipo de actividad
-                  </label>
-                  <select
-                    id="activityType"
-                    className={fieldClassName}
-                    aria-invalid={Boolean(errors.activityType)}
-                    {...register("activityType")}
-                  >
-                    {ACTIVITY_TYPE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.activityType ? (
-                    <p className="text-sm text-destructive">
-                      {errors.activityType.message}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="platformOrClient"
-                    className="block text-sm font-medium"
-                  >
-                    Plataforma o cliente (opcional)
-                  </label>
-                  <input
-                    id="platformOrClient"
-                    className={fieldClassName}
-                    {...register("platformOrClient")}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="activityStartedOn"
-                    className="block text-sm font-medium"
-                  >
-                    Fecha de inicio
-                  </label>
-                  <input
-                    id="activityStartedOn"
-                    type="date"
-                    className={fieldClassName}
-                    aria-invalid={Boolean(errors.activityStartedOn)}
-                    {...register("activityStartedOn")}
-                  />
-                  {errors.activityStartedOn ? (
-                    <p className="text-sm text-destructive">
-                      {errors.activityStartedOn.message}
-                    </p>
-                  ) : null}
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="activityType"
+                        className="block text-sm font-medium"
+                      >
+                        Tipo de actividad
+                      </label>
+                      <select
+                        id="activityType"
+                        className={fieldClassName}
+                        aria-invalid={Boolean(errors.activityType)}
+                        {...register("activityType")}
+                      >
+                        {ACTIVITY_TYPE_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.activityType ? (
+                        <p className="text-sm text-destructive">
+                          {errors.activityType.message}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="activityStartedOn"
+                        className="block text-sm font-medium"
+                      >
+                        Fecha de inicio
+                      </label>
+                      <input
+                        id="activityStartedOn"
+                        type="date"
+                        className={fieldClassName}
+                        aria-invalid={Boolean(errors.activityStartedOn)}
+                        {...register("activityStartedOn")}
+                      />
+                      {errors.activityStartedOn ? (
+                        <p className="text-sm text-destructive">
+                          {errors.activityStartedOn.message}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label
+                        htmlFor="platformOrClient"
+                        className="block text-sm font-medium"
+                      >
+                        Plataforma o cliente (opcional)
+                      </label>
+                      <input
+                        id="platformOrClient"
+                        className={fieldClassName}
+                        {...register("platformOrClient")}
+                      />
+                    </div>
+                  </div>
                 </div>
               </section>
             ) : null}
 
             {step === "legal" ? (
-              <section className="space-y-4">
+              <section className="space-y-3">
                 <div>
                   <h2 className="text-lg font-semibold text-foreground">
                     Datos opcionales
                   </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-0.5 text-sm text-muted-foreground">
                     No bloquean el alta. Útiles para economía y pico y placa.
                   </p>
                 </div>
-                <details className="rounded-xl border border-border bg-background/60 open:pb-4">
-                  <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-foreground marker:content-none [&::-webkit-details-marker]:hidden">
-                    Más datos
-                    <span className="ml-2 font-normal text-muted-foreground">
-                      (compra, matrícula, color)
-                    </span>
-                  </summary>
-                  <div className="grid gap-4 px-4 pt-1 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="purchaseDate"
-                        className="block text-sm font-medium"
-                      >
-                        Fecha de compra
-                      </label>
-                      <input
-                        id="purchaseDate"
-                        type="date"
-                        className={fieldClassName}
-                        {...register("purchaseDate")}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="purchasePriceAmount"
-                        className="block text-sm font-medium"
-                      >
-                        Precio de compra (COP)
-                      </label>
-                      <input
-                        id="purchasePriceAmount"
-                        type="number"
-                        min={0}
-                        className={fieldClassName}
-                        {...register("purchasePriceAmount")}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="registrationCityId"
-                        className="block text-sm font-medium"
-                      >
-                        Ciudad de matrícula
-                      </label>
-                      <select
-                        id="registrationCityId"
-                        className={fieldClassName}
-                        {...register("registrationCityId")}
-                      >
-                        <option value="">Sin ciudad</option>
-                        {cities.map((city) => (
-                          <option key={city.id} value={city.id}>
-                            {city.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="color"
-                        className="block text-sm font-medium"
-                      >
-                        Color
-                      </label>
-                      <input
-                        id="color"
-                        className={fieldClassName}
-                        {...register("color")}
-                      />
-                    </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="purchaseDate"
+                      className="block text-sm font-medium"
+                    >
+                      Fecha de compra
+                    </label>
+                    <input
+                      id="purchaseDate"
+                      type="date"
+                      className={fieldClassName}
+                      {...register("purchaseDate")}
+                    />
                   </div>
-                </details>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="purchasePriceAmount"
+                      className="block text-sm font-medium"
+                    >
+                      Precio de compra (COP)
+                    </label>
+                    <input
+                      id="purchasePriceAmount"
+                      type="number"
+                      min={0}
+                      className={fieldClassName}
+                      {...register("purchasePriceAmount")}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="registrationCityId"
+                      className="block text-sm font-medium"
+                    >
+                      Ciudad de matrícula
+                    </label>
+                    <select
+                      id="registrationCityId"
+                      className={fieldClassName}
+                      {...register("registrationCityId")}
+                    >
+                      <option value="">Sin ciudad</option>
+                      {cities.map((city) => (
+                        <option key={city.id} value={city.id}>
+                          {city.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="color" className="block text-sm font-medium">
+                      Color
+                    </label>
+                    <input
+                      id="color"
+                      className={fieldClassName}
+                      {...register("color")}
+                    />
+                  </div>
+                </div>
                 <input type="hidden" {...register("vin")} />
                 <input type="hidden" {...register("engineNumber")} />
                 <input type="hidden" {...register("chassisNumber")} />
