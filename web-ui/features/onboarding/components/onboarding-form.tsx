@@ -2,12 +2,15 @@
 
 import { useMemo, type JSX } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { OnboardingFormView } from "@/features/onboarding/components/onboarding-form.view";
 import { useCatalogCities } from "@/features/onboarding/hooks/use-catalog-cities";
 import { useUpdateCurrentUser } from "@/features/onboarding/hooks/use-update-current-user";
-import { toOnboardingCityOption } from "@/features/onboarding/types/catalog-city";
+import {
+  toCityOptionsForDepartment,
+  toDepartmentOptions,
+} from "@/features/onboarding/types/catalog-city";
 import {
   onboardingFormSchema,
   type OnboardingFormValues,
@@ -26,21 +29,31 @@ export function OnboardingForm({
   const citiesQuery = useCatalogCities();
   const mutation = useUpdateCurrentUser();
   const {
+    control,
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<OnboardingFormValues>({
     resolver: zodResolver(onboardingFormSchema),
     defaultValues: {
+      departmentId: "",
       cityId: "",
       phone: "",
       dataConsentGranted: false,
     },
   });
 
-  const cityOptions = useMemo(
-    () => (citiesQuery.data ?? []).map(toOnboardingCityOption),
+  const departmentId = useWatch({ control, name: "departmentId" }) ?? "";
+
+  const departmentOptions = useMemo(
+    () => toDepartmentOptions(citiesQuery.data ?? []),
     [citiesQuery.data],
+  );
+
+  const cityOptions = useMemo(
+    () => toCityOptionsForDepartment(citiesQuery.data ?? [], departmentId),
+    [citiesQuery.data, departmentId],
   );
 
   const citiesStatus = useMemo(() => {
@@ -50,7 +63,7 @@ export function OnboardingForm({
     if (citiesQuery.isError) {
       return "error" as const;
     }
-    if (cityOptions.length === 0) {
+    if ((citiesQuery.data ?? []).length === 0) {
       return "empty" as const;
     }
     return "success" as const;
@@ -58,7 +71,7 @@ export function OnboardingForm({
     citiesQuery.isLoading,
     citiesQuery.isFetching,
     citiesQuery.isError,
-    cityOptions.length,
+    citiesQuery.data,
   ]);
 
   async function onSubmit(values: OnboardingFormValues): Promise<void> {
@@ -81,17 +94,22 @@ export function OnboardingForm({
 
   return (
     <OnboardingFormView
+      departments={departmentOptions}
       cities={cityOptions}
       citiesStatus={citiesStatus}
       citiesErrorMessage={citiesQuery.error?.message}
       onRetryCities={() => {
         void citiesQuery.refetch();
       }}
+      control={control}
       register={register}
       handleSubmit={handleSubmit}
       errors={errors}
       isSubmitting={isSubmitting || mutation.isPending}
       submitError={submitError}
+      onDepartmentChange={() => {
+        setValue("cityId", "", { shouldValidate: false, shouldDirty: true });
+      }}
       onSubmit={(values) => {
         void onSubmit(values);
       }}

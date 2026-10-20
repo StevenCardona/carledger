@@ -27,6 +27,7 @@ import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
 import { PageHeader } from "@/shared/components/page-header";
 import { QueryErrorState } from "@/shared/components/query-error-state";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { formatIsoDateEsCO, formatKm } from "@/shared/lib/format-es-co";
 import {
   RemindersCard,
@@ -128,9 +129,6 @@ const MONTH_OPTIONS = Array.from({ length: 12 }, (_, index) => {
   };
 });
 
-const selectClassName =
-  "flex h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
 /**
  * Home dashboard: fleet/vehicle control of expenses, incomes, and obligations.
  */
@@ -226,18 +224,18 @@ export function HomeDashboardView({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_auto_minmax(0,0.7fr)_minmax(0,0.9fr)] lg:items-end">
               <label className="block space-y-1.5 text-sm">
                 <span className="font-medium text-foreground">Ámbito</span>
-                <select
-                  className={selectClassName}
+                <SearchableSelect
+                  options={[
+                    { id: HOME_FLEET_SCOPE, label: "Toda la flota" },
+                    ...vehicles.map((vehicle) => ({
+                      id: vehicle.id,
+                      label: `${vehicle.displayName} · ${vehicle.plate}`,
+                    })),
+                  ]}
                   value={selectedVehicleId}
-                  onChange={(event) => onVehicleChange(event.target.value)}
-                >
-                  <option value={HOME_FLEET_SCOPE}>Toda la flota</option>
-                  {vehicles.map((vehicle) => (
-                    <option key={vehicle.id} value={vehicle.id}>
-                      {vehicle.displayName} · {vehicle.plate}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Busca un ámbito"
+                  onChange={onVehicleChange}
+                />
               </label>
 
               <div className="space-y-1.5">
@@ -257,37 +255,29 @@ export function HomeDashboardView({
 
               <label className="block space-y-1.5 text-sm">
                 <span className="font-medium text-foreground">Año</span>
-                <select
-                  className={selectClassName}
-                  value={year}
-                  onChange={(event) =>
-                    onYearChange(Number(event.target.value))
-                  }
-                >
-                  {yearOptions.map((optionYear) => (
-                    <option key={optionYear} value={optionYear}>
-                      {optionYear}
-                    </option>
-                  ))}
-                </select>
+                <SearchableSelect
+                  options={yearOptions.map((optionYear) => ({
+                    id: String(optionYear),
+                    label: String(optionYear),
+                  }))}
+                  value={String(year)}
+                  placeholder="Busca un año"
+                  onChange={(next) => onYearChange(Number(next))}
+                />
               </label>
 
               {periodMode === "month" ? (
                 <label className="block space-y-1.5 text-sm">
                   <span className="font-medium text-foreground">Mes</span>
-                  <select
-                    className={selectClassName}
-                    value={month}
-                    onChange={(event) =>
-                      onMonthChange(Number(event.target.value))
-                    }
-                  >
-                    {MONTH_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                  <SearchableSelect
+                    options={MONTH_OPTIONS.map((option) => ({
+                      id: String(option.value),
+                      label: option.label,
+                    }))}
+                    value={String(month)}
+                    placeholder="Busca un mes"
+                    onChange={(next) => onMonthChange(Number(next))}
+                  />
                 </label>
               ) : (
                 <div className="hidden lg:block" aria-hidden />

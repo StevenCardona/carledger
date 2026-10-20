@@ -9,6 +9,7 @@ import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
 import { PageHeader } from "@/shared/components/page-header";
 import { QueryErrorState } from "@/shared/components/query-error-state";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { VehicleSummaryCard } from "@/shared/components/vehicle-summary-card";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -172,18 +173,19 @@ export function VehicleListView({
               onChange={onFilterChange}
               ariaLabel="Filtrar por tipo de vehículo"
             />
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <label className="flex w-full min-w-[11rem] flex-col gap-1 text-sm text-muted-foreground sm:w-56">
               <span className="sr-only">Ordenar</span>
-              <select
-                className="h-9 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground"
+              <SearchableSelect
+                options={[
+                  { id: "profit_desc", label: "Mayor utilidad" },
+                  { id: "profit_asc", label: "Menor utilidad" },
+                ]}
                 value={sortValue}
-                onChange={(event) =>
-                  onSortChange(event.target.value as VehicleListSortValue)
+                placeholder="Ordenar"
+                onChange={(next) =>
+                  onSortChange(next as VehicleListSortValue)
                 }
-              >
-                <option value="profit_desc">Mayor utilidad</option>
-                <option value="profit_asc">Menor utilidad</option>
-              </select>
+              />
             </label>
           </div>
 

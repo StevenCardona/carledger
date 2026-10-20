@@ -95,6 +95,8 @@ export const vehicleFormSchema = z.object({
       (value) => value === "" || (!Number.isNaN(Number(value)) && Number(value) > 0),
       { message: "Capacidad inválida." },
     ),
+  /** UI-only: filters registration city; not sent to the API. */
+  registrationDepartmentId: optionalUuid,
   registrationCityId: optionalUuid,
   registrationDate: optionalIsoDate,
   purchaseDate: optionalIsoDate,
@@ -138,6 +140,7 @@ export const VEHICLE_FORM_STEP_FIELDS: Record<
   ],
   legal: [
     "color",
+    "registrationDepartmentId",
     "registrationCityId",
     "purchaseDate",
     "purchasePriceAmount",
@@ -186,6 +189,7 @@ export function emptyVehicleFormValues(): VehicleFormValues {
     chassisNumber: "",
     color: "",
     capacity: "",
+    registrationDepartmentId: "",
     registrationCityId: "",
     registrationDate: "",
     purchaseDate: "",

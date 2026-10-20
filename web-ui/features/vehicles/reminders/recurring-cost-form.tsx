@@ -36,6 +36,8 @@ export function RecurringCostForm({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<RecurringCostFormValues>({
     resolver: zodResolver(recurringCostFormSchema),
@@ -78,6 +80,8 @@ export function RecurringCostForm({
     <RecurringCostFormView
       vehicleLabel={vehicleLabel}
       register={register}
+      watch={watch}
+      setValue={setValue}
       errors={errors}
       isSubmitting={isSubmitting || saveMutation.isPending}
       submitError={submitError}

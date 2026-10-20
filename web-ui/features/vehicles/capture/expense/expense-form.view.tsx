@@ -12,6 +12,7 @@ import type { IExpenseCategory } from "@/features/vehicles/capture/expense/types
 import type { ExpenseFormValues } from "@/features/vehicles/capture/expense/types/expense-form-schema";
 import { CaptureFormShell } from "@/shared/components/capture-form-shell";
 import { FieldLabel } from "@/shared/components/field-label";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { Button } from "@/shared/components/ui/button";
 import { DialogFooter } from "@/shared/components/ui/dialog";
@@ -83,27 +84,23 @@ export function ExpenseFormView({
             <FieldLabel htmlFor="expense-category" required>
               Categoría
             </FieldLabel>
-            <select
+            <SearchableSelect
               id="expense-category"
-              className={formFieldClassName}
-              disabled={isSubmitting}
+              options={categories.map((category) => ({
+                id: category.id,
+                label: category.name,
+              }))}
               value={categoryId}
-              onChange={(event) => {
-                setValue("categoryId", event.target.value, {
+              disabled={isSubmitting}
+              invalid={Boolean(errors.categoryId)}
+              placeholder="Busca una categoría"
+              onChange={(next) => {
+                setValue("categoryId", next, {
                   shouldValidate: true,
                   shouldDirty: true,
                 });
               }}
-            >
-              <option value="" disabled>
-                Selecciona una categoría
-              </option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
+            />
             {errors.categoryId ? (
               <p className="text-sm text-destructive">
                 {errors.categoryId.message}

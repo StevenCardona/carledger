@@ -63,6 +63,7 @@ export function VehicleForm({
   );
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
@@ -80,6 +81,8 @@ export function VehicleForm({
   const makeId = watch("makeId");
   const modelId = watch("modelId");
   const trimId = watch("trimId");
+  const registrationCityId = watch("registrationCityId");
+  const registrationDepartmentId = watch("registrationDepartmentId");
 
   const catalog = useVehicleFormCatalog(makeId, modelId);
 
@@ -139,6 +142,23 @@ export function VehicleForm({
     }
     setValue("fuelType", selectedTrim.fuelType);
   }, [selectedTrim, setValue]);
+
+  useEffect(() => {
+    if (!registrationCityId || registrationDepartmentId) {
+      return;
+    }
+    const city = (catalog.citiesQuery.data ?? []).find(
+      (item) => item.id === registrationCityId,
+    );
+    if (city?.departmentId) {
+      setValue("registrationDepartmentId", city.departmentId);
+    }
+  }, [
+    registrationCityId,
+    registrationDepartmentId,
+    catalog.citiesQuery.data,
+    setValue,
+  ]);
 
   const makeName =
     catalog.makesQuery.data?.find((item) => item.id === makeId)?.name ?? "";
@@ -283,6 +303,7 @@ export function VehicleForm({
       onStepChange={(next) => {
         void goToStep(next);
       }}
+      control={control}
       register={register}
       watch={watch}
       errors={errors}

@@ -1,15 +1,21 @@
 "use client";
 
-import type { JSX } from "react";
+import { useMemo, type JSX } from "react";
 import type {
+  Control,
   FieldErrors,
   UseFormRegister,
   UseFormWatch,
 } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import { ArrowLeft, ArrowRight, Bike, Car, X } from "lucide-react";
 import Link from "next/link";
 
 import type { ICatalogCity } from "@/features/onboarding/types/catalog-city";
+import {
+  toCityOptionsForDepartment,
+  toDepartmentOptions,
+} from "@/features/onboarding/types/catalog-city";
 import type {
   ICatalogMake,
   ICatalogModel,
@@ -17,6 +23,7 @@ import type {
   ICatalogTrim,
   ICatalogVehicleClass,
 } from "@/features/vehicles/vehicle-form/types/catalog";
+import { toVehicleColorSelectOptions } from "@/features/vehicles/vehicle-form/constants/vehicle-colors";
 import {
   ACTIVITY_TYPE_OPTIONS,
   FUEL_TYPE_OPTIONS,
@@ -27,7 +34,9 @@ import {
 } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
 import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { RequiredMark } from "@/shared/components/field-label";
+import { FilterChips } from "@/shared/components/filter-chips";
 import { PageHeader } from "@/shared/components/page-header";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { VehiclePhoto } from "@/shared/components/vehicle-photo";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -38,6 +47,7 @@ export interface IVehicleFormViewProps {
   mode: "create" | "edit";
   step: VehicleFormStepId;
   onStepChange: (step: VehicleFormStepId) => void;
+  control: Control<VehicleFormValues>;
   register: UseFormRegister<VehicleFormValues>;
   watch: UseFormWatch<VehicleFormValues>;
   errors: FieldErrors<VehicleFormValues>;
@@ -63,11 +73,11 @@ export interface IVehicleFormViewProps {
   onPhotoChange: (file: File | null) => void;
 }
 
-function classIcon(code: string): JSX.Element {
+function classIcon(code: string) {
   if (code.includes("moto")) {
-    return <Bike className="size-6" aria-hidden />;
+    return Bike;
   }
-  return <Car className="size-6" aria-hidden />;
+  return Car;
 }
 
 /**
@@ -77,6 +87,7 @@ export function VehicleFormView({
   mode,
   step,
   onStepChange,
+  control,
   register,
   watch,
   errors,
@@ -107,6 +118,69 @@ export function VehicleFormView({
   const odometerLabel = values.currentOdometer
     ? new Intl.NumberFormat("es-CO").format(Number(values.currentOdometer) || 0)
     : "0";
+
+  const classChipOptions = useMemo(
+    () =>
+      classes.map((item) => ({
+        id: item.id,
+        label: item.name,
+        icon: classIcon(item.code),
+      })),
+    [classes],
+  );
+
+  const serviceOptions = useMemo(
+    () => services.map((item) => ({ id: item.id, label: item.name })),
+    [services],
+  );
+
+  const makeOptions = useMemo(
+    () => makes.map((item) => ({ id: item.id, label: item.name })),
+    [makes],
+  );
+
+  const modelOptions = useMemo(
+    () => models.map((item) => ({ id: item.id, label: item.name })),
+    [models],
+  );
+
+  const trimOptions = useMemo(
+    () => trims.map((item) => ({ id: item.id, label: item.name })),
+    [trims],
+  );
+
+  const fuelOptions = useMemo(
+    () => FUEL_TYPE_OPTIONS.map((option) => ({
+      id: option.value,
+      label: option.label,
+    })),
+    [],
+  );
+
+  const activityOptions = useMemo(
+    () =>
+      ACTIVITY_TYPE_OPTIONS.map((option) => ({
+        id: option.value,
+        label: option.label,
+      })),
+    [],
+  );
+
+  const departmentOptions = useMemo(
+    () => toDepartmentOptions(cities),
+    [cities],
+  );
+
+  const registrationCityOptions = useMemo(
+    () =>
+      toCityOptionsForDepartment(cities, values.registrationDepartmentId ?? ""),
+    [cities, values.registrationDepartmentId],
+  );
+
+  const colorOptions = useMemo(
+    () => toVehicleColorSelectOptions(values.color ?? ""),
+    [values.color],
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
@@ -209,27 +283,14 @@ export function VehicleFormView({
                   Clase
                   <RequiredMark />
                 </p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {classes.map((item) => {
-                    const selected = values.vehicleClassId === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setValue("vehicleClassId", item.id)}
-                        className={cn(
-                          "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors",
-                          selected
-                            ? "border-primary bg-primary/5 text-foreground"
-                            : "border-border bg-background text-muted-foreground hover:border-primary/40",
-                        )}
-                      >
-                        {classIcon(item.code)}
-                        <span className="font-medium">{item.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <FilterChips
+                  options={classChipOptions}
+                  value={values.vehicleClassId}
+                  onChange={(id) => {
+                    setValue("vehicleClassId", id);
+                  }}
+                  ariaLabel="Clase de vehículo"
+                />
                 {errors.vehicleClassId ? (
                   <p className="text-sm text-destructive">
                     {errors.vehicleClassId.message}
@@ -244,19 +305,21 @@ export function VehicleFormView({
                     Tipo de servicio
                     <RequiredMark />
                   </label>
-                  <select
-                    id="serviceTypeId"
-                    className={formFieldClassName}
-                    aria-invalid={Boolean(errors.serviceTypeId)}
-                    {...register("serviceTypeId")}
-                  >
-                    <option value="">Selecciona un servicio</option>
-                    {services.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
+                  <Controller
+                    name="serviceTypeId"
+                    control={control}
+                    render={({ field }) => (
+                      <SearchableSelect
+                        id="serviceTypeId"
+                        options={serviceOptions}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        placeholder="Busca un servicio"
+                        invalid={Boolean(errors.serviceTypeId)}
+                      />
+                    )}
+                  />
                   {errors.serviceTypeId ? (
                     <p className="text-sm text-destructive">
                       {errors.serviceTypeId.message}
@@ -326,19 +389,21 @@ export function VehicleFormView({
                       Marca
                       <RequiredMark />
                     </label>
-                    <select
-                      id="makeId"
-                      className={formFieldClassName}
-                      aria-invalid={Boolean(errors.makeId)}
-                      {...register("makeId")}
-                    >
-                      <option value="">Selecciona marca</option>
-                      {makes.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="makeId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="makeId"
+                          options={makeOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="Busca una marca"
+                          invalid={Boolean(errors.makeId)}
+                        />
+                      )}
+                    />
                     {errors.makeId ? (
                       <p className="text-sm text-destructive">
                         {errors.makeId.message}
@@ -353,20 +418,26 @@ export function VehicleFormView({
                       Modelo
                       <RequiredMark />
                     </label>
-                    <select
-                      id="modelId"
-                      className={formFieldClassName}
-                      disabled={!values.makeId}
-                      aria-invalid={Boolean(errors.modelId)}
-                      {...register("modelId")}
-                    >
-                      <option value="">Selecciona modelo</option>
-                      {models.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="modelId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="modelId"
+                          options={modelOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder={
+                            values.makeId
+                              ? "Busca un modelo"
+                              : "Primero selecciona una marca"
+                          }
+                          disabled={!values.makeId || modelOptions.length === 0}
+                          invalid={Boolean(errors.modelId)}
+                        />
+                      )}
+                    />
                     {errors.modelId ? (
                       <p className="text-sm text-destructive">
                         {errors.modelId.message}
@@ -377,19 +448,25 @@ export function VehicleFormView({
                     <label htmlFor="trimId" className="block text-sm font-medium">
                       Versión (opcional)
                     </label>
-                    <select
-                      id="trimId"
-                      className={formFieldClassName}
-                      disabled={!values.modelId}
-                      {...register("trimId")}
-                    >
-                      <option value="">Sin versión</option>
-                      {trims.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="trimId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="trimId"
+                          options={trimOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder={
+                            values.modelId
+                              ? "Busca una versión"
+                              : "Primero selecciona un modelo"
+                          }
+                          disabled={!values.modelId}
+                        />
+                      )}
+                    />
                     <p className="text-xs text-muted-foreground">
                       XEI, GLX… Sin versión, elige el combustible a mano.
                     </p>
@@ -413,19 +490,21 @@ export function VehicleFormView({
                         />
                       </>
                     ) : (
-                      <select
-                        id="fuelType"
-                        className={formFieldClassName}
-                        aria-invalid={Boolean(errors.fuelType)}
-                        {...register("fuelType")}
-                      >
-                        <option value="">Selecciona combustible</option>
-                        {FUEL_TYPE_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
+                      <Controller
+                        name="fuelType"
+                        control={control}
+                        render={({ field }) => (
+                          <SearchableSelect
+                            id="fuelType"
+                            options={fuelOptions}
+                            value={field.value}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            placeholder="Busca un combustible"
+                            invalid={Boolean(errors.fuelType)}
+                          />
+                        )}
+                      />
                     )}
                     {errors.fuelType ? (
                       <p className="text-sm text-destructive">
@@ -473,18 +552,21 @@ export function VehicleFormView({
                         Tipo de actividad
                         <RequiredMark />
                       </label>
-                      <select
-                        id="activityType"
-                        className={formFieldClassName}
-                        aria-invalid={Boolean(errors.activityType)}
-                        {...register("activityType")}
-                      >
-                        {ACTIVITY_TYPE_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
+                      <Controller
+                        name="activityType"
+                        control={control}
+                        render={({ field }) => (
+                          <SearchableSelect
+                            id="activityType"
+                            options={activityOptions}
+                            value={field.value}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            placeholder="Busca un tipo"
+                            invalid={Boolean(errors.activityType)}
+                          />
+                        )}
+                      />
                       {errors.activityType ? (
                         <p className="text-sm text-destructive">
                           {errors.activityType.message}
@@ -572,32 +654,76 @@ export function VehicleFormView({
                   </div>
                   <div className="space-y-1.5">
                     <label
+                      htmlFor="registrationDepartmentId"
+                      className="block text-sm font-medium"
+                    >
+                      Departamento de matrícula
+                    </label>
+                    <Controller
+                      name="registrationDepartmentId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="registrationDepartmentId"
+                          options={departmentOptions}
+                          value={field.value}
+                          onChange={(next) => {
+                            field.onChange(next);
+                            setValue("registrationCityId", "");
+                          }}
+                          onBlur={field.onBlur}
+                          placeholder="Busca un departamento"
+                        />
+                      )}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
                       htmlFor="registrationCityId"
                       className="block text-sm font-medium"
                     >
                       Ciudad de matrícula
                     </label>
-                    <select
-                      id="registrationCityId"
-                      className={formFieldClassName}
-                      {...register("registrationCityId")}
-                    >
-                      <option value="">Sin ciudad</option>
-                      {cities.map((city) => (
-                        <option key={city.id} value={city.id}>
-                          {city.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="registrationCityId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="registrationCityId"
+                          options={registrationCityOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder={
+                            values.registrationDepartmentId
+                              ? "Busca una ciudad"
+                              : "Primero selecciona un departamento"
+                          }
+                          disabled={
+                            !values.registrationDepartmentId ||
+                            registrationCityOptions.length === 0
+                          }
+                        />
+                      )}
+                    />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 sm:col-span-2">
                     <label htmlFor="color" className="block text-sm font-medium">
                       Color
                     </label>
-                    <input
-                      id="color"
-                      className={formFieldClassName}
-                      {...register("color")}
+                    <Controller
+                      name="color"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="color"
+                          options={colorOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="Busca un color o Multicolor"
+                        />
+                      )}
                     />
                   </div>
                   <div className="space-y-1.5 sm:col-span-2">

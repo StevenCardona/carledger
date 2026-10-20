@@ -15,6 +15,7 @@ import {
 import { CaptureFormShell } from "@/shared/components/capture-form-shell";
 import { FieldLabel } from "@/shared/components/field-label";
 import { formatMoneyAmount } from "@/shared/components/money-text";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { Button } from "@/shared/components/ui/button";
 import { DialogFooter } from "@/shared/components/ui/dialog";
@@ -174,28 +175,23 @@ export function FuelFormView({
             <FieldLabel htmlFor="fuel-type" required>
               Tipo de combustible
             </FieldLabel>
-            <select
+            <SearchableSelect
               id="fuel-type"
-              className={formFieldClassName}
-              disabled={isSubmitting}
+              options={FUEL_LOG_TYPE_OPTIONS.map((option) => ({
+                id: option.value,
+                label: option.label,
+              }))}
               value={fuelType}
-              onChange={(event) => {
-                setValue(
-                  "fuelType",
-                  event.target.value as FuelFormValues["fuelType"],
-                  {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  },
-                );
+              disabled={isSubmitting}
+              invalid={Boolean(errors.fuelType)}
+              placeholder="Busca un combustible"
+              onChange={(next) => {
+                setValue("fuelType", next as FuelFormValues["fuelType"], {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
               }}
-            >
-              {FUEL_LOG_TYPE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            />
             {errors.fuelType ? (
               <p className="text-sm text-destructive">
                 {errors.fuelType.message}

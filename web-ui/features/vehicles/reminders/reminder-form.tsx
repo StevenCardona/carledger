@@ -39,6 +39,8 @@ export function ReminderForm({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ReminderFormValues>({
@@ -106,6 +108,8 @@ export function ReminderForm({
       vehicleLabel={vehicleLabel}
       currentOdometerLabel={currentOdometerLabel}
       register={register}
+      watch={watch}
+      setValue={setValue}
       errors={errors}
       isSubmitting={isSubmitting || saveMutation.isPending}
       submitError={submitError}

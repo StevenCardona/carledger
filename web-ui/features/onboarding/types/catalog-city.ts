@@ -10,19 +10,42 @@ export interface ICatalogCity {
 }
 
 /**
- * Option shown in the onboarding city select.
+ * Option shown in a searchable select (department or city).
  */
-export interface IOnboardingCityOption {
+export interface IOnboardingSelectOption {
   id: string;
-  name: string;
+  label: string;
 }
 
 /**
- * Maps a catalog city to a select option label.
+ * Unique departments derived from catalog cities, sorted by name (es).
  */
-export function toOnboardingCityOption(city: ICatalogCity): IOnboardingCityOption {
-  const label = city.departmentName
-    ? `${city.name} (${city.departmentName})`
-    : city.name;
-  return { id: city.id, name: label };
+export function toDepartmentOptions(
+  cities: readonly ICatalogCity[],
+): IOnboardingSelectOption[] {
+  const byId = new Map<string, string>();
+  for (const city of cities) {
+    if (!byId.has(city.departmentId)) {
+      byId.set(city.departmentId, city.departmentName);
+    }
+  }
+  return Array.from(byId.entries())
+    .map(([id, label]) => ({ id, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, "es"));
+}
+
+/**
+ * City options for a department, sorted by name (es).
+ */
+export function toCityOptionsForDepartment(
+  cities: readonly ICatalogCity[],
+  departmentId: string,
+): IOnboardingSelectOption[] {
+  if (!departmentId) {
+    return [];
+  }
+  return cities
+    .filter((city) => city.departmentId === departmentId)
+    .map((city) => ({ id: city.id, label: city.name }))
+    .sort((a, b) => a.label.localeCompare(b.label, "es"));
 }

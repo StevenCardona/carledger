@@ -16,6 +16,7 @@ import type { IVehicleActivityApiItem } from "@/features/vehicles/capture/income
 import { ACTIVITY_TYPE_OPTIONS } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
 import { CaptureFormShell } from "@/shared/components/capture-form-shell";
 import { FieldLabel } from "@/shared/components/field-label";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { Button } from "@/shared/components/ui/button";
 import { DialogFooter } from "@/shared/components/ui/dialog";
@@ -134,23 +135,21 @@ export function IncomeFormView({
               <FieldLabel htmlFor="income-period" required>
                 Periodo
               </FieldLabel>
-              <select
+              <SearchableSelect
                 id="income-period"
-                className={formFieldClassName}
-                aria-invalid={Boolean(errors.period)}
+                options={INCOME_PERIOD_OPTIONS.map((option) => ({
+                  id: option.value,
+                  label: option.label,
+                }))}
                 value={period}
-                onChange={(event) => {
-                  setValue("period", event.target.value, {
+                invalid={Boolean(errors.period)}
+                placeholder="Busca un periodo"
+                onChange={(next) => {
+                  setValue("period", next, {
                     shouldValidate: true,
                   });
                 }}
-              >
-                {INCOME_PERIOD_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              />
               {errors.period ? (
                 <p className="text-xs text-destructive">{errors.period.message}</p>
               ) : null}
@@ -160,24 +159,22 @@ export function IncomeFormView({
               <FieldLabel htmlFor="income-activity" required>
                 Actividad
               </FieldLabel>
-              <select
+              <SearchableSelect
                 id="income-activity"
-                className={formFieldClassName}
-                aria-invalid={Boolean(errors.activityId)}
+                options={activities.map((activity) => ({
+                  id: activity.id,
+                  label: activityOptionLabel(activity),
+                }))}
                 value={activityId}
-                onChange={(event) => {
-                  setValue("activityId", event.target.value, {
+                invalid={Boolean(errors.activityId)}
+                placeholder="Busca una actividad"
+                disabled={activities.length === 0}
+                onChange={(next) => {
+                  setValue("activityId", next, {
                     shouldValidate: true,
                   });
                 }}
-              >
-                <option value="">Selecciona una actividad</option>
-                {activities.map((activity) => (
-                  <option key={activity.id} value={activity.id}>
-                    {activityOptionLabel(activity)}
-                  </option>
-                ))}
-              </select>
+              />
               {errors.activityId ? (
                 <p className="text-xs text-destructive">
                   {errors.activityId.message}

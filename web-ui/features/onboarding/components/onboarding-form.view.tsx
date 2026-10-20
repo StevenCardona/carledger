@@ -2,45 +2,54 @@
 
 import type { JSX } from "react";
 import type {
+  Control,
   FieldErrors,
-  UseFormRegister,
   UseFormHandleSubmit,
+  UseFormRegister,
 } from "react-hook-form";
+import { Controller } from "react-hook-form";
 
-import type { IOnboardingCityOption } from "@/features/onboarding/types/catalog-city";
+import type { IOnboardingSelectOption } from "@/features/onboarding/types/catalog-city";
 import type { OnboardingFormValues } from "@/features/onboarding/types/onboarding-form-schema";
 import { FieldLabel, RequiredMark } from "@/shared/components/field-label";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { Button } from "@/shared/components/ui/button";
 
 interface IOnboardingFormViewProps {
-  cities: readonly IOnboardingCityOption[];
+  departments: readonly IOnboardingSelectOption[];
+  cities: readonly IOnboardingSelectOption[];
   citiesStatus: "loading" | "success" | "empty" | "error";
   citiesErrorMessage?: string;
   onRetryCities: () => void;
+  control: Control<OnboardingFormValues>;
   register: UseFormRegister<OnboardingFormValues>;
   handleSubmit: UseFormHandleSubmit<OnboardingFormValues>;
   errors: FieldErrors<OnboardingFormValues>;
   isSubmitting: boolean;
   submitError: string | null;
   onSubmit: (values: OnboardingFormValues) => void;
+  onDepartmentChange: (departmentId: string) => void;
 }
 
 /**
- * Onboarding form markup (city, phone, Ley 1581 consent).
+ * Onboarding form markup (department, city, phone, Ley 1581 consent).
  */
 export function OnboardingFormView({
+  departments,
   cities,
   citiesStatus,
   citiesErrorMessage,
   onRetryCities,
+  control,
   register,
   handleSubmit,
   errors,
   isSubmitting,
   submitError,
   onSubmit,
+  onDepartmentChange,
 }: IOnboardingFormViewProps): JSX.Element {
-  const citiesDisabled =
+  const catalogDisabled =
     citiesStatus === "loading" ||
     citiesStatus === "error" ||
     citiesStatus === "empty";
@@ -66,27 +75,33 @@ export function OnboardingFormView({
       </div>
 
       <div className="space-y-2">
-        <FieldLabel htmlFor="cityId" className="block" required>
-          Ciudad de residencia
+        <FieldLabel htmlFor="departmentId" className="block" required>
+          Departamento
         </FieldLabel>
-        <select
-          id="cityId"
-          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
-          aria-invalid={Boolean(errors.cityId)}
-          disabled={citiesDisabled}
-          {...register("cityId")}
-        >
-          <option value="">
-            {citiesStatus === "loading"
-              ? "Cargando ciudades…"
-              : "Selecciona una ciudad"}
-          </option>
-          {cities.map((city) => (
-            <option key={city.id} value={city.id}>
-              {city.name}
-            </option>
-          ))}
-        </select>
+        <Controller
+          name="departmentId"
+          control={control}
+          render={({ field }) => (
+            <SearchableSelect
+              id="departmentId"
+              options={departments}
+              value={field.value}
+              onChange={(next) => {
+                field.onChange(next);
+                onDepartmentChange(next);
+              }}
+              onBlur={field.onBlur}
+              placeholder={
+                citiesStatus === "loading"
+                  ? "Cargando departamentos…"
+                  : "Busca tu departamento"
+              }
+              disabled={catalogDisabled}
+              invalid={Boolean(errors.departmentId)}
+              emptyMessage="No hay departamentos que coincidan"
+            />
+          )}
+        />
         {citiesStatus === "error" ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-destructive" role="alert">
@@ -108,6 +123,40 @@ export function OnboardingFormView({
             No hay ciudades disponibles. Contacta soporte o reintenta más tarde.
           </p>
         ) : null}
+        {errors.departmentId ? (
+          <p className="text-sm text-destructive" role="alert">
+            {errors.departmentId.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="space-y-2">
+        <FieldLabel htmlFor="cityId" className="block" required>
+          Ciudad de residencia
+        </FieldLabel>
+        <Controller
+          name="cityId"
+          control={control}
+          render={({ field }) => (
+            <SearchableSelect
+              id="cityId"
+              options={cities}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              placeholder={
+                catalogDisabled
+                  ? "Cargando ciudades…"
+                  : field.value === "" && cities.length === 0
+                    ? "Primero selecciona un departamento"
+                    : "Busca tu ciudad"
+              }
+              disabled={catalogDisabled || cities.length === 0}
+              invalid={Boolean(errors.cityId)}
+              emptyMessage="No hay ciudades que coincidan"
+            />
+          )}
+        />
         {errors.cityId ? (
           <p className="text-sm text-destructive" role="alert">
             {errors.cityId.message}
@@ -170,7 +219,7 @@ export function OnboardingFormView({
         type="submit"
         size="lg"
         className="w-full"
-        disabled={isSubmitting || citiesDisabled}
+        disabled={isSubmitting || catalogDisabled}
       >
         {isSubmitting ? "Guardando…" : "Continuar"}
       </Button>
