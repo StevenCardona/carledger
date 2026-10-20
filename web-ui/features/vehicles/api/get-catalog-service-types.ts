@@ -1,0 +1,6 @@
+import { apiAgent } from "@/lib/api/api-agent";
+import type { ICatalogServiceType } from "@/features/vehicles/types/catalog";
+
+export function getCatalogServiceTypes(): Promise<ICatalogServiceType[]> {
+  return apiAgent.get<ICatalogServiceType[]>("/api/v1/catalog/service-types");
+}

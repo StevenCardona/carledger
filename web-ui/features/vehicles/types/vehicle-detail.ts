@@ -84,16 +84,42 @@ export interface IVehicleDetailSample {
   regulatoryRows: readonly IRegulatoryStatusRow[];
 }
 
+export interface IVehicleApiActivity {
+  id: string;
+  vehicleId: string;
+  activityType: string;
+  platformOrClient: string | null;
+  startedOn: string;
+  endedOn: string | null;
+}
+
 export interface IVehicleApiDetail {
   id: string;
+  trimId: string | null;
+  makeId: string | null;
+  modelId: string | null;
+  vehicleClassId: string;
+  serviceTypeId: string;
   plate: string;
   displayName: string;
   makeName: string;
   modelName: string;
   trimName: string | null;
+  vin: string | null;
+  engineNumber: string | null;
+  chassisNumber: string | null;
   modelYear: number;
-  currentOdometer: number;
+  color: string | null;
+  displacementCc: number | null;
   fuelType: string | null;
+  capacity: number | null;
+  registrationCityId: string | null;
+  registrationDate: string | null;
+  currentOdometer: number;
+  purchaseDate: string | null;
+  purchasePriceAmount: number | null;
+  purchasePriceCurrency: string | null;
   status: string;
   verificationStatus: string;
+  currentActivity: IVehicleApiActivity | null;
 }

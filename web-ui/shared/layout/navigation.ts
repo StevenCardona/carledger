@@ -7,6 +7,7 @@ import { BarChart3, Car, Home } from "lucide-react";
 export const APP_ROUTES = {
   home: "/vehicles",
   vehicles: "/vehicles",
+  vehicleNew: "/vehicles/new",
   reports: "/reports",
   onboarding: "/onboarding",
   signIn: "/sign-in",

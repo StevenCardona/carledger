@@ -7,6 +7,19 @@ type AuthTokenGetter = () => Promise<string | null>;
 const isDevApiTrace = process.env.NODE_ENV === "development";
 
 /**
+ * API failure with optional message code from the envelope.
+ */
+export class ApiRequestError extends Error {
+  readonly code: string | undefined;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = "ApiRequestError";
+    this.code = code;
+  }
+}
+
+/**
  * Shared HTTP agent for web-services.
  * Unwraps `{ data, messages, statusCode }` and centralizes API error messages.
  * Feature `api/` modules only call get/put/post/patch/delete with a URL (and body).
@@ -97,12 +110,16 @@ class ApiAgent {
         });
       }
       if (envelope.data === null || envelope.data === undefined) {
-        throw new Error(
+        throw new ApiRequestError(
           envelope.messages[0]?.text ?? "La respuesta del servidor está vacía.",
+          envelope.messages[0]?.code,
         );
       }
       return envelope.data;
     } catch (error) {
+      if (error instanceof ApiRequestError) {
+        throw error;
+      }
       if (isDevApiTrace) {
         const status = axios.isAxiosError(error)
           ? error.response?.status
@@ -112,26 +129,31 @@ class ApiAgent {
           message: resolveApiErrorMessage(error),
         });
       }
-      throw new Error(resolveApiErrorMessage(error));
+      const resolved = resolveApiError(error);
+      throw new ApiRequestError(resolved.message, resolved.code);
     }
   }
 }
 
-function resolveApiErrorMessage(error: unknown): string {
+function resolveApiError(error: unknown): { message: string; code?: string } {
   if (axios.isAxiosError(error)) {
     const envelope = error.response?.data as IApiEnvelope<unknown> | undefined;
-    const fromApi = envelope?.messages?.[0]?.text;
-    if (fromApi) {
-      return fromApi;
+    const fromApi = envelope?.messages?.[0];
+    if (fromApi?.text) {
+      return { message: fromApi.text, code: fromApi.code };
     }
     if (error.message) {
-      return error.message;
+      return { message: error.message };
     }
   }
   if (error instanceof Error && error.message) {
-    return error.message;
+    return { message: error.message };
   }
-  return "No se pudo completar la solicitud.";
+  return { message: "No se pudo completar la solicitud." };
+}
+
+function resolveApiErrorMessage(error: unknown): string {
+  return resolveApiError(error).message;
 }
 
 export const apiAgent = new ApiAgent();

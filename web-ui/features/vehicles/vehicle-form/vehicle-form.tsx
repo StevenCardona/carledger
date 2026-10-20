@@ -1,0 +1,273 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type JSX } from "react";
+import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { changeVehicleActivity } from "@/features/vehicles/api/change-vehicle-activity";
+import { createVehicle } from "@/features/vehicles/api/create-vehicle";
+import { updateVehicle } from "@/features/vehicles/api/update-vehicle";
+import { VEHICLE_DETAIL_QUERY_KEY } from "@/features/vehicles/constants/query-keys";
+import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
+import { useVehicleFormCatalog } from "@/features/vehicles/vehicle-form/hooks/use-vehicle-form-catalog";
+import {
+  hasActivityChanged,
+  toCreateVehicleBody,
+  toFormValuesFromDetail,
+  toUpdateVehicleBody,
+} from "@/features/vehicles/vehicle-form/map-vehicle-form";
+import { VehicleFormView } from "@/features/vehicles/vehicle-form/vehicle-form.view";
+import {
+  emptyVehicleFormValues,
+  vehicleFormSchema,
+  type VehicleFormStepId,
+  type VehicleFormValues,
+} from "@/features/vehicles/types/vehicle-form-schema";
+import { ApiRequestError } from "@/lib/api/api-agent";
+import { APP_ROUTES } from "@/shared/layout/navigation";
+
+interface IVehicleFormProps {
+  mode: "create" | "edit";
+  vehicleId?: string;
+}
+
+/**
+ * Smart vehicle create/edit wizard: catalog chain, RHF+Zod, POST/PUT + activities.
+ */
+export function VehicleForm({
+  mode,
+  vehicleId,
+}: IVehicleFormProps): JSX.Element {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [step, setStep] = useState<VehicleFormStepId>("type");
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(mode === "create");
+  const prevMakeId = useRef<string | null>(null);
+  const prevModelId = useRef<string | null>(null);
+
+  const detailQuery = useVehicleDetail(
+    vehicleId ?? "",
+    mode === "edit" && Boolean(vehicleId),
+  );
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<VehicleFormValues>({
+    resolver: zodResolver(vehicleFormSchema),
+    defaultValues: emptyVehicleFormValues(),
+  });
+
+  const makeId = watch("makeId");
+  const modelId = watch("modelId");
+  const trimId = watch("trimId");
+
+  const catalog = useVehicleFormCatalog(makeId, modelId);
+
+  useEffect(() => {
+    if (mode !== "edit" || !detailQuery.data || hydrated) {
+      return;
+    }
+    const values = toFormValuesFromDetail(detailQuery.data);
+    reset(values);
+    prevMakeId.current = values.makeId;
+    prevModelId.current = values.modelId;
+    setHydrated(true);
+  }, [mode, detailQuery.data, hydrated, reset]);
+
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+    if (prevMakeId.current === null) {
+      prevMakeId.current = makeId;
+      return;
+    }
+    if (prevMakeId.current === makeId) {
+      return;
+    }
+    prevMakeId.current = makeId;
+    setValue("modelId", "");
+    setValue("trimId", "");
+    setValue("fuelType", "");
+    prevModelId.current = "";
+  }, [makeId, hydrated, setValue]);
+
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+    if (prevModelId.current === null) {
+      prevModelId.current = modelId;
+      return;
+    }
+    if (prevModelId.current === modelId) {
+      return;
+    }
+    prevModelId.current = modelId;
+    setValue("trimId", "");
+    setValue("fuelType", "");
+  }, [modelId, hydrated, setValue]);
+
+  const selectedTrim = useMemo(() => {
+    const trims = catalog.trimsQuery.data ?? [];
+    return trims.find((trim) => trim.id === trimId) ?? null;
+  }, [catalog.trimsQuery.data, trimId]);
+
+  useEffect(() => {
+    if (!selectedTrim?.fuelType) {
+      return;
+    }
+    setValue("fuelType", selectedTrim.fuelType);
+  }, [selectedTrim, setValue]);
+
+  const makeName =
+    catalog.makesQuery.data?.find((item) => item.id === makeId)?.name ?? "";
+  const modelName =
+    catalog.modelsQuery.data?.find((item) => item.id === modelId)?.name ?? "";
+
+  const catalogStatus = useMemo(() => {
+    const loading =
+      catalog.classesQuery.isLoading ||
+      catalog.servicesQuery.isLoading ||
+      catalog.makesQuery.isLoading ||
+      (mode === "edit" && detailQuery.isLoading && !hydrated);
+    if (loading) {
+      return "loading" as const;
+    }
+    if (
+      catalog.classesQuery.isError ||
+      catalog.servicesQuery.isError ||
+      catalog.makesQuery.isError ||
+      (mode === "edit" && detailQuery.isError)
+    ) {
+      return "error" as const;
+    }
+    return "success" as const;
+  }, [
+    catalog.classesQuery.isLoading,
+    catalog.classesQuery.isError,
+    catalog.servicesQuery.isLoading,
+    catalog.servicesQuery.isError,
+    catalog.makesQuery.isLoading,
+    catalog.makesQuery.isError,
+    mode,
+    detailQuery.isLoading,
+    detailQuery.isError,
+    hydrated,
+  ]);
+
+  const saveMutation = useMutation({
+    mutationFn: async (values: VehicleFormValues) => {
+      const displacementCc = selectedTrim?.displacementCc ?? null;
+      if (mode === "create") {
+        return createVehicle(toCreateVehicleBody(values, displacementCc));
+      }
+      if (!vehicleId || !detailQuery.data) {
+        throw new Error("No se encontró el vehículo.");
+      }
+      const updated = await updateVehicle(
+        vehicleId,
+        toUpdateVehicleBody(values, displacementCc),
+      );
+      if (hasActivityChanged(values, detailQuery.data)) {
+        await changeVehicleActivity(vehicleId, {
+          activityType: values.activityType,
+          platformOrClient: values.platformOrClient.trim() || null,
+          startedOn: values.activityStartedOn,
+        });
+      }
+      return updated;
+    },
+  });
+
+  async function onSubmit(values: VehicleFormValues): Promise<void> {
+    setSubmitError(null);
+    try {
+      const result = await saveMutation.mutateAsync(values);
+      await queryClient.invalidateQueries({ queryKey: ["vehicles"] });
+      await queryClient.invalidateQueries({
+        queryKey: VEHICLE_DETAIL_QUERY_KEY,
+      });
+      toast.success(
+        mode === "create" ? "Vehículo creado" : "Vehículo actualizado",
+      );
+      router.push(`${APP_ROUTES.vehicles}/${result.id}`);
+    } catch (error) {
+      if (
+        error instanceof ApiRequestError &&
+        error.code === "PLATE_ALREADY_EXISTS"
+      ) {
+        setError("plate", {
+          type: "server",
+          message: "Ya existe un vehículo activo con esta placa.",
+        });
+        setStep("specs");
+        setSubmitError("Corrige la placa e intenta de nuevo.");
+        return;
+      }
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo guardar el vehículo.",
+      );
+    }
+  }
+
+  const cancelHref =
+    mode === "edit" && vehicleId
+      ? `${APP_ROUTES.vehicles}/${vehicleId}`
+      : APP_ROUTES.vehicles;
+
+  return (
+    <VehicleFormView
+      mode={mode}
+      step={step}
+      onStepChange={setStep}
+      register={register}
+      watch={watch}
+      errors={errors}
+      setValue={(name, value) => {
+        setValue(name, value as never, { shouldValidate: true });
+      }}
+      classes={catalog.classesQuery.data ?? []}
+      services={catalog.servicesQuery.data ?? []}
+      makes={catalog.makesQuery.data ?? []}
+      models={catalog.modelsQuery.data ?? []}
+      trims={catalog.trimsQuery.data ?? []}
+      cities={catalog.citiesQuery.data ?? []}
+      catalogStatus={catalogStatus}
+      catalogErrorMessage={
+        catalog.classesQuery.error?.message ??
+        catalog.makesQuery.error?.message ??
+        detailQuery.error?.message
+      }
+      onRetryCatalog={() => {
+        void catalog.classesQuery.refetch();
+        void catalog.servicesQuery.refetch();
+        void catalog.makesQuery.refetch();
+        if (mode === "edit") {
+          void detailQuery.refetch();
+        }
+      }}
+      isSubmitting={isSubmitting || saveMutation.isPending}
+      submitError={submitError}
+      onSubmit={() => {
+        void handleSubmit(onSubmit)();
+      }}
+      onCancelHref={cancelHref}
+      selectedTrim={selectedTrim}
+      makeName={makeName}
+      modelName={modelName}
+    />
+  );
+}
