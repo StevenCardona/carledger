@@ -1,5 +1,7 @@
 using CarLedger.WebServices.Application.Expenses.UseCases.CreateExpense;
 using CarLedger.WebServices.Application.Expenses.UseCases.ListVehicleExpenses;
+using CarLedger.WebServices.Application.FuelLogs.UseCases.CreateFuelLog;
+using CarLedger.WebServices.Application.FuelLogs.UseCases.ListVehicleFuelLogs;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
 using CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
@@ -29,6 +31,8 @@ public sealed class VehiclesController(
     IChangeVehicleActivityUseCase changeVehicleActivity,
     IListVehicleExpensesUseCase listVehicleExpenses,
     ICreateExpenseUseCase createExpense,
+    IListVehicleFuelLogsUseCase listVehicleFuelLogs,
+    ICreateFuelLogUseCase createFuelLog,
     IClerkIdentityResolver identityResolver) : ControllerBase
 {
     /// <summary>Lists active vehicles owned by the caller, with monthSummary stub.</summary>
@@ -301,6 +305,67 @@ public sealed class VehiclesController(
         }
 
         return CreatedResult(result.Data!.Expense);
+    }
+
+    /// <summary>Lists fuel fill-ups for a vehicle owned by the caller.</summary>
+    [HttpGet("{id:guid}/fuel-logs")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ListFuelLogs(Guid id, CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await listVehicleFuelLogs.ExecuteAsync(
+            new ListVehicleFuelLogsInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Items));
+    }
+
+    /// <summary>Creates a fuel fill-up and its linked fuel expense in one transaction.</summary>
+    [HttpPost("{id:guid}/fuel-logs")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateFuelLog(
+        Guid id,
+        [FromBody] CreateFuelLogInput input,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        var result = await createFuelLog.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return CreatedResult(result.Data!.FuelLog);
     }
 
     private static IActionResult CreatedResult(object data)
