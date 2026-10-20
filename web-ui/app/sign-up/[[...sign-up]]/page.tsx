@@ -22,7 +22,7 @@ export default function SignUpPage(): JSX.Element {
           path="/sign-up"
           signInUrl="/sign-in"
           fallbackRedirectUrl="/"
-          forceRedirectUrl="/vehicles"
+          forceRedirectUrl="/"
         />
       </Suspense>
     </AuthScreen>

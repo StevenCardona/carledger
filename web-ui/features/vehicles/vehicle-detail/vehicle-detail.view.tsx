@@ -197,11 +197,12 @@ function AttachmentButton({
   return (
     <button
       type="button"
-      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-      aria-label="Ver adjunto"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-primary shadow-sm transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      aria-label="Ver foto"
+      title="Ver foto"
       onClick={onClick}
     >
-      <Paperclip className="size-3.5" aria-hidden />
+      <Paperclip className="size-4" aria-hidden />
     </button>
   );
 }

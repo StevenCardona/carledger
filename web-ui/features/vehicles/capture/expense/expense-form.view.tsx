@@ -62,6 +62,8 @@ export function ExpenseFormView({
   onCancel,
 }: IExpenseFormViewProps): JSX.Element {
   const categoryId = watch("categoryId");
+  const receiptFile = watch("receiptFile") as FileList | undefined;
+  const selectedReceiptName = receiptFile?.[0]?.name;
   const isEdit = mode === "edit";
 
   return (
@@ -225,7 +227,7 @@ export function ExpenseFormView({
 
           <div className="space-y-1.5">
             <FieldLabel htmlFor="expense-receipt">
-              Foto o factura{" "}
+              Foto{" "}
               <span className="font-normal text-muted-foreground">
                 (opcional)
               </span>
@@ -233,15 +235,41 @@ export function ExpenseFormView({
             <input
               id="expense-receipt"
               type="file"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-sm file:font-medium file:text-primary"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
               disabled={isSubmitting}
               {...register("receiptFile")}
             />
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="button" variant="outline" asChild>
+                <label
+                  htmlFor="expense-receipt"
+                  className={
+                    isSubmitting
+                      ? "pointer-events-none cursor-not-allowed opacity-60"
+                      : "cursor-pointer"
+                  }
+                >
+                  Elegir foto
+                </label>
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                {selectedReceiptName ?? "Ninguna foto seleccionada"}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              JPG, PNG o WebP. Máximo 2 MB.
+            </p>
+            {errors.receiptFile ? (
+              <p className="text-sm text-destructive">
+                {typeof errors.receiptFile.message === "string"
+                  ? errors.receiptFile.message
+                  : "Solo fotos JPG, PNG o WebP, de hasta 2 MB."}
+              </p>
+            ) : null}
             {hasExistingAttachment ? (
               <p className="text-xs text-muted-foreground">
-                Ya hay un adjunto. Si eliges un archivo nuevo, reemplaza la
-                referencia.
+                Ya hay una foto. Si eliges otra, reemplaza la referencia.
               </p>
             ) : null}
           </div>

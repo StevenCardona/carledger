@@ -25,7 +25,7 @@ function isImageContentType(contentType: string): boolean {
 }
 
 /**
- * Modal preview for an expense invoice/photo (image inline; PDF via open link).
+ * Modal preview for an expense receipt photo (image inline; legacy files via open).
  */
 export function AttachmentPreviewDialog({
   attachmentId,
@@ -52,9 +52,9 @@ export function AttachmentPreviewDialog({
     >
       <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Adjunto</DialogTitle>
+          <DialogTitle>Foto del gasto</DialogTitle>
           <DialogDescription>
-            Factura o archivo asociado al gasto.
+            Vista previa de la factura o foto asociada al gasto.
           </DialogDescription>
         </DialogHeader>
 
@@ -71,32 +71,34 @@ export function AttachmentPreviewDialog({
         ) : null}
 
         {attachment && isImage ? (
-          // eslint-disable-next-line @next/next/no-img-element -- signed blob URL
-          <img
-            src={attachment.url}
-            alt="Vista previa del adjunto"
-            className="max-h-[24rem] w-full rounded-xl object-contain bg-muted"
-          />
+          <div className="flex items-center justify-center overflow-hidden rounded-xl bg-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element -- signed blob URL */}
+            <img
+              src={attachment.url}
+              alt="Vista previa de la foto del gasto"
+              className="max-h-[min(24rem,60vh)] w-full object-contain"
+            />
+          </div>
         ) : null}
 
         {attachment && !isImage ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="rounded-xl bg-muted px-4 py-6 text-sm text-muted-foreground">
             Este archivo no se puede previsualizar aquí (
             {attachment.contentType}). Ábrelo en una pestaña nueva.
           </p>
         ) : null}
 
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cerrar
+          </Button>
           {attachment ? (
-            <Button asChild variant="outline">
+            <Button asChild>
               <a href={attachment.url} target="_blank" rel="noreferrer">
                 Abrir
               </a>
             </Button>
           ) : null}
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Cerrar
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
