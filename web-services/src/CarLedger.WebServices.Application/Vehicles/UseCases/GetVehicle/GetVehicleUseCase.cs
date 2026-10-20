@@ -3,6 +3,7 @@ using CarLedger.WebServices.Application.Vehicles.Summary;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Entities.Catalog;
 using CarLedger.WebServices.Domain.Entities.Identity;
+using CarLedger.WebServices.Domain.Entities.Operations;
 using CarLedger.WebServices.Domain.Entities.Vehicles;
 using CarLedger.WebServices.Domain.Ports;
 using FluentValidation;
@@ -17,6 +18,8 @@ public sealed class GetVehicleUseCase(
     IReadOnlyRepository<VehicleTrim> trimReadRepository,
     IReadOnlyRepository<VehicleModel> modelReadRepository,
     IReadOnlyRepository<VehicleMake> makeReadRepository,
+    IReadOnlyRepository<Attachment> attachmentReadRepository,
+    IObjectStorage objectStorage,
     IVehiclePeriodSummaryCalculator summaryCalculator,
     IValidator<GetVehicleInput> validator) : IGetVehicleUseCase
 {
@@ -79,6 +82,11 @@ public sealed class GetVehicleUseCase(
             from,
             to,
             cancellationToken);
+        var photoUrl = await VehiclePhotoResolver.ResolveUrlAsync(
+            attachmentReadRepository,
+            objectStorage,
+            vehicle.Id,
+            cancellationToken);
 
         return Result<GetVehicleOutput>.Success(new GetVehicleOutput
         {
@@ -87,7 +95,8 @@ public sealed class GetVehicleUseCase(
                 names,
                 currentActivity,
                 ownership,
-                MonthSummaryItem.FromPeriodSummary(periodSummary))
+                MonthSummaryItem.FromPeriodSummary(periodSummary),
+                photoUrl)
         });
     }
 

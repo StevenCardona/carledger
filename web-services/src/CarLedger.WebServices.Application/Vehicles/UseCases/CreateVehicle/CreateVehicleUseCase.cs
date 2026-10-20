@@ -173,7 +173,8 @@ public sealed class CreateVehicleUseCase(
                 names,
                 activity,
                 ownership,
-                MonthSummaryItem.FromPeriodSummary(periodSummary))
+                MonthSummaryItem.FromPeriodSummary(periodSummary),
+                photoUrl: null)
         });
     }
 

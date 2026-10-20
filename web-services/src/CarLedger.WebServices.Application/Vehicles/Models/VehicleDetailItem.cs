@@ -38,6 +38,8 @@ public sealed class VehicleDetailItem
 
     public string? FuelType { get; init; }
 
+    public string? PhotoUrl { get; init; }
+
     public decimal? Capacity { get; init; }
 
     public Guid? RegistrationCityId { get; init; }

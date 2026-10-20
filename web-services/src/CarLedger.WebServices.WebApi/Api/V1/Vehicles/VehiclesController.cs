@@ -1,3 +1,4 @@
+using CarLedger.WebServices.Application.Attachments.UseCases.ListVehicleAttachments;
 using CarLedger.WebServices.Application.Expenses.UseCases.CreateExpense;
 using CarLedger.WebServices.Application.Expenses.UseCases.ListVehicleExpenses;
 using CarLedger.WebServices.Application.FuelLogs.UseCases.CreateFuelLog;
@@ -47,6 +48,7 @@ public sealed class VehiclesController(
     ICreateReminderUseCase createReminder,
     IListVehicleRecurringCostsUseCase listVehicleRecurringCosts,
     ICreateRecurringCostUseCase createRecurringCost,
+    IListVehicleAttachmentsUseCase listVehicleAttachments,
     IClerkIdentityResolver identityResolver) : ControllerBase
 {
     /// <summary>Lists active vehicles owned by the caller, with current-month summary.</summary>
@@ -609,6 +611,38 @@ public sealed class VehiclesController(
         }
 
         return CreatedResult(result.Data!.RecurringCost);
+    }
+
+    /// <summary>Lists attachments for a vehicle owned by the caller.</summary>
+    [HttpGet("{id:guid}/attachments")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ListAttachments(Guid id, CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await listVehicleAttachments.ExecuteAsync(
+            new ListVehicleAttachmentsInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Items));
     }
 
     private static IActionResult CreatedResult(object data)

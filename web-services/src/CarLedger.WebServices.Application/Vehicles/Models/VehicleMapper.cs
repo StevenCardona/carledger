@@ -9,7 +9,10 @@ internal static class VehicleMapper
         VehicleNaming.CatalogNames names,
         string className,
         string classGroup,
-        MonthSummaryItem monthSummary) =>
+        MonthSummaryItem monthSummary,
+        VehicleActivity? currentActivity = null,
+        int upcomingReminderCount = 0,
+        string? photoUrl = null) =>
         new()
         {
             Id = vehicle.Id,
@@ -22,7 +25,12 @@ internal static class VehicleMapper
             ClassName = className,
             ClassGroup = classGroup,
             Status = vehicle.Status,
+            Color = vehicle.Color,
+            FuelType = vehicle.FuelType,
+            PhotoUrl = photoUrl,
             CurrentOdometer = vehicle.CurrentOdometer,
+            CurrentActivity = currentActivity is null ? null : ToActivityItem(currentActivity),
+            UpcomingReminderCount = upcomingReminderCount,
             MonthSummary = monthSummary
         };
 
@@ -31,7 +39,8 @@ internal static class VehicleMapper
         VehicleNaming.CatalogNames names,
         VehicleActivity? currentActivity,
         VehicleOwnership? activeOwnership,
-        MonthSummaryItem? monthSummary = null) =>
+        MonthSummaryItem? monthSummary = null,
+        string? photoUrl = null) =>
         new()
         {
             Id = vehicle.Id,
@@ -52,6 +61,7 @@ internal static class VehicleMapper
             Color = vehicle.Color,
             DisplacementCc = vehicle.DisplacementCc,
             FuelType = vehicle.FuelType,
+            PhotoUrl = photoUrl,
             Capacity = vehicle.Capacity,
             RegistrationCityId = vehicle.RegistrationCityId,
             RegistrationDate = vehicle.RegistrationDate,

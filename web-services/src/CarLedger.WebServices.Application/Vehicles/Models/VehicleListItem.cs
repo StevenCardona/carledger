@@ -22,7 +22,20 @@ public sealed class VehicleListItem
 
     public required string Status { get; init; }
 
+    public string? Color { get; init; }
+
+    public string? FuelType { get; init; }
+
+    public string? PhotoUrl { get; init; }
+
     public required int CurrentOdometer { get; init; }
+
+    public VehicleActivityItem? CurrentActivity { get; init; }
+
+    /// <summary>
+    /// Pending reminders that are overdue or due within 60 days / 2.000 km.
+    /// </summary>
+    public int UpcomingReminderCount { get; init; }
 
     public required MonthSummaryItem MonthSummary { get; init; }
 }

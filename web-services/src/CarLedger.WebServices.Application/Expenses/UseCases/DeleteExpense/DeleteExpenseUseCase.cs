@@ -14,6 +14,7 @@ public sealed class DeleteExpenseUseCase(
     IRepository<Expense> expenseRepository,
     IRepository<MaintenanceRecord> maintenanceRepository,
     IRepository<MaintenanceItem> itemRepository,
+    IRepository<FuelLog> fuelLogRepository,
     IUnitOfWork unitOfWork,
     IVehicleSummaryCache summaryCache,
     IValidator<DeleteExpenseInput> validator) : IDeleteExpenseUseCase
@@ -62,6 +63,14 @@ public sealed class DeleteExpenseUseCase(
             itemRepository,
             expense.Id,
             cancellationToken);
+
+        var fuelLogs = await fuelLogRepository.ListAsync(
+            log => log.ExpenseId == expense.Id,
+            cancellationToken);
+        foreach (var fuelLog in fuelLogs)
+        {
+            fuelLogRepository.Remove(fuelLog);
+        }
 
         expenseRepository.Remove(expense);
         await unitOfWork.SaveChangesAsync(cancellationToken);

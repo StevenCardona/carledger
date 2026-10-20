@@ -5,6 +5,7 @@ using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Catalog;
 using CarLedger.WebServices.Domain.Entities.Geography;
 using CarLedger.WebServices.Domain.Entities.Identity;
+using CarLedger.WebServices.Domain.Entities.Operations;
 using CarLedger.WebServices.Domain.Entities.Vehicles;
 using CarLedger.WebServices.Domain.Ports;
 using CarLedger.WebServices.Domain.ValueObjects;
@@ -24,6 +25,8 @@ public sealed class UpdateVehicleUseCase(
     IReadOnlyRepository<VehicleClass> classReadRepository,
     IReadOnlyRepository<VehicleServiceType> serviceTypeReadRepository,
     IReadOnlyRepository<City> cityReadRepository,
+    IReadOnlyRepository<Attachment> attachmentReadRepository,
+    IObjectStorage objectStorage,
     IVehiclePeriodSummaryCalculator summaryCalculator,
     IUnitOfWork unitOfWork,
     IValidator<UpdateVehicleInput> validator) : IUpdateVehicleUseCase
@@ -200,6 +203,11 @@ public sealed class UpdateVehicleUseCase(
             from,
             to,
             cancellationToken);
+        var photoUrl = await VehiclePhotoResolver.ResolveUrlAsync(
+            attachmentReadRepository,
+            objectStorage,
+            vehicle.Id,
+            cancellationToken);
 
         return Result<UpdateVehicleOutput>.Success(new UpdateVehicleOutput
         {
@@ -208,7 +216,8 @@ public sealed class UpdateVehicleUseCase(
                 names,
                 activities.FirstOrDefault(),
                 ownership,
-                MonthSummaryItem.FromPeriodSummary(periodSummary))
+                MonthSummaryItem.FromPeriodSummary(periodSummary),
+                photoUrl)
         });
     }
 

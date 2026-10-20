@@ -6,10 +6,13 @@ public static class AttachmentTypes
     public const string Invoice = "invoice";
     public const string Document = "document";
 
+    public const string VehiclePhoto = "vehicle_photo";
+
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
         Invoice,
-        Document
+        Document,
+        VehiclePhoto
     };
 
     public static bool IsValid(string? value) =>
