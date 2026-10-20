@@ -22,12 +22,13 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `AuthMarketingPanelView` | `features/auth/components/auth-marketing-panel.view.tsx` | Panel lavanda; centrado en móvil |
 | `ProtectedRoute` | `shared/guards/protected-route.tsx` | Gate de sesión Clerk (cliente) |
 | `ProfileGate` | `shared/guards/profile-gate.tsx` | Redirect a `/onboarding` si el perfil está incompleto; error de red vía `QueryErrorState` page |
-| `OnboardingScreen` | `features/onboarding/onboarding-screen.tsx` | Formulario post-login (ciudad, teléfono, consentimiento) |
+| `OnboardingScreen` | `features/onboarding/onboarding-screen.tsx` | Formulario post-login (departamento + ciudad, teléfono, consentimiento) |
 | `AppShell` | `shared/layout/app-shell.tsx` | Shell autenticado; pie con `SidebarAccount` |
 | `SidebarAccount` | `shared/layout/sidebar-account.tsx` | Nombre + email; fila completa abre `UserButton` |
 | `APP_ROUTES` / nav items | `shared/layout/navigation.ts` | Rutas y ítems de sidebar / barra móvil |
 | `PageHeader` | `shared/components/page-header.tsx` | Título + descripción + slot de acciones |
 | `FieldLabel` / `RequiredMark` | `shared/components/field-label.tsx` | Label de formulario; `required` añade `*` rojo (`text-destructive`) |
+| `SearchableSelect` | `shared/components/searchable-select.tsx` | Combobox escribible: filtra opciones (sin tildes), teclado Arrow/Enter/Escape; shell de input del design system |
 | `MoneyText` / `formatMoneyAmount` | `shared/components/money-text.tsx` | Formato COP y tonos semánticos |
 | `MetricCard` | `shared/components/metric-card.tsx` | KPI (label, icono, Number, footer) |
 | `EfficiencyMetricsCard` | `features/vehicles/vehicle-detail/components/efficiency-metrics-card.tsx` | KPI partido: costo/km + rendimiento (detalle de vehículo) |
@@ -43,7 +44,7 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle (smart + view): summary, pestañas gastos/combustible/ingresos, foto, baja con confirmación, preview de adjunto en gasto |
 | `AttachmentPreviewDialog` | `features/vehicles/vehicle-detail/components/attachment-preview-dialog.tsx` | Modal preview de factura/foto (`GET /attachments/{id}`) |
 | `DetailMovementTabs` | `features/vehicles/vehicle-detail/components/detail-movement-tabs.tsx` | Pestañas gastos / combustible / ingresos del detalle |
-| `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Actividad → Legal); catálogo + POST/PUT |
+| `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Legal); clase con `FilterChips`; catálogo y Legal con `SearchableSelect` (color + Multicolor; matrícula depto→ciudad) |
 | `ExpenseForm` | `features/vehicles/capture/expense/expense-form.tsx` | Alta/edición de gasto en diálogo; categorías + POST/PUT expenses; foto opcional vía `POST /attachments` |
 | `FuelForm` | `features/vehicles/capture/fuel/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |
 | `IncomeForm` | `features/vehicles/capture/income/income-form.tsx` | Alta/edición de ingreso en diálogo; actividades + POST/PUT incomes |
