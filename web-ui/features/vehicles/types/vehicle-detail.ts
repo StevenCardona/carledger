@@ -16,7 +16,8 @@ export type VehicleDetailEventFilter =
   | "all"
   | "fuel"
   | "workshop"
-  | "documents";
+  | "documents"
+  | "income";
 
 export type VehicleDetailPreview =
   | "default"

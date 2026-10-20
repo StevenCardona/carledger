@@ -4,9 +4,13 @@ export const VEHICLE_ACTION_ADD_EXPENSE = "add-expense" as const;
 /** Opens the add-fuel dialog on the vehicle detail route. */
 export const VEHICLE_ACTION_ADD_FUEL = "add-fuel" as const;
 
+/** Opens the add-income dialog on the vehicle detail route. */
+export const VEHICLE_ACTION_ADD_INCOME = "add-income" as const;
+
 export const VEHICLE_ACTIONS = [
   VEHICLE_ACTION_ADD_EXPENSE,
   VEHICLE_ACTION_ADD_FUEL,
+  VEHICLE_ACTION_ADD_INCOME,
 ] as const;
 
 export type VehicleAction = (typeof VEHICLE_ACTIONS)[number];

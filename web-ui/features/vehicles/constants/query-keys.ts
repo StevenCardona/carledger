@@ -4,6 +4,10 @@ export const VEHICLE_DETAIL_QUERY_KEY = ["vehicles", "detail"] as const;
 
 export const VEHICLE_EXPENSES_QUERY_KEY = ["vehicles", "expenses"] as const;
 
+export const VEHICLE_INCOMES_QUERY_KEY = ["vehicles", "incomes"] as const;
+
+export const VEHICLE_ACTIVITIES_QUERY_KEY = ["vehicles", "activities"] as const;
+
 export const EXPENSE_CATEGORIES_QUERY_KEY = [
   "catalog",
   "expense-categories",

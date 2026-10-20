@@ -39,6 +39,7 @@ import { TransactionRow } from "@/shared/components/transaction-row";
 import {
   VEHICLE_ACTION_ADD_EXPENSE,
   VEHICLE_ACTION_ADD_FUEL,
+  VEHICLE_ACTION_ADD_INCOME,
   vehicleDetailHref,
 } from "@/features/vehicles/constants/vehicle-actions";
 import { Button } from "@/shared/components/ui/button";
@@ -74,7 +75,7 @@ function eventAccent(
   if (filter === "fuel") {
     return "warning";
   }
-  if (filter === "workshop") {
+  if (filter === "workshop" || filter === "income") {
     return "success";
   }
   return "muted";
@@ -204,7 +205,7 @@ export function VehicleDetailView({
   const editHref = `${APP_ROUTES.vehicles}/${vehicleId}/edit`;
   const expenseHref = vehicleDetailHref(vehicleId, VEHICLE_ACTION_ADD_EXPENSE);
   const fuelHref = vehicleDetailHref(vehicleId, VEHICLE_ACTION_ADD_FUEL);
-  const incomeHref = `${APP_ROUTES.vehicles}/${vehicleId}/incomes/new`;
+  const incomeHref = vehicleDetailHref(vehicleId, VEHICLE_ACTION_ADD_INCOME);
 
   const sectionOptions = [
     {
@@ -363,7 +364,7 @@ export function VehicleDetailView({
                 <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <h2 className="text-base font-semibold text-foreground">
-                      Historial de gastos
+                      Historial
                     </h2>
                     <FilterChips
                       options={[
@@ -386,6 +387,12 @@ export function VehicleDetailView({
                           accent: "success",
                         },
                         {
+                          id: "income",
+                          label: "Ingresos",
+                          icon: Banknote,
+                          accent: "success",
+                        },
+                        {
                           id: "documents",
                           label: "Documentos",
                           icon: FileText,
@@ -396,7 +403,7 @@ export function VehicleDetailView({
                       onChange={(id) =>
                         onEventFilterChange(id as VehicleDetailEventFilter)
                       }
-                      ariaLabel="Filtrar gastos"
+                      ariaLabel="Filtrar historial"
                     />
                   </div>
 
@@ -410,7 +417,7 @@ export function VehicleDetailView({
 
                   {!expensesLoading && filteredEvents.length === 0 ? (
                     <p className="mt-6 text-sm text-muted-foreground">
-                      Aún no hay gastos registrados para este vehículo.
+                      Aún no hay movimientos registrados para este vehículo.
                     </p>
                   ) : null}
 
