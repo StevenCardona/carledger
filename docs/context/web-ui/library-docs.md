@@ -29,6 +29,7 @@ Leer `docs/design/design-system.md`. No redefinir tokens aquí.
 | `@hookform/resolvers` | Conectar Zod con React Hook Form |
 | Zustand | Estado cliente (UI / preferencias); stores en `lib/stores/` |
 | Sonner | Avisos de resultado (toasts) |
+| `nuqs` | Estado tipado en search params (acciones de UI, p. ej. `?action=add-expense`); `NuqsAdapter` en `AppProviders` |
 
 No instalar otros paquetes sin actualizar esta lista. No compartir dependencias con `mobile-ui`.
 
@@ -71,6 +72,12 @@ Donde un spec diga `fetch`, la implementación usa Axios.
 - Solo estado que no es del servidor (UI global, preferencias).
 - Datos de API: TanStack Query.
 - Un store por archivo bajo `lib/stores/`.
+
+## URL state (`nuqs`)
+
+- Acciones de UI en el detalle (p. ej. abrir modal de gasto) viven en search params tipados, no en rutas hijas.
+- `NuqsAdapter` envuelve la app en `lib/providers.tsx`.
+- Constantes/href (server-safe): `features/vehicles/constants/vehicle-actions.ts`. Parser nuqs (client): `vehicle-action-parsers.ts` (`?action=add-expense`).
 
 ## Iconos
 

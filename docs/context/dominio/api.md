@@ -244,6 +244,8 @@ Body (orientativo):
 ```json
 {
   "trimId": "uuid | null",
+  "makeId": "uuid",
+  "modelId": "uuid",
   "vehicleClassId": "uuid",
   "serviceTypeId": "uuid",
   "plate": "ABC123",
@@ -269,15 +271,15 @@ Body (orientativo):
 }
 ```
 
-`409` placa duplicada entre activos. `400` odómetro menor que 0 o FKs inexistentes.
+`makeId`, `modelId` y `fuelType` son obligatorios. `trimId` es opcional; si viene, debe pertenecer a `modelId` (si faltan make/model coherentes con el trim, el servidor los rellena desde el trim). `409` placa duplicada entre activos. `400` odómetro menor que 0, `fuelType` vacío o FKs inexistentes / inconsistentes.
 
 ### `GET /vehicles/{id}`
 
-Detalle del vehículo + actividad vigente + ownership activo (sin historial completo de ownership en MVP). Incluye `makeId` y `modelId` (nullable) resueltos desde el trim para selects encadenados en edición. `404` si no es propietario activo.
+Detalle del vehículo + actividad vigente + ownership activo (sin historial completo de ownership en MVP). Incluye `makeId` y `modelId` persistidos en el vehículo (y, si hay trim, nombres resueltos desde catálogo) para selects encadenados en edición. `404` si no es propietario activo.
 
 ### `PUT /vehicles/{id}`
 
-Actualiza campos declarados. Escribe una fila en `vehicle_field_changes` por cada campo modificado. No cambia ownership.
+Actualiza campos declarados (incluye `makeId`, `modelId`, `trimId`, `fuelType`). Escribe una fila en `vehicle_field_changes` por cada campo modificado. No cambia ownership. Mismas reglas de catálogo y `fuelType` que en `POST`.
 
 ### `DELETE /vehicles/{id}`
 
@@ -399,11 +401,27 @@ Monto del gasto = `gallons × pricePerGallon` (redondeo a 2 decimales COP, `Away
 
 ---
 
-## Previstos — ingresos (`web-services-07`)
+## Publicados — ingresos (`web-services-07`)
+
+Exigen JWT + perfil completo. Ownership activo vía el vehículo; acceso ajeno → `404`.
 
 ### `GET /vehicles/{id}/incomes?from=&to=`
 
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+`data`: lista de ingresos (sin soft-deleted), cada uno con `id`, `vehicleId`, `activityId`, `amount`, `currency`, `date`, `period`, `description`, `odometer`. `from`/`to` opcionales; `from` > `to` → `DATE_RANGE_INVALID`.
+
 ### `POST /vehicles/{id}/incomes`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `201`, `400`, `401`, `403`, `404` |
 
 ```json
 {
@@ -417,7 +435,17 @@ Monto del gasto = `gallons × pricePerGallon` (redondeo a 2 decimales COP, `Away
 }
 ```
 
-Si no se envía `activityId`, se usa la actividad vigente. Soft delete vía `DELETE /incomes/{id}`. `PUT /incomes/{id}` para edición. Invalida summary.
+Monto > 0. Periodo en enum cerrado. Fecha no futura (calendario Colombia). Si no se envía `activityId`, se usa la actividad vigente (`ACTIVITY_NOT_FOUND` si no hay). Si se envía, debe pertenecer al vehículo (`ACTIVITY_INVALID`). Odómetro opcional con `ODOMETER_REGRESSION` si baja; si es mayor, actualiza `current_odometer`. Soft delete vía `DELETE /incomes/{id}`. `PUT /incomes/{id}` para edición (mismas reglas). Invalida summary.
+
+### `PUT /incomes/{id}` / `DELETE /incomes/{id}`
+
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+Update y soft delete. Ownership vía el vehículo del ingreso. Invalidan summary. Borrar un ingreso no baja el odómetro del vehículo.
 
 ---
 
@@ -534,8 +562,8 @@ Misma autenticación de carga. Publica la regla e invalida claves Redis del domi
 | GET/POST | `/vehicles/{id}/expenses` | Publicado | 05 |
 | PUT/DELETE | `/expenses/{id}` | Publicado | 05 |
 | GET/POST | `/vehicles/{id}/fuel-logs` | Publicado | 06 |
-| GET/POST | `/vehicles/{id}/incomes` | Previsto | 07 |
-| PUT/DELETE | `/incomes/{id}` | Previsto | 07 |
+| GET/POST | `/vehicles/{id}/incomes` | Publicado | 07 |
+| PUT/DELETE | `/incomes/{id}` | Publicado | 07 |
 | GET/POST | `/vehicles/{id}/reminders` | Previsto | 08 |
 | PUT | `/reminders/{id}` | Previsto | 08 |
 | GET/POST | `/vehicles/{id}/recurring-costs` | Previsto | 08 |

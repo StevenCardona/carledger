@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-services-06` (fuel-logs) + `web-ui-06` (registrar gasto; foto diferida a 09).
-**Siguiente:** `web-services-07` / `web-ui-07` (ingresos / registrar tanqueo).
+**Último cerrado:** `web-services-07` (ingresos) + `web-ui-07` (registrar tanqueo).
+**Siguiente:** `web-services-08` / `web-ui-08` (recordatorios / registrar ingreso).
 
-`GET/POST /vehicles/{id}/fuel-logs` crea log + gasto categoría `fuel` en la misma transacción; monto = galones × precio (2 decimales COP). Formulario web `/vehicles/[id]/expenses/new` cableado a categorías + `POST .../expenses`. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+CRUD `GET/POST /vehicles/{id}/incomes` y `PUT/DELETE /incomes/{id}` con actividad vigente o explícita, odómetro opcional e invalidación de summary. Formulario web de tanqueo en `/vehicles/[id]?action=add-fuel` (nuqs) → `POST .../fuel-logs`. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -31,7 +31,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 04 Vehículos y propiedad
 - [x] 05 Gastos y mantenimiento
 - [x] 06 Combustible
-- [ ] 07 Ingresos
+- [x] 07 Ingresos
 - [ ] 08 Recordatorios
 - [ ] 09 Adjuntos
 - [ ] 10 Resumen y cálculos
@@ -45,7 +45,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 04 Detalle de vehículo
 - [x] 05 Alta y edición de vehículo
 - [x] 06 Registrar gasto (foto diferida a `web-services-09`)
-- [ ] 07 Registrar tanqueo
+- [x] 07 Registrar tanqueo
 - [ ] 08 Registrar ingreso
 - [ ] 09 Recordatorios
 - [ ] 10 Reportes
@@ -134,4 +134,6 @@ No instaladas aún; checklist para el equipo:
 - `web-ui-05` + wizard UX: pasos con `trigger` por campo; Legal = «Más datos» (compra/ciudad/color); versión opcional; combustible manual sin trim.
 - `ColombiaVehicleCatalogSeeder`: ~35 marcas × 5 modelos CO; upsert por `code`; trims demo intactos. Geografía documentada: DB = runtime; JSON = seed bootstrap.
 - `web-services-06` cerrado: `GET/POST /vehicles/{id}/fuel-logs`; crea `fuel_logs` + expense `fuel` en una transacción; monto redondeado 2 decimales; `FuelTypes` cerrado; invalidación summary.
-- `web-ui-06` cerrado: `/vehicles/[id]/expenses/new` (RHF+Zod, categorías, POST expenses); foto diferida a `web-services-09`. Siguiente: ingresos / tanqueo UI (`07`).
+- `web-ui-06` cerrado: `/vehicles/[id]/expenses/new` (RHF+Zod, categorías, POST expenses); foto diferida a `web-services-09`.
+- `web-services-07` cerrado: CRUD incomes con actividad vigente/explícita, odómetro opcional, soft delete e invalidación summary.
+- `web-ui-07` cerrado: diálogo tanqueo `?action=add-fuel` (nuqs), switch tanque lleno, total estimado, POST fuel-logs. Siguiente: recordatorios / ingreso UI (`08`).

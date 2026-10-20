@@ -69,9 +69,9 @@ Ownership + perfil completo.
 
 ## Criterios de aceptación
 
-- [ ] Alta de ingreso aparece en listado del periodo.
-- [ ] Soft delete lo excluye del summary posterior.
-- [ ] Ingreso queda ligado a actividad del vehículo (explícita o vigente).
+- [x] Alta de ingreso aparece en listado del periodo.
+- [x] Soft delete lo excluye del summary posterior.
+- [x] Ingreso queda ligado a actividad del vehículo (explícita o vigente).
 
 ## Pruebas mínimas
 

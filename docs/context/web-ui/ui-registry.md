@@ -12,6 +12,8 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | --- | --- | --- |
 | `Button` | `shared/components/ui/button.tsx` | Primitivo shadcn |
 | `Skeleton` | `shared/components/ui/skeleton.tsx` | Esqueletos de carga |
+| `Dialog` | `shared/components/ui/dialog.tsx` | Diálogo shadcn (Radix); acciones de captura en detalle |
+| `Switch` | `shared/components/ui/switch.tsx` | Switch shadcn (Radix); ON usa `bg-primary` |
 | `Toaster` | `shared/components/ui/sonner.tsx` | Toasts (Sonner), tema claro |
 | `AuthScreen` | `features/auth/auth-screen.tsx` | Layout partido auth (marketing + Clerk); sin tabs propias |
 | `AuthMarketingPanelView` | `features/auth/components/auth-marketing-panel.view.tsx` | Panel lavanda; centrado en móvil |
@@ -22,6 +24,7 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `SidebarAccount` | `shared/layout/sidebar-account.tsx` | Nombre + email; fila completa abre `UserButton` |
 | `APP_ROUTES` / nav items | `shared/layout/navigation.ts` | Rutas y ítems de sidebar / barra móvil |
 | `PageHeader` | `shared/components/page-header.tsx` | Título + descripción + slot de acciones |
+| `FieldLabel` / `RequiredMark` | `shared/components/field-label.tsx` | Label de formulario; `required` añade `*` rojo (`text-destructive`) |
 | `MoneyText` / `formatMoneyAmount` | `shared/components/money-text.tsx` | Formato COP y tonos semánticos |
 | `MetricCard` | `shared/components/metric-card.tsx` | KPI (label, icono, Number, footer) |
 | `FilterChips` | `shared/components/filter-chips.tsx` | Pills de filtro (primario / outline) |
@@ -35,4 +38,5 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `VehicleList` | `features/vehicles/vehicle-list/vehicle-list.tsx` | Lista / main de vehículos (smart + view) |
 | `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle de vehículo (smart + view); cabecera cableada a API |
 | `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Actividad → Legal); catálogo + POST/PUT |
-| `ExpenseForm` | `features/vehicles/expense-form/expense-form.tsx` | Alta rápida de gasto (`/vehicles/[id]/expenses/new`); categorías + POST expenses; foto diferida a spec 09 |
+| `ExpenseForm` | `features/vehicles/expense-form/expense-form.tsx` | Alta rápida de gasto en diálogo del detalle (`?action=add-expense` vía nuqs); categorías + POST expenses; foto diferida a spec 09 |
+| `FuelForm` | `features/vehicles/fuel-form/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |

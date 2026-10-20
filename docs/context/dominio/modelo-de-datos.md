@@ -29,6 +29,8 @@ erDiagram
   cities ||--o{ vehicles : registration
   vehicle_makes ||--o{ vehicle_models : has
   vehicle_models ||--o{ vehicle_trims : has
+  vehicle_makes ||--o{ vehicles : make
+  vehicle_models ||--o{ vehicles : model
   vehicle_classes ||--o{ vehicles : classifies
   vehicle_service_types ||--o{ vehicles : service
   vehicle_trims ||--o{ vehicles : optional_trim
@@ -106,7 +108,9 @@ Tres ejes separados en el vehículo: clase física, tipo de servicio legal y act
 
 | Columna | Notas |
 | --- | --- |
-| `trim_id` | FK → `vehicle_trims`, nullable |
+| `make_id` | FK → `vehicle_makes`, nullable en esquema (obligatorio en alta/edición de API) |
+| `model_id` | FK → `vehicle_models`, nullable en esquema (obligatorio en alta/edición de API) |
+| `trim_id` | FK → `vehicle_trims`, nullable (versión opcional) |
 | `vehicle_class_id`, `service_type_id` | FKs obligatorias |
 | `plate` | única entre filas activas no borradas |
 | `vin`, `engine_number`, `chassis_number` | opcionales |
@@ -179,7 +183,7 @@ Además de PK y únicos de negocio, la migración `CoreDomainIndexes` agrega ín
 | --- | --- |
 | `users` | único `clerk_user_id`; `email`; `city_id` |
 | `cities` | único `dane_code`; `name` (búsqueda) |
-| `vehicles` | placa única parcial (activo); `status` parcial; `registration_city_id` |
+| `vehicles` | placa única parcial (activo); `status` parcial; `registration_city_id`; `make_id`; `model_id` |
 | `vehicle_ownerships` | un activo por vehículo; `(user_id, ended_on)`; `(vehicle_id, started_on)` |
 | `vehicle_activities` | un activo por vehículo; `(vehicle_id, started_on)` |
 | `vehicle_field_changes` | `(vehicle_id, changed_at)`; `(user_id, changed_at)` |

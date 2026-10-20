@@ -15,7 +15,7 @@ Formulario de tanqueo: galones, precio por galón, odómetro, tanque lleno, tipo
 
 ## Resultado esperado
 
-Ruta `/vehicles/[id]/fuel/new`. Alta rápida; muestra total calculado (galones × precio) antes de enviar.
+Diálogo sobre el detalle del vehículo con URL `/vehicles/[id]?action=add-fuel` (estado vía `nuqs`). Alta rápida; muestra total calculado (galones × precio) antes de enviar. La ruta legacy `/vehicles/[id]/fuel/new` redirige a esa query.
 
 ## Alcance
 
@@ -36,7 +36,7 @@ Detalle: [`docs/context/dominio/api.md`](../../context/dominio/api.md) — `POST
 
 ## Interfaz y lógica
 
-Calcular total en cliente como ayuda visual; el servidor confirma el monto.
+Calcular total en cliente como ayuda visual; el servidor confirma el monto. Éxito cierra el modal y refresca el timeline.
 
 ## Validaciones
 
@@ -44,7 +44,7 @@ Galones y precio > 0; odómetro; tipo en lista cerrada.
 
 ## Estados
 
-Carga, error, éxito + redirect al detalle.
+Carga, error, éxito (toast + cierre del diálogo).
 
 ## Caché
 
@@ -56,9 +56,9 @@ Ruta protegida.
 
 ## Criterios de aceptación
 
-- [ ] Tanqueo con tanque lleno se guarda.
-- [ ] Total mostrado coincide con lo persistido (salvo redondeo documentado).
-- [ ] Error de odómetro visible.
+- [x] Tanqueo con tanque lleno se guarda.
+- [x] Total mostrado coincide con lo persistido (salvo redondeo documentado).
+- [x] Error de odómetro visible.
 
 ## Pruebas mínimas
 

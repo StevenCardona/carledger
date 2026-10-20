@@ -15,7 +15,7 @@ Formulario rápido de gasto: monto, categoría, odómetro, fecha, foto opcional.
 
 ## Resultado esperado
 
-Ruta `/vehicles/[id]/expenses/new`. Captura usable en pocos campos; éxito vuelve al detalle. Flujo corto (mismo objetivo UX que móvil: pocos segundos).
+Diálogo sobre el detalle del vehículo con URL `/vehicles/[id]?action=add-expense` (estado vía `nuqs`). Captura usable en pocos campos; éxito cierra el modal y refresca el timeline. La ruta legacy `/vehicles/[id]/expenses/new` redirige a esa query. Flujo corto (mismo objetivo UX que móvil: pocos segundos).
 
 ## Alcance
 
