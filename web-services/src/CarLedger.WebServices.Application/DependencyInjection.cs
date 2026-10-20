@@ -1,3 +1,7 @@
+using CarLedger.WebServices.Application.Attachments.UseCases.CreateAttachment;
+using CarLedger.WebServices.Application.Attachments.UseCases.DeleteAttachment;
+using CarLedger.WebServices.Application.Attachments.UseCases.GetAttachment;
+using CarLedger.WebServices.Application.Attachments.UseCases.GetAttachmentContent;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListCities;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListExpenseCategories;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListMakes;
@@ -72,6 +76,10 @@ public static class DependencyInjection
         services.AddScoped<IListVehicleRecurringCostsUseCase, ListVehicleRecurringCostsUseCase>();
         services.AddScoped<ICreateRecurringCostUseCase, CreateRecurringCostUseCase>();
         services.AddScoped<IUpdateRecurringCostUseCase, UpdateRecurringCostUseCase>();
+        services.AddScoped<ICreateAttachmentUseCase, CreateAttachmentUseCase>();
+        services.AddScoped<IGetAttachmentUseCase, GetAttachmentUseCase>();
+        services.AddScoped<IDeleteAttachmentUseCase, DeleteAttachmentUseCase>();
+        services.AddScoped<IGetAttachmentContentUseCase, GetAttachmentContentUseCase>();
         return services;
     }
 }

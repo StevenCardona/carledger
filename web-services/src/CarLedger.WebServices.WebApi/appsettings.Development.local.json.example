@@ -12,6 +12,27 @@
   "Redis": {
     "Connection": ""
   },
+  "Storage": {
+    "Provider": "local",
+    "PresignMinutes": 15,
+    "Local": {
+      "Root": "C:\\car-ledger",
+      "ContentBaseUrl": "http://localhost:5080",
+      "TokenSigningKey": ""
+    },
+    "Azure": {
+      "ConnectionString": "",
+      "Container": "carledger-attachments"
+    },
+    "Aws": {
+      "Bucket": "",
+      "Region": "us-east-1",
+      "AccessKey": "",
+      "SecretKey": "",
+      "ServiceUrl": "",
+      "ForcePathStyle": false
+    }
+  },
   "Seed": {
     "DemoData": true
   }

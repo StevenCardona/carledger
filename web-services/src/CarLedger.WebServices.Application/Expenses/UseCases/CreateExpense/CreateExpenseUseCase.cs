@@ -95,7 +95,7 @@ public sealed class CreateExpenseUseCase(
             var attachment = await attachmentReadRepository.GetByIdAsync(
                 input.AttachmentId.Value,
                 cancellationToken);
-            if (attachment is null)
+            if (attachment is null || attachment.VehicleId != input.VehicleId)
             {
                 return Result<CreateExpenseOutput>.Failure(
                     ResultStatus.ValidationError,

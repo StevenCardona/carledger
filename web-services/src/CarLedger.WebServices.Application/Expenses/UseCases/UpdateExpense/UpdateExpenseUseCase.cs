@@ -101,7 +101,7 @@ public sealed class UpdateExpenseUseCase(
             var attachment = await attachmentReadRepository.GetByIdAsync(
                 input.AttachmentId.Value,
                 cancellationToken);
-            if (attachment is null)
+            if (attachment is null || attachment.VehicleId != expense.VehicleId)
             {
                 return Result<UpdateExpenseOutput>.Failure(
                     ResultStatus.ValidationError,

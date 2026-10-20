@@ -3,6 +3,7 @@ using System.Text.Json;
 using CarLedger.WebServices.Domain.Ports;
 using CarLedger.WebServices.Infrastructure.Authentication;
 using CarLedger.WebServices.Infrastructure.Caching;
+using CarLedger.WebServices.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -115,6 +116,10 @@ public static class DependencyInjection
         {
             services.AddSingleton<IVehicleSummaryCache, NoOpVehicleSummaryCache>();
         }
+
+        services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
+        services.AddSingleton<IAttachmentContentTokenService, AttachmentContentTokenService>();
+        services.AddSingleton<IObjectStorage>(ObjectStorageFactory.Create);
 
         return services;
     }

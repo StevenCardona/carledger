@@ -17,6 +17,17 @@ builder.Configuration.AddJsonFile(
     optional: true,
     reloadOnChange: true);
 
+const long attachmentMultipartLimitBytes = (5L * 1024L * 1024L) + (100L * 1024L);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = attachmentMultipartLimitBytes;
+});
+
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = attachmentMultipartLimitBytes;
+});
+
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
