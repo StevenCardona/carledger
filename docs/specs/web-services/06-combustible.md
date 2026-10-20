@@ -69,10 +69,10 @@ Ownership + perfil completo.
 
 ## Criterios de aceptación
 
-- [ ] Tanqueo crea log y gasto asociado.
-- [ ] Tanque lleno queda marcado para el cálculo de consumo.
-- [ ] Odómetro no retrocede.
-- [ ] Monto del gasto = galones × precio (2 decimales COP).
+- [x] Tanqueo crea log y gasto asociado.
+- [x] Tanque lleno queda marcado para el cálculo de consumo.
+- [x] Odómetro no retrocede.
+- [x] Monto del gasto = galones × precio (2 decimales COP).
 
 ## Pruebas mínimas
 

@@ -35,3 +35,4 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `VehicleList` | `features/vehicles/vehicle-list/vehicle-list.tsx` | Lista / main de vehículos (smart + view) |
 | `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle de vehículo (smart + view); cabecera cableada a API |
 | `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Actividad → Legal); catálogo + POST/PUT |
+| `ExpenseForm` | `features/vehicles/expense-form/expense-form.tsx` | Alta rápida de gasto (`/vehicles/[id]/expenses/new`); categorías + POST expenses; foto diferida a spec 09 |

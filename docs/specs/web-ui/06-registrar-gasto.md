@@ -60,10 +60,10 @@ Ruta protegida; `vehicleId` del usuario.
 
 ## Criterios de aceptación
 
-- [ ] Gasto se crea y aparece en el detalle.
-- [ ] Foto opcional se asocia.
-- [ ] Odómetro inválido muestra mensaje claro.
-- [ ] Controles según design system.
+- [x] Gasto se crea y aparece en el detalle.
+- [ ] Foto opcional se asocia. *(bloqueado: `web-services-09`)*
+- [x] Odómetro inválido muestra mensaje claro.
+- [x] Controles según design system.
 
 ## Pruebas mínimas
 

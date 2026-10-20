@@ -358,13 +358,29 @@ Update (reemplaza `maintenance` si se envía; `null` lo elimina) y soft delete. 
 
 ---
 
-## Previstos — combustible (`web-services-06`)
+## Publicados — combustible (`web-services-06`)
+
+Exigen JWT + perfil completo. Ownership activo vía el vehículo; acceso ajeno → `404`.
 
 ### `GET /vehicles/{id}/fuel-logs`
 
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `200`, `400`, `401`, `403`, `404` |
+
+`data`: lista de tanqueos (sin soft-deleted), cada uno con `id`, `expenseId`, `date`, `odometer`, `gallons`, `pricePerGallon`, `amount`, `currency`, `isFullTank`, `fuelType`.
+
 ### `POST /vehicles/{id}/fuel-logs`
 
-Crea `fuel_logs` + `expenses` de categoría combustible en la misma transacción.
+| | |
+| --- | --- |
+| Auth | JWT Clerk + perfil completo |
+| Estado | Publicado |
+| Códigos | `201`, `400`, `401`, `403`, `404` |
+
+Crea `fuel_logs` + `expenses` de categoría combustible (`code = fuel`) en la misma transacción.
 
 Body:
 
@@ -379,7 +395,7 @@ Body:
 }
 ```
 
-Monto del gasto = `gallons × pricePerGallon` (redondeo a 2 decimales COP). Invalida summary. Consumo km/galón entre dos tanques llenos se calcula en `GET .../summary` (spec 10).
+Monto del gasto = `gallons × pricePerGallon` (redondeo a 2 decimales COP, `AwayFromZero`). Fecha no futura (calendario Colombia). Actualiza `current_odometer` si el odómetro del evento es mayor. `400` con `ODOMETER_REGRESSION` si el odómetro baja. Invalida summary. Consumo km/galón entre dos tanques llenos se calcula en `GET .../summary` (spec 10).
 
 ---
 
@@ -517,7 +533,7 @@ Misma autenticación de carga. Publica la regla e invalida claves Redis del domi
 | GET/POST | `/vehicles/{id}/activities` | Publicado | 04 |
 | GET/POST | `/vehicles/{id}/expenses` | Publicado | 05 |
 | PUT/DELETE | `/expenses/{id}` | Publicado | 05 |
-| GET/POST | `/vehicles/{id}/fuel-logs` | Previsto | 06 |
+| GET/POST | `/vehicles/{id}/fuel-logs` | Publicado | 06 |
 | GET/POST | `/vehicles/{id}/incomes` | Previsto | 07 |
 | PUT/DELETE | `/incomes/{id}` | Previsto | 07 |
 | GET/POST | `/vehicles/{id}/reminders` | Previsto | 08 |

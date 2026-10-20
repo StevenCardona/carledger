@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** Cableado lista live + catálogo Colombia + detalle UX (post `web-ui-05` / `web-services-05`).
-**Siguiente:** `web-services-06` / `web-ui-06` (combustible / registrar tanqueo).
+**Último cerrado:** `web-services-06` (fuel-logs) + `web-ui-06` (registrar gasto; foto diferida a 09).
+**Siguiente:** `web-services-07` / `web-ui-07` (ingresos / registrar tanqueo).
 
-Lista web → `GET /vehicles` (sin samples en el camino normal). Catálogo CO de marcas/modelos vía `ColombiaVehicleCatalogSeeder` (idempotente). Geografía: runtime = PostgreSQL; `divipola.json` solo bootstrap de seed. Wizard: validación por paso, Legal colapsado, trim opcional. Detalle: CTAs, ficha esencial, timeline de gastos API, sin gráfica de categorías. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+`GET/POST /vehicles/{id}/fuel-logs` crea log + gasto categoría `fuel` en la misma transacción; monto = galones × precio (2 decimales COP). Formulario web `/vehicles/[id]/expenses/new` cableado a categorías + `POST .../expenses`. Adjunto de foto del gasto queda pendiente de `web-services-09`. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -30,7 +30,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 03 Catálogo y clasificación (API + DIVIPOLA; Redis diferido)
 - [x] 04 Vehículos y propiedad
 - [x] 05 Gastos y mantenimiento
-- [ ] 06 Combustible
+- [x] 06 Combustible
 - [ ] 07 Ingresos
 - [ ] 08 Recordatorios
 - [ ] 09 Adjuntos
@@ -44,7 +44,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 03 Lista de vehículos (cableada a `GET /vehicles`; empty = cero del usuario)
 - [x] 04 Detalle de vehículo
 - [x] 05 Alta y edición de vehículo
-- [ ] 06 Registrar gasto
+- [x] 06 Registrar gasto (foto diferida a `web-services-09`)
 - [ ] 07 Registrar tanqueo
 - [ ] 08 Registrar ingreso
 - [ ] 09 Recordatorios
@@ -133,4 +133,5 @@ No instaladas aún; checklist para el equipo:
 - `web-services-05` cerrado: `GET /catalog/expense-categories`; `GET/POST /vehicles/{id}/expenses`; `PUT/DELETE /expenses/{id}`; odómetro + `ODOMETER_REGRESSION`; soft delete; invalidación `vehicle-summary` (no-op sin Redis). `GET /vehicles/{id}` incluye `makeId`/`modelId`.
 - `web-ui-05` + wizard UX: pasos con `trigger` por campo; Legal = «Más datos» (compra/ciudad/color); versión opcional; combustible manual sin trim.
 - `ColombiaVehicleCatalogSeeder`: ~35 marcas × 5 modelos CO; upsert por `code`; trims demo intactos. Geografía documentada: DB = runtime; JSON = seed bootstrap.
-- Siguiente: combustible (`web-services-06` / `web-ui-06`).
+- `web-services-06` cerrado: `GET/POST /vehicles/{id}/fuel-logs`; crea `fuel_logs` + expense `fuel` en una transacción; monto redondeado 2 decimales; `FuelTypes` cerrado; invalidación summary.
+- `web-ui-06` cerrado: `/vehicles/[id]/expenses/new` (RHF+Zod, categorías, POST expenses); foto diferida a `web-services-09`. Siguiente: ingresos / tanqueo UI (`07`).
