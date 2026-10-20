@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-ui-05` / `web-services-05` (gastos API + wizard alta/edición de vehículo).
-**Siguiente:** Cablear lista `web-ui-03` a `GET /vehicles`; luego `web-services-06` / `web-ui-06`.
+**Último cerrado:** Cableado lista live + catálogo Colombia + detalle UX (post `web-ui-05` / `web-services-05`).
+**Siguiente:** `web-services-06` / `web-ui-06` (combustible / registrar tanqueo).
 
-API de gastos y categorías publicada. Alta/edición de vehículo en `/vehicles/new` y `/vehicles/[id]/edit`. Lista web aún con datos de ejemplo. Detalle: métricas/timeline/recordatorios de ejemplo hasta specs 06–08 y 10. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+Lista web → `GET /vehicles` (sin samples en el camino normal). Catálogo CO de marcas/modelos vía `ColombiaVehicleCatalogSeeder` (idempotente). Geografía: runtime = PostgreSQL; `divipola.json` solo bootstrap de seed. Wizard: validación por paso, Legal colapsado, trim opcional. Detalle: CTAs, ficha esencial, timeline de gastos API, sin gráfica de categorías. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -41,7 +41,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
 - [x] 01 Autenticación (Clerk)
 - [x] 02 Perfil de dominio (gate post-login; ciudades temporales hasta catálogo)
-- [ ] 03 Lista de vehículos (esqueleto con datos de ejemplo; cableado pendiente)
+- [x] 03 Lista de vehículos (cableada a `GET /vehicles`; empty = cero del usuario)
 - [x] 04 Detalle de vehículo
 - [x] 05 Alta y edición de vehículo
 - [ ] 06 Registrar gasto
@@ -65,7 +65,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
 ## Preguntas abiertas
 
-- ¿Quién carga y mantiene el catálogo de vehículos amplio (más allá del seed demo)?
+- ¿Quién mantiene el catálogo de vehículos más allá del seed Colombia (ampliar trims / versiones)?
 - ¿Modelo de negocio: gratis con datos como activo, suscripción para flotas, o ambos? (no bloquea el MVP técnico)
 
 ## Decisiones de arquitectura
@@ -127,9 +127,10 @@ No instaladas aún; checklist para el equipo:
 - `GET`/`PUT /api/v1/users/me` con `profileComplete`; UI gate en `/onboarding` + `ProfileGate` en `(app)`.
 - Docs alineados: contrato HTTP en `docs/context/dominio/api.md`; specs 03+ reescritos contra esquema ya existente.
 - `web-services-03` cerrado: GET `/catalog/*` (makes, models, trims, classes, service-types, cities), DIVIPOLA embebido, service types completos. Redis cache-aside diferido.
-- `web-ui-03` esqueleto: main `/vehicles` con KPIs, chips, tarjetas reutilizables y datos de ejemplo; cableado a `GET /vehicles` pendiente.
-- `web-services-04` cerrado: `GET/POST /vehicles`, `GET/PUT/DELETE /vehicles/{id}`, actividades; perfil incompleto → `403`; `monthSummary` stub hasta spec 10.
-- `web-ui-04` cerrado: `/vehicles/[id]` según detalle-web; `StatusBadge`/`VehiclePhoto`/`RemindersCard`/`TransactionRow`/`CategoryBarChart`; cabecera → API; resto datos de ejemplo.
+- `web-ui-03` cerrado (cableado): `/vehicles` → `GET /vehicles`; filtros/sort client; empty real; invalidación al crear/editar.
+- `web-services-04` cerrado: `GET/POST /vehicles`, `GET/PUT/DELETE /vehicles/{id}`, actividades; perfil incompleto → `403`; `monthSummary` stub hasta spec 10. Lista incluye `className`/`classGroup`.
+- `web-ui-04` + detalle UX: cabecera/ficha esencial → API; CTAs gasto/tanqueo/ingreso; timeline → `GET .../expenses`; docs/servicio en columna derecha; sin `CategoryBarChart`. Sample acotado para reminders/servicio hasta 08/10.
 - `web-services-05` cerrado: `GET /catalog/expense-categories`; `GET/POST /vehicles/{id}/expenses`; `PUT/DELETE /expenses/{id}`; odómetro + `ODOMETER_REGRESSION`; soft delete; invalidación `vehicle-summary` (no-op sin Redis). `GET /vehicles/{id}` incluye `makeId`/`modelId`.
-- `web-ui-05` cerrado: wizard `/vehicles/new` y `/vehicles/[id]/edit` (Tipo → Ficha → Actividad → Legal); catálogo encadenado; `POST`/`PUT /vehicles` + `POST .../activities` en edición; placa duplicada en campo.
-- Siguiente: cablear lista `web-ui-03`; luego combustible (`06`).
+- `web-ui-05` + wizard UX: pasos con `trigger` por campo; Legal = «Más datos» (compra/ciudad/color); versión opcional; combustible manual sin trim.
+- `ColombiaVehicleCatalogSeeder`: ~35 marcas × 5 modelos CO; upsert por `code`; trims demo intactos. Geografía documentada: DB = runtime; JSON = seed bootstrap.
+- Siguiente: combustible (`web-services-06` / `web-ui-06`).

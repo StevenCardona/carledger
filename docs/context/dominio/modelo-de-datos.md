@@ -74,6 +74,8 @@ erDiagram
 | `department_id` | FK → `departments` |
 | auditoría / soft delete | sí |
 
+**Fuente de verdad en runtime:** PostgreSQL (`departments` / `cities`). El archivo embebido `Seed/Data/divipola.json` solo lo usa `CatalogReferenceSeeder` para cargar o asegurar filas en Development; ningún endpoint ni frontend lee ese JSON. `GET /catalog/cities` consulta la base.
+
 ### `users`
 
 Perfil de dominio. No almacena secretos ni sesión.
@@ -115,6 +117,8 @@ Tres ejes separados en el vehículo: clase física, tipo de servicio legal y act
 | `status` | `active` / `sold` / `inactive` |
 | `verification_status` | `unverified` en MVP |
 | auditoría / soft delete | sí |
+
+**Captura en UI (MVP):** lo esencial del alta es clase, servicio, placa, marca, modelo, año, odómetro, combustible y actividad. Versión/trim es opcional. Compra, ciudad de matrícula y color son opcionales útiles. VIN, motor, chasis, cilindraje y capacidad quedan en esquema pero fuera del flujo normal del wizard (no son necesarios para gestionar ni decidir el estado del vehículo).
 
 ### `vehicle_ownerships`
 
@@ -194,7 +198,7 @@ Catálogo (`makes`/`models`/`trims`/`classes`/`service_types`/`expense_categorie
 
 `Persistence/Seed/DemoDataSeeder` corre al arrancar en Development si `Seed:DemoData` es true (por defecto). Es idempotente: si existe `users.clerk_user_id = user_3Kn0y1h1c5abRPU0auq6xCKOYYW`, no vuelve a insertar.
 
-Incluye camino marca → modelo → trim (Suzuki Swift Dzire, Honda CB 160), usuario Clerk de prueba Steven Cardona, dueños previos sintéticos, dos vehículos con historial de ownership, gastos/mantenimientos/combustible/ingresos/reminders/adjuntos metadatos y una regla de pico y placa. La geografía completa (DIVIPOLA: departamentos y municipios DANE) y los cuatro tipos de servicio (particular, público, oficial, diplomático) los asegura `CatalogReferenceSeeder` en cada arranque Development.
+Incluye camino marca → modelo → trim (Suzuki Swift Dzire, Honda CB 160), usuario Clerk de prueba Steven Cardona, dueños previos sintéticos, dos vehículos con historial de ownership, gastos/mantenimientos/combustible/ingresos/reminders/adjuntos metadatos y una regla de pico y placa. La geografía completa (DIVIPOLA: departamentos y municipios DANE) y los cuatro tipos de servicio (particular, público, oficial, diplomático) los asegura `CatalogReferenceSeeder` en cada arranque Development. `ColombiaVehicleCatalogSeeder` asegura un catálogo amplio de marcas y modelos del mercado colombiano (idempotente por `code`).
 
 ## Fuera de este esquema (por fase)
 

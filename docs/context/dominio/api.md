@@ -216,6 +216,8 @@ Exigen JWT + perfil completo (`403` `PROFILE_INCOMPLETE` si no). Ownership activ
     "makeName": "Suzuki",
     "modelName": "Swift Dzire",
     "trimName": "string | null",
+    "className": "Automóvil",
+    "classGroup": "light | moto | …",
     "status": "active",
     "currentOdometer": 45000,
     "monthSummary": {
