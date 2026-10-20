@@ -5,10 +5,10 @@ Actualizar este archivo al cerrar cada spec. Cualquier agente debe saber qué es
 ## Estado actual
 
 **Fase:** Implementación MVP
-**Último cerrado:** `web-services-09` (adjuntos) + `web-ui-09` (recordatorios UI).
-**Siguiente:** `web-services-10` / `web-ui-10` (resumen / reportes).
+**Último cerrado:** `web-services-10` (resumen) + `web-ui-10` (reportes).
+**Siguiente:** `web-services-11` (datos de referencia y caché).
 
-Adjuntos publicados con fábrica local/Azure/AWS. Recordatorios web en `/vehicles/[id]/reminders` (listar, alta, completar, costos recurrentes) y columna del detalle cableada. Foto del gasto en UI sigue opcional. Redis cache-aside del catálogo queda en `docs/pendientes/backend.md`.
+Resumen determinista `GET /vehicles/{id}/summary` y `monthSummary` real en listado/detalle. Reportes web en `/reports` (mes/año, métricas, desglose). Redis cache-aside de catálogo y vehicle-summary diferidos (`docs/pendientes/backend.md`).
 
 Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 
@@ -34,7 +34,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 07 Ingresos
 - [x] 08 Recordatorios
 - [x] 09 Adjuntos
-- [ ] 10 Resumen y cálculos
+- [x] 10 Resumen y cálculos (Redis summary diferido)
 - [ ] 11 Datos de referencia y caché
 
 ### web-ui
@@ -48,7 +48,7 @@ Contrato y modelo compartidos: [`docs/context/dominio/`](dominio/).
 - [x] 07 Registrar tanqueo
 - [x] 08 Registrar ingreso
 - [x] 09 Recordatorios
-- [ ] 10 Reportes
+- [x] 10 Reportes
 
 ### mobile-ui
 
@@ -141,3 +141,5 @@ No instaladas aún; checklist para el equipo:
 - `web-ui-08` cerrado: diálogo ingreso `?action=add-income` (nuqs), selector de actividad, POST incomes; timeline + utilidad del mes en cliente.
 - `web-services-09` cerrado: adjuntos multipart; `IObjectStorage` con fábrica local/Azure/AWS; gasto valida `attachmentId` del mismo vehículo.
 - `web-ui-09` cerrado: `/vehicles/[id]/reminders` (listar/alta/completar + recurring costs); detalle muestra pendientes reales. Siguiente: resumen/reportes (`10`).
+- `web-services-10` cerrado: `GET /vehicles/{id}/summary`; fórmulas DDS; `monthSummary` real; Redis cache-aside del summary diferido a `docs/pendientes/backend.md`.
+- `web-ui-10` cerrado: `/reports` (vehículo + mes/año, métricas desde summary, desglose por categoría, listas); detalle usa `monthSummary` del API. Siguiente: `web-services-11`.
