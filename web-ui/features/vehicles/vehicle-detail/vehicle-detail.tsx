@@ -20,6 +20,8 @@ import {
   EMPTY_VEHICLE_DETAIL,
   SAMPLE_VEHICLE_DETAIL,
 } from "@/features/vehicles/vehicle-detail/constants/sample-vehicle-detail";
+import { mapReminderToRow } from "@/features/vehicles/lib/map-reminder-to-row";
+import { useVehicleReminders } from "@/features/vehicles/reminders/hooks/use-vehicle-reminders";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { useVehicleExpenses } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-expenses";
 import { useVehicleIncomes } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-incomes";
@@ -193,7 +195,7 @@ function sumInDateRange(
 }
 
 /**
- * Smart vehicle detail: GET /vehicles/{id}, expenses/incomes timeline, sample side panels until 09/10.
+ * Smart vehicle detail: GET /vehicles/{id}, expenses/incomes timeline, live reminders.
  */
 export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   const searchParams = useSearchParams();
@@ -205,6 +207,7 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   const query = useVehicleDetail(vehicleId, useLiveApi);
   const expensesQuery = useVehicleExpenses(vehicleId, useLiveApi);
   const incomesQuery = useVehicleIncomes(vehicleId, useLiveApi);
+  const remindersQuery = useVehicleReminders(vehicleId, useLiveApi);
 
   const [status, setStatus] = useState<VehicleDetailStatus>("loading");
   const [activeSection, setActiveSection] =
@@ -285,6 +288,8 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
     const summary = query.data?.monthSummary;
     const expenses = expensesQuery.data ?? [];
     const incomes = incomesQuery.data ?? [];
+    const currentOdometer =
+      query.data?.currentOdometer ?? sampleBase.header.currentOdometer;
 
     let metrics: IVehicleDetailMetrics = sampleBase.metrics;
     if (useLiveApi && summary) {
@@ -305,9 +310,23 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
       };
     }
 
+    const reminders =
+      useLiveApi && remindersQuery.data
+        ? remindersQuery.data
+            .filter((item) => item.status === "pending")
+            .slice(0, 5)
+            .map((item) =>
+              mapReminderToRow(item, currentOdometer, {
+                actionLabel: "Ver",
+                actionHref: `/vehicles/${vehicleId}/reminders`,
+              }),
+            )
+        : sampleBase.reminders;
+
     return {
       ...sampleBase,
       metrics,
+      reminders,
       sectionCounts: {
         ...sampleBase.sectionCounts,
         expenses: useLiveApi
@@ -323,9 +342,12 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
     expensesQuery.data,
     incomesQuery.data,
     liveEvents,
+    query.data?.currentOdometer,
     query.data?.monthSummary,
+    remindersQuery.data,
     sampleBase,
     useLiveApi,
+    vehicleId,
   ]);
 
   useEffect(() => {

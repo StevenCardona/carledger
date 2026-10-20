@@ -14,6 +14,11 @@ export const APP_ROUTES = {
   signUp: "/sign-up",
 } as const;
 
+/** Vehicle reminders screen path helper. */
+export function vehicleRemindersHref(vehicleId: string): string {
+  return `/vehicles/${vehicleId}/reminders`;
+}
+
 export type AppRoutePath = (typeof APP_ROUTES)[keyof typeof APP_ROUTES];
 
 export interface INavItem {

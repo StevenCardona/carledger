@@ -14,7 +14,7 @@ export const CATEGORY_CHART_LEGEND = [
 ] as const;
 
 /**
- * Sample detail payload for skeleton wiring until expenses/reminders/summary APIs exist.
+ * Sample detail payload for skeleton / preview wiring (summary still sample until spec 10).
  */
 export const SAMPLE_VEHICLE_DETAIL: IVehicleDetailSample = {
   header: {

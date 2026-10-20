@@ -443,7 +443,15 @@ export function VehicleDetailView({
                   <RemindersCard
                     title="Documentos y vencimientos"
                     items={sample.reminders}
-                    emptyLabel="Sin vencimientos. Los recordatorios reales llegan con el spec 08."
+                    emptyLabel="Sin vencimientos próximos."
+                    footer={
+                      <Link
+                        href={`/vehicles/${vehicleId}/reminders`}
+                        className="text-sm font-semibold text-primary hover:underline"
+                      >
+                        Ver todos los recordatorios
+                      </Link>
+                    }
                   />
 
                   <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
