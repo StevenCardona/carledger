@@ -12,7 +12,7 @@ public sealed class RecurringCost : AuditableEntity
     public Vehicle? Vehicle { get; set; }
 
     /// <summary>
-    /// soat, technical_inspection, tax, insurance, other.
+    /// soat, technomechanical, tax, insurance.
     /// </summary>
     public string Category { get; set; } = string.Empty;
 

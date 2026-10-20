@@ -4,6 +4,10 @@ using CarLedger.WebServices.Application.FuelLogs.UseCases.CreateFuelLog;
 using CarLedger.WebServices.Application.FuelLogs.UseCases.ListVehicleFuelLogs;
 using CarLedger.WebServices.Application.Incomes.UseCases.CreateIncome;
 using CarLedger.WebServices.Application.Incomes.UseCases.ListVehicleIncomes;
+using CarLedger.WebServices.Application.RecurringCosts.UseCases.CreateRecurringCost;
+using CarLedger.WebServices.Application.RecurringCosts.UseCases.ListVehicleRecurringCosts;
+using CarLedger.WebServices.Application.Reminders.UseCases.CreateReminder;
+using CarLedger.WebServices.Application.Reminders.UseCases.ListVehicleReminders;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
 using CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
@@ -37,6 +41,10 @@ public sealed class VehiclesController(
     ICreateFuelLogUseCase createFuelLog,
     IListVehicleIncomesUseCase listVehicleIncomes,
     ICreateIncomeUseCase createIncome,
+    IListVehicleRemindersUseCase listVehicleReminders,
+    ICreateReminderUseCase createReminder,
+    IListVehicleRecurringCostsUseCase listVehicleRecurringCosts,
+    ICreateRecurringCostUseCase createRecurringCost,
     IClerkIdentityResolver identityResolver) : ControllerBase
 {
     /// <summary>Lists active vehicles owned by the caller, with monthSummary stub.</summary>
@@ -437,6 +445,128 @@ public sealed class VehiclesController(
         }
 
         return CreatedResult(result.Data!.Income);
+    }
+
+    /// <summary>Lists reminders for a vehicle owned by the caller, ordered by proximity.</summary>
+    [HttpGet("{id:guid}/reminders")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ListReminders(Guid id, CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await listVehicleReminders.ExecuteAsync(
+            new ListVehicleRemindersInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Items));
+    }
+
+    /// <summary>Creates a reminder for a vehicle (date and/or odometer trigger).</summary>
+    [HttpPost("{id:guid}/reminders")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateReminder(
+        Guid id,
+        [FromBody] CreateReminderInput input,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        var result = await createReminder.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return CreatedResult(result.Data!.Reminder);
+    }
+
+    /// <summary>Lists recurring costs for a vehicle owned by the caller.</summary>
+    [HttpGet("{id:guid}/recurring-costs")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ListRecurringCosts(Guid id, CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await listVehicleRecurringCosts.ExecuteAsync(
+            new ListVehicleRecurringCostsInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Items));
+    }
+
+    /// <summary>Creates a recurring cost estimate for a vehicle.</summary>
+    [HttpPost("{id:guid}/recurring-costs")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateRecurringCost(
+        Guid id,
+        [FromBody] CreateRecurringCostInput input,
+        CancellationToken cancellationToken)
+    {
+        var identity = identityResolver.Resolve(User);
+        if (identity is null)
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        var result = await createRecurringCost.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return CreatedResult(result.Data!.RecurringCost);
     }
 
     private static IActionResult CreatedResult(object data)
