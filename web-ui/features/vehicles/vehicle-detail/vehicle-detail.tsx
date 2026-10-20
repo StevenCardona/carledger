@@ -3,14 +3,21 @@
 import { useCallback, useEffect, useMemo, useState, type JSX } from "react";
 import { useSearchParams } from "next/navigation";
 import { isAxiosError } from "axios";
+import { Droplets, FileText, Wrench } from "lucide-react";
 
 import {
   EMPTY_VEHICLE_DETAIL,
   SAMPLE_VEHICLE_DETAIL,
 } from "@/features/vehicles/vehicle-detail/constants/sample-vehicle-detail";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
+import { useVehicleExpenses } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-expenses";
+import { ACTIVITY_TYPE_OPTIONS } from "@/features/vehicles/types/vehicle-form-schema";
+import type { IVehicleExpenseApiItem } from "@/features/vehicles/types/vehicle-expense";
 import type {
+  IVehicleDetailEvent,
+  IVehicleDetailFiche,
   IVehicleDetailHeader,
+  IVehicleDetailMetrics,
   VehicleDetailEventFilter,
   VehicleDetailPreview,
   VehicleDetailSectionId,
@@ -42,7 +49,7 @@ function fuelTypeLabel(fuelType: string | null): string {
   }
   const normalized = fuelType.toLowerCase();
   if (normalized === "gasoline" || normalized === "gasolina") {
-    return "Gasolina corriente";
+    return "Gasolina";
   }
   if (normalized === "diesel") {
     return "Diésel";
@@ -53,21 +60,32 @@ function fuelTypeLabel(fuelType: string | null): string {
   if (normalized === "hybrid") {
     return "Híbrido";
   }
+  if (normalized === "gas") {
+    return "Gas";
+  }
   return fuelType;
 }
 
-function mapApiHeader(
-  vehicle: {
-    id: string;
-    displayName: string;
-    plate: string;
-    modelYear: number;
-    currentOdometer: number;
-    fuelType: string | null;
-    status: string;
-    verificationStatus: string;
-  },
-): IVehicleDetailHeader {
+function activityLabel(activityType: string | null | undefined): string {
+  if (!activityType) {
+    return "Sin actividad";
+  }
+  return (
+    ACTIVITY_TYPE_OPTIONS.find((option) => option.value === activityType)
+      ?.label ?? activityType
+  );
+}
+
+function mapApiHeader(vehicle: {
+  id: string;
+  displayName: string;
+  plate: string;
+  modelYear: number;
+  currentOdometer: number;
+  fuelType: string | null;
+  status: string;
+  verificationStatus: string;
+}): IVehicleDetailHeader {
   return {
     id: vehicle.id,
     displayName: vehicle.displayName,
@@ -81,8 +99,50 @@ function mapApiHeader(
   };
 }
 
+function mapExpenseToEvent(expense: IVehicleExpenseApiItem): IVehicleDetailEvent {
+  const code = expense.categoryCode.toLowerCase();
+  const isFuel = code.includes("fuel") || code.includes("combustible");
+  const isWorkshop =
+    Boolean(expense.maintenance) ||
+    code.includes("maintenance") ||
+    code.includes("manten");
+  const filter: Exclude<VehicleDetailEventFilter, "all"> = isFuel
+    ? "fuel"
+    : isWorkshop
+      ? "workshop"
+      : "documents";
+
+  const icon = isFuel ? Droplets : isWorkshop ? Wrench : FileText;
+  const date = new Date(`${expense.date}T12:00:00`);
+  const dateLabel = Number.isNaN(date.getTime())
+    ? expense.date
+    : date.toLocaleDateString("es-CO", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+
+  return {
+    id: expense.id,
+    filter,
+    title: expense.description?.trim() || expense.categoryName,
+    subtitle: [
+      expense.providerName,
+      `${new Intl.NumberFormat("es-CO").format(expense.odometer)} km`,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    categoryLabel: expense.categoryName,
+    categoryTone: isFuel ? "info" : isWorkshop ? "warning" : "muted",
+    amount: -Math.abs(expense.amount),
+    currency: expense.currency,
+    dateLabel,
+    icon,
+  };
+}
+
 /**
- * Smart vehicle detail: wires header to GET /vehicles/{id}; sections use sample data.
+ * Smart vehicle detail: GET /vehicles/{id}, expenses timeline, sample side panels until 06–08/10.
  */
 export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   const searchParams = useSearchParams();
@@ -92,6 +152,7 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
     preview === "sample" || preview === "empty" || preview === "error";
 
   const query = useVehicleDetail(vehicleId, useLiveApi);
+  const expensesQuery = useVehicleExpenses(vehicleId, useLiveApi);
 
   const [status, setStatus] = useState<VehicleDetailStatus>("loading");
   const [activeSection, setActiveSection] =
@@ -102,7 +163,7 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [reloadToken, setReloadToken] = useState(0);
 
-  const sample = useMemo(() => {
+  const sampleBase = useMemo(() => {
     if (preview === "empty") {
       return {
         ...EMPTY_VEHICLE_DETAIL,
@@ -120,20 +181,85 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
       return null;
     }
     if (useSampleOnly) {
-      return sample.header;
+      return sampleBase.header;
     }
     if (query.data) {
       return mapApiHeader(query.data);
     }
     return null;
-  }, [preview, query.data, sample.header, useSampleOnly]);
+  }, [preview, query.data, sampleBase.header, useSampleOnly]);
+
+  const fiche = useMemo((): IVehicleDetailFiche | null => {
+    if (useSampleOnly) {
+      return {
+        plate: sampleBase.header.plate,
+        modelYear: sampleBase.header.modelYear,
+        currentOdometer: sampleBase.header.currentOdometer,
+        fuelTypeLabel: sampleBase.header.fuelTypeLabel,
+        activityLabel: "Particular / personal",
+        color: null,
+      };
+    }
+    if (!query.data) {
+      return null;
+    }
+    return {
+      plate: query.data.plate,
+      modelYear: query.data.modelYear,
+      currentOdometer: query.data.currentOdometer,
+      fuelTypeLabel: fuelTypeLabel(query.data.fuelType),
+      activityLabel: activityLabel(query.data.currentActivity?.activityType),
+      color: query.data.color,
+    };
+  }, [query.data, sampleBase.header, useSampleOnly]);
+
+  const liveEvents = useMemo(() => {
+    if (useSampleOnly) {
+      return sampleBase.events;
+    }
+    return (expensesQuery.data ?? []).map(mapExpenseToEvent);
+  }, [expensesQuery.data, sampleBase.events, useSampleOnly]);
 
   const filteredEvents = useMemo(() => {
     if (eventFilter === "all") {
-      return sample.events;
+      return liveEvents;
     }
-    return sample.events.filter((event) => event.filter === eventFilter);
-  }, [eventFilter, sample.events]);
+    return liveEvents.filter((event) => event.filter === eventFilter);
+  }, [eventFilter, liveEvents]);
+
+  const sample = useMemo(() => {
+    const summary = query.data?.monthSummary;
+    const metrics: IVehicleDetailMetrics =
+      useLiveApi && summary
+        ? {
+            monthExpense: summary.totalExpenses,
+            monthExpenseTrendLabel: "Resumen del mes (stub hasta spec 10)",
+            monthProfit: summary.profit,
+            monthProfitTrendLabel: "Ingresos − gastos del mes",
+            costPerKm: summary.costPerKm,
+            consumptionKmPerGallon: null,
+            currency: summary.currency,
+          }
+        : sampleBase.metrics;
+
+    return {
+      ...sampleBase,
+      metrics,
+      sectionCounts: {
+        ...sampleBase.sectionCounts,
+        expenses: useLiveApi
+          ? (expensesQuery.data?.length ?? 0)
+          : sampleBase.sectionCounts.expenses,
+      },
+      events: liveEvents,
+    };
+  }, [
+    expensesQuery.data,
+    liveEvents,
+    query.data?.monthSummary,
+    sampleBase,
+    useLiveApi,
+  ]);
 
   useEffect(() => {
     if (preview === "not_found") {
@@ -216,20 +342,23 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
     setReloadToken((token) => token + 1);
     if (useLiveApi) {
       void query.refetch();
+      void expensesQuery.refetch();
     }
-  }, [query, useLiveApi]);
+  }, [expensesQuery, query, useLiveApi]);
 
   return (
     <VehicleDetailView
       status={status}
       vehicleId={vehicleId}
       header={header}
+      fiche={fiche}
       sample={sample}
       activeSection={activeSection}
       onSectionChange={setActiveSection}
       eventFilter={eventFilter}
       onEventFilterChange={setEventFilter}
       filteredEvents={filteredEvents}
+      expensesLoading={useLiveApi && expensesQuery.isLoading}
       onRetry={onRetry}
       errorMessage={errorMessage}
     />

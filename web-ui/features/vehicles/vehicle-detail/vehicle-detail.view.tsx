@@ -8,6 +8,8 @@ import {
   Fuel,
   Gauge,
   LayoutDashboard,
+  Pencil,
+  Plus,
   RefreshCw,
   TrendingUp,
   Wallet,
@@ -18,18 +20,15 @@ import { RegulatoryStatusRow } from "@/features/vehicles/vehicle-detail/componen
 import { SectionTabs } from "@/features/vehicles/vehicle-detail/components/section-tabs";
 import { ServiceProgress } from "@/features/vehicles/vehicle-detail/components/service-progress";
 import { VehicleDetailHeader } from "@/features/vehicles/vehicle-detail/components/vehicle-detail-header";
-import {
-  CATEGORY_CHART_LEGEND,
-} from "@/features/vehicles/vehicle-detail/constants/sample-vehicle-detail";
 import type {
   IVehicleDetailEvent,
+  IVehicleDetailFiche,
   IVehicleDetailHeader,
   IVehicleDetailMetrics,
   IVehicleDetailSample,
   VehicleDetailEventFilter,
   VehicleDetailSectionId,
 } from "@/features/vehicles/types/vehicle-detail";
-import { CategoryBarChart } from "@/shared/components/category-bar-chart";
 import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
 import { MoneyText } from "@/shared/components/money-text";
@@ -51,12 +50,14 @@ export interface IVehicleDetailViewProps {
   status: VehicleDetailStatus;
   vehicleId: string;
   header: IVehicleDetailHeader | null;
+  fiche: IVehicleDetailFiche | null;
   sample: IVehicleDetailSample;
   activeSection: VehicleDetailSectionId;
   onSectionChange: (id: VehicleDetailSectionId) => void;
   eventFilter: VehicleDetailEventFilter;
   onEventFilterChange: (id: VehicleDetailEventFilter) => void;
   filteredEvents: readonly IVehicleDetailEvent[];
+  expensesLoading: boolean;
   onRetry: () => void;
   errorMessage?: string;
 }
@@ -65,17 +66,16 @@ function DetailSkeleton(): JSX.Element {
   return (
     <div className="space-y-6">
       <Skeleton className="h-36 rounded-2xl" />
-      <Skeleton className="h-12 w-full rounded-xl" />
+      <Skeleton className="h-14 w-full rounded-xl" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton key={index} className="h-28 rounded-2xl" />
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Skeleton className="h-64 rounded-2xl" />
         <Skeleton className="h-64 rounded-2xl" />
       </div>
-      <Skeleton className="h-48 rounded-2xl" />
     </div>
   );
 }
@@ -106,7 +106,9 @@ function MetricsRow({ metrics }: { metrics: IVehicleDetailMetrics }): JSX.Elemen
         amount={metrics.monthExpense}
         currency={metrics.currency}
         footer={
-          <span className="text-success">{metrics.monthExpenseTrendLabel}</span>
+          <span className="text-muted-foreground">
+            {metrics.monthExpenseTrendLabel}
+          </span>
         }
       />
       <MetricCard
@@ -116,7 +118,9 @@ function MetricsRow({ metrics }: { metrics: IVehicleDetailMetrics }): JSX.Elemen
         currency={metrics.currency}
         tone={profitTone}
         footer={
-          <span className="text-success">{metrics.monthProfitTrendLabel}</span>
+          <span className="text-muted-foreground">
+            {metrics.monthProfitTrendLabel}
+          </span>
         }
       />
       <MetricCard
@@ -161,23 +165,59 @@ function MetricsRow({ metrics }: { metrics: IVehicleDetailMetrics }): JSX.Elemen
   );
 }
 
+function EssentialFiche({ fiche }: { fiche: IVehicleDetailFiche }): JSX.Element {
+  const rows = [
+    { label: "Placa", value: fiche.plate },
+    { label: "Año modelo", value: String(fiche.modelYear) },
+    {
+      label: "Odómetro",
+      value: `${new Intl.NumberFormat("es-CO").format(fiche.currentOdometer)} km`,
+    },
+    { label: "Combustible", value: fiche.fuelTypeLabel },
+    { label: "Actividad", value: fiche.activityLabel },
+    { label: "Color", value: fiche.color?.trim() || "—" },
+  ];
+
+  return (
+    <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
+      <h2 className="text-base font-semibold text-foreground">Ficha esencial</h2>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((row) => (
+          <div key={row.label}>
+            <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {row.label}
+            </dt>
+            <dd className="mt-0.5 text-sm font-medium text-foreground">
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 /**
- * Presentational vehicle detail aligned with detalle-web.png.
+ * Presentational vehicle detail: CTAs, KPIs, essential fiche, timeline + side panel.
  */
 export function VehicleDetailView({
   status,
   vehicleId,
   header,
+  fiche,
   sample,
   activeSection,
   onSectionChange,
   eventFilter,
   onEventFilterChange,
   filteredEvents,
+  expensesLoading,
   onRetry,
   errorMessage,
 }: IVehicleDetailViewProps): JSX.Element {
   const breadcrumbName = header?.displayName ?? "Vehículo";
+  const editHref = `${APP_ROUTES.vehicles}/${vehicleId}/edit`;
+  const expenseHref = `${APP_ROUTES.vehicles}/${vehicleId}/expenses/new`;
   const fuelHref = `${APP_ROUTES.vehicles}/${vehicleId}/fuel/new`;
   const incomeHref = `${APP_ROUTES.vehicles}/${vehicleId}/incomes/new`;
 
@@ -280,6 +320,48 @@ export function VehicleDetailView({
         <>
           {header ? <VehicleDetailHeader header={header} /> : null}
 
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg" className="gap-1.5 sm:min-w-[10rem]">
+              <Link href={expenseHref}>
+                <Plus className="size-4" aria-hidden />
+                Registrar gasto
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="gap-1.5 sm:min-w-[10rem]"
+            >
+              <Link href={fuelHref}>
+                <Droplets className="size-4" aria-hidden />
+                Registrar tanqueo
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="gap-1.5 sm:min-w-[10rem]"
+            >
+              <Link href={incomeHref}>
+                <Banknote className="size-4" aria-hidden />
+                Registrar ingreso
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="gap-1.5 sm:min-w-[10rem]"
+            >
+              <Link href={editHref}>
+                <Pencil className="size-4" aria-hidden />
+                Editar
+              </Link>
+            </Button>
+          </div>
+
           <SectionTabs
             options={sectionOptions}
             value={activeSection}
@@ -293,72 +375,87 @@ export function VehicleDetailView({
             />
           ) : (
             <>
-              <div className="flex flex-wrap gap-2">
-                <Button asChild variant="outline" size="sm">
-                  <Link href={fuelHref}>Registrar tanqueo</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link href={incomeHref}>Registrar ingreso</Link>
-                </Button>
-              </div>
-
               <MetricsRow metrics={sample.metrics} />
 
-              <div className="grid gap-4 lg:grid-cols-2">
-                <div className="space-y-4">
-                  <CategoryBarChart
-                    months={sample.chartMonths}
-                    legend={CATEGORY_CHART_LEGEND}
-                  />
-                  <ServiceProgress progress={sample.serviceProgress} />
-                </div>
-                <RemindersCard items={sample.reminders} />
-              </div>
+              {fiche ? <EssentialFiche fiche={fiche} /> : null}
 
-              <RegulatoryStatusRow rows={sample.regulatoryRows} />
-
-              <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 className="text-base font-semibold text-foreground">
-                    Últimos eventos registrados
-                  </h2>
-                  <FilterChips
-                    options={[
-                      { id: "all", label: "Todos" },
-                      { id: "fuel", label: "Combustible" },
-                      { id: "workshop", label: "Taller" },
-                      { id: "documents", label: "Documentos" },
-                    ]}
-                    value={eventFilter}
-                    onChange={(id) =>
-                      onEventFilterChange(id as VehicleDetailEventFilter)
-                    }
-                    ariaLabel="Filtrar eventos"
-                  />
-                </div>
-
-                {filteredEvents.length === 0 ? (
-                  <p className="mt-6 text-sm text-muted-foreground">
-                    No hay eventos en este filtro.
-                  </p>
-                ) : (
-                  <div className="mt-2">
-                    {filteredEvents.map((event) => (
-                      <TransactionRow
-                        key={event.id}
-                        icon={event.icon}
-                        title={event.title}
-                        subtitle={event.subtitle}
-                        categoryLabel={event.categoryLabel}
-                        categoryTone={event.categoryTone}
-                        amount={event.amount}
-                        currency={event.currency}
-                        dateLabel={event.dateLabel}
-                      />
-                    ))}
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+                <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <h2 className="text-base font-semibold text-foreground">
+                      Historial de gastos
+                    </h2>
+                    <FilterChips
+                      options={[
+                        { id: "all", label: "Todos" },
+                        { id: "fuel", label: "Combustible" },
+                        { id: "workshop", label: "Taller" },
+                        { id: "documents", label: "Documentos" },
+                      ]}
+                      value={eventFilter}
+                      onChange={(id) =>
+                        onEventFilterChange(id as VehicleDetailEventFilter)
+                      }
+                      ariaLabel="Filtrar gastos"
+                    />
                   </div>
-                )}
-              </section>
+
+                  {expensesLoading ? (
+                    <div className="mt-4 space-y-3">
+                      <Skeleton className="h-14 w-full rounded-xl" />
+                      <Skeleton className="h-14 w-full rounded-xl" />
+                      <Skeleton className="h-14 w-full rounded-xl" />
+                    </div>
+                  ) : null}
+
+                  {!expensesLoading && filteredEvents.length === 0 ? (
+                    <p className="mt-6 text-sm text-muted-foreground">
+                      Aún no hay gastos registrados para este vehículo.
+                    </p>
+                  ) : null}
+
+                  {!expensesLoading && filteredEvents.length > 0 ? (
+                    <div className="mt-2">
+                      {filteredEvents.map((event) => (
+                        <TransactionRow
+                          key={event.id}
+                          icon={event.icon}
+                          title={event.title}
+                          subtitle={event.subtitle}
+                          categoryLabel={event.categoryLabel}
+                          categoryTone={event.categoryTone}
+                          amount={event.amount}
+                          currency={event.currency}
+                          dateLabel={event.dateLabel}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </section>
+
+                <aside className="space-y-4">
+                  <RemindersCard
+                    title="Documentos y vencimientos"
+                    items={sample.reminders}
+                    emptyLabel="Sin vencimientos. Los recordatorios reales llegan con el spec 08."
+                    footer={
+                      <RegulatoryStatusRow rows={sample.regulatoryRows} />
+                    }
+                  />
+
+                  <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
+                    <h2 className="text-base font-semibold text-foreground">
+                      Próximo servicio
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Estimación de ejemplo hasta el summary del spec 10.
+                    </p>
+                    <div className="mt-3">
+                      <ServiceProgress progress={sample.serviceProgress} />
+                    </div>
+                  </section>
+                </aside>
+              </div>
             </>
           )}
         </>

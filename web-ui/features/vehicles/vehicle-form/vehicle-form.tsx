@@ -10,7 +10,10 @@ import { toast } from "sonner";
 import { changeVehicleActivity } from "@/features/vehicles/api/change-vehicle-activity";
 import { createVehicle } from "@/features/vehicles/api/create-vehicle";
 import { updateVehicle } from "@/features/vehicles/api/update-vehicle";
-import { VEHICLE_DETAIL_QUERY_KEY } from "@/features/vehicles/constants/query-keys";
+import {
+  VEHICLE_DETAIL_QUERY_KEY,
+  VEHICLES_QUERY_KEY,
+} from "@/features/vehicles/constants/query-keys";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { useVehicleFormCatalog } from "@/features/vehicles/vehicle-form/hooks/use-vehicle-form-catalog";
 import {
@@ -22,6 +25,8 @@ import {
 import { VehicleFormView } from "@/features/vehicles/vehicle-form/vehicle-form.view";
 import {
   emptyVehicleFormValues,
+  VEHICLE_FORM_STEP_FIELDS,
+  VEHICLE_FORM_STEPS,
   vehicleFormSchema,
   type VehicleFormStepId,
   type VehicleFormValues,
@@ -61,10 +66,12 @@ export function VehicleForm({
     setValue,
     reset,
     setError,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleFormSchema),
     defaultValues: emptyVehicleFormValues(),
+    mode: "onSubmit",
   });
 
   const makeId = watch("makeId");
@@ -194,7 +201,7 @@ export function VehicleForm({
     setSubmitError(null);
     try {
       const result = await saveMutation.mutateAsync(values);
-      await queryClient.invalidateQueries({ queryKey: ["vehicles"] });
+      await queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY });
       await queryClient.invalidateQueries({
         queryKey: VEHICLE_DETAIL_QUERY_KEY,
       });
@@ -228,11 +235,36 @@ export function VehicleForm({
       ? `${APP_ROUTES.vehicles}/${vehicleId}`
       : APP_ROUTES.vehicles;
 
+  async function goToStep(next: VehicleFormStepId): Promise<void> {
+    const currentIndex = VEHICLE_FORM_STEPS.findIndex((item) => item.id === step);
+    const nextIndex = VEHICLE_FORM_STEPS.findIndex((item) => item.id === next);
+    if (nextIndex <= currentIndex) {
+      setStep(next);
+      return;
+    }
+
+    for (let index = currentIndex; index < nextIndex; index += 1) {
+      const stepId = VEHICLE_FORM_STEPS[index]?.id;
+      if (!stepId) {
+        continue;
+      }
+      const fields = VEHICLE_FORM_STEP_FIELDS[stepId];
+      const valid = await trigger([...fields]);
+      if (!valid) {
+        setStep(stepId);
+        return;
+      }
+    }
+    setStep(next);
+  }
+
   return (
     <VehicleFormView
       mode={mode}
       step={step}
-      onStepChange={setStep}
+      onStepChange={(next) => {
+        void goToStep(next);
+      }}
       register={register}
       watch={watch}
       errors={errors}

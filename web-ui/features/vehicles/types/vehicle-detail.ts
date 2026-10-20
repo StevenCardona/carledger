@@ -37,6 +37,16 @@ export interface IVehicleDetailHeader {
   verified: boolean;
 }
 
+/** Essential fiche fields shown on the detail summary (no VIN/chassis dump). */
+export interface IVehicleDetailFiche {
+  plate: string;
+  modelYear: number;
+  currentOdometer: number;
+  fuelTypeLabel: string;
+  activityLabel: string;
+  color: string | null;
+}
+
 export interface IVehicleDetailMetrics {
   monthExpense: number;
   monthExpenseTrendLabel: string;
@@ -122,4 +132,13 @@ export interface IVehicleApiDetail {
   status: string;
   verificationStatus: string;
   currentActivity: IVehicleApiActivity | null;
+  monthSummary?: {
+    from: string;
+    to: string;
+    totalExpenses: number;
+    totalIncomes: number;
+    profit: number;
+    currency: string;
+    costPerKm: number | null;
+  } | null;
 }

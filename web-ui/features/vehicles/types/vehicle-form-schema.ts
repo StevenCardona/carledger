@@ -62,7 +62,11 @@ export const vehicleFormSchema = z.object({
       },
       { message: "Año inválido." },
     ),
-  fuelType: z.string().trim().max(40),
+  fuelType: z
+    .string()
+    .trim()
+    .min(1, "Selecciona el combustible.")
+    .max(40),
   currentOdometer: z
     .string()
     .trim()
@@ -106,12 +110,43 @@ export type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
 
 export const VEHICLE_FORM_STEPS = [
   { id: "type", label: "Tipo" },
-  { id: "specs", label: "Ficha técnica" },
+  { id: "specs", label: "Ficha" },
   { id: "activity", label: "Actividad" },
   { id: "legal", label: "Legal" },
 ] as const;
 
 export type VehicleFormStepId = (typeof VEHICLE_FORM_STEPS)[number]["id"];
+
+export const VEHICLE_FORM_STEP_FIELDS: Record<
+  VehicleFormStepId,
+  readonly (keyof VehicleFormValues)[]
+> = {
+  type: ["vehicleClassId", "serviceTypeId"],
+  specs: [
+    "plate",
+    "makeId",
+    "modelId",
+    "trimId",
+    "modelYear",
+    "fuelType",
+    "currentOdometer",
+  ],
+  activity: ["activityType", "activityStartedOn", "platformOrClient"],
+  legal: [
+    "color",
+    "registrationCityId",
+    "purchaseDate",
+    "purchasePriceAmount",
+  ],
+};
+
+export const FUEL_TYPE_OPTIONS = [
+  { value: "gasoline", label: "Gasolina" },
+  { value: "diesel", label: "Diésel" },
+  { value: "hybrid", label: "Híbrido" },
+  { value: "electric", label: "Eléctrico" },
+  { value: "gas", label: "Gas" },
+] as const;
 
 export const ACTIVITY_TYPE_OPTIONS: readonly {
   value: (typeof activityTypes)[number];

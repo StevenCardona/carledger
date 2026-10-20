@@ -3,10 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type JSX } from "react";
 import { useSearchParams } from "next/navigation";
 
-import {
-  SAMPLE_EXPIRING_DOCUMENTS,
-  SAMPLE_VEHICLES,
-} from "@/features/vehicles/vehicle-list/constants/sample-vehicles";
+import { useVehicles } from "@/features/vehicles/hooks/use-vehicles";
 import type { IVehicleListItem } from "@/features/vehicles/types/vehicle-list-item";
 import {
   resolveVehicleListPreview,
@@ -22,12 +19,14 @@ import {
 } from "@/features/vehicles/vehicle-list/vehicle-list.view";
 
 /**
- * Smart vehicles list: sample data, client filters, and preview states.
- * Wire to GET /vehicles in a later step (web-services-04).
+ * Smart vehicles list: GET /vehicles, client filters, preview error/empty states.
  */
 export function VehicleList(): JSX.Element {
   const searchParams = useSearchParams();
   const preview = resolveVehicleListPreview(searchParams.get("preview"));
+  const useLiveApi = preview !== "empty" && preview !== "error";
+
+  const query = useVehicles(useLiveApi);
 
   const [status, setStatus] = useState<VehicleListStatus>("loading");
   const [selectedFilter, setSelectedFilter] = useState<string>(VEHICLE_FILTER_ALL);
@@ -38,64 +37,82 @@ export function VehicleList(): JSX.Element {
   const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
-    setStatus("loading");
-    setErrorMessage(undefined);
+    setAutoRetryDone(false);
+  }, [preview]);
 
-    const timer = window.setTimeout(() => {
-      if (cancelled) {
-        return;
-      }
+  useEffect(() => {
+    if (preview === "empty") {
+      setStatus("empty");
+      setErrorMessage(undefined);
+      return;
+    }
 
-      if (preview === "empty") {
-        setStatus("empty");
-        return;
-      }
-
-      if (preview === "error") {
+    if (preview === "error") {
+      setStatus("loading");
+      setErrorMessage(undefined);
+      const timer = window.setTimeout(() => {
         if (!autoRetryDone) {
           setStatus("error_retry");
           setErrorMessage("Fallo de red simulado. Reintentando…");
           window.setTimeout(() => {
-            if (!cancelled) {
-              setAutoRetryDone(true);
-              setStatus("error");
-              setErrorMessage(
-                "No se pudo cargar la lista después del reintento automático.",
-              );
-            }
+            setAutoRetryDone(true);
+            setStatus("error");
+            setErrorMessage(
+              "No se pudo cargar la lista después del reintento automático.",
+            );
           }, 900);
           return;
         }
-
         setStatus("error");
         setErrorMessage(
           "No se pudo cargar la lista después del reintento automático.",
         );
-        return;
-      }
+      }, 450);
+      return () => window.clearTimeout(timer);
+    }
 
-      setStatus("success");
-    }, 450);
+    if (query.isLoading || query.isFetching) {
+      setStatus("loading");
+      return;
+    }
 
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [preview, autoRetryDone, reloadToken]);
+    if (query.isError) {
+      setStatus("error");
+      setErrorMessage(
+        query.error instanceof Error
+          ? query.error.message
+          : "No se pudo cargar la lista.",
+      );
+      return;
+    }
 
-  useEffect(() => {
-    setAutoRetryDone(false);
-  }, [preview]);
+    if (query.isSuccess) {
+      setStatus(query.data.length === 0 ? "empty" : "success");
+      setErrorMessage(undefined);
+    }
+  }, [
+    autoRetryDone,
+    preview,
+    query.data,
+    query.error,
+    query.isError,
+    query.isFetching,
+    query.isLoading,
+    query.isSuccess,
+    reloadToken,
+  ]);
 
   const handleRetry = useCallback(() => {
     setAutoRetryDone(false);
     setReloadToken((value) => value + 1);
-  }, []);
+    if (useLiveApi) {
+      void query.refetch();
+    }
+  }, [query, useLiveApi]);
 
   const sourceVehicles = useMemo(
-    () => (preview === "empty" ? [] : [...SAMPLE_VEHICLES]),
-    [preview],
+    () => (preview === "empty" ? [] : (query.data ?? [])),
+    [preview, query.data],
   );
 
   const filterOptions = useMemo(() => {
@@ -142,7 +159,7 @@ export function VehicleList(): JSX.Element {
       expenses,
       incomes,
       profit: incomes - expenses,
-      expiringDocuments: SAMPLE_EXPIRING_DOCUMENTS,
+      expiringDocuments: 0,
     };
   }, [sourceVehicles]);
 

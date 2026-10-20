@@ -33,7 +33,7 @@ function VehiclesPageFallback(): JSX.Element {
 }
 
 /**
- * Authenticated vehicles home. Sample data until GET /vehicles is available.
+ * Authenticated vehicles home (GET /vehicles).
  */
 export default function VehiclesPage(): JSX.Element {
   return (
