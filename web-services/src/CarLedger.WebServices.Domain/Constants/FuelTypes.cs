@@ -1,23 +1,63 @@
 namespace CarLedger.WebServices.Domain.Constants;
 
-/// <summary>Allowed values for <c>fuel_logs.fuel_type</c> (Colombia MVP).</summary>
+/// <summary>Allowed values for <c>fuel_logs.fuel_type</c> (design B-04).</summary>
 public static class FuelTypes
 {
-    public const string Corriente = "corriente";
+    public const string Regular = "regular";
     public const string Extra = "extra";
     public const string Diesel = "diesel";
+    public const string Gnv = "gnv";
+    public const string Electric = "electric";
+
+    /// <summary>Legacy alias kept for existing rows / clients.</summary>
+    public const string Corriente = "corriente";
+
+    /// <summary>Legacy alias for GNV.</summary>
     public const string Gas = "gas";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
-        Corriente,
+        Regular,
         Extra,
         Diesel,
-        Gas
+        Gnv,
+        Electric
     };
 
-    public static bool IsValid(string? value) =>
-        !string.IsNullOrWhiteSpace(value) && All.Contains(value.Trim().ToLowerInvariant());
+    private static readonly IReadOnlyDictionary<string, string> Aliases =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [Corriente] = Regular,
+            [Gas] = Gnv,
+            ["gasolina"] = Regular,
+            ["corriente"] = Regular
+        };
 
-    public static string Normalize(string value) => value.Trim().ToLowerInvariant();
+    public static bool IsValid(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var normalized = value.Trim().ToLowerInvariant();
+        return All.Contains(normalized) || Aliases.ContainsKey(normalized);
+    }
+
+    /// <summary>Maps aliases to the design enum; defaults to <see cref="Regular"/>.</summary>
+    public static string Normalize(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return Regular;
+        }
+
+        var normalized = value.Trim().ToLowerInvariant();
+        if (Aliases.TryGetValue(normalized, out var mapped))
+        {
+            return mapped;
+        }
+
+        return All.Contains(normalized) ? normalized : Regular;
+    }
 }

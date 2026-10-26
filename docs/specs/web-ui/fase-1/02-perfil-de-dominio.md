@@ -1,84 +1,66 @@
-﻿# Spec: Perfil de dominio (web-ui)
+# Spec: Perfil de dominio
+
+> **Fase 1 (única).** Fuente: `docs/carledger-diseno-final.md`. Estado implementación: **hecho parcial (falta C2)**.
 
 ## Identificación
 
 | Campo | Valor |
 | --- | --- |
 | Id | `web-ui-02` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `web-ui` |
-| Dependencias | `web-ui-01`, `web-services-02` |
+| Dependencias | web-ui-01; web-services-02,15 |
 
 ## Objetivo
 
-Tras el login de Clerk, completar el perfil local que el dominio necesita: ciudad de residencia, teléfono y consentimiento Ley 1581.
+Onboarding ciudad, telefono, C1 obligatorio, C2 opcional; toggle datos anonimos.
 
 ## Resultado esperado
 
-Pantalla de onboarding (o gate post-login) que lee `GET /users/me` y guarda con `PUT /users/me`. Sin perfil completo (ciudad + consentimiento), las rutas de vehículos redirigen aquí.
+Sin C1 no avanza; C2 desmarcada por defecto; interruptor sidebar.
 
 ## Alcance
 
-- Formulario (ciudad DANE, teléfono, checkbox de consentimiento) con design system.
-- Cableado a `GET`/`PUT /api/v1/users/me`.
-- Redirect tras éxito a la lista de vehículos.
-- `ApiContext` ya envía Bearer de Clerk (`web-ui-01`).
-- Lista de ciudades temporal mínima hasta que exista `GET /catalog/cities` (`web-services-03`).
+- /onboarding; ProfileGate; textos F1-07.
 
 ## Fuera de alcance
 
-- Edición avanzada de perfil / foto.
-- MFA.
-- Captura de identidad con cédula (Fase 3).
-- Sustituir la lista temporal de ciudades (queda pendiente al cerrar `web-services-03`; ver `docs/pendientes/frontend.md`).
+Edicion avanzada cuenta.
 
 ## Tecnologías
 
-Next.js App Router, TypeScript, Clerk, React Hook Form + Zod, TanStack Query, Axios, design system.
+Next.js, TanStack Query, RHF+Zod, design system, Axios, Clerk.
 
 ## Contrato
 
-Consume `GET /api/v1/users/me` y `PUT /api/v1/users/me`. Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+GET/PUT /users/me.
+
+Detalle: `docs/context/dominio/api.md`.
 
 ## Interfaz y lógica
 
-1. Tras sesión Clerk válida, consultar perfil de dominio.
-2. Si falta ciudad o consentimiento → mostrar onboarding (`/onboarding`).
-3. Enviar `PUT` y, si OK, continuar a `/vehicles`.
-4. Estados: carga, error con reintento, éxito.
-5. `ProfileGate` en el layout de `(app)` bloquea rutas de vehículos si el perfil está incompleto.
+Esqueleto y estados vacíos primero; **sin payloads de ejemplo**; textos literales del diseño; luego cableado al API.
 
 ## Validaciones
 
-- Consentimiento obligatorio (bool true).
-- Ciudad requerida (id válido).
-- Teléfono opcional con formato razonable.
+Cliente alineado al API; mensajes §6.5 / UX-11 (suaves ámbar + Guardar de todos modos).
 
 ## Estados
 
-- Carga: skeleton del formulario.
-- Error: mensaje + reintento.
-- Éxito: redirect a lista de vehículos.
-- Vacío: no aplica (el perfil se crea JIT en backend).
+Carga → reintento → error; vacíos §6.7 cuando aplique.
 
 ## Caché
 
-Invalidar query de `users/me` tras `PUT`.
+TanStack Query; invalidar tras mutaciones.
 
 ## Seguridad
 
-- No reenviar identidad de Clerk en el body; el backend usa el JWT.
-- No loguear tokens.
+Sesión Clerk + profileComplete.
 
 ## Criterios de aceptación
 
-- [x] Gate post-login si falta ciudad o consentimiento.
-- [x] Formulario cumple design system.
-- [x] Cableado a `GET`/`PUT /users/me`.
-- [x] Tras guardar, acceso a lista de vehículos.
+C1 bloquea; C2 toggleable.
 
 ## Pruebas mínimas
 
-- Usuario nuevo → ve onboarding.
-- Envío sin consentimiento → error de validación.
-- Envío válido → redirect a vehículos.
+Smoke browser del flujo.

@@ -1,3 +1,5 @@
+using CarLedger.WebServices.Application.PendingItems.Models;
+using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Vehicles;
 
 namespace CarLedger.WebServices.Application.Vehicles.Models;
@@ -11,8 +13,10 @@ internal static class VehicleMapper
         string classGroup,
         MonthSummaryItem monthSummary,
         VehicleActivity? currentActivity = null,
-        int upcomingReminderCount = 0,
-        string? photoUrl = null) =>
+        int upcomingPendingCount = 0,
+        string? photoUrl = null,
+        PendingItemItem? nextPending = null,
+        string myRole = VehicleMemberRoles.Owner) =>
         new()
         {
             Id = vehicle.Id,
@@ -30,7 +34,10 @@ internal static class VehicleMapper
             PhotoUrl = photoUrl,
             CurrentOdometer = vehicle.CurrentOdometer,
             CurrentActivity = currentActivity is null ? null : ToActivityItem(currentActivity),
-            UpcomingReminderCount = upcomingReminderCount,
+            Use = VehicleActivityTypes.UseFor(currentActivity?.ActivityType),
+            MyRole = myRole,
+            UpcomingPendingCount = upcomingPendingCount,
+            NextPending = nextPending,
             MonthSummary = monthSummary
         };
 
@@ -47,6 +54,10 @@ internal static class VehicleMapper
             TrimId = vehicle.TrimId,
             MakeId = vehicle.MakeId ?? names.MakeId,
             ModelId = vehicle.ModelId ?? names.ModelId,
+            Use = VehicleActivityTypes.UseFor(currentActivity?.ActivityType),
+            CustomMake = vehicle.CustomMake,
+            CustomModel = vehicle.CustomModel,
+            ProfileCardDismissedAt = vehicle.ProfileCardDismissedAt,
             VehicleClassId = vehicle.VehicleClassId,
             ServiceTypeId = vehicle.ServiceTypeId,
             Plate = vehicle.Plate,
@@ -60,6 +71,10 @@ internal static class VehicleMapper
             ModelYear = vehicle.ModelYear,
             Color = vehicle.Color,
             DisplacementCc = vehicle.DisplacementCc,
+            EngineCc = vehicle.DisplacementCc,
+            Transmission = vehicle.Transmission,
+            PreviousOwnersCount = vehicle.PreviousOwnersCount,
+            HasGnv = vehicle.HasGnv,
             FuelType = vehicle.FuelType,
             PhotoUrl = photoUrl,
             Capacity = vehicle.Capacity,

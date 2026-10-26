@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import { todayColombiaIsoDate } from "@/features/vehicles/shared/lib/colombia-period";
 import {
-  isoDateString,
+  copAmountString,
+  isoDateStringNotFuture,
   odometerString,
 } from "@/features/vehicles/shared/lib/form-zod";
 
@@ -26,28 +27,24 @@ export const FUEL_LOG_TYPE_OPTIONS: ReadonlyArray<{
 ];
 
 export const fuelFormSchema = z.object({
+  amount: copAmountString,
   gallons: z
     .string()
     .trim()
-    .min(1, "Ingresa los galones.")
+    .min(1, "Revisa los galones.")
     .refine((value) => {
       const parsed = Number(value.replace(",", "."));
-      return Number.isFinite(parsed) && parsed > 0;
-    }, "Los galones deben ser mayores que 0."),
-  pricePerGallon: z
-    .string()
-    .trim()
-    .min(1, "Ingresa el precio por galón.")
-    .refine((value) => {
-      const parsed = Number(value.replace(",", "."));
-      return Number.isFinite(parsed) && parsed > 0;
-    }, "El precio debe ser mayor que 0."),
-  date: isoDateString,
+      return Number.isFinite(parsed) && parsed >= 0.1 && parsed <= 300;
+    }, "Revisa los galones."),
+  date: isoDateStringNotFuture,
   odometer: odometerString,
   fuelType: z.enum(FUEL_LOG_TYPES, {
     message: "Selecciona el tipo de combustible.",
   }),
   isFullTank: z.boolean(),
+  stationName: z.string().max(120).optional(),
+  /** Linked fuel_station provider when chosen from autocomplete. */
+  stationProviderId: z.string().trim().optional(),
 });
 
 export type FuelFormValues = z.infer<typeof fuelFormSchema>;
@@ -80,18 +77,18 @@ export function mapVehicleFuelTypeToLogType(
 }
 
 /**
- * Client preview of fuel expense amount (matches server AwayFromZero, 2 decimals).
+ * Derived price per gallon from total / gallons.
  */
-export function computeFuelAmountPreview(
+export function computePricePerGallon(
+  amount: string,
   gallons: string,
-  pricePerGallon: string,
 ): number | null {
+  const a = Number(amount.replace(",", "."));
   const g = Number(gallons.replace(",", "."));
-  const p = Number(pricePerGallon.replace(",", "."));
-  if (!Number.isFinite(g) || !Number.isFinite(p) || g <= 0 || p <= 0) {
+  if (!Number.isFinite(a) || !Number.isFinite(g) || a <= 0 || g <= 0) {
     return null;
   }
-  return Math.round(g * p * 100) / 100;
+  return Math.round((a / g) * 100) / 100;
 }
 
 export function emptyFuelFormValues(
@@ -100,11 +97,13 @@ export function emptyFuelFormValues(
   date = todayColombiaIsoDate(),
 ): FuelFormValues {
   return {
+    amount: "",
     gallons: "",
-    pricePerGallon: "",
     date,
     odometer: String(odometer),
     fuelType,
     isFullTank: true,
+    stationName: "",
+    stationProviderId: "",
   };
 }

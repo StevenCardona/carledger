@@ -25,11 +25,17 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `OnboardingScreen` | `features/onboarding/onboarding-screen.tsx` | Formulario post-login (departamento + ciudad, teléfono, consentimiento) |
 | `AppShell` | `shared/layout/app-shell.tsx` | Shell autenticado; pie con `SidebarAccount` |
 | `SidebarAccount` | `shared/layout/sidebar-account.tsx` | Nombre + email; fila completa abre `UserButton` |
-| `APP_ROUTES` / nav items | `shared/layout/navigation.ts` | Rutas y ítems de sidebar / barra móvil |
+| `SidebarAggregateConsent` | `shared/layout/sidebar-aggregate-consent.tsx` | F1-07 interruptor C2 «Datos anónimos: activado/desactivado» en pie del sidebar |
+| `APP_ROUTES` / nav items | `shared/layout/navigation.ts` | Rutas y ítems de sidebar / barra móvil (`/fleets`) |
+| `ProviderAutocomplete` | `shared/components/provider-autocomplete.tsx` | Autocompletado GET/POST `/providers` (taller o estación); texto libre + sugerencias |
 | `PageHeader` | `shared/components/page-header.tsx` | Título + descripción + slot de acciones |
 | `FieldLabel` / `RequiredMark` | `shared/components/field-label.tsx` | Label de formulario; `required` añade `*` rojo (`text-destructive`) |
 | `SearchableSelect` | `shared/components/searchable-select.tsx` | Combobox escribible: filtra opciones (sin tildes), teclado Arrow/Enter/Escape; shell de input del design system |
-| `MoneyText` / `formatMoneyAmount` | `shared/components/money-text.tsx` | Formato COP y tonos semánticos |
+| `formatCop` | `shared/lib/format-cop.ts` | Formato COP §6.4 (`$1.220.965`, `−$…` / `+$…`) |
+| `glossary-labels` | `shared/lib/glossary-labels.ts` | Etiquetas ES para códigos internos (periodos, conceptos, urgencia, resultado) |
+| `MoneyText` / `formatMoneyAmount` | `shared/components/money-text.tsx` | Usa `formatCop`; prop `signed` para listas mixtas |
+| `SoftWarning` | `shared/components/soft-warning.tsx` | Aviso ámbar + «Guardar de todos modos» (UX-11) |
+| `PendientesCard` | `shared/components/pendientes-card.tsx` | Lista de pendientes con urgencia y Hecho; sustituye RemindersCard en pantallas activas |
 | `MetricCard` | `shared/components/metric-card.tsx` | KPI (label, icono, Number, footer) |
 | `EfficiencyMetricsCard` | `features/vehicles/vehicle-detail/components/efficiency-metrics-card.tsx` | KPI partido: costo/km + rendimiento (detalle de vehículo) |
 | `FilterChips` | `shared/components/filter-chips.tsx` | Pills de filtro (primario / outline) |
@@ -37,18 +43,25 @@ Al registrar un componente, indicar si vive en una feature (`features/<feature>/
 | `AddVehicleCard` | `shared/components/add-vehicle-card.tsx` | Tarjeta punteada de alta |
 | `StatusBadge` | `shared/components/status-badge.tsx` | Pill de estado con tonos semánticos |
 | `VehiclePhoto` | `shared/components/vehicle-photo.tsx` | Foto del vehículo (`src`/`photoUrl`) o placeholder con icono |
-| `RemindersCard` | `shared/components/reminders-card.tsx` | Próximos vencimientos con chips de urgencia; slot opcional `rowAction` por fila |
+| `RemindersCard` | `shared/components/reminders-card.tsx` | Legacy; preferir `PendientesCard` |
 | `TransactionRow` | `shared/components/transaction-row.tsx` | Fila de evento / historial; slots opcionales `titleAccessory` (adjunto) y `actions` (editar/eliminar) |
 | `CategoryBarChart` | `shared/components/category-bar-chart.tsx` | Barras CSS apiladas por categoría (sin lib de charts) |
 | `VehicleList` | `features/vehicles/vehicle-list/vehicle-list.tsx` | Lista / main de vehículos (smart + view) |
-| `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle (smart + view): summary, pestañas gastos/combustible/ingresos, foto, baja con confirmación, preview de adjunto en gasto |
+| `VehicleDetail` | `features/vehicles/vehicle-detail/vehicle-detail.tsx` | Detalle (smart + view): Resumen (reserva mensual), pestañas, Ficha con estado reglamentario, miembros, pólizas, eventos, schedules y shells 22–25 |
+| `RegulatoryStatusSection` | `features/vehicles/vehicle-detail/components/regulatory-status-section.tsx` | F1-06 pico y placa + vencimientos SOAT/tecno en Ficha |
+| `VehicleMembersSection` | `features/vehicles/vehicle-detail/components/vehicle-members-section.tsx` | B-01 Personas con acceso; invitar (copiar / WhatsApp); quitar acceso |
+| `VehiclePoliciesSection` | `features/vehicles/vehicle-detail/components/vehicle-policies-section.tsx` | B-05 Seguros y pólizas; listado + alta simple |
+| `VehicleEventsSection` | `features/vehicles/vehicle-detail/components/vehicle-events-section.tsx` | B-06 Eventos importantes; listado + agregar |
+| `VehicleAnnualCostCard` | `features/vehicles/vehicle-detail/components/vehicle-annual-cost-card.tsx` | B-08 reserva mensual + desglose en Resumen |
+| `VehicleIncomeSchedulesSection` | `features/vehicles/vehicle-detail/components/vehicle-income-schedules-section.tsx` | B-07 ingresos repetidos; Detener |
+| `VehicleExpansionShells` | `features/vehicles/vehicle-detail/components/vehicle-expansion-shells.tsx` | Estados vacíos Ficha para plan, salud, importación, ficha compradores (22–25) |
+| `AcceptInvitationScreen` | `features/invitations/accept-invitation-screen.tsx` | `/invitations/{token}/accept` → POST API |
+| `FleetsScreen` | `features/fleets/fleets-screen.tsx` | B-02 listar/crear/eliminar flotas |
 | `AttachmentPreviewDialog` | `features/vehicles/vehicle-detail/components/attachment-preview-dialog.tsx` | Modal preview de factura/foto (`GET /attachments/{id}`) |
-| `DetailMovementTabs` | `features/vehicles/vehicle-detail/components/detail-movement-tabs.tsx` | Pestañas gastos / combustible / ingresos del detalle |
-| `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | Wizard alta/edición (Tipo → Ficha → Legal); clase con `FilterChips`; catálogo y Legal con `SearchableSelect` (color + Multicolor; matrícula depto→ciudad) |
-| `ExpenseForm` | `features/vehicles/capture/expense/expense-form.tsx` | Alta/edición de gasto en diálogo; categorías + POST/PUT expenses; foto opcional vía `POST /attachments` |
-| `FuelForm` | `features/vehicles/capture/fuel/fuel-form.tsx` | Alta rápida de tanqueo en diálogo del detalle (`?action=add-fuel` vía nuqs); total estimado + POST fuel-logs |
-| `IncomeForm` | `features/vehicles/capture/income/income-form.tsx` | Alta/edición de ingreso en diálogo; actividades + POST/PUT incomes |
-| `VehicleReminders` | `features/vehicles/reminders/vehicle-reminders.tsx` | Recordatorios y costos recurrentes en `/vehicles/[id]/reminders`; alta en diálogo (nuqs); completar vía PUT |
-| `ReminderForm` | `features/vehicles/reminders/reminder-form.tsx` | Alta de reminder (fecha y/o km) |
-| `RecurringCostForm` | `features/vehicles/reminders/recurring-cost-form.tsx` | Alta básica de costo recurrente |
-| `HomeDashboard` | `features/home/home-dashboard.tsx` | Home `/`: dashboard de control (flota o vehículo), KPIs, comparativo, gráficas, vencimientos, movimientos |
+| `DetailMovementTabs` | `features/vehicles/vehicle-detail/components/detail-movement-tabs.tsx` | **Línea base; Fase 1 → Historial unificado + chips.** Pestañas gastos / combustible / ingresos |
+| `VehicleForm` | `features/vehicles/vehicle-form/vehicle-form.tsx` | UX-08: alta una pantalla; edición Datos · Uso · Ficha |
+| `ExpenseForm` | `features/vehicles/capture/expense/expense-form.tsx` | Conceptos (`conceptCode`); botones §6.3 |
+| `FuelForm` | `features/vehicles/capture/fuel/fuel-form.tsx` | Alta/edición tanqueo (POST/PUT fuel-logs); monto + galones |
+| `IncomeForm` | `features/vehicles/capture/income/income-form.tsx` | Sin actividad/periodo obligatorios; interruptor «Se repite» → income-schedules |
+| `PendientesScreen` | `features/pendientes/pendientes-screen.tsx` | `/pendientes` + tab detalle; Hecho / complete |
+| `HomeDashboard` | `features/home/home-dashboard.tsx` | `GET /dashboard` + movimientos + Lo que viene |

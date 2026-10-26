@@ -194,8 +194,8 @@ export function OnboardingFormView({
             {...register("dataConsentGranted")}
           />
           <span>
-            Autorizo el tratamiento de mis datos personales conforme a la Ley
-            1581 de 2012 (Habeas Data).
+            Acepto el tratamiento de mis datos personales según la política de
+            privacidad.
             <RequiredMark />
           </span>
         </label>
@@ -204,6 +204,20 @@ export function OnboardingFormView({
             {errors.dataConsentGranted.message}
           </p>
         ) : null}
+      </div>
+
+      <div className="space-y-2">
+        <label className="flex cursor-pointer items-start gap-3 text-sm text-foreground">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
+            {...register("consentAggregateGranted")}
+          />
+          <span>
+            Quiero aportar mis datos de forma anónima para comparativos de
+            costos
+          </span>
+        </label>
       </div>
 
       {submitError ? (

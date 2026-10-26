@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-09 — MFA TOTP/SMS solo Clerk; sin backend propio.
+
 # Spec: MFA vía Clerk (web-ui)
 
 ## Identificación

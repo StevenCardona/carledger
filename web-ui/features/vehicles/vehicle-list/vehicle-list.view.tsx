@@ -87,12 +87,17 @@ export function VehicleListView({
         title="Mis vehículos"
         description="Controla gastos, ingresos y vencimientos de tu flota en un solo lugar."
         actions={
-          <Button asChild size="lg" className="gap-1.5">
-            <Link href={addHref}>
-              <Plus className="size-4" aria-hidden />
-              Agregar vehículo
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline" size="lg">
+              <Link href={APP_ROUTES.fleets}>Agrupar en flota</Link>
+            </Button>
+            <Button asChild size="lg" className="gap-1.5">
+              <Link href={addHref}>
+                <Plus className="size-4" aria-hidden />
+                Agregar vehículo
+              </Link>
+            </Button>
+          </>
         }
       />
 
@@ -145,14 +150,14 @@ export function VehicleListView({
               footer="Suma de la flota (mes en curso)"
             />
             <MetricCard
-              label="Utilidad neta"
+              label={totals.profit >= 0 ? "Ganancia" : "Pérdida"}
               icon={TrendingUp}
               amount={totals.profit}
               tone={profitTone}
-              footer="Ingresos − gastos del mes"
+              footer="Resultado del mes (flota)"
             />
             <MetricCard
-              label="Vencimientos"
+              label="Pendientes"
               value={
                 <span className="text-foreground">
                   {totals.expiringDocuments}
@@ -160,8 +165,8 @@ export function VehicleListView({
               }
               footer={
                 totals.expiringDocuments === 1
-                  ? "recordatorio próximo"
-                  : "recordatorios próximos"
+                  ? "pendiente próximo"
+                  : "pendientes próximos"
               }
             />
           </div>
@@ -177,8 +182,8 @@ export function VehicleListView({
               <span className="sr-only">Ordenar</span>
               <SearchableSelect
                 options={[
-                  { id: "profit_desc", label: "Mayor utilidad" },
-                  { id: "profit_asc", label: "Menor utilidad" },
+                  { id: "profit_desc", label: "Mayor resultado" },
+                  { id: "profit_asc", label: "Menor resultado" },
                 ]}
                 value={sortValue}
                 placeholder="Ordenar"
@@ -196,22 +201,25 @@ export function VehicleListView({
                 href={`${APP_ROUTES.vehicles}/${vehicle.id}`}
                 plate={vehicle.plate}
                 classLabel={vehicle.classLabel}
-                title={`${vehicle.makeName} ${vehicle.modelName} · ${vehicle.modelYear}`}
+                title={vehicle.displayName}
+                modelYear={vehicle.modelYear}
                 modelLabel={
                   vehicle.trimName
                     ? `Versión ${vehicle.trimName}`
-                    : `Modelo ${vehicle.modelName}`
+                    : undefined
                 }
-                activityLabel={vehicle.activityLabel}
+                use={vehicle.use}
+                useLabel={vehicle.useLabel}
                 statusLabel={vehicle.statusLabel}
                 statusTone={vehicle.statusTone}
-                color={vehicle.color}
-                fuelTypeLabel={vehicle.fuelTypeLabel}
                 monthExpense={vehicle.monthExpense}
-                monthProfit={vehicle.monthProfit}
+                monthResult={vehicle.monthResult}
+                resultKind={vehicle.resultKind}
                 currency={vehicle.currency}
                 currentOdometer={vehicle.currentOdometer}
+                nextPending={vehicle.nextPending}
                 photoUrl={vehicle.photoUrl}
+                roleBadge={vehicle.roleBadge}
               />
             ))}
             <AddVehicleCard href={addHref} />

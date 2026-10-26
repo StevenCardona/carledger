@@ -3,7 +3,9 @@ using System.Text.Json;
 using CarLedger.WebServices.Domain.Ports;
 using CarLedger.WebServices.Infrastructure.Authentication;
 using CarLedger.WebServices.Infrastructure.Caching;
+using CarLedger.WebServices.Infrastructure.Reference;
 using CarLedger.WebServices.Infrastructure.Storage;
+using CarLedger.WebServices.Infrastructure.Webhooks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -116,12 +118,32 @@ public static class DependencyInjection
         {
             services.AddSingleton<IConnectionMultiplexer>(_ =>
                 ConnectionMultiplexer.Connect(redisConnection));
+            services.AddSingleton<ICachePort, RedisCachePort>();
             services.AddSingleton<IVehicleSummaryCache, RedisVehicleSummaryCache>();
         }
         else
         {
+            services.AddSingleton<ICachePort, NoOpCachePort>();
             services.AddSingleton<IVehicleSummaryCache, NoOpVehicleSummaryCache>();
         }
+
+        services.Configure<ReferenceApiKeyOptions>(
+            configuration.GetSection(ReferenceApiKeyOptions.SectionName));
+        services.Configure<ClerkWebhookOptions>(
+            configuration.GetSection(ClerkWebhookOptions.SectionName));
+        var clerkWebhookSecret = configuration["CLERK_WEBHOOK_SECRET"];
+        if (!string.IsNullOrWhiteSpace(clerkWebhookSecret))
+        {
+            services.PostConfigure<ClerkWebhookOptions>(options =>
+            {
+                if (string.IsNullOrWhiteSpace(options.WebhookSecret))
+                {
+                    options.WebhookSecret = clerkWebhookSecret;
+                }
+            });
+        }
+
+        services.AddSingleton<IClerkWebhookSignatureVerifier, ClerkWebhookSignatureVerifier>();
 
         services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
         services.AddSingleton<IAttachmentContentTokenService, AttachmentContentTokenService>();

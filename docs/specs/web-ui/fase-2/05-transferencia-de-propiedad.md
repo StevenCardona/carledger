@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-05 — UI generar/aceptar código; sin transferir notas privadas.
+
 # Spec: Transferencia de propiedad (web-ui)
 
 ## Identificación

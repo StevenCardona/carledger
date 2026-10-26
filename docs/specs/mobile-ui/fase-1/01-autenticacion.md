@@ -1,85 +1,66 @@
-# Spec: Autenticación (mobile-ui)
+> **Fase 1 (única).** No implementar hasta cerrar web-services **16–18** (roles, proveedores, combustible estructurado). Fuente: diseño final §10.
+# Spec: Autenticacion (mobile-ui)
 
-## Identificación
+## Identificacion
 
 | Campo | Valor |
 | --- | --- |
 | Id | `mobile-ui-01` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `mobile-ui` |
-| Dependencias | Instancia Clerk (misma app que web); `docs/design/design-system.md` |
+| Dependencias | ws 16-18; Clerk Expo |
 
 ## Objetivo
 
-Integrar Clerk Expo (sign-up, sign-in, sesión) y proteger navegación en Expo, con UI táctil alineada al design system.
+Clerk Expo; sesion; JWT.
 
 ## Resultado esperado
 
-Sesión gestionada por `@clerk/clerk-expo`. Rutas protegidas con expo-router y guards. Un solo login conceptual con web (misma instancia Clerk). `ApiContext` adjunta el JWT a `web-services`. Proyecto independiente: sin código compartido con `web-ui`. Tras sesión válida, el gate de perfil (`mobile-ui-02`) decide si va a onboarding o a la lista.
+Login usable.
 
 ## Alcance
 
-- Pantallas de sign-up / sign-in / recuperación vía Clerk Expo.
-- Guards en `shared/guards/` para tabs/rutas autenticadas.
-- Theming de Clerk alineado a tokens del design system.
-- `ApiContext` + Axios: Bearer = token de sesión de Clerk.
-- Logout vía Clerk.
+Clerk Expo; SecureStore; rutas protegidas.
+
+Tabs **Inicio**, **Vehiculos**, **Pendientes**; hoja **+ Registrar**. Formularios UX-07. Offline + `Idempotency-Key`. `profileComplete` igual que web. Sin samples.
 
 ## Fuera de alcance
 
-- MFA, biometría (Fase 2 si se activa en Clerk).
-- Auth propia o `auth-service`.
-- Código compartido con `web-ui`.
-- Consentimiento Ley 1581 (spec `mobile-ui-02`).
+Push (Fase 2); OCR (Fase 3); cobro.
 
-## Tecnologías
+## Tecnologias
 
-Expo, expo-router, TypeScript, `@clerk/clerk-expo`, NativeWind, Lucide, design system.
+Expo, Clerk Expo, NativeWind, Axios, TanStack Query, RHF+Zod, Lucide.
 
 ## Contrato
 
-- Auth: Clerk Expo.
-- Dominio: `web-services` con Bearer de Clerk. Contrato: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+`docs/context/dominio/api.md`.
 
-## Interfaz y lógica
+## Interfaz y logica
 
-1. ClerkProvider + theming design system.
-2. UI de auth (layout a una mano).
-3. Guard: sin sesión no entra a tabs protegidos.
-4. Tras sesión → `mobile-ui-02` (perfil) decide onboarding vs lista.
-5. Cablear `ApiContext` para el token en Axios.
+Esqueleto y vacios primero; textos del diseno; boton primario abajo.
 
 ## Validaciones
 
-- Reglas de Clerk para credenciales.
-- Formularios propios: React Hook Form + Zod.
-- Errores legibles.
+§6.5 / UX-11.
 
 ## Estados
 
-Carga (botón / skeleton), error, éxito (navegación), mensaje “revisa tu correo” si Clerk lo muestra.
+Carga, error, cola offline.
 
-## Caché
+## Cache
 
-No aplica.
+TanStack Query; cola offline.
 
 ## Seguridad
 
-- Sesión vía Clerk; no tokens propios en AsyncStorage en claro.
-- No loguear tokens.
-- App independiente; no reutilizar storage de web.
+Clerk; Bearer; profileComplete; roles tras ws-16.
 
-## Criterios de aceptación
+## Criterios de aceptacion
 
-- [ ] Sign-up + sign-in funcionan en dispositivo/emulador con Clerk.
-- [ ] Sesión sobrevive al reinicio de la app.
-- [ ] Logout cierra sesión Clerk.
-- [ ] Sin sesión no se entra a tabs protegidos.
-- [ ] `ApiContext` envía Bearer de Clerk a `web-services`.
-- [ ] UI alineada al design system (iconos Lucide, targets ≥ 44 pt).
+- Login usable.
+- Diseno §10; AT-29 si aplica.
 
-## Pruebas mínimas
+## Pruebas minimas
 
-- Flujo feliz.
-- Sign-in inválido.
-- Reinicio de app con sesión.
+Smoke emulador.

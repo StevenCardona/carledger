@@ -11,6 +11,9 @@ export interface IUserProfile {
   cityId: string | null;
   dataConsentGranted: boolean;
   dataConsentGrantedAt: string | null;
+  /** C2 — optional anonymous aggregates (ISO or null). */
+  consentAggregateAt?: string | null;
+  consentVersion?: string | null;
   profileComplete: boolean;
 }
 
@@ -18,4 +21,6 @@ export interface IUpdateCurrentUserBody {
   cityId: string;
   phone?: string;
   dataConsentGranted: boolean;
+  /** C2 — opt into anonymous aggregates for comparatives. Default false. */
+  consentAggregateGranted?: boolean;
 }

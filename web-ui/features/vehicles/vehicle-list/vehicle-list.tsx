@@ -68,7 +68,7 @@ export function VehicleList(): JSX.Element {
       0,
     );
     const expiringDocuments = sourceVehicles.reduce(
-      (sum, item) => sum + item.upcomingReminderCount,
+      (sum, item) => sum + item.upcomingPendingCount,
       0,
     );
     return {

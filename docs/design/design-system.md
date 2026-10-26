@@ -127,8 +127,12 @@ Values are **font-size / line-height** in pixels, as printed on the board.
 ### Numbers and currency
 
 - Money and key metrics use the **Number** style.
-- Default currency: **COP**. Format for Colombia (example from board): `$ 1.250.000` or `$ 482.750` with thousand separators as used in product UI.
-- Trend lines under metrics use Caption (or Body) with semantic color: green for up / profit, red for down / loss.
+- Default currency: **COP**. Format for Colombia (diseño final §6.4): `$1.220.965` (punto de miles, **sin** espacio tras `$`, sin decimales en UI).
+- Mixed lists (expenses + incomes): expense `−$40.965` in normal text color; income `+$28.000` in green. Single-type expense lists: no sign.
+- Never render `$ -125.520` (space after `$` before minus).
+- **Ganancia / Pérdida:** always the word **and** color (green / red); never color alone.
+- Interface copy (glosario, empty states) lives in `docs/carledger-diseno-final.md`, not in this file.
+- Trend lines under metrics use Caption (or Body) with semantic color plus text (↑ ↓ / phrases from the design doc).
 
 ---
 

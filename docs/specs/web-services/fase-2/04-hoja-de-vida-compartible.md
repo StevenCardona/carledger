@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-01 + F2-02 — URL /h/{slug} 12 chars; defaults ocultar placa (últimos 3), montos, proveedores; niveles Autodeclarado/Con soporte; is_public adjuntos; 410 al revocar; QR; visitas.
+
 # Spec: Hoja de vida compartible
 
 ## Identificación

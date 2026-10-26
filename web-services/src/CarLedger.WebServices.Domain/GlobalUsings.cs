@@ -1,9 +1,11 @@
 global using CarLedger.WebServices.Domain.Entities.Catalog;
 global using CarLedger.WebServices.Domain.Entities.Common;
 global using CarLedger.WebServices.Domain.Entities.Expenses;
+global using CarLedger.WebServices.Domain.Entities.Fleets;
 global using CarLedger.WebServices.Domain.Entities.Geography;
 global using CarLedger.WebServices.Domain.Entities.Identity;
 global using CarLedger.WebServices.Domain.Entities.Incomes;
 global using CarLedger.WebServices.Domain.Entities.Operations;
+global using CarLedger.WebServices.Domain.Entities.Providers;
 global using CarLedger.WebServices.Domain.Entities.Reference;
 global using CarLedger.WebServices.Domain.Entities.Vehicles;

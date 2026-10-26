@@ -7,14 +7,23 @@ public sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
 {
     public void Configure(EntityTypeBuilder<Vehicle> builder)
     {
-        builder.ToTable("vehicles");
+        builder.ToTable("vehicles", table =>
+            table.HasCheckConstraint(
+                "ck_vehicles_make_model_or_custom",
+                "(make_id IS NOT NULL AND model_id IS NOT NULL) "
+                + "OR (custom_make IS NOT NULL AND custom_model IS NOT NULL)"));
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.CustomMake).HasMaxLength(60);
+        builder.Property(x => x.CustomModel).HasMaxLength(60);
+        builder.Property(x => x.RemovalReason).HasMaxLength(20);
         builder.Property(x => x.Plate).HasMaxLength(16).IsRequired();
         builder.Property(x => x.Vin).HasMaxLength(32);
         builder.Property(x => x.EngineNumber).HasMaxLength(64);
         builder.Property(x => x.ChassisNumber).HasMaxLength(64);
         builder.Property(x => x.Color).HasMaxLength(64);
         builder.Property(x => x.FuelType).HasMaxLength(40);
+        builder.Property(x => x.Transmission).HasMaxLength(20);
+        builder.Property(x => x.HasGnv).HasDefaultValue(false);
         builder.Property(x => x.Capacity).HasPrecision(10, 2);
         builder.Property(x => x.Status).HasMaxLength(32).IsRequired();
         builder.Property(x => x.VerificationStatus).HasMaxLength(32).IsRequired();

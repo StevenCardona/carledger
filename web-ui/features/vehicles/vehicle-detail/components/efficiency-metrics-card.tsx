@@ -29,7 +29,7 @@ export function EfficiencyMetricsCard({
       <div className="grid h-full grid-cols-2 gap-4">
         <div className="min-w-0 border-r border-border/60 pr-4">
           <p className="text-sm font-medium text-muted-foreground">
-            Costo / km
+            Costo por km
           </p>
           <div className="mt-3 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {costPerKm == null ? (
@@ -47,7 +47,7 @@ export function EfficiencyMetricsCard({
 
         <div className="min-w-0 pl-1">
           <p className="text-sm font-medium text-muted-foreground">
-            Rendimiento
+            Km por galón
           </p>
           <div className="mt-3 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {consumptionKmPerGallon == null ? (

@@ -16,5 +16,9 @@ public sealed class UpdateCurrentUserInput
 
     public string? Phone { get; set; }
 
+    /// <summary>C1 — tratamiento de datos personales (obligatorio).</summary>
     public bool DataConsentGranted { get; set; }
+
+    /// <summary>C2 — datos anónimos para comparativos (opcional; F1-07).</summary>
+    public bool ConsentAggregateGranted { get; set; }
 }

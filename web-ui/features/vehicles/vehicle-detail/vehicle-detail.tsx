@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState, type JSX } from "react";
 import { isAxiosError } from "axios";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Banknote } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useQueryState } from "nuqs";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { toast } from "sonner";
 
 import { vehicleActionParser } from "@/features/vehicles/shared/constants/vehicle-action-parsers";
@@ -18,38 +17,49 @@ import {
 import { ExpenseForm } from "@/features/vehicles/capture/expense/expense-form";
 import { FuelForm } from "@/features/vehicles/capture/fuel/fuel-form";
 import { IncomeForm } from "@/features/vehicles/capture/income/income-form";
+import { CompletePendingDialog } from "@/features/pendientes/components/complete-pending-dialog";
+import { useUpcomingPendingItems } from "@/features/pendientes/hooks/use-upcoming-pending-items";
+import { useVehiclePendingItems } from "@/features/pendientes/hooks/use-vehicle-pending-items";
+import { completePendingItem } from "@/features/vehicles/shared/api/complete-pending-item";
 import { deleteExpense } from "@/features/vehicles/shared/api/delete-expense";
 import { deleteIncome } from "@/features/vehicles/shared/api/delete-income";
-import { deleteVehicle } from "@/features/vehicles/shared/api/delete-vehicle";
+import {
+  deleteVehicle,
+  type VehicleRemovalReason,
+} from "@/features/vehicles/shared/api/delete-vehicle";
+import { getMovements } from "@/features/vehicles/shared/api/get-movements";
+import { updateVehicleOdometer } from "@/features/vehicles/shared/api/update-vehicle-odometer";
+import {
+  DASHBOARD_QUERY_KEY,
+  MOVEMENTS_QUERY_KEY,
+  UPCOMING_PENDING_ITEMS_QUERY_KEY,
+  VEHICLE_PENDING_ITEMS_QUERY_KEY,
+  VEHICLES_QUERY_KEY,
+} from "@/features/vehicles/shared/constants/query-keys";
 import { useVehicleSummary } from "@/features/vehicles/shared/hooks/use-vehicle-summary";
-import { resolveExpenseCategoryStyle } from "@/features/vehicles/shared/lib/expense-category-style";
 import {
   colombiaParts,
   monthRange,
+  todayColombiaIsoDate,
 } from "@/features/vehicles/shared/lib/colombia-period";
 import { invalidateVehicleQueries } from "@/features/vehicles/shared/lib/invalidate-vehicle-queries";
-import { mapReminderToRow } from "@/features/vehicles/shared/lib/map-reminder-to-row";
-import { useVehicleReminders } from "@/features/vehicles/reminders/hooks/use-vehicle-reminders";
-import { AttachmentPreviewDialog } from "@/features/vehicles/vehicle-detail/components/attachment-preview-dialog";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { useVehicleExpenses } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-expenses";
 import { useVehicleFuelLogs } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-fuel-logs";
 import { useVehicleIncomes } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-incomes";
-import { INCOME_PERIOD_OPTIONS } from "@/features/vehicles/capture/income/types/income-form-schema";
-import { REMINDER_TYPE_OPTIONS } from "@/features/vehicles/reminders/types/reminder-form-schema";
 import {
   ACTIVITY_TYPE_OPTIONS,
   fuelTypeLabel,
 } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
+import type { IMovementApiItem } from "@/features/vehicles/shared/types/movement";
+import type { IPendingItemApiItem } from "@/features/vehicles/shared/types/pending-item";
 import type { IVehicleExpenseApiItem } from "@/features/vehicles/shared/types/vehicle-expense";
+import type { IVehicleFuelLogApiItem } from "@/features/vehicles/shared/types/vehicle-fuel-log";
 import type { IVehicleIncomeApiItem } from "@/features/vehicles/shared/types/vehicle-income";
-import type { IVehicleReminderApiItem } from "@/features/vehicles/shared/types/vehicle-reminder";
 import type {
-  IServiceProgress,
-  IVehicleDetailEvent,
+  IVehicleApiDetail,
   IVehicleDetailHeader,
   IVehicleDetailMetrics,
-  IVehicleApiDetail,
   VehicleDetailEventFilter,
   VehicleDetailSectionId,
 } from "@/features/vehicles/shared/types/vehicle-detail";
@@ -57,17 +67,27 @@ import {
   VehicleDetailView,
   type VehicleDetailStatus,
 } from "@/features/vehicles/vehicle-detail/vehicle-detail.view";
-import { VEHICLES_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
 import { FormDialog } from "@/shared/components/form-dialog";
+import { vehicleUseLabel } from "@/shared/lib/glossary-labels";
 import { APP_ROUTES } from "@/shared/layout/navigation";
+import { ApiRequestError } from "@/lib/api/api-agent";
 
 export interface IVehicleDetailProps {
   vehicleId: string;
 }
 
+const TAB_VALUES = [
+  "resumen",
+  "historial",
+  "pendientes",
+  "ficha",
+] as const;
+
+const tabParser = parseAsStringLiteral(TAB_VALUES).withDefault("resumen");
+
 function activityLabel(activityType: string | null | undefined): string {
   if (!activityType) {
-    return "Sin actividad";
+    return "Personal";
   }
   return (
     ACTIVITY_TYPE_OPTIONS.find((option) => option.value === activityType)
@@ -76,6 +96,12 @@ function activityLabel(activityType: string | null | undefined): string {
 }
 
 function mapApiHeader(vehicle: IVehicleApiDetail): IVehicleDetailHeader {
+  const use =
+    vehicle.use ??
+    (vehicle.currentActivity?.activityType &&
+    vehicle.currentActivity.activityType !== "personal"
+      ? "work"
+      : "personal");
   return {
     id: vehicle.id,
     displayName: vehicle.displayName,
@@ -83,140 +109,19 @@ function mapApiHeader(vehicle: IVehicleApiDetail): IVehicleDetailHeader {
     modelYear: vehicle.modelYear,
     currentOdometer: vehicle.currentOdometer,
     fuelTypeLabel: fuelTypeLabel(vehicle.fuelType),
-    activityLabel: activityLabel(vehicle.currentActivity?.activityType),
+    activityLabel: vehicleUseLabel(use),
+    use,
     color: vehicle.color,
     statusLabel: vehicle.status === "active" ? "Activo" : vehicle.status,
     statusTone: vehicle.status === "active" ? "success" : "muted",
     verified: vehicle.verificationStatus === "verified",
     photoUrl: vehicle.photoUrl ?? null,
+    profileCardDismissedAt: vehicle.profileCardDismissedAt ?? null,
   };
-}
-
-function formatEventDate(isoDate: string): string {
-  const date = new Date(`${isoDate}T12:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return isoDate;
-  }
-  return date.toLocaleDateString("es-CO", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function isFuelExpense(expense: IVehicleExpenseApiItem): boolean {
-  const code = expense.categoryCode.toLowerCase();
-  return code.includes("fuel") || code.includes("combustible");
-}
-
-function isMaintenanceExpense(expense: IVehicleExpenseApiItem): boolean {
-  return Boolean(expense.maintenance);
-}
-
-function mapExpenseToEvent(expense: IVehicleExpenseApiItem): IVehicleDetailEvent {
-  const fuel = isFuelExpense(expense);
-  const workshop = isMaintenanceExpense(expense);
-  const style = resolveExpenseCategoryStyle(
-    expense.categoryCode,
-    workshop,
-  );
-  const filter: Exclude<VehicleDetailEventFilter, "all"> = fuel
-    ? "fuel"
-    : "expense";
-
-  return {
-    id: expense.id,
-    filter,
-    title: expense.description?.trim() || expense.categoryName,
-    subtitle: [
-      expense.providerName,
-      `${new Intl.NumberFormat("es-CO").format(expense.odometer)} km`,
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    categoryLabel: expense.categoryName,
-    categoryTone: style.categoryTone,
-    amount: -Math.abs(expense.amount),
-    currency: expense.currency,
-    dateLabel: formatEventDate(expense.date),
-    icon: style.icon,
-    attachmentId: expense.attachmentId,
-  };
-}
-
-function mapIncomeToEvent(income: IVehicleIncomeApiItem): IVehicleDetailEvent {
-  const periodLabel =
-    INCOME_PERIOD_OPTIONS.find((option) => option.value === income.period)
-      ?.label ?? income.period;
-  const odometerLabel =
-    income.odometer === null
-      ? null
-      : `${new Intl.NumberFormat("es-CO").format(income.odometer)} km`;
-
-  return {
-    id: income.id,
-    filter: "income",
-    title: income.description?.trim() || "Ingreso",
-    subtitle: [periodLabel, odometerLabel].filter(Boolean).join(" · "),
-    categoryLabel: "Ingreso",
-    categoryTone: "success",
-    amount: Math.abs(income.amount),
-    currency: income.currency,
-    dateLabel: formatEventDate(income.date),
-    icon: Banknote,
-    attachmentId: null,
-  };
-}
-
-function resolveNextService(
-  reminders: readonly IVehicleReminderApiItem[],
-  currentOdometer: number,
-): { progress: IServiceProgress | null; dueDateLabel: string | null } {
-  const pending = reminders.filter((item) => item.status === "pending");
-  const byOdometer = pending
-    .filter((item) => item.dueOdometer != null)
-    .sort(
-      (a, b) => (a.dueOdometer ?? 0) - (b.dueOdometer ?? 0),
-    )
-    .find((item) => (item.dueOdometer ?? 0) >= currentOdometer)
-    ?? pending
-      .filter((item) => item.dueOdometer != null)
-      .sort((a, b) => (a.dueOdometer ?? 0) - (b.dueOdometer ?? 0))[0];
-
-  const typeLabel = (type: string) =>
-    REMINDER_TYPE_OPTIONS.find((option) => option.value === type)?.label ?? type;
-
-  if (byOdometer?.dueOdometer != null) {
-    const target = byOdometer.dueOdometer;
-    const remainingKm = Math.max(0, target - currentOdometer);
-    const windowKm = Math.max(target, 1);
-    const done = Math.min(currentOdometer, target);
-    return {
-      progress: {
-        label: typeLabel(byOdometer.type),
-        remainingKm,
-        progressPercent: Math.round((done / windowKm) * 100),
-      },
-      dueDateLabel: null,
-    };
-  }
-
-  const byDate = pending
-    .filter((item) => item.dueDate)
-    .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""))[0];
-
-  if (byDate?.dueDate) {
-    return {
-      progress: null,
-      dueDateLabel: `${typeLabel(byDate.type)} · vence el ${formatEventDate(byDate.dueDate)}`,
-    };
-  }
-
-  return { progress: null, dueDateLabel: null };
 }
 
 /**
- * Smart vehicle detail: live API for summary, tabs, edit/delete, attachment preview.
+ * Smart vehicle detail: summary, movements, pendientes, ficha.
  */
 export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   const router = useRouter();
@@ -225,7 +130,8 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   const expensesQuery = useVehicleExpenses(vehicleId, true);
   const incomesQuery = useVehicleIncomes(vehicleId, true);
   const fuelLogsQuery = useVehicleFuelLogs(vehicleId, true);
-  const remindersQuery = useVehicleReminders(vehicleId, true);
+  const upcomingQuery = useUpcomingPendingItems(vehicleId, 3, true);
+  const pendingItemsQuery = useVehiclePendingItems(vehicleId, true);
 
   const currentMonthRange = useMemo(() => {
     const parts = colombiaParts();
@@ -239,152 +145,118 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
     true,
   );
 
-  const [status, setStatus] = useState<VehicleDetailStatus>("loading");
-  const [activeSection, setActiveSection] =
-    useState<VehicleDetailSectionId>("summary");
+  const [tab, setTab] = useQueryState("tab", tabParser);
   const [eventFilter, setEventFilter] =
     useState<VehicleDetailEventFilter>("all");
+  const [status, setStatus] = useState<VehicleDetailStatus>("loading");
   const [autoRetryDone, setAutoRetryDone] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [editingExpense, setEditingExpense] =
     useState<IVehicleExpenseApiItem | null>(null);
   const [editingIncome, setEditingIncome] =
     useState<IVehicleIncomeApiItem | null>(null);
-  const [previewAttachmentId, setPreviewAttachmentId] = useState<string | null>(
-    null,
-  );
+  const [editingFuel, setEditingFuel] =
+    useState<IVehicleFuelLogApiItem | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-
-  const header = useMemo((): IVehicleDetailHeader | null => {
-    if (query.data) {
-      return mapApiHeader(query.data);
-    }
-    return null;
-  }, [query.data]);
-
-  const expenses = expensesQuery.data ?? [];
-  const incomes = incomesQuery.data ?? [];
-  const fuelLogs = fuelLogsQuery.data ?? [];
-
-  const tabExpenses = useMemo(
-    () =>
-      [...expenses]
-        .filter((expense) => !isFuelExpense(expense))
-        .sort((a, b) => b.date.localeCompare(a.date)),
-    [expenses],
+  const [removalReason, setRemovalReason] = useState<VehicleRemovalReason | "">(
+    "",
   );
+  const [odometerDialogOpen, setOdometerDialogOpen] = useState(false);
+  const [odometerDraft, setOdometerDraft] = useState("");
+  const [completeTarget, setCompleteTarget] =
+    useState<IPendingItemApiItem | null>(null);
+  const [movementsCursor, setMovementsCursor] = useState<string | null>(null);
+  const [movementsAcc, setMovementsAcc] = useState<IMovementApiItem[]>([]);
 
-  const liveEvents = useMemo(() => {
-    const expenseItems = [...expenses].sort((a, b) =>
-      b.date.localeCompare(a.date),
-    );
-    const incomeItems = [...incomes].sort((a, b) =>
-      b.date.localeCompare(a.date),
-    );
-    const merged = [
-      ...expenseItems.map((expense) => ({
-        date: expense.date,
-        event: mapExpenseToEvent(expense),
-      })),
-      ...incomeItems.map((income) => ({
-        date: income.date,
-        event: mapIncomeToEvent(income),
-      })),
-    ];
-    return merged
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .map((item) => item.event);
-  }, [expenses, incomes]);
+  const movementsQuery = useQuery({
+    queryKey: [
+      ...MOVEMENTS_QUERY_KEY,
+      vehicleId,
+      eventFilter,
+      movementsCursor ?? "first",
+    ],
+    queryFn: () =>
+      getMovements({
+        vehicleId,
+        type: eventFilter === "all" ? "all" : eventFilter,
+        limit: 20,
+        cursor: movementsCursor,
+      }),
+  });
 
-  const filteredEvents = useMemo(() => {
-    if (eventFilter === "all") {
-      return liveEvents;
+  useEffect(() => {
+    setMovementsCursor(null);
+    setMovementsAcc([]);
+  }, [vehicleId, eventFilter]);
+
+  useEffect(() => {
+    if (!movementsQuery.data) {
+      return;
     }
-    return liveEvents.filter((event) => event.filter === eventFilter);
-  }, [eventFilter, liveEvents]);
+    setMovementsAcc((prev) => {
+      if (!movementsCursor) {
+        return [...movementsQuery.data.items];
+      }
+      const seen = new Set(prev.map((item) => `${item.kind}:${item.id}`));
+      const next = movementsQuery.data.items.filter(
+        (item) => !seen.has(`${item.kind}:${item.id}`),
+      );
+      return [...prev, ...next];
+    });
+  }, [movementsQuery.data, movementsCursor]);
+
+  const header = useMemo(
+    () => (query.data ? mapApiHeader(query.data) : null),
+    [query.data],
+  );
 
   const metrics = useMemo((): IVehicleDetailMetrics => {
     const periodSummary = summaryQuery.data;
-    const embeddedSummary = query.data?.monthSummary;
-    if (periodSummary) {
-      return {
-        monthExpense: periodSummary.totalExpenses,
-        monthExpenseTrendLabel: "Gastos del mes en curso",
-        monthIncome: periodSummary.totalIncomes,
-        monthIncomeTrendLabel: "Ingresos del mes en curso",
-        monthProfit: periodSummary.profit,
-        monthProfitTrendLabel: "Ingresos − gastos del mes",
-        costPerKm: periodSummary.costPerKm,
-        kmDriven: periodSummary.kmDriven,
-        consumptionKmPerGallon: periodSummary.fuelConsumptionKmPerGallon,
-        currency: periodSummary.currency,
-      };
-    }
-    if (embeddedSummary) {
-      return {
-        monthExpense: embeddedSummary.totalExpenses,
-        monthExpenseTrendLabel: "Gastos del mes en curso",
-        monthIncome: embeddedSummary.totalIncomes,
-        monthIncomeTrendLabel: "Ingresos del mes en curso",
-        monthProfit: embeddedSummary.profit,
-        monthProfitTrendLabel: "Ingresos − gastos del mes",
-        costPerKm: embeddedSummary.costPerKm,
-        kmDriven: 0,
-        consumptionKmPerGallon: null,
-        currency: embeddedSummary.currency,
-      };
-    }
+    const embedded = query.data?.monthSummary;
+    const use =
+      query.data?.use ??
+      (query.data?.currentActivity?.activityType !== "personal"
+        ? "work"
+        : "personal");
+    const incomes = periodSummary?.totalIncomes ?? embedded?.totalIncomes ?? 0;
+    const expenses =
+      periodSummary?.totalExpenses ?? embedded?.totalExpenses ?? 0;
+    const resultKind =
+      embedded?.resultKind ??
+      (use === "work" ? "profit" : incomes > 0 ? "netCost" : null);
+    const result =
+      embedded?.result ??
+      (resultKind === "profit"
+        ? incomes - expenses
+        : resultKind === "netCost"
+          ? expenses - incomes
+          : null);
+    const displayMode =
+      use === "work" ? "work" : incomes > 0 ? "withIncome" : "personal";
+
     return {
-      monthExpense: 0,
-      monthExpenseTrendLabel: "Gastos del mes en curso",
-      monthIncome: 0,
-      monthIncomeTrendLabel: "Ingresos del mes en curso",
-      monthProfit: 0,
-      monthProfitTrendLabel: "Ingresos − gastos del mes",
-      costPerKm: null,
-      kmDriven: 0,
-      consumptionKmPerGallon: null,
-      currency: "COP",
+      displayMode,
+      monthExpense: expenses,
+      monthExpenseTrendLabel: "",
+      monthIncome: incomes,
+      monthIncomeTrendLabel: "",
+      monthResult: result,
+      resultKind,
+      monthResultTrendLabel: "",
+      costPerKm: periodSummary?.costPerKm ?? embedded?.costPerKm ?? null,
+      kmDriven: periodSummary?.kmDriven ?? 0,
+      consumptionKmPerGallon:
+        periodSummary?.fuelConsumptionKmPerGallon ?? null,
+      currency:
+        periodSummary?.currency ?? embedded?.currency ?? "COP",
     };
-  }, [query.data?.monthSummary, summaryQuery.data]);
-
-  const currentOdometer = query.data?.currentOdometer ?? 0;
-
-  const reminders = useMemo(
-    () =>
-      (remindersQuery.data ?? [])
-        .filter((item) => item.status === "pending")
-        .slice(0, 5)
-        .map((item) =>
-          mapReminderToRow(item, currentOdometer, {
-            actionLabel: "Ver",
-            actionHref: `/vehicles/${vehicleId}/reminders`,
-          }),
-        ),
-    [currentOdometer, remindersQuery.data, vehicleId],
-  );
-
-  const nextService = useMemo(
-    () => resolveNextService(remindersQuery.data ?? [], currentOdometer),
-    [currentOdometer, remindersQuery.data],
-  );
-
-  const sectionCounts = useMemo(
-    () => ({
-      summary: 0,
-      expenses: tabExpenses.length,
-      fuel: fuelLogs.length,
-      incomes: incomes.length,
-    }),
-    [fuelLogs.length, incomes.length, tabExpenses.length],
-  );
+  }, [query.data, summaryQuery.data]);
 
   useEffect(() => {
     if (query.isLoading || (query.isFetching && !query.data)) {
       setStatus("loading");
       return;
     }
-
     if (query.isError) {
       const notFound =
         isAxiosError(query.error) && query.error.response?.status === 404;
@@ -413,31 +285,26 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
       );
       return;
     }
-
     if (query.isSuccess) {
       setAutoRetryDone(false);
       setStatus("success");
       setErrorMessage(undefined);
     }
-  }, [
-    autoRetryDone,
-    query,
-    query.data,
-    query.error,
-    query.isError,
-    query.isFetching,
-    query.isLoading,
-    query.isSuccess,
-  ]);
+  }, [autoRetryDone, query]);
 
   const invalidateAll = useCallback(async () => {
-    await invalidateVehicleQueries(queryClient);
+    await invalidateVehicleQueries(queryClient, [
+      MOVEMENTS_QUERY_KEY,
+      UPCOMING_PENDING_ITEMS_QUERY_KEY,
+      VEHICLE_PENDING_ITEMS_QUERY_KEY,
+      DASHBOARD_QUERY_KEY,
+    ]);
   }, [queryClient]);
 
   const deleteExpenseMutation = useMutation({
     mutationFn: deleteExpense,
     onSuccess: async () => {
-      toast.success("Registro eliminado");
+      toast.success("Movimiento eliminado");
       await invalidateAll();
     },
     onError: (error) => {
@@ -450,7 +317,7 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   const deleteIncomeMutation = useMutation({
     mutationFn: deleteIncome,
     onSuccess: async () => {
-      toast.success("Ingreso eliminado");
+      toast.success("Movimiento eliminado");
       await invalidateAll();
     },
     onError: (error) => {
@@ -461,9 +328,10 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
   });
 
   const deleteVehicleMutation = useMutation({
-    mutationFn: () => deleteVehicle(vehicleId),
+    mutationFn: (reason: VehicleRemovalReason) =>
+      deleteVehicle(vehicleId, reason),
     onSuccess: async () => {
-      toast.success("Vehículo eliminado");
+      toast.success("Listo. El vehículo se quitó de tu lista.");
       await queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY });
       setDeleteConfirmOpen(false);
       router.push(APP_ROUTES.vehicles);
@@ -472,47 +340,135 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
       toast.error(
         error instanceof Error
           ? error.message
-          : "No se pudo eliminar el vehículo.",
+          : "No se pudo quitar el vehículo.",
       );
     },
   });
 
-  const onRetry = useCallback(() => {
-    setAutoRetryDone(false);
-    void query.refetch();
-    void expensesQuery.refetch();
-    void incomesQuery.refetch();
-    void fuelLogsQuery.refetch();
-    void remindersQuery.refetch();
-    void summaryQuery.refetch();
-  }, [
-    expensesQuery,
-    fuelLogsQuery,
-    incomesQuery,
-    query,
-    remindersQuery,
-    summaryQuery,
-  ]);
+  const odometerMutation = useMutation({
+    mutationFn: (odometerKm: number) =>
+      updateVehicleOdometer(vehicleId, {
+        odometerKm,
+        date: todayColombiaIsoDate(),
+      }),
+    onSuccess: async () => {
+      toast.success("Kilometraje actualizado");
+      setOdometerDialogOpen(false);
+      await invalidateAll();
+    },
+    onError: (error) => {
+      if (
+        error instanceof ApiRequestError &&
+        error.code === "ODOMETER_REGRESSION"
+      ) {
+        toast.error(
+          `El kilometraje no puede ser menor a ${query.data?.currentOdometer.toLocaleString("es-CO")} km, el último que registraste.`,
+        );
+        return;
+      }
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "No se pudo actualizar el kilometraje.",
+      );
+    },
+  });
+
+  const completeMutation = useMutation({
+    mutationFn: (args: {
+      id: string;
+      amount: number | null;
+      date: string;
+      odometerKm: number | null;
+    }) =>
+      completePendingItem(args.id, {
+        amount: args.amount,
+        date: args.date,
+        odometerKm: args.odometerKm,
+      }),
+    onSuccess: async () => {
+      toast.success("Pendiente marcado como hecho");
+      setCompleteTarget(null);
+      await invalidateAll();
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "No se pudo completar el pendiente.",
+      );
+    },
+  });
 
   const [action, setAction] = useQueryState(
     VEHICLE_ACTION_QUERY_KEY,
     vehicleActionParser,
   );
-  const isAddExpenseOpen = action === VEHICLE_ACTION_ADD_EXPENSE;
-  const isAddFuelOpen = action === VEHICLE_ACTION_ADD_FUEL;
-  const isAddIncomeOpen = action === VEHICLE_ACTION_ADD_INCOME;
 
   const closeAction = useCallback(() => {
     void setAction(null);
   }, [setAction]);
 
-  const sectionLoading =
-    (activeSection === "expenses" && expensesQuery.isLoading) ||
-    (activeSection === "fuel" && fuelLogsQuery.isLoading) ||
-    (activeSection === "incomes" && incomesQuery.isLoading);
+  function onEditMovement(movement: IMovementApiItem): void {
+    if (movement.kind === "income") {
+      const income = (incomesQuery.data ?? []).find(
+        (item) => item.id === movement.id,
+      );
+      if (income) {
+        setEditingIncome(income);
+      }
+      return;
+    }
+    if (movement.kind === "fuel") {
+      const fuel = (fuelLogsQuery.data ?? []).find(
+        (item) => item.id === movement.id,
+      );
+      if (fuel) {
+        setEditingFuel(fuel);
+      }
+      return;
+    }
+    const expense = (expensesQuery.data ?? []).find(
+      (item) => item.id === movement.id,
+    );
+    if (expense) {
+      setEditingExpense(expense);
+    }
+  }
 
-  const timelineLoading =
-    expensesQuery.isLoading || incomesQuery.isLoading;
+  function onDeleteMovement(movement: IMovementApiItem): void {
+    if (movement.kind === "income") {
+      deleteIncomeMutation.mutate(movement.id);
+      return;
+    }
+    const expenseId =
+      movement.kind === "fuel" ? movement.expenseId ?? movement.id : movement.id;
+    deleteExpenseMutation.mutate(expenseId);
+  }
+
+  const ficha = query.data
+    ? {
+        plate: query.data.plate,
+        makeModel: `${query.data.makeName} ${query.data.modelName}`.trim(),
+        year: query.data.modelYear,
+        color: query.data.color?.trim() || "—",
+        fuel: fuelTypeLabel(query.data.fuelType),
+        vin: query.data.vin ?? "",
+        use: header?.activityLabel ?? "Personal",
+        registrationCityId: query.data.registrationCityId ?? null,
+        vehicleClassId: query.data.vehicleClassId ?? null,
+      }
+    : null;
+
+  const profileCard = query.data
+    ? {
+        dismissedAt: query.data.profileCardDismissedAt ?? null,
+        photoUrl: query.data.photoUrl ?? null,
+        color: query.data.color ?? null,
+        fuelType: query.data.fuelType ?? null,
+        pendingItems: pendingItemsQuery.data ?? [],
+      }
+    : null;
 
   return (
     <>
@@ -521,87 +477,102 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
         vehicleId={vehicleId}
         header={header}
         metrics={metrics}
-        sectionCounts={sectionCounts}
-        reminders={reminders}
-        nextServiceProgress={nextService.progress}
-        nextServiceDueLabel={nextService.dueDateLabel}
-        activeSection={activeSection}
-        onSectionChange={setActiveSection}
+        activeSection={tab}
+        onSectionChange={(id) => {
+          void setTab(id);
+        }}
         eventFilter={eventFilter}
         onEventFilterChange={setEventFilter}
-        filteredEvents={filteredEvents}
-        tabExpenses={tabExpenses}
-        fuelLogs={fuelLogs}
-        incomes={incomes}
-        sectionLoading={sectionLoading}
-        expensesLoading={timelineLoading}
-        onRetry={onRetry}
+        movements={movementsAcc}
+        movementsLoading={movementsQuery.isLoading && movementsAcc.length === 0}
+        hasMoreMovements={Boolean(movementsQuery.data?.nextCursor)}
+        onLoadMoreMovements={() => {
+          if (movementsQuery.data?.nextCursor) {
+            setMovementsCursor(movementsQuery.data.nextCursor);
+          }
+        }}
+        pendingPreview={upcomingQuery.data ?? []}
+        onCompletePending={(id) => {
+          const item = (upcomingQuery.data ?? []).find((row) => row.id === id);
+          if (item) {
+            setCompleteTarget(item);
+          }
+        }}
+        onRetry={() => {
+          setAutoRetryDone(false);
+          void query.refetch();
+          void summaryQuery.refetch();
+          void movementsQuery.refetch();
+          void upcomingQuery.refetch();
+        }}
         errorMessage={errorMessage}
-        onEditExpense={setEditingExpense}
-        onDeleteExpense={(expenseId) => {
-          if (window.confirm("¿Eliminar este registro?")) {
-            deleteExpenseMutation.mutate(expenseId);
-          }
-        }}
-        onEditIncome={setEditingIncome}
-        onDeleteIncome={(incomeId) => {
-          if (window.confirm("¿Eliminar este ingreso?")) {
-            deleteIncomeMutation.mutate(incomeId);
-          }
-        }}
-        onDeleteFuel={(expenseId) => {
-          if (window.confirm("¿Eliminar este tanqueo?")) {
-            deleteExpenseMutation.mutate(expenseId);
-          }
-        }}
-        onPreviewAttachment={setPreviewAttachmentId}
+        onEditMovement={onEditMovement}
+        onDeleteMovement={onDeleteMovement}
         deleteConfirmOpen={deleteConfirmOpen}
         onDeleteConfirmOpenChange={setDeleteConfirmOpen}
+        removalReason={removalReason}
+        onRemovalReasonChange={setRemovalReason}
         onConfirmDeleteVehicle={() => {
-          deleteVehicleMutation.mutate();
+          if (removalReason) {
+            deleteVehicleMutation.mutate(removalReason);
+          }
         }}
         deleteVehiclePending={deleteVehicleMutation.isPending}
+        odometerDialogOpen={odometerDialogOpen}
+        onOdometerDialogOpenChange={(open) => {
+          setOdometerDialogOpen(open);
+          if (open) {
+            setOdometerDraft(String(query.data?.currentOdometer ?? 0));
+          }
+        }}
+        odometerDraft={odometerDraft}
+        onOdometerDraftChange={setOdometerDraft}
+        onConfirmOdometer={() => {
+          const value = Number(odometerDraft);
+          if (!Number.isInteger(value) || value < 0) {
+            toast.error("Ingresa un kilometraje válido.");
+            return;
+          }
+          odometerMutation.mutate(value);
+        }}
+        odometerPending={odometerMutation.isPending}
+        profileCard={profileCard}
+        ficha={ficha}
       />
-      <AttachmentPreviewDialog
-        attachmentId={previewAttachmentId}
-        onClose={() => setPreviewAttachmentId(null)}
-      />
+
       <FormDialog
-        open={isAddExpenseOpen}
+        open={action === VEHICLE_ACTION_ADD_EXPENSE}
         onOpenChange={(open) => {
           if (!open) {
             closeAction();
           }
         }}
       >
-        {isAddExpenseOpen ? (
-          <ExpenseForm vehicleId={vehicleId} onClose={closeAction} />
-        ) : null}
+        <ExpenseForm vehicleId={vehicleId} onClose={closeAction} />
       </FormDialog>
+
       <FormDialog
-        open={isAddFuelOpen}
+        open={action === VEHICLE_ACTION_ADD_FUEL}
         onOpenChange={(open) => {
           if (!open) {
             closeAction();
           }
         }}
       >
-        {isAddFuelOpen ? (
-          <FuelForm vehicleId={vehicleId} onClose={closeAction} />
-        ) : null}
+        <FuelForm vehicleId={vehicleId} onClose={closeAction} />
       </FormDialog>
+
       <FormDialog
-        open={isAddIncomeOpen}
+        open={action === VEHICLE_ACTION_ADD_INCOME}
         onOpenChange={(open) => {
           if (!open) {
             closeAction();
           }
         }}
       >
-        {isAddIncomeOpen ? (
-          <IncomeForm vehicleId={vehicleId} onClose={closeAction} />
-        ) : null}
+        <IncomeForm vehicleId={vehicleId} onClose={closeAction} />
       </FormDialog>
+
       <FormDialog
         open={Boolean(editingExpense)}
         onOpenChange={(open) => {
@@ -618,6 +589,7 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
           />
         ) : null}
       </FormDialog>
+
       <FormDialog
         open={Boolean(editingIncome)}
         onOpenChange={(open) => {
@@ -634,6 +606,52 @@ export function VehicleDetail({ vehicleId }: IVehicleDetailProps): JSX.Element {
           />
         ) : null}
       </FormDialog>
+
+      <FormDialog
+        open={Boolean(editingFuel)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingFuel(null);
+          }
+        }}
+      >
+        {editingFuel ? (
+          <FuelForm
+            vehicleId={vehicleId}
+            initialFuelLog={editingFuel}
+            onClose={() => setEditingFuel(null)}
+          />
+        ) : null}
+      </FormDialog>
+
+      <CompletePendingDialog
+        open={Boolean(completeTarget)}
+        title={completeTarget?.displayTitle ?? ""}
+        estimatedAmount={completeTarget?.estimatedAmount ?? null}
+        currentOdometer={query.data?.currentOdometer ?? 0}
+        isSubmitting={completeMutation.isPending}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCompleteTarget(null);
+          }
+        }}
+        onSave={(values) => {
+          if (!completeTarget) {
+            return;
+          }
+          completeMutation.mutate({ id: completeTarget.id, ...values });
+        }}
+        onSkipAmount={(values) => {
+          if (!completeTarget) {
+            return;
+          }
+          completeMutation.mutate({
+            id: completeTarget.id,
+            amount: null,
+            ...values,
+          });
+        }}
+      />
     </>
   );
 }

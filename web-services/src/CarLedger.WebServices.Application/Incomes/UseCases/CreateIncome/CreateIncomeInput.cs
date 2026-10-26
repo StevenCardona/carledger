@@ -16,7 +16,8 @@ public sealed class CreateIncomeInput : IIncomeWritableFields
 
     public DateOnly Date { get; set; }
 
-    public required string Period { get; set; }
+    /// <summary>Optional (daily, weekly, monthly, contract).</summary>
+    public string? Period { get; set; }
 
     public string? Description { get; set; }
 

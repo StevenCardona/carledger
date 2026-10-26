@@ -2,9 +2,11 @@
 
 Fuente de verdad del dominio en PostgreSQL. Identidad y sesión viven en Clerk; `users` es el perfil local enlazado por `clerk_user_id` (subject del JWT).
 
-Convenciones: `Guid` como PK, snake_case, soft delete (`created_at`, `updated_at`, `deleted_at`) salvo `vehicle_field_changes` (append-only). Valores monetarios: columnas de monto + `currency` (COP por defecto).
+Convenciones: `Guid` como PK, snake_case, soft delete (`created_at`, `updated_at`, `deleted_at`) salvo `vehicle_field_changes` (append-only). Valores monetarios: columnas de monto + `currency` (COP por defecto). Zona de negocio: America/Bogota.
 
-Contrato HTTP: [`api.md`](api.md).
+Contrato HTTP: [`api.md`](api.md). Producto: [`docs/carledger-diseno-final.md`](../../carledger-diseno-final.md).
+
+Las tablas listadas bajo **Tablas** son **vigentes** (implementadas). Los cambios del diseño final están en **Objetivo del diseño final** al final; no están migrados hasta cerrar el ID correspondiente.
 
 ### Carpetas de código (por contexto)
 
@@ -47,8 +49,7 @@ erDiagram
   vehicles ||--o{ fuel_logs : has
   vehicles ||--o{ incomes : has
   vehicle_activities ||--o{ incomes : activity
-  vehicles ||--o{ reminders : has
-  vehicles ||--o{ recurring_costs : has
+  vehicles ||--o{ pending_items : has
   vehicles ||--o{ attachments : has
   attachments ||--o{ expenses : optional_receipt
   cities ||--o{ regulatory_rules : scope
@@ -89,7 +90,9 @@ Perfil de dominio. No almacena secretos ni sesión.
 | `display_name`, `email`, `phone` | opcionales; sincronizables desde Clerk |
 | `country_code` | por defecto `CO` |
 | `city_id` | FK → `cities`, nullable hasta onboarding |
-| `data_consent_granted`, `data_consent_granted_at` | Ley 1581 |
+| `data_consent_granted`, `data_consent_granted_at` | Ley 1581 (C1) |
+| `consent_version` | Versión del documento de consentimiento C1 |
+| `consent_aggregate_at` | C2 datos anónimos (null si no acepta) |
 | auditoría / soft delete | sí |
 
 ### Catálogo de vehículos
@@ -160,18 +163,19 @@ Append-only. Sin soft delete ni timestamps de auditoría estándar.
 | Tabla | Rol |
 | --- | --- |
 | `expense_categories` | seed tipificado (`code`, `name`, `group`) |
-| `expenses` | `vehicle_id`, `category_id`, monto/moneda, `event_date`, `odometer`, `provider_name` opcional, `payment_method` opcional (`varchar(64)`), `attachment_id` opcional |
+| `expenses` | `vehicle_id`, `category_id` (derivada), `concept_code` (siete códigos o null para fuel/legacy), monto/moneda, `event_date`, `odometer`, `provider_name` opcional, `payment_method` opcional (`varchar(64)`), `attachment_id` opcional |
 | `maintenance_records` | 1:1 con `expenses`; tipo preventivo/correctivo |
 | `maintenance_items` | líneas (mano de obra / repuesto) con precio unitario |
 | `fuel_logs` | 1:1 con `expenses`; galones, precio/galón, tanque lleno, tipo combustible |
-| `incomes` | `vehicle_id`, `activity_id`, monto, fecha, odómetro opcional, `period` |
-| `recurring_costs` | SOAT, tecnomecánica, impuesto, seguro: monto estimado, vencimiento, frecuencia |
+| `incomes` | `vehicle_id`, `activity_id` nullable, monto, fecha, odómetro opcional, `period` opcional |
+| `pending_items` | documento/mantenimiento por fecha y/o km; `concept_code`, repetición, estimado, `status` pending\|done |
 
 ### Operación y referencia
 
 | Tabla | Rol |
 | --- | --- |
-| `reminders` | disparador por fecha y/o km; estado pendiente/completado/cancelado |
+| `pending_items` | sustituye reminders/recurring; complete crea gasto + siguiente |
+| `reminders_legacy` / `recurring_costs_legacy` | solo migración; se eliminan en ws-17 |
 | `attachments` | metadatos S3 (`storage_key`); el binario no vive en PostgreSQL |
 | `regulatory_rules` | reglas versionadas (`rule_type`, ciudad/departamento, clase/servicio opcionales, `parameters_json` jsonb, vigencia, fuente, aprobación) |
 
@@ -187,12 +191,11 @@ Además de PK y únicos de negocio, la migración `CoreDomainIndexes` agrega ín
 | `vehicle_ownerships` | un activo por vehículo; `(user_id, ended_on)`; `(vehicle_id, started_on)` |
 | `vehicle_activities` | un activo por vehículo; `(vehicle_id, started_on)` |
 | `vehicle_field_changes` | `(vehicle_id, changed_at)`; `(user_id, changed_at)` |
-| `expenses` | `(vehicle_id, event_date)`; `(vehicle_id, category_id, event_date)`; `attachment_id` |
+| `expenses` | `(vehicle_id, event_date)`; `(vehicle_id, category_id, event_date)`; `(vehicle_id, concept_code)`; `attachment_id` |
 | `maintenance_items` | `(maintenance_record_id, item_type)` |
 | `fuel_logs` | `(vehicle_id, event_date)`; `(vehicle_id, is_full_tank, event_date)` |
 | `incomes` | `(vehicle_id, event_date)`; `(vehicle_id, activity_id, event_date)` |
-| `reminders` | `(vehicle_id, status)`; `(vehicle_id, due_date)`; `(vehicle_id, due_odometer)` |
-| `recurring_costs` | `(vehicle_id, due_date)`; `(vehicle_id, category)` |
+| `pending_items` | `(vehicle_id, status)`; `(vehicle_id, due_date)`; `(vehicle_id, due_odometer_km)` |
 | `attachments` | `(vehicle_id, attachment_type)`; `(related_entity_type, related_entity_id)` |
 | `regulatory_rules` | `(rule_type, city_id, valid_from)`; `(rule_type, department_id, valid_from)`; `(vehicle_class_id, service_type_id)` |
 
@@ -206,8 +209,43 @@ Incluye camino marca → modelo → trim (Suzuki Swift Dzire, Honda CB 160), usu
 
 ## Fuera de este esquema (por fase)
 
-- Fase 2 / esquema `insights`: benchmarks, precios oficiales agregados.
-- Fase 3: `parts`, `workshops`, verificaciones de identidad y de vehículo con documentos.
+- Fase 2 / esquema `insights`: benchmarks, precios oficiales agregados (F2-11).
+- Fase 3: `parts`, verificaciones, reseñas públicas, etc.
+- Fase 4: listings, offers, deals, service_orders, drivers, settlements, subscriptions.
+
+## Objetivo del diseño final (pendiente de migración)
+
+Fuente: diseño final §14. Núcleo Fase 1 (conceptos, pending_items, custom make/model, odometer, removal_reason) **ya migrado** (`Phase1Nucleus`). Orden restante: (1) plataforma F1-01…07; (2) acceso B-01/B-03/B-04; (3) ampliación. Cada migración con reversa; totales por vehículo invariantes.
+
+`expense_categories.is_active`; cuatro códigos activos. Columnas clave de `pending_items`: `vehicle_id`, `concept_code`, `title`, `due_date`, `due_odometer_km`, `repeat_every_months`, `repeat_every_km`, `estimated_amount`, `notify_*`, `status` (`pending`\|`done`), `completed_at`, `completed_expense_id`, `plan_item_id`, `created_by_user_id`, timestamps + soft delete.
+
+### Fase 1 — plataforma / acceso / ampliación pendientes
+
+| Cambio | ID |
+| --- | --- |
+| ~~`users.consent_version`, `consent_aggregate_at`~~ | F1-07 — migrado (`Phase1PlatformF101ToF107`) |
+| Índice único efectivo en `users.clerk_user_id` (alta JIT) | F1-04 — vigente |
+
+### Fase 1 — acceso y ampliación (IDs B-xx del diseño)
+
+| Cambio | ID |
+| --- | --- |
+| `vehicle_members`; `created_by_user_id` en movimientos y pendientes | B-01 |
+| `fleets`, `fleet_vehicles` | B-02 |
+| `providers`; `expenses.provider_id`, `rating`, `rating_note` | B-03 |
+| `fuel_logs.station_provider_id`, `fuel_type`, `price_per_gallon` | B-04 |
+| `insurance_policies`; `expenses.policy_id` | B-05 |
+| `vehicle_events` | B-06 |
+| `income_schedules`; `incomes.schedule_id` | B-07 |
+| `maintenance_plans`, `maintenance_plan_items` | B-09 |
+| `expenses.is_corrective` | B-10 |
+| `imports` / `import_rows` | B-11 |
+| `vehicles.transmission`, `engine_cc`, `previous_owners_count`, `registration_city_id`, `has_gnv` | B-12 |
+| Eliminar tablas `reminders_legacy`, `recurring_costs_legacy` | B-03 |
+
+### Fase 2+
+
+`public_profiles` / slug hoja de vida; `attachments.is_public`; esquema `insights`; luego F3/F4 según diseño §14.
 
 ## Conexión
 

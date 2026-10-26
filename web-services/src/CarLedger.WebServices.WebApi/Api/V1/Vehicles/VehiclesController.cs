@@ -5,18 +5,23 @@ using CarLedger.WebServices.Application.FuelLogs.UseCases.CreateFuelLog;
 using CarLedger.WebServices.Application.FuelLogs.UseCases.ListVehicleFuelLogs;
 using CarLedger.WebServices.Application.Incomes.UseCases.CreateIncome;
 using CarLedger.WebServices.Application.Incomes.UseCases.ListVehicleIncomes;
-using CarLedger.WebServices.Application.RecurringCosts.UseCases.CreateRecurringCost;
-using CarLedger.WebServices.Application.RecurringCosts.UseCases.ListVehicleRecurringCosts;
-using CarLedger.WebServices.Application.Reminders.UseCases.CreateReminder;
-using CarLedger.WebServices.Application.Reminders.UseCases.ListVehicleReminders;
+using CarLedger.WebServices.Application.PendingItems.UseCases.CreatePendingItem;
+using CarLedger.WebServices.Application.PendingItems.UseCases.ListVehiclePendingItems;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ChangeVehicleActivity;
+using CarLedger.WebServices.Application.Vehicles.UseCases.CreateMemberInvitation;
 using CarLedger.WebServices.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.WebServices.Application.Vehicles.UseCases.DeleteVehicle;
 using CarLedger.WebServices.Application.Vehicles.UseCases.GetVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.GetVehicleAnnualCost;
 using CarLedger.WebServices.Application.Vehicles.UseCases.GetVehicleSummary;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicleActivities;
+using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicleMembers;
 using CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicles;
+using CarLedger.WebServices.Application.Vehicles.UseCases.RevokeVehicleMember;
 using CarLedger.WebServices.Application.Vehicles.UseCases.UpdateVehicle;
+using CarLedger.WebServices.Application.Vehicles.UseCases.UpdateVehicleMember;
+using CarLedger.WebServices.Application.Vehicles.UseCases.DismissVehicleProfileCard;
+using CarLedger.WebServices.Application.Vehicles.UseCases.UpdateVehicleOdometer;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.WebApi.Contracts;
 using CarLedger.WebServices.WebApi.Identity;
@@ -34,6 +39,7 @@ public sealed class VehiclesController(
     ICreateVehicleUseCase createVehicle,
     IGetVehicleUseCase getVehicle,
     IGetVehicleSummaryUseCase getVehicleSummary,
+    IGetVehicleAnnualCostUseCase getVehicleAnnualCost,
     IUpdateVehicleUseCase updateVehicle,
     IDeleteVehicleUseCase deleteVehicle,
     IListVehicleActivitiesUseCase listVehicleActivities,
@@ -44,11 +50,15 @@ public sealed class VehiclesController(
     ICreateFuelLogUseCase createFuelLog,
     IListVehicleIncomesUseCase listVehicleIncomes,
     ICreateIncomeUseCase createIncome,
-    IListVehicleRemindersUseCase listVehicleReminders,
-    ICreateReminderUseCase createReminder,
-    IListVehicleRecurringCostsUseCase listVehicleRecurringCosts,
-    ICreateRecurringCostUseCase createRecurringCost,
+    IListVehiclePendingItemsUseCase listVehiclePendingItems,
+    ICreatePendingItemUseCase createPendingItem,
+    IUpdateVehicleOdometerUseCase updateVehicleOdometer,
+    IDismissVehicleProfileCardUseCase dismissVehicleProfileCard,
     IListVehicleAttachmentsUseCase listVehicleAttachments,
+    IListVehicleMembersUseCase listVehicleMembers,
+    ICreateMemberInvitationUseCase createMemberInvitation,
+    IUpdateVehicleMemberUseCase updateVehicleMember,
+    IRevokeVehicleMemberUseCase revokeVehicleMember,
     IClerkIdentityResolver identityResolver) : ClerkApiController(identityResolver)
 {
     /// <summary>Lists active vehicles owned by the caller, with current-month summary.</summary>
@@ -171,6 +181,34 @@ public sealed class VehiclesController(
             Result<object>.Success(result.Data!.Summary));
     }
 
+    /// <summary>Annual cost estimate and monthly reserve (design B-08).</summary>
+    [HttpGet("{id:guid}/annual-cost")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetAnnualCost(Guid id, CancellationToken cancellationToken)
+    {
+        if (!TryResolveIdentity(out var identity))
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await getVehicleAnnualCost.ExecuteAsync(
+            new GetVehicleAnnualCostInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!));
+    }
+
     /// <summary>Updates declared vehicle fields and appends vehicle_field_changes.</summary>
     [HttpPut("{id:guid}")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
@@ -201,13 +239,22 @@ public sealed class VehiclesController(
             Result<object>.Success(result.Data!.Vehicle));
     }
 
-    /// <summary>Soft-deletes the vehicle and sets status to inactive.</summary>
+    /// <summary>
+    /// Soft-deletes the vehicle, sets status to inactive and stores why it was removed (design VD-07).
+    /// </summary>
+    /// <param name="id">Vehicle id.</param>
+    /// <param name="reason">Required: <c>sold</c>, <c>no_longer</c> or <c>mistake</c>.</param>
+    /// <param name="cancellationToken">Request cancellation.</param>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(
+        Guid id,
+        [FromQuery] string? reason,
+        CancellationToken cancellationToken)
     {
         if (!TryResolveIdentity(out var identity))
         {
@@ -218,7 +265,8 @@ public sealed class VehiclesController(
             new DeleteVehicleInput
             {
                 ClerkUserId = identity.ClerkUserId,
-                VehicleId = id
+                VehicleId = id,
+                Reason = reason
             },
             cancellationToken);
 
@@ -228,6 +276,65 @@ public sealed class VehiclesController(
         }
 
         return ResultHttpMapper.ToActionResult(Result<object>.Success());
+    }
+
+    /// <summary>Quick odometer update: never goes backwards (422) and is logged in vehicle_field_changes.</summary>
+    [HttpPatch("{id:guid}/odometer")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> UpdateOdometer(
+        Guid id,
+        [FromBody] UpdateVehicleOdometerInput input,
+        CancellationToken cancellationToken)
+    {
+        if (!TryResolveIdentity(out var identity))
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        var result = await updateVehicleOdometer.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(Result<object>.Success(result.Data!));
+    }
+
+    /// <summary>Dismisses the "Completa tu ficha" card (UX-08): sets profile_card_dismissed_at.</summary>
+    [HttpPost("{id:guid}/profile-card/dismiss")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DismissProfileCard(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        if (!TryResolveIdentity(out var identity))
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await dismissVehicleProfileCard.ExecuteAsync(
+            new DismissVehicleProfileCardInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id
+            },
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(Result<object>.Success(result.Data!));
     }
 
     /// <summary>Lists activity history for a vehicle.</summary>
@@ -332,6 +439,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CreateExpense(
         Guid id,
         [FromBody] CreateExpenseInput input,
@@ -391,6 +499,7 @@ public sealed class VehiclesController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CreateFuelLog(
         Guid id,
         [FromBody] CreateFuelLogInput input,
@@ -477,25 +586,32 @@ public sealed class VehiclesController(
         return CreatedResult(result.Data!.Income);
     }
 
-    /// <summary>Lists reminders for a vehicle owned by the caller, ordered by proximity.</summary>
-    [HttpGet("{id:guid}/reminders")]
+    /// <summary>Lists pending items (reminders and recurring costs) for a vehicle, most urgent first.</summary>
+    /// <param name="id">Vehicle id.</param>
+    /// <param name="status"><c>pending</c> (default), <c>done</c> or <c>all</c>.</param>
+    /// <param name="cancellationToken">Request cancellation.</param>
+    [HttpGet("{id:guid}/pending-items")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> ListReminders(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListPendingItems(
+        Guid id,
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
     {
         if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
 
-        var result = await listVehicleReminders.ExecuteAsync(
-            new ListVehicleRemindersInput
+        var result = await listVehiclePendingItems.ExecuteAsync(
+            new ListVehiclePendingItemsInput
             {
                 ClerkUserId = identity.ClerkUserId,
-                VehicleId = id
+                VehicleId = id,
+                Status = status
             },
             cancellationToken);
 
@@ -508,16 +624,16 @@ public sealed class VehiclesController(
             Result<object>.Success(result.Data!.Items));
     }
 
-    /// <summary>Creates a reminder for a vehicle (date and/or odometer trigger).</summary>
-    [HttpPost("{id:guid}/reminders")]
+    /// <summary>Creates a pending item (concept plus due date and/or odometer).</summary>
+    [HttpPost("{id:guid}/pending-items")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> CreateReminder(
+    public async Task<IActionResult> CreatePendingItem(
         Guid id,
-        [FromBody] CreateReminderInput input,
+        [FromBody] CreatePendingItemInput input,
         CancellationToken cancellationToken)
     {
         if (!TryResolveIdentity(out var identity))
@@ -527,37 +643,35 @@ public sealed class VehiclesController(
 
         input.ClerkUserId = identity.ClerkUserId;
         input.VehicleId = id;
-        var result = await createReminder.ExecuteAsync(input, cancellationToken);
+        var result = await createPendingItem.ExecuteAsync(input, cancellationToken);
         if (!result.IsSuccess)
         {
             return ResultHttpMapper.ToActionResult(result);
         }
 
-        return CreatedResult(result.Data!.Reminder);
+        return CreatedResult(result.Data!.PendingItem);
     }
 
-    /// <summary>Lists recurring costs for a vehicle owned by the caller.</summary>
-    [HttpGet("{id:guid}/recurring-costs")]
+    /// <summary>Lists people with access to the vehicle (design B-01).</summary>
+    [HttpGet("{id:guid}/members")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> ListRecurringCosts(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListMembers(Guid id, CancellationToken cancellationToken)
     {
         if (!TryResolveIdentity(out var identity))
         {
             return UnauthorizedResult();
         }
 
-        var result = await listVehicleRecurringCosts.ExecuteAsync(
-            new ListVehicleRecurringCostsInput
+        var result = await listVehicleMembers.ExecuteAsync(
+            new ListVehicleMembersInput
             {
                 ClerkUserId = identity.ClerkUserId,
                 VehicleId = id
             },
             cancellationToken);
-
         if (!result.IsSuccess)
         {
             return ResultHttpMapper.ToActionResult(result);
@@ -567,16 +681,16 @@ public sealed class VehiclesController(
             Result<object>.Success(result.Data!.Items));
     }
 
-    /// <summary>Creates a recurring cost estimate for a vehicle.</summary>
-    [HttpPost("{id:guid}/recurring-costs")]
+    /// <summary>Creates a single-use invitation link (7 days) for a role.</summary>
+    [HttpPost("{id:guid}/members/invitations")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> CreateRecurringCost(
+    public async Task<IActionResult> CreateInvitation(
         Guid id,
-        [FromBody] CreateRecurringCostInput input,
+        [FromBody] CreateMemberInvitationInput input,
         CancellationToken cancellationToken)
     {
         if (!TryResolveIdentity(out var identity))
@@ -586,13 +700,83 @@ public sealed class VehiclesController(
 
         input.ClerkUserId = identity.ClerkUserId;
         input.VehicleId = id;
-        var result = await createRecurringCost.ExecuteAsync(input, cancellationToken);
+        var result = await createMemberInvitation.ExecuteAsync(input, cancellationToken);
         if (!result.IsSuccess)
         {
             return ResultHttpMapper.ToActionResult(result);
         }
 
-        return CreatedResult(result.Data!.RecurringCost);
+        return CreatedResult(new
+        {
+            memberId = result.Data!.MemberId,
+            inviteUrl = result.Data.InviteUrl,
+            inviteToken = result.Data.InviteToken,
+            expiresAt = result.Data.ExpiresAt
+        });
+    }
+
+    /// <summary>Updates a member's role (not owner).</summary>
+    [HttpPut("{id:guid}/members/{memberId:guid}")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateMember(
+        Guid id,
+        Guid memberId,
+        [FromBody] UpdateVehicleMemberInput input,
+        CancellationToken cancellationToken)
+    {
+        if (!TryResolveIdentity(out var identity))
+        {
+            return UnauthorizedResult();
+        }
+
+        input.ClerkUserId = identity.ClerkUserId;
+        input.VehicleId = id;
+        input.MemberId = memberId;
+        var result = await updateVehicleMember.ExecuteAsync(input, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(result.Data!.Member));
+    }
+
+    /// <summary>Revokes a member's access (not owner).</summary>
+    [HttpDelete("{id:guid}/members/{memberId:guid}")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RevokeMember(
+        Guid id,
+        Guid memberId,
+        CancellationToken cancellationToken)
+    {
+        if (!TryResolveIdentity(out var identity))
+        {
+            return UnauthorizedResult();
+        }
+
+        var result = await revokeVehicleMember.ExecuteAsync(
+            new RevokeVehicleMemberInput
+            {
+                ClerkUserId = identity.ClerkUserId,
+                VehicleId = id,
+                MemberId = memberId
+            },
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ResultHttpMapper.ToActionResult(result);
+        }
+
+        return ResultHttpMapper.ToActionResult(
+            Result<object>.Success(new { memberId = result.Data!.MemberId }));
     }
 
     /// <summary>Lists attachments for a vehicle owned by the caller.</summary>
@@ -625,5 +809,4 @@ public sealed class VehiclesController(
         return ResultHttpMapper.ToActionResult(
             Result<object>.Success(result.Data!.Items));
     }
-
 }

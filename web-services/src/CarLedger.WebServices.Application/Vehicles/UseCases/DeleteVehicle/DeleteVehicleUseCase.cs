@@ -66,6 +66,7 @@ public sealed class DeleteVehicleUseCase(
         }
 
         vehicle.Status = VehicleStatuses.Inactive;
+        vehicle.RemovalReason = VehicleRemovalReasons.Normalize(input.Reason!);
         vehicleRepository.Remove(vehicle);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

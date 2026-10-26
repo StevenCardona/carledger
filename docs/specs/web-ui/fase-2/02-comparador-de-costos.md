@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-03 — Mensaje vacío del diseño si no hay muestra; sin inventar percentiles.
+
 # Spec: Comparador de costos (web-ui)
 
 ## Identificación

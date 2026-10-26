@@ -7,7 +7,7 @@ public interface IIncomeWritableFields
 
     string? Currency { get; }
 
-    string Period { get; }
+    string? Period { get; }
 
     string? Description { get; }
 

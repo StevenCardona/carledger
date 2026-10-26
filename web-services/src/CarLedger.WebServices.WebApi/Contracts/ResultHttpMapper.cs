@@ -22,6 +22,7 @@ public static class ResultHttpMapper
             ResultStatus.NotFound => StatusCodes.Status404NotFound,
             ResultStatus.Conflict => StatusCodes.Status409Conflict,
             ResultStatus.TooManyRequests => StatusCodes.Status429TooManyRequests,
+            ResultStatus.UnprocessableEntity => StatusCodes.Status422UnprocessableEntity,
             ResultStatus.Error => StatusCodes.Status500InternalServerError,
             _ => StatusCodes.Status500InternalServerError
         };

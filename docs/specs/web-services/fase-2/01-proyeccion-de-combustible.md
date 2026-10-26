@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-06 — Proyección solo con km promedio, km/galón y precio referencia (F1-01); si falta alguno, no mostrar.
+
 # Spec: Proyección de combustible
 
 ## Identificación

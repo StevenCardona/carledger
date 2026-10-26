@@ -1,45 +1,26 @@
 # Pendientes — frontend (`web-ui` / `mobile-ui`)
 
-Solo lo que aún falta implementar.
+Fase de producto: **1**. Specs: `docs/specs/web-ui/fase-1/`, `mobile-ui/fase-1/`.
 
-## Proxy solo mira sesión Clerk
+## web-ui
 
-- **Qué:** [`web-ui/proxy.ts`](../../web-ui/proxy.ts) exige sesión; el perfil completo se decide en el cliente tras `GET /users/me`.
-- **Validar:** el guard de onboarding no deja navegar a vehículos con perfil incompleto; el API niega datos de negocio con `403` `PROFILE_INCOMPLETE`.
-- **Consecuencia:** puede haber un instante de paint o redirect; los datos de negocio no deben salir si el API responde `403`.
+| ID | Spec | Qué |
+| --- | --- | --- |
+| UX-09/10 | 03 | Glosario; formatCop |
+| VL/VD/DB | 04, 05, 11 | Lista, detalle, Home objetivo |
+| UX-08 | 06 | Alta una pantalla |
+| UX-01/02/07 | 07–09 | Capturas gasto/tanqueo/ingreso |
+| UX-05/06 NAV | 10 | `/pendientes`; menú |
+| UX-11/12/13 | 12 | Suaves, a11y, nombre sidebar |
+| F1-06/07 | 02, 13 | C2; estado reglamentario |
+| B-01…B-12 | 14–25 | Roles … ficha |
 
-## Texto legal Ley 1581
+Eliminado: editar costo recurrente (retirado con pendientes).
 
-- **Qué:** el checkbox de consentimiento es obligatorio en el formulario.
-- **Validar:** redacción de la política de tratamiento y enlace visible (pregunta abierta en el tracker).
-- **Consecuencia:** el consentimiento técnico queda registrado; el copy legal puede no ser el definitivo.
+## mobile-ui
 
-## Edición posterior de perfil
+No implementar hasta **web-services 16–18**. Specs 01–10: tabs Inicio/Vehículos/Pendientes; UX-07; offline + Idempotency-Key.
 
-- **Qué:** foto, cédula y edición avanzada siguen fuera de alcance (`web-ui-02`).
-- **Validar:** cuando exista una pantalla de cuenta, reutilizar `PUT /users/me` o un contrato ampliado.
-- **Consecuencia:** hoy solo se completa el perfil en el onboarding; no hay flujo de cambio de ciudad/teléfono desde otra ruta.
+## Otros
 
-## Editar costo recurrente
-
-- **Qué:** el API publica `PUT /recurring-costs/{id}`; el portal solo lista y da de alta (`web-ui-09`).
-- **Validar:** formulario de edición o acción en `/vehicles/[id]/reminders` que llame al PUT.
-- **Consecuencia:** un costo recurrente mal cargado solo se corrige vía API o recreándolo.
-
-## Panel de marketing en login (estático)
-
-- **Qué:** [`web-ui/features/auth/components/auth-marketing-panel.view.tsx`](../../web-ui/features/auth/components/auth-marketing-panel.view.tsx) muestra cifras y un vehículo inventados (copy de venta).
-- **Validar:** dejarlo como ilustración de marketing **o** sustituir por copy sin números inventados.
-- **Consecuencia:** no afecta pantallas autenticadas (esas ya leen solo del API).
-
-## Estado reglamentario en detalle
-
-- **Qué:** existe `RegulatoryStatusRow` sin uso; SOAT / tecnomecánica / impuesto dependen de `GET /reference/rules` (`web-services-11`).
-- **Validar:** cablear chips del detalle cuando el spec 11 esté publicado.
-- **Consecuencia:** hoy el detalle no muestra “estado reglamentario” derivado de reglas.
-
-## Móvil (`mobile-ui` Fase 1)
-
-- **Qué:** specs 01–10 en `docs/specs/mobile-ui/fase-1/`; ninguno implementado.
-- **Validar:** mismo candado `profileComplete`, mismos contratos, sin datos de ejemplo en pantalla.
-- **Consecuencia:** la Fase 1 (MVP) no cierra sin la app móvil.
+Proxy sesión Clerk; copy legal Ley 1581; marketing panel login (no afecta autenticadas).

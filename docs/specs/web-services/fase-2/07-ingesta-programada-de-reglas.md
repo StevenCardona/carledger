@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-08 — Jobs proponen borrador; aprobación humana con API key F1-01.
+
 # Spec: Ingesta programada de reglas de referencia
 
 ## Identificación

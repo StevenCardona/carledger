@@ -79,17 +79,18 @@ dotnet ef migrations add <Name> --project src/CarLedger.WebServices.Persistence 
 dotnet ef database update --project src/CarLedger.WebServices.Persistence --startup-project src/CarLedger.WebServices.WebApi
 ```
 
-## Redis — dominios
+## Redis — dominios (F1-02)
 
-| Dominio en la clave | TTL típico (DDS) |
+Puerto: `ICachePort` (Redis o no-op). Prefijo `cl:{entorno}:`.
+
+| Clave de producto | TTL |
 | --- | --- |
-| `catalog` | 24 h |
-| `pico-placa` | Hasta medianoche |
-| `fuel-price` | 24 h |
-| `tariffs` | 24 h |
-| `vehicle-summary` | 5 min |
+| `catalog:{kind}` | 24 h |
+| `summary:{vehicleId}:{periodKey}` | 5 min |
+| `dashboard:{userId}:{scopeKey}:{periodKey}` | 5 min |
+| `rules:{type}:{cityId}` | 24 h |
 
-Invalidar al escribir el dato fuente. Claves: `cl:{entorno}:{dominio}:{id}`.
+Invalidar al escribir el dato fuente. Sin Redis: fall-open a PostgreSQL.
 
 ## Object storage (adjuntos)
 
@@ -107,6 +108,8 @@ Invalidar al escribir el dato fuente. Claves: `cl:{entorno}:{dominio}:{id}`.
 | `ConnectionStrings__CoreDb` | PostgreSQL (runtime; Neon pooler) |
 | `ConnectionStrings__CoreDbMigrations` | PostgreSQL directo sin pooler (solo `dotnet ef` / DDL) |
 | `Redis__Connection` | Redis |
+| `Reference__ApiKey` | Clave `X-Api-Key` para `POST /admin/reference/rules` |
+| `Clerk__WebhookSecret` / `CLERK_WEBHOOK_SECRET` | Secreto Svix del webhook Clerk (`whsec_…`) |
 | `Jwt__Authority` (Clerk Issuer / JWKS) | Validación del JWT de Clerk |
 | `Storage__Provider` | `local` \| `azure` \| `aws` |
 | `Storage__Local__Root` / `ContentBaseUrl` | Disco local y base URL del API |

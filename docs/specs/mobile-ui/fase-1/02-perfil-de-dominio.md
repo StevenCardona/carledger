@@ -1,75 +1,66 @@
-﻿# Spec: Perfil de dominio (mobile-ui)
+> **Fase 1 (única).** No implementar hasta cerrar web-services **16–18** (roles, proveedores, combustible estructurado). Fuente: diseño final §10.
+# Spec: Perfil de dominio (mobile-ui)
 
-## Identificación
+## Identificacion
 
 | Campo | Valor |
 | --- | --- |
 | Id | `mobile-ui-02` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `mobile-ui` |
-| Dependencias | `mobile-ui-01`, `web-services-02`, `web-services-03` (ciudades) |
+| Dependencias | mobile-ui-01; users/me |
 
 ## Objetivo
 
-Tras el login de Clerk Expo, completar el perfil local: ciudad, teléfono y consentimiento Ley 1581, alineado a web (`web-ui-02`).
+Onboarding C1+C2; profileComplete.
 
 ## Resultado esperado
 
-Pantalla de onboarding post-login que usa `GET`/`PUT /users/me`. Sin perfil completo (`profileComplete = false`), no se entra a la lista de vehículos. Ciudades desde `GET /catalog/cities`.
+Sin C1 no entra.
 
 ## Alcance
 
-- Formulario a una mano (NativeWind / design system).
-- Cableado a `GET`/`PUT /api/v1/users/me` y `GET /catalog/cities`.
-- Redirect a lista de vehículos tras éxito.
-- Guard de perfil en tabs autenticados (equivalente a `ProfileGate` web).
+Onboarding; textos F1-07.
+
+Tabs **Inicio**, **Vehiculos**, **Pendientes**; hoja **+ Registrar**. Formularios UX-07. Offline + `Idempotency-Key`. `profileComplete` igual que web. Sin samples.
 
 ## Fuera de alcance
 
-- MFA.
-- Verificación con foto (Fase 3).
-- Edición posterior de perfil desde una pantalla de cuenta.
+Push (Fase 2); OCR (Fase 3); cobro.
 
-## Tecnologías
+## Tecnologias
 
-Expo, Clerk Expo, React Hook Form + Zod, TanStack Query, Axios, NativeWind.
+Expo, Clerk Expo, NativeWind, Axios, TanStack Query, RHF+Zod, Lucide.
 
 ## Contrato
 
-Mismo que `web-ui-02`: `GET`/`PUT /api/v1/users/me`, `GET /catalog/cities`. Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+`docs/context/dominio/api.md`.
 
-## Interfaz y lógica
+## Interfaz y logica
 
-1. Tras sesión válida, consultar perfil.
-2. Si falta ciudad o consentimiento → onboarding.
-3. `PUT` y continuar a lista de vehículos.
-4. Sin datos inventados: empty/error reales del API.
+Esqueleto y vacios primero; textos del diseno; boton primario abajo.
 
 ## Validaciones
 
-Consentimiento obligatorio; ciudad requerida; teléfono opcional.
+§6.5 / UX-11.
 
 ## Estados
 
-Carga → reintento → error → éxito (redirect).
+Carga, error, cola offline.
 
-## Caché
+## Cache
 
-Invalidar `users/me` tras guardar.
+TanStack Query; cola offline.
 
 ## Seguridad
 
-Bearer de Clerk vía ApiContext; no reenviar identidad en el body.
+Clerk; Bearer; profileComplete; roles tras ws-16.
 
-## Criterios de aceptación
+## Criterios de aceptacion
 
-- [ ] Gate post-login si el perfil está incompleto.
-- [ ] Formulario usable a una mano.
-- [ ] Cableado a `GET`/`PUT /users/me` y ciudades del catálogo.
-- [ ] Tras guardar, acceso a lista de vehículos.
+- Sin C1 no entra.
+- Diseno §10; AT-29 si aplica.
 
-## Pruebas mínimas
+## Pruebas minimas
 
-- Usuario nuevo ve onboarding.
-- Guardado válido abre la lista de vehículos.
-- Perfil ya completo salta onboarding.
+Smoke emulador.

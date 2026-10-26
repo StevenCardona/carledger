@@ -10,8 +10,12 @@ public sealed class ExpenseCategory : AuditableEntity
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// maintenance, fuel, annual, ownership, other.
+    /// fuel, maintenance, documents, other (legacy: annual, ownership).
     /// </summary>
     public string Group { get; set; } = string.Empty;
-}
 
+    /// <summary>
+    /// False for retired categories (annual, ownership) kept for referential integrity.
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+}

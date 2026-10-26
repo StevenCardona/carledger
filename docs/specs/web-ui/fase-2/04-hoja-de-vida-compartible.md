@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-01 + F2-02 — Interruptores placa/montos/proveedores; texto factura en gasto; página pública /h/{slug}.
+
 # Spec: Hoja de vida compartible (web-ui)
 
 ## Identificación

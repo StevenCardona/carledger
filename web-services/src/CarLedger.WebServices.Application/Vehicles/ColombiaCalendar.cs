@@ -11,6 +11,12 @@ internal static class ColombiaCalendar
         return DateOnly.FromDateTime(local);
     }
 
+    public static DateOnly ToDate(DateTimeOffset instant)
+    {
+        var local = TimeZoneInfo.ConvertTimeFromUtc(instant.UtcDateTime, Zone);
+        return DateOnly.FromDateTime(local);
+    }
+
     public static (DateOnly From, DateOnly To) CurrentMonthRange()
     {
         var today = Today();

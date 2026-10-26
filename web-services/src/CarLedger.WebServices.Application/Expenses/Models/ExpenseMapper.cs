@@ -15,6 +15,7 @@ internal static class ExpenseMapper
             Id = expense.Id,
             VehicleId = expense.VehicleId,
             CategoryId = expense.CategoryId,
+            ConceptCode = expense.ConceptCode,
             CategoryCode = category.Code,
             CategoryName = category.Name,
             Amount = expense.Amount.Amount,
@@ -25,6 +26,8 @@ internal static class ExpenseMapper
             ProviderName = expense.ProviderName,
             PaymentMethod = expense.PaymentMethod,
             AttachmentId = expense.AttachmentId,
+            IsCorrective = expense.IsCorrective,
+            PolicyId = expense.PolicyId,
             Maintenance = maintenance is null
                 ? null
                 : new ExpenseMaintenanceItem

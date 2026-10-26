@@ -8,10 +8,9 @@ import { toast } from "sonner";
 
 import { createVehicleIncome } from "@/features/vehicles/capture/income/api/create-vehicle-income";
 import { updateIncome } from "@/features/vehicles/shared/api/update-income";
-import { VEHICLE_ACTIVITIES_QUERY_KEY } from "@/features/vehicles/shared/constants/query-keys";
+import { createVehicleIncomeSchedule } from "@/features/vehicles/shared/api/create-vehicle-income-schedule";
 import { invalidateVehicleQueries } from "@/features/vehicles/shared/lib/invalidate-vehicle-queries";
 import { IncomeFormView } from "@/features/vehicles/capture/income/income-form.view";
-import { useVehicleActivities } from "@/features/vehicles/capture/income/hooks/use-vehicle-activities";
 import {
   emptyIncomeFormValues,
   incomeFormSchema,
@@ -20,7 +19,6 @@ import {
 import type { IVehicleIncomeApiItem } from "@/features/vehicles/shared/types/vehicle-income";
 import { useVehicleLabel } from "@/features/vehicles/shared/hooks/use-vehicle-label";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
-import { ApiRequestError } from "@/lib/api/api-agent";
 
 interface IIncomeFormProps {
   vehicleId: string;
@@ -29,7 +27,7 @@ interface IIncomeFormProps {
 }
 
 /**
- * Smart income form: create or update.
+ * Smart income form: one-off income or repeating schedule (B-07).
  */
 export function IncomeForm({
   vehicleId,
@@ -42,13 +40,11 @@ export function IncomeForm({
   const isEdit = Boolean(initialIncome);
 
   const detailQuery = useVehicleDetail(vehicleId, true);
-  const activitiesQuery = useVehicleActivities(vehicleId, true);
 
   const {
     register,
     handleSubmit,
     reset,
-    setError,
     setValue,
     watch,
     formState: { errors, isSubmitting },
@@ -66,40 +62,50 @@ export function IncomeForm({
       reset({
         amount: String(initialIncome.amount),
         date: initialIncome.date,
-        period: initialIncome.period,
-        activityId: initialIncome.activityId,
         description: initialIncome.description ?? "",
+        repeats: false,
+        frequency: "daily",
+        endsOn: "",
       });
       setHydrated(true);
       return;
     }
-    if (!activitiesQuery.data) {
+    if (!detailQuery.data) {
       return;
     }
-    const current =
-      activitiesQuery.data.find((activity) => activity.endedOn === null) ??
-      activitiesQuery.data[0];
-    reset(emptyIncomeFormValues(current?.id ?? ""));
+    reset(emptyIncomeFormValues());
     setHydrated(true);
-  }, [activitiesQuery.data, hydrated, initialIncome, reset]);
+  }, [detailQuery.data, hydrated, initialIncome, reset]);
 
   const saveMutation = useMutation({
-    mutationFn: (values: IncomeFormValues) => {
+    mutationFn: async (values: IncomeFormValues): Promise<void> => {
       const amount = Number(values.amount.replace(",", "."));
       const description = values.description?.trim();
+      if (!isEdit && values.repeats) {
+        await createVehicleIncomeSchedule(vehicleId, {
+          amount,
+          currency: "COP",
+          description: description ? description : "Ingreso",
+          frequency: values.frequency,
+          startsOn: values.date,
+          endsOn: values.endsOn?.trim() ? values.endsOn.trim() : null,
+        });
+        return;
+      }
       const body = {
         amount,
         currency: "COP" as const,
         date: values.date,
-        period: values.period,
-        description: description ? description : null,
-        activityId: values.activityId,
+        description: description ? description : "Ingreso",
+        activityId: null as string | null,
+        period: null as string | null,
         odometer: null as number | null,
       };
       if (initialIncome) {
-        return updateIncome(initialIncome.id, body);
+        await updateIncome(initialIncome.id, body);
+        return;
       }
-      return createVehicleIncome(vehicleId, body);
+      await createVehicleIncome(vehicleId, body);
     },
   });
 
@@ -107,36 +113,15 @@ export function IncomeForm({
     setSubmitError(null);
     try {
       await saveMutation.mutateAsync(values);
-      await invalidateVehicleQueries(queryClient, [
-        VEHICLE_ACTIVITIES_QUERY_KEY,
-      ]);
-      toast.success(isEdit ? "Ingreso actualizado" : "Ingreso registrado");
+      await invalidateVehicleQueries(queryClient);
+      const successMessage = isEdit
+        ? "Ingreso actualizado"
+        : values.repeats
+          ? "Ingreso repetido creado"
+          : "Ingreso registrado";
+      toast.success(successMessage);
       onClose();
     } catch (error) {
-      if (
-        error instanceof ApiRequestError &&
-        error.code === "ACTIVITY_NOT_FOUND"
-      ) {
-        setError("activityId", {
-          type: "server",
-          message: "El vehículo no tiene una actividad vigente.",
-        });
-        setSubmitError(
-          "Define o selecciona una actividad del vehículo e intenta de nuevo.",
-        );
-        return;
-      }
-      if (
-        error instanceof ApiRequestError &&
-        error.code === "ACTIVITY_INVALID"
-      ) {
-        setError("activityId", {
-          type: "server",
-          message: "La actividad no pertenece a este vehículo.",
-        });
-        setSubmitError("Selecciona una actividad válida del vehículo.");
-        return;
-      }
       setSubmitError(
         error instanceof Error
           ? error.message
@@ -148,24 +133,17 @@ export function IncomeForm({
   }
 
   const catalogStatus = useMemo((): "loading" | "success" | "error" => {
-    if (activitiesQuery.isLoading || detailQuery.isLoading) {
+    if (detailQuery.isLoading) {
       return "loading";
     }
-    if (activitiesQuery.isError || detailQuery.isError) {
+    if (detailQuery.isError) {
       return "error";
     }
-    if (activitiesQuery.isSuccess && detailQuery.isSuccess) {
+    if (detailQuery.isSuccess) {
       return "success";
     }
     return "loading";
-  }, [
-    activitiesQuery.isError,
-    activitiesQuery.isLoading,
-    activitiesQuery.isSuccess,
-    detailQuery.isError,
-    detailQuery.isLoading,
-    detailQuery.isSuccess,
-  ]);
+  }, [detailQuery.isError, detailQuery.isLoading, detailQuery.isSuccess]);
 
   const catalogErrorMessage = useMemo(() => {
     if (detailQuery.isError) {
@@ -173,25 +151,10 @@ export function IncomeForm({
         ? detailQuery.error.message
         : "No se pudo cargar el vehículo.";
     }
-    if (activitiesQuery.isError) {
-      return activitiesQuery.error instanceof Error
-        ? activitiesQuery.error.message
-        : "No se pudieron cargar las actividades.";
-    }
     return undefined;
-  }, [
-    activitiesQuery.error,
-    activitiesQuery.isError,
-    detailQuery.error,
-    detailQuery.isError,
-  ]);
+  }, [detailQuery.error, detailQuery.isError]);
 
   const vehicleLabel = useVehicleLabel(detailQuery.data);
-
-  function onRetryCatalog(): void {
-    void detailQuery.refetch();
-    void activitiesQuery.refetch();
-  }
 
   return (
     <IncomeFormView
@@ -201,10 +164,11 @@ export function IncomeForm({
       watch={watch}
       setValue={setValue}
       errors={errors}
-      activities={activitiesQuery.data ?? []}
       catalogStatus={catalogStatus}
       catalogErrorMessage={catalogErrorMessage}
-      onRetryCatalog={onRetryCatalog}
+      onRetryCatalog={() => {
+        void detailQuery.refetch();
+      }}
       isSubmitting={isSubmitting || saveMutation.isPending}
       submitError={submitError}
       onSubmit={() => {

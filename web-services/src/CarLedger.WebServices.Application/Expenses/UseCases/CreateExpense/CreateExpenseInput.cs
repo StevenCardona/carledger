@@ -11,7 +11,7 @@ public sealed class CreateExpenseInput : IExpenseWritableFields
     /// <summary>Set by the API from the route.</summary>
     public Guid VehicleId { get; set; }
 
-    public required Guid CategoryId { get; set; }
+    public required string ConceptCode { get; set; }
 
     public decimal Amount { get; set; }
 
@@ -30,4 +30,10 @@ public sealed class CreateExpenseInput : IExpenseWritableFields
     public Guid? AttachmentId { get; set; }
 
     public ExpenseMaintenanceInput? Maintenance { get; set; }
+
+    /// <summary>True when the repair was due to a failure (design B-10).</summary>
+    public bool? IsCorrective { get; set; }
+
+    /// <summary>Optional insurance policy paid by this expense (design B-05).</summary>
+    public Guid? PolicyId { get; set; }
 }

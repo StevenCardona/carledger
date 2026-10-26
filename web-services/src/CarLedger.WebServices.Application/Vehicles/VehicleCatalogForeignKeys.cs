@@ -9,8 +9,8 @@ namespace CarLedger.WebServices.Application.Vehicles;
 internal static class VehicleCatalogForeignKeys
 {
     public readonly record struct KeySet(
-        Guid MakeId,
-        Guid ModelId,
+        Guid? MakeId,
+        Guid? ModelId,
         Guid? TrimId,
         Guid VehicleClassId,
         Guid ServiceTypeId,
@@ -26,23 +26,27 @@ internal static class VehicleCatalogForeignKeys
         IReadOnlyRepository<City> cityReadRepository,
         CancellationToken cancellationToken)
     {
-        var make = await makeReadRepository.GetByIdAsync(keys.MakeId, cancellationToken);
-        if (make is null)
+        // Custom make/model (free text) skips the catalog checks for make and model.
+        if (keys.MakeId is not null && keys.ModelId is not null)
         {
-            return new Message("MAKE_NOT_FOUND", "Make was not found.");
-        }
+            var make = await makeReadRepository.GetByIdAsync(keys.MakeId.Value, cancellationToken);
+            if (make is null)
+            {
+                return new Message("MAKE_NOT_FOUND", "Make was not found.");
+            }
 
-        var model = await modelReadRepository.GetByIdAsync(keys.ModelId, cancellationToken);
-        if (model is null)
-        {
-            return new Message("MODEL_NOT_FOUND", "Model was not found.");
-        }
+            var model = await modelReadRepository.GetByIdAsync(keys.ModelId.Value, cancellationToken);
+            if (model is null)
+            {
+                return new Message("MODEL_NOT_FOUND", "Model was not found.");
+            }
 
-        if (model.MakeId != keys.MakeId)
-        {
-            return new Message(
-                "MODEL_MAKE_MISMATCH",
-                "Model does not belong to the selected make.");
+            if (model.MakeId != keys.MakeId)
+            {
+                return new Message(
+                    "MODEL_MAKE_MISMATCH",
+                    "Model does not belong to the selected make.");
+            }
         }
 
         if (keys.TrimId is not null)
@@ -53,7 +57,7 @@ internal static class VehicleCatalogForeignKeys
                 return new Message("TRIM_NOT_FOUND", "Trim was not found.");
             }
 
-            if (trim.ModelId != keys.ModelId)
+            if (keys.ModelId is not null && trim.ModelId != keys.ModelId)
             {
                 return new Message(
                     "TRIM_MODEL_MISMATCH",

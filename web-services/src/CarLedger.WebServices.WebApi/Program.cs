@@ -138,10 +138,11 @@ if (app.Environment.IsDevelopment())
         using var scope = app.Services.CreateScope();
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>()
             .CreateLogger("CarLedger.Seed");
+        var db = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
+        // Fail fast: a schema lag (e.g. missing consent_* columns) must not boot a broken API.
+        await db.Database.MigrateAsync();
         try
         {
-            var db = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
-            await db.Database.MigrateAsync();
             var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
             await seeder.SeedAsync();
             var catalogReferenceSeeder = scope.ServiceProvider.GetRequiredService<CatalogReferenceSeeder>();
@@ -152,9 +153,10 @@ if (app.Environment.IsDevelopment())
         }
         catch (Exception ex)
         {
-            logger.LogError(
+            logger.LogCritical(
                 ex,
-                "Development migrate/seed failed. API will start; retry seed on next restart.");
+                "Development seed failed after migrate. Fix the error and restart; API will not start.");
+            throw;
         }
     }
 }

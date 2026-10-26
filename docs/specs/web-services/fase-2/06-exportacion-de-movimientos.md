@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-07 — CSV, Excel y PDF del dataset periodo/vehículo.
+
 # Spec: Exportación de movimientos
 
 ## Identificación

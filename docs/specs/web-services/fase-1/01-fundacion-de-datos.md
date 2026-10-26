@@ -1,96 +1,68 @@
-﻿# Spec: Fundación de datos
+# Spec: Fundacion de datos
+
+> **Fase 1 (única).** Fuente: `docs/carledger-diseno-final.md`. Estado implementación: **hecho parcial (codigo existe)**.
 
 ## Identificación
 
 | Campo | Valor |
 | --- | --- |
 | Id | `web-services-01` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `web-services` |
-| Dependencias | Instancia Clerk configurada (JWT validable vía JWKS) |
+| Dependencias | — |
 
 ## Objetivo
 
-Dejar el esquema `core` listo con convenciones de auditoría, soft delete, moneda y odómetro, y la base del proyecto ASP.NET Core + EF Core según la arquitectura de seis capas.
+Solucion .NET 8 seis capas, esquema core, JWT Clerk, health.
 
 ## Resultado esperado
 
-Migraciones iniciales aplican; el servicio arranca, valida JWT y expone health/OpenAPI. Las entidades de dominio posteriores heredan las mismas convenciones. La solución sigue `docs/context/web-services/code-standards.md` y `library-docs.md`.
+API arranca; GET /health; JWT validado.
 
 ## Alcance
 
-- Solución `CarLedger.WebServices.*` bajo `web-services/src/` con las seis capas: Common, Domain, Application, Persistence, Infrastructure, Web API.
-- Target framework **.NET 8**.
-- EF Core + PostgreSQL; esquema `core`.
-- Migraciones EF Core desde el inicio (prohibido `EnsureCreated` como sustituto).
-- Convenciones: `created_at`, `updated_at`, `deleted_at`; moneda COP por defecto; fecha y odómetro en eventos.
-- Validación JWT de Clerk vía JWKS en Infrastructure; registro en Web API.
-- Prefijo de rutas `/api/v1`; sobre de respuesta `{ data, messages, statusCode }`.
-- Swagger / OpenAPI con Swashbuckle (UI en Development, esquema Bearer).
-- Endpoint de salud.
+- Capas Common/Domain/Application/Persistence/Infrastructure/Web API.
+- PostgreSQL esquema core; soft delete; America/Bogota.
+- Swagger Development.
 
 ## Fuera de alcance
 
-- Tablas de negocio completas (van en specs siguientes).
-- Emisión de tokens.
-- Insights / esquema `insights`.
-- Casos de uso de dominio (vehículos, gastos, etc.).
+Dominio de negocio de vehiculos.
 
 ## Tecnologías
 
-ASP.NET Core (.NET 8), EF Core, PostgreSQL (Npgsql), JwtBearer (JWKS Clerk), Swashbuckle, FluentValidation (base lista para specs siguientes). Paquetes solo los de `docs/context/web-services/library-docs.md`.
+ASP.NET Core, EF Core, OpenAPI
 
 ## Contrato
 
-Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+GET /health, GET /secure.
 
-- Configuración de auth JWT (Clerk Issuer / JWKS).
-- `GET /api/v1/health` → `200` con el sobre estándar.
-- `GET /api/v1/secure` → stub protegido para probar JWT.
-- Documento OpenAPI / Swagger disponible en Development.
+Publicar/actualizar en `docs/context/dominio/api.md` y `modelo-de-datos.md` al implementar.
 
 ## Interfaz y lógica
 
-Solo infraestructura y composición:
-
-1. Crear la solución y los seis proyectos con las dependencias entre capas documentadas en architecture / code-standards.
-2. Definir base abstracta o convenciones de entidad, filtros de soft delete y naming del esquema `core`.
-3. Registrar `AddPersistence`, autenticación JWT y Swagger en Web API (`Program.cs`).
-4. Puertos de persistencia listos (`IReadOnlyRepository<T>`, `IRepository<T>`, `IUnitOfWork`) aunque aún no haya entidades de negocio completas.
-5. Stub de ruta protegida para probar `401` / token válido.
+Solo dominio Application / Persistence / Infrastructure según el caso. Sin UI.
 
 ## Validaciones
 
-- Connection string obligatorio al arrancar.
-- JWT mal formado o ausente → `401` en rutas protegidas de prueba.
+Según diseño final citado en Objetivo/Alcance. Mensajes 422 en español del diseño cuando aplique.
 
 ## Estados
 
-| Caso | Código |
-| --- | --- |
-| Health OK | `200` |
-| Sin token en ruta protegida | `401` |
+`200` / `201` / `400` / `401` / `403` / `404` / `422` según operación.
 
 ## Caché
 
-No aplica en este spec (conexión Redis se registra en specs posteriores).
+Invalidar summary/dashboard/catalog/rules según mutaciones (claves F1-02 / diseño §7). Sin Redis: PostgreSQL.
 
 ## Seguridad
 
-- No emitir JWT; solo validar tokens de Clerk.
-- Secretos solo por configuración.
-- Esquema `core` aislado de escritura de Insights (futuro).
+JWT Clerk. Acceso por propietario hasta spec 16; desde 16 `IVehicleAccessService`.
 
 ## Criterios de aceptación
 
-- [x] Solución con seis proyectos `CarLedger.WebServices.*` y dependencias entre capas correctas.
-- [x] Migración inicial aplica en PostgreSQL con esquema `core` (sin `EnsureCreated` como sustituto).
-- [x] El servicio valida un access token emitido por Clerk (JWKS).
-- [x] Soft delete y timestamps están documentados y listos para entidades.
-- [x] Rutas bajo `/api/v1`; respuestas con sobre `{ data, messages, statusCode }`.
-- [x] Swagger (Swashbuckle) y health responden en Development.
+Health 200; JWT invalido 401.
 
 ## Pruebas mínimas
 
-- Arranque con DB vacía + migrate.
-- Request con token válido e inválido a una ruta protegida stub.
+Integración del contrato; migración con reversa si hay esquema.

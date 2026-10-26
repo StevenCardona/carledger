@@ -1,70 +1,66 @@
 # Build plan — secuencia de specs
 
-Solo la secuencia. El detalle vive en cada archivo de `docs/specs/`. No mezclar proyectos en un mismo paso.
+Solo la secuencia. Detalle en `docs/specs/` y en [`docs/carledger-diseno-final.md`](../carledger-diseno-final.md). Un proyecto por paso.
 
-Los specs viven en carpetas por fase: `docs/specs/<proyecto>/fase-1/` y `docs/specs/<proyecto>/fase-2/`.
+**Fases de producto:** 1 → 2 → 3 → 4. No hay subfases 1A/1B; los IDs del diseño (UX-xx, B-xx, F1-xx) son trabajo dentro de Fase 1.
 
-## Fase 1 (MVP)
+## Fase 1
 
-En el DDS, Fase 1 = MVP. Cierra cuando estén: `web-services` 01–11 (incluye Redis diferido / referencia), `web-ui` 01–10 cableado a datos reales, y `mobile-ui` 01–10.
+### Hitos (orden)
 
-### 1. web-services (`fase-1/`)
+1. Núcleo simplificado (specs tempranos web + UI)
+2. Cierre plataforma (referencia, Redis, webhook, JIT, consentimientos)
+3. Acceso estructurado (roles, proveedores, combustible estación) — **bloquea móvil**
+4. Móvil `mobile-ui/fase-1` 01→10
+5. Ampliación dominio (flotas…ficha) en paralelo al móvil si aplica
 
-1. `01-fundacion-de-datos.md` (incluye validación JWT de Clerk)
-2. `02-modelo-de-datos-y-usuario.md` (esquema `core` + sync Clerk → `users`; seed demo)
-3. `03-catalogo-y-clasificacion.md` (API de lectura + Redis; tablas ya existen)
-4. `04-vehiculos-y-propiedad.md`
-5. `05-gastos-y-mantenimiento.md`
-6. `06-combustible.md`
-7. `07-ingresos.md`
-8. `08-recordatorios.md`
-9. `09-adjuntos.md`
-10. `10-resumen-y-calculos.md`
-11. `11-datos-de-referencia-y-cache.md`
+**Gate Fase 1:** hitos 1–4 + criterios diseño §16.3 → luego Fase 2.
 
-Estado: 01–10 cerrados. Abierto: **11**. Redis de catálogo (03) y summary (10) diferidos en `docs/pendientes/backend.md`.
+### web-services (`fase-1/` 01→27)
 
-### 2. web-ui (`fase-1/`)
+| # | Spec |
+| --- | --- |
+| 01 | Fundación de datos |
+| 02 | Modelo de datos y usuario |
+| 03 | Catálogo y clasificación (+ conceptos) |
+| 04 | Vehículos y propiedad |
+| 05 | Gastos y conceptos |
+| 06 | Combustible (+ PUT) |
+| 07 | Ingresos |
+| 08 | Pendientes |
+| 09 | Adjuntos |
+| 10 | Dashboard y cálculos |
+| 11 | Datos de referencia y caché |
+| 12 | Webhook Clerk |
+| 13 | Alta JIT sin carrera |
+| 14 | Reingreso soft delete |
+| 15 | Consentimientos agregados |
+| 16 | Roles y miembros |
+| 17 | Proveedores |
+| 18 | Combustible estructurado |
+| 19–27 | Flotas, pólizas, eventos, ingresos repetidos, reserva, plan, salud, import, ficha |
 
-Tras el contrato del dominio que cada pantalla consume (Clerk ya configurado en el frontend):
+### web-ui (`fase-1/` 01→25)
 
-1. `01-autenticacion.md` (Clerk)
-2. `02-perfil-de-dominio.md` (onboarding ciudad / consentimiento)
-3. `03-lista-de-vehiculos.md`
-4. `04-detalle-de-vehiculo.md`
-5. `05-alta-y-edicion-de-vehiculo.md`
-6. `06-registrar-gasto.md`
-7. `07-registrar-tanqueo.md`
-8. `08-registrar-ingreso.md`
-9. `09-recordatorios.md`
-10. `10-reportes.md` (Home `/`)
+Orden sugerido tras el contrato del par de servicios:
 
-Estado: **01–10 cerrados**. Portal autenticado lee solo datos del API. No hay `web-ui-11`.
+01 Auth → 02 Perfil → 03 Glosario/formato → 04 Lista → 05 Detalle → 06 Alta → 07 Gasto → 08 Tanqueo → 09 Ingreso → 10 Pendientes → 11 Inicio → 12 Formularios/a11y → 13 Estado reglamentario → 14–16 Roles/proveedores/combustible → 17–25 ampliación.
 
-### 3. mobile-ui (`fase-1/`)
+### mobile-ui (`fase-1/` 01→10)
 
-Misma lista que `web-ui`, en su carpeta. Orientado a captura rápida (menos de 15 segundos por gasto o tanqueo). Auth con Clerk Expo.
-
-Estado: **01–10 abiertos** (ninguno implementado).
-
-### Nota sobre el 11
-
-`web-services-11` (referencia/Redis) cierra la secuencia de backend de la Fase 1. No hay pantalla web asociada; no crear `web-ui-11`.
+Tras **web-services 16–18** cerrados. Misma funcionalidad post-núcleo; captura rápida; offline + `Idempotency-Key`.
 
 ## Fase 2
 
-Specs en `docs/specs/web-services/fase-2/` y `docs/specs/web-ui/fase-2/`. Cálculos y exportaciones viven en `web-services` (sin proyecto Insights/Express ni gateway en esta secuencia). `mobile-ui/fase-2/` solo tiene un índice de títulos; no se redactan ni implementan specs móviles de Fase 2 hasta cerrar Fase 1 móvil.
+Specs en `fase-2/` (reglas del diseño §11). Servicios luego UI. MFA solo Clerk. Push: móvil.
 
-Orden sugerido (un proyecto por paso):
+## Fases 3 y 4
 
-1. `web-services` f2-01 → f2-07
-2. `web-ui` f2-01 → f2-07 (cada uno tras el contrato del par de servicios, salvo f2-07 MFA que es solo Clerk)
+Índices en `fase-3/` y `fase-4/`. F4-02…F4-04 bloqueados por D-17.
 
-## Reglas de secuencia
+## Reglas
 
-- El contrato del API vive en [`docs/context/dominio/api.md`](dominio/api.md); se implementa en `web-services` antes de cablear la UI.
-- Modelo de tablas: [`docs/context/dominio/modelo-de-datos.md`](dominio/modelo-de-datos.md).
-- Identidad y sesión: Clerk (no hay `auth-service`).
-- Dentro de un spec de UI: esqueleto y estados vacíos primero; **ningún payload de ejemplo en pantalla**; luego cableado al API.
-- `web-ui` y `mobile-ui` se implementan por separado; no compartir código entre ellos.
-- Fase 3 no entra en esta secuencia; ver backlog en `docs/specs/README.md`.
+- Contrato: [`dominio/api.md`](dominio/api.md); modelo: [`modelo-de-datos.md`](dominio/modelo-de-datos.md).
+- Identidad: Clerk.
+- UI: esqueleto → vacíos → API; sin samples.
+- web-ui y mobile-ui por separado.

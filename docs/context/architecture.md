@@ -1,50 +1,54 @@
 # Architecture — CarLedger
 
+Fuente de producto: [`docs/carledger-diseno-final.md`](../carledger-diseno-final.md). Este archivo describe **cómo** está (o estará) construido el sistema.
+
+Las secciones marcan **Vigente** (lo que el código hace hoy) frente a **Objetivo** (diseño final aún no implementado).
+
 ## Stack
 
 | Capa | Tecnología | Rol |
 | --- | --- | --- |
-| Identidad | Clerk | Registro, login, sesión, autorización de usuario; emite JWT |
-| Dominio | `web-services` (ASP.NET Core + EF Core) | Vehículos, gastos, ingresos, recordatorios, adjuntos, resúmenes |
-| Web | `web-ui` (Next.js App Router; features + Axios + TanStack Query + Clerk) | Consulta y reportes |
-| Móvil | `mobile-ui` (Expo; features + Axios + TanStack Query + Clerk) | Captura rápida |
-| Base de datos | PostgreSQL (esquema `core`) | Fuente de verdad del dominio |
-| Caché | Redis | Cache-aside y contadores; nunca fuente de verdad |
-| Archivos | Almacenamiento S3 compatible | Facturas y fotos |
-| Contrato | Swagger / OpenAPI (`web-services`, Swashbuckle) | Cada frontend genera o mantiene su propio cliente |
+| Identidad | Clerk | Registro, login, sesión; emite JWT |
+| Dominio | `web-services` (ASP.NET Core + EF Core, **.NET 8**) | Vehículos, movimientos, pendientes (objetivo), catálogo, adjuntos, dashboard/summary, referencia |
+| Web | `web-ui` (Next.js; features + Axios + TanStack Query + Clerk) | Consulta, captura, reportes |
+| Móvil | `mobile-ui` (Expo; features + Axios + TanStack Query + Clerk) | Captura rápida (tras cierre web-services 16–18) |
+| Base de datos | PostgreSQL esquema `core` | Fuente de verdad del dominio |
+| Agregados | Esquema `insights` (**objetivo Fase 2**, F2-11) | Percentiles anónimos; calculados/leídos por `web-services` |
+| Caché | Redis | Cache-aside; nunca fuente de verdad |
+| Archivos | S3 compatible | Facturas y fotos |
+| Contrato | Swagger / OpenAPI (Swashbuckle) | Cada frontend mantiene su cliente |
 
-No hay proyecto `auth-service`. Target de `web-services`: **.NET 8**. Insights (Express) y el gateway quedan para la Fase 2.
+No hay `auth-service`. **No hay** servicio Insights en Express ni gateway/BFF: los cálculos de producto viven en `web-services`.
 
 ## Proyectos y límites
 
 | Proyecto | Posee | No posee |
 | --- | --- | --- |
-| `web-services` | Vehículos, propiedad, catálogo, gastos, combustible, ingresos, recordatorios, adjuntos, resúmenes, caché de dominio; validación JWT de Clerk | Emisión de sesión, pantallas, UI de login |
-| `web-ui` | Pantallas web, Clerk, cliente HTTP propio | Lógica de negocio del dominio |
-| `mobile-ui` | Pantallas móviles, Clerk Expo, cliente HTTP propio | Lógica de negocio del dominio |
+| `web-services` | Dominio, JWT validation Clerk, caché, adjuntos, referencia | Emisión de sesión, pantallas |
+| `web-ui` | Pantallas web, Clerk, cliente HTTP | Lógica de negocio del dominio |
+| `mobile-ui` | Pantallas móviles, Clerk Expo, cliente HTTP | Lógica de negocio del dominio |
 
 ## Capas internas (web-services)
 
-`web-services` es una solución propia con Clean Architecture en seis capas.
+Clean Architecture en seis capas.
 
 | Capa | Misión |
 | --- | --- |
-| **Common** | Base compartida dentro del servicio: `Result<T>`, mensajes y el estado que la Web API traduce a HTTP. Sin ASP.NET ni EF. Sin reglas de negocio. |
-| **Domain** | Entidades, constantes y puertos: `IRepository<T>`, `IReadOnlyRepository<T>`, `IUnitOfWork`, y puertos de servicios externos. Sin EF, sin HTTP, sin SDKs de Redis o S3. |
-| **Application** | Casos de uso por feature: lógica, cálculos, validación y orquestación de puertos. Expone `ExecuteAsync` con `{Nombre}Input` / `{Nombre}Output`. Inyecta repositorios/UoW en el constructor; no abre `DbContext` ni llama un SDK. |
-| **Persistence** | Adaptadores de base de datos: `DbContext`, mapeo (esquema `core`), `Repository<T>`, `UnitOfWork`, migraciones EF Core (siempre). |
-| **Infrastructure** | Adaptadores de librerías externas: Redis, S3, validación JWT (JWKS de Clerk). |
-| **Web API** | Composición (DI), rutas versionadas, Swagger UI, códigos HTTP y el sobre JSON. Sin reglas de negocio. Presenters opcionales por feature. |
+| **Common** | `Result<T>`, mensajes; sin ASP.NET ni EF; sin reglas de negocio |
+| **Domain** | Entidades, constantes, puertos (`IRepository<T>`, `IReadOnlyRepository<T>`, `IUnitOfWork`, puertos externos) |
+| **Application** | Casos de uso: `ExecuteAsync`, `{Nombre}Input` / `{Nombre}Output` |
+| **Persistence** | `DbContext`, mapeo esquema `core`, repositorios, UoW, migraciones EF Core |
+| **Infrastructure** | Redis, S3, JWKS Clerk, webhooks, etc. |
+| **Web API** | DI, rutas `/api/v1`, Swagger, sobre JSON |
 
-### Persistencia: Repository + Unit of Work
+### Persistencia
 
 ```text
 Use case (lectura)  → IReadOnlyRepository<T>
 Use case (escritura) → IRepository<T> + IUnitOfWork.SaveChangesAsync
-Implementaciones     → Persistence (EF Core); registro open-generic en AddPersistence
 ```
 
-Application nunca inyecta `DbContext`. Todo cambio de esquema va por migración EF Core; no usar `EnsureCreated` como sustituto.
+Application nunca inyecta `DbContext`. Cambios de esquema solo por migración EF Core.
 
 ### Dependencias entre capas
 
@@ -56,16 +60,14 @@ Infrastructure → Domain, Common
 Domain → Common
 ```
 
-Web API referencia Persistence e Infrastructure solo para registrar dependencias. Los controladores dependen de la interfaz del caso de uso. Quien llama `ExecuteAsync` es la Web API; `web-ui` y `mobile-ui` solo consumen HTTP.
+Detalle: `docs/context/web-services/code-standards.md` y `library-docs.md`.
 
-Detalle de carpetas, nombres, NuGet y Swagger: `docs/context/web-services/code-standards.md` y `library-docs.md`.
+## Contrato HTTP
 
-## Contrato HTTP de web-services
+Detalle publicado vs objetivo: [`dominio/api.md`](dominio/api.md). Modelo: [`dominio/modelo-de-datos.md`](dominio/modelo-de-datos.md).
 
-Detalle de endpoints (request/response y estado publicado/previsto): [`docs/context/dominio/api.md`](dominio/api.md). Modelo de tablas: [`docs/context/dominio/modelo-de-datos.md`](dominio/modelo-de-datos.md).
-
-- Prefijo `/api/v1` delante de la ruta del spec. Ejemplo: `GET /vehicles` se publica como `GET /api/v1/vehicles`.
-- Todo endpoint responde el mismo JSON y el mismo código en la respuesta HTTP:
+- Prefijo `/api/v1`.
+- Sobre fijo:
 
 ```json
 {
@@ -75,50 +77,59 @@ Detalle de endpoints (request/response y estado publicado/previsto): [`docs/cont
 }
 ```
 
-- `data` es `null` cuando no hay carga útil. `messages` es siempre un arreglo (vacío si no hay nada que decir).
-- Códigos de estado: los que fija cada spec (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `429`, `500`).
+- JSON en `camelCase`. Zona horaria de negocio: **America/Bogota**. Dinero: `numeric(14,2)`, moneda COP; en UI sin decimales.
+- Soft delete (`deleted_at`) en entidades de dominio nuevas y existentes.
 
 ## Modelo de almacenamiento
 
-- **PostgreSQL (`core`):** metadatos de dominio, auditoría y soft delete. Fuente de verdad del dominio. La identidad de usuario vive en Clerk; el dominio asocia datos al `user_id` / subject del JWT de Clerk.
-- **Redis:** catálogo, reglas, precios, resumen de dashboard, contadores de límites de dominio. Claves: `cl:{entorno}:{dominio}:{id}`.
-- **S3 compatible:** archivos de facturas y fotos. Metadatos en `attachments`; el binario no vive en PostgreSQL.
+- **PostgreSQL (`core`):** fuente de verdad. Identidad de usuario en Clerk; dominio asocia por `clerk_user_id` / subject JWT.
+- **PostgreSQL (`insights`):** objetivo Fase 2; agregados anónimos; `web-services` escribe agregados y lee; no escribe en `core` desde jobs de insights de forma que viole la frontera (core es dominio transaccional).
+- **Redis:** cache-aside. Prefijo de entorno **`cl:{entorno}:`** delante del nombre de clave de producto (p. ej. `cl:dev:catalog:makes`). Claves de producto (F1-02): `catalog:{kind}` (24 h), `summary:…` / `dashboard:…` (5 min), `rules:…` (24 h). Si Redis falla → PostgreSQL.
+- **S3 compatible:** binarios; metadatos en `attachments`.
 
 ## Auth y acceso
 
-1. El usuario se autentica con **Clerk** (web: `@clerk/nextjs`; móvil: `@clerk/clerk-expo`).
-2. `web-ui` y `mobile-ui` obtienen el token de sesión de Clerk y lo envían a `web-services` vía Axios (`Authorization: Bearer`).
-3. `web-services` valida el JWT con el JWKS de Clerk; no emite ni renueva tokens.
-4. Toda consulta de dominio se filtra por el usuario autenticado (subject de Clerk) y por la propiedad activa del vehículo.
-5. Un vehículo tiene un solo propietario activo a la vez (`vehicle_ownerships`).
+### Vigente
 
-## Flujo de datos (MVP)
+1. Auth con Clerk (web / Expo).
+2. Bearer JWT → `web-services` valida JWKS; no emite tokens.
+3. Consultas filtradas por usuario autenticado y **propiedad activa** (`vehicle_ownerships`).
+4. Un vehículo tiene un solo propietario activo a la vez.
+
+### Objetivo (B-01)
+
+1. `vehicle_ownerships` sigue indicando el propietario legal.
+2. Acceso operativo vía `vehicle_members` (`owner`, `admin`, `collaborator`, `viewer`) y `IVehicleAccessService`.
+3. Invitaciones por enlace de un solo uso (7 días); sin correo.
+4. Autoría: `created_by_user_id` en movimientos y pendientes.
+
+## Flujo de datos
 
 ```text
 Usuario
   → web-ui / mobile-ui
     → Clerk (login / sesión)
-    → web-services (CRUD dominio + summary)  [Bearer = JWT Clerk]
-      → PostgreSQL
+    → web-services (CRUD + dashboard/summary + referencia)  [Bearer JWT]
+      → PostgreSQL (core; insights en Fase 2)
       → Redis (cache-aside)
       → S3 (adjuntos)
 ```
 
 ## Invariantes
 
-1. Redis nunca es la fuente de verdad. Si se vacía, el sistema sigue desde PostgreSQL.
-2. El odómetro de un evento no puede ser menor que el último odómetro registrado del vehículo (salvo corrección explícita documentada en el spec).
-3. Un vehículo tiene un solo propietario activo (`hasta` null) a la vez.
-4. `web-services` no emite ni renueva JWT; solo valida tokens de Clerk.
-5. No existe `auth-service`; Clerk es la única capa de identidad y sesión.
-6. Categorías tipificadas; no texto libre para clasificación crítica.
-7. Todo valor monetario lleva moneda (COP por defecto) y fecha.
-8. Soft delete y auditoría (`created_at`, `updated_at`, `deleted_at`) en entidades de dominio.
-9. Clase, tipo de servicio y actividad son tres ejes separados.
-10. Insights (cuando exista) solo lee de `core`; nunca escribe.
-11. Cada frontend mantiene su propio cliente de API; no hay paquete compartido entre `web-ui` y `mobile-ui`.
-12. La UI reutiliza `docs/design/design-system.md`; no introduce una segunda paleta o tipografía. Clerk Appearance usa esos mismos tokens.
-13. `web-services` sigue la arquitectura por capas (Common, Domain, Application, Persistence, Infrastructure, Web API).
-14. Las respuestas HTTP de `web-services` usan el sobre `{ data, messages, statusCode }`.
-15. Persistencia con `IReadOnlyRepository<T>` (lectura), `IRepository<T>` (mutaciones) e `IUnitOfWork`; sin inyectar `DbContext` en Application.
-16. Cambios de esquema solo con migraciones EF Core; Swagger (Swashbuckle) documenta la API.
+1. Redis nunca es la fuente de verdad.
+2. El kilometraje de un evento no puede ser menor que el último registrado del vehículo (salvo corrección documentada en el spec).
+3. Un vehículo tiene un solo propietario legal activo (`vehicle_ownerships`).
+4. `web-services` no emite ni renueva JWT; solo valida Clerk.
+5. No existe `auth-service`.
+6. Categorías tipificadas; conceptos de gasto tipificados (objetivo Fase 1).
+7. Todo valor monetario lleva moneda (COP) y fecha.
+8. Soft delete y auditoría (`created_at`, `updated_at`, `deleted_at`).
+9. Clase, tipo de servicio y actividad son tres ejes; en UI la actividad se presenta como **Uso**.
+10. Agregados anónimos (esquema `insights`) solo con consentimiento C2; nunca escriben datos personales en `core` ajenos.
+11. Cada frontend mantiene su propio cliente de API.
+12. UI: única fuente visual [`docs/design/design-system.md`](../design/design-system.md); Clerk Appearance con esos tokens.
+13. Seis capas en `web-services`; sobre `{ data, messages, statusCode }`.
+14. Persistencia con repositorios + UoW; sin `DbContext` en Application.
+15. Migraciones EF Core; Swagger en Development.
+16. No hay gateway/BFF ni servicio Express de Insights.

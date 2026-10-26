@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-03 — p25/mediana/p75; muestra mínima 30 vehículos mismo modelo año ±2; >=3 meses; solo consent_aggregate_at; desbloqueo usuario con C2 y >=1 vehículo con >=3 meses.
+
 # Spec: Comparador de costos por modelo
 
 ## Identificación

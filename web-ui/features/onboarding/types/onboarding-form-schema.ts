@@ -26,6 +26,8 @@ export const onboardingFormSchema = z.object({
     .refine((value) => value === true, {
       message: "Debes aceptar el tratamiento de datos para continuar.",
     }),
+  /** C2 — optional; off by default in form defaultValues (design F1-07). */
+  consentAggregateGranted: z.boolean(),
 });
 
 export type OnboardingFormValues = z.infer<typeof onboardingFormSchema>;

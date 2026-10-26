@@ -1,3 +1,5 @@
+using CarLedger.WebServices.Application.PendingItems;
+using CarLedger.WebServices.Application.Vehicles.Access;
 using CarLedger.WebServices.Application.Vehicles.Models;
 using CarLedger.WebServices.Application.Vehicles.Summary;
 using CarLedger.WebServices.Common.Results;
@@ -13,22 +15,19 @@ namespace CarLedger.WebServices.Application.Vehicles.UseCases.ListVehicles;
 
 public sealed class ListVehiclesUseCase(
     IReadOnlyRepository<User> userReadRepository,
-    IReadOnlyRepository<VehicleOwnership> ownershipReadRepository,
+    IVehicleAccessService vehicleAccessService,
     IReadOnlyRepository<Vehicle> vehicleReadRepository,
     IReadOnlyRepository<VehicleClass> classReadRepository,
     IReadOnlyRepository<VehicleTrim> trimReadRepository,
     IReadOnlyRepository<VehicleModel> modelReadRepository,
     IReadOnlyRepository<VehicleMake> makeReadRepository,
     IReadOnlyRepository<VehicleActivity> activityReadRepository,
-    IReadOnlyRepository<Reminder> reminderReadRepository,
+    IReadOnlyRepository<PendingItem> pendingItemReadRepository,
     IReadOnlyRepository<Attachment> attachmentReadRepository,
     IObjectStorage objectStorage,
     IVehiclePeriodSummaryCalculator summaryCalculator,
     IValidator<ListVehiclesInput> validator) : IListVehiclesUseCase
 {
-    private const int UpcomingDateWindowDays = 60;
-    private const int UpcomingOdometerWindowKm = 2000;
-
     public async Task<Result<ListVehiclesOutput>> ExecuteAsync(
         ListVehiclesInput input,
         CancellationToken cancellationToken)
@@ -52,17 +51,17 @@ public sealed class ListVehiclesUseCase(
             return Result<ListVehiclesOutput>.Failure(profile.Status, profile.Messages);
         }
 
-        var ownerships = await VehicleOwnershipAccess.ListActiveForUserAsync(
-            ownershipReadRepository,
+        var accessList = await vehicleAccessService.ListAccessibleAsync(
             profile.Data!.Id,
             cancellationToken);
 
-        if (ownerships.Count == 0)
+        if (accessList.Count == 0)
         {
             return Result<ListVehiclesOutput>.Success(new ListVehiclesOutput { Items = [] });
         }
 
-        var vehicleIds = ownerships.Select(ownership => ownership.VehicleId).ToHashSet();
+        var roleByVehicleId = accessList.ToDictionary(access => access.VehicleId, access => access.Role);
+        var vehicleIds = roleByVehicleId.Keys.ToHashSet();
         var vehicles = await vehicleReadRepository.ListAsync(
             vehicle => vehicleIds.Contains(vehicle.Id) && vehicle.Status == VehicleStatuses.Active,
             cancellationToken);
@@ -82,18 +81,14 @@ public sealed class ListVehiclesUseCase(
             .GroupBy(activity => activity.VehicleId)
             .ToDictionary(group => group.Key, group => group.First());
 
-        var reminders = vehicles.Count == 0
-            ? Array.Empty<Reminder>()
-            : await reminderReadRepository.ListAsync(
-                reminder =>
-                    vehicleIds.Contains(reminder.VehicleId)
-                    && reminder.Status == ReminderStatuses.Pending,
+        var pendingItems = vehicles.Count == 0
+            ? Array.Empty<PendingItem>()
+            : await pendingItemReadRepository.ListAsync(
+                item =>
+                    vehicleIds.Contains(item.VehicleId)
+                    && item.Status == PendingItemStatuses.Pending,
                 cancellationToken);
-        var remindersByVehicleId = reminders
-            .GroupBy(reminder => reminder.VehicleId)
-            .ToDictionary(group => group.Key, group => (IReadOnlyList<Reminder>)group.ToArray());
 
-        var upcomingCutoff = ColombiaCalendar.Today().AddDays(UpcomingDateWindowDays);
         var (from, to) = ColombiaCalendar.CurrentMonthRange();
         var orderedVehicles = vehicles
             .OrderBy(v => v.Plate, StringComparer.OrdinalIgnoreCase)
@@ -109,6 +104,16 @@ public sealed class ListVehiclesUseCase(
             from,
             to,
             cancellationToken);
+        var pendingProjected = await PendingItemMapper.ProjectAsync(
+            pendingItems,
+            orderedVehicles,
+            trimReadRepository,
+            modelReadRepository,
+            makeReadRepository,
+            cancellationToken);
+        var pendingByVehicleId = pendingProjected
+            .GroupBy(item => item.VehicleId)
+            .ToDictionary(group => group.Key, group => group.ToArray());
         var photoUrls = await VehiclePhotoResolver.ResolveUrlsAsync(
             attachmentReadRepository,
             objectStorage,
@@ -121,8 +126,8 @@ public sealed class ListVehiclesUseCase(
             namesByVehicleId.TryGetValue(vehicle.Id, out var names);
             classesById.TryGetValue(vehicle.VehicleClassId, out var vehicleClass);
             activityByVehicleId.TryGetValue(vehicle.Id, out var currentActivity);
-            remindersByVehicleId.TryGetValue(vehicle.Id, out var vehicleReminders);
-            vehicleReminders ??= Array.Empty<Reminder>();
+            pendingByVehicleId.TryGetValue(vehicle.Id, out var vehiclePending);
+            vehiclePending ??= [];
             photoUrls.TryGetValue(vehicle.Id, out var photoUrl);
             summariesByVehicleId.TryGetValue(vehicle.Id, out var periodSummary);
             periodSummary ??= new VehiclePeriodSummary
@@ -138,9 +143,9 @@ public sealed class ListVehiclesUseCase(
                 FuelConsumptionKmPerGallon = null
             };
 
-            var upcomingCount = vehicleReminders.Count(reminder =>
-                IsUpcoming(reminder, vehicle.CurrentOdometer, upcomingCutoff));
+            var upcomingCount = vehiclePending.Count(item => item.Urgency != PendingUrgencies.Ok);
 
+            roleByVehicleId.TryGetValue(vehicle.Id, out var myRole);
             items.Add(VehicleMapper.ToListItem(
                 vehicle,
                 names,
@@ -149,28 +154,11 @@ public sealed class ListVehiclesUseCase(
                 MonthSummaryItem.FromPeriodSummary(periodSummary),
                 currentActivity,
                 upcomingCount,
-                photoUrl));
+                photoUrl,
+                vehiclePending.FirstOrDefault(),
+                myRole ?? VehicleMemberRoles.Owner));
         }
 
         return Result<ListVehiclesOutput>.Success(new ListVehiclesOutput { Items = items });
-    }
-
-    private static bool IsUpcoming(
-        Reminder reminder,
-        int currentOdometer,
-        DateOnly upcomingCutoff)
-    {
-        if (reminder.DueDate is { } dueDate)
-        {
-            return dueDate <= upcomingCutoff;
-        }
-
-        if (reminder.DueOdometer is { } dueOdometer)
-        {
-            return dueOdometer - currentOdometer <= UpcomingOdometerWindowKm;
-        }
-
-        // Pending with no trigger still counts as something to review.
-        return true;
     }
 }

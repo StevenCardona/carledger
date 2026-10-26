@@ -41,6 +41,7 @@ export function OnboardingForm({
       cityId: "",
       phone: "",
       dataConsentGranted: false,
+      consentAggregateGranted: false,
     },
   });
 
@@ -80,6 +81,7 @@ export function OnboardingForm({
       cityId: values.cityId,
       phone: phone ? phone : undefined,
       dataConsentGranted: true,
+      consentAggregateGranted: values.consentAggregateGranted === true,
     });
     if (profile.profileComplete) {
       onCompleted();

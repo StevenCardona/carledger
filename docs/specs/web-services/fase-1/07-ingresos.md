@@ -1,80 +1,67 @@
-﻿# Spec: Ingresos
+# Spec: Ingresos
+
+> **Fase 1 (única).** Fuente: `docs/carledger-diseno-final.md`. Estado implementación: **hecho parcial**.
 
 ## Identificación
 
 | Campo | Valor |
 | --- | --- |
 | Id | `web-services-07` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `web-services` |
-| Dependencias | `web-services-04` |
+| Dependencias | web-services-04 |
 
 ## Objetivo
 
-Registrar ingresos por vehículo ligados a la actividad vigente (taxi, plataforma, contrato, particular).
+Ingreso del vehiculo; activity opcional; periodo oculto.
 
 ## Resultado esperado
 
-CRUD de ingresos; la utilidad del summary (spec 10) incluye estos montos. Un ingreso = un registro; sin conductores ni repartos en Fase 1.
+POST sin activityId; activity_id nullable; personales permitidos.
 
 ## Alcance
 
-- Tabla `incomes` ya existe.
-- `GET/POST /vehicles/{id}/incomes`; `PUT`/`DELETE /incomes/{id}`.
-- Asociación a `activityId` (actividad del vehículo); si no se envía, usar la vigente.
-- Odómetro opcional con la misma regla de no regresión si se envía.
+- Periodo opcional (legacy conservado).
+- Schedules repetidos en 22.
 
 ## Fuera de alcance
 
-- Conductores y repartos de ganancia.
-- Liquidaciones complejas de flota.
+Ingresos que se repiten (22).
 
 ## Tecnologías
 
-ASP.NET Core, EF Core, OpenAPI.
+ASP.NET Core, EF Core, OpenAPI
 
 ## Contrato
 
-Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+CRUD incomes.
 
-| Método | Ruta |
-| --- | --- |
-| `GET` | `/vehicles/{id}/incomes?from=&to=` |
-| `POST` | `/vehicles/{id}/incomes` |
-| `PUT` | `/incomes/{id}` |
-| `DELETE` | `/incomes/{id}` |
+Publicar/actualizar en `docs/context/dominio/api.md` y `modelo-de-datos.md` al implementar.
 
 ## Interfaz y lógica
 
-Asociar a la actividad vigente si no se envía otra del mismo vehículo. Soft delete. Invalidar resumen.
+Solo dominio Application / Persistence / Infrastructure según el caso. Sin UI.
 
 ## Validaciones
 
-- Monto > 0.
-- Periodo en enum cerrado (`daily`, `weekly`, `monthly`, `contract`).
-- Ownership + perfil completo.
-- Actividad debe pertenecer al vehículo.
+Según diseño final citado en Objetivo/Alcance. Mensajes 422 en español del diseño cuando aplique.
 
 ## Estados
 
-`200`/`201`; `400`; `401`/`403`; `404`.
+`200` / `201` / `400` / `401` / `403` / `404` / `422` según operación.
 
 ## Caché
 
-Invalidar `cl:{env}:vehicle-summary:{vehicleId}:*`.
+Invalidar summary/dashboard/catalog/rules según mutaciones (claves F1-02 / diseño §7). Sin Redis: PostgreSQL.
 
 ## Seguridad
 
-Ownership + perfil completo.
+JWT Clerk. Acceso por propietario hasta spec 16; desde 16 `IVehicleAccessService`.
 
 ## Criterios de aceptación
 
-- [x] Alta de ingreso aparece en listado del periodo.
-- [x] Soft delete lo excluye del summary posterior.
-- [x] Ingreso queda ligado a actividad del vehículo (explícita o vigente).
+Ingreso personal sin actividad se guarda.
 
 ## Pruebas mínimas
 
-- CRUD feliz.
-- Actividad inválida.
-- Usuario no propietario.
+Integración del contrato; migración con reversa si hay esquema.

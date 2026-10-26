@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-04 — Delta mensual/anual vs otro modelo; benchmarks F2-03 o etiqueta Referencia.
+
 # Spec: Simulador de cambio de vehículo
 
 ## Identificación

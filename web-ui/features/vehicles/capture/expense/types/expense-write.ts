@@ -1,9 +1,9 @@
 export interface ICreateExpenseBody {
-  categoryId: string;
+  conceptCode: string;
   amount: number;
   currency: "COP";
   date: string;
-  odometer: number;
+  odometer?: number | null;
   description?: string | null;
   attachmentId?: string | null;
   providerName?: string | null;
@@ -14,6 +14,7 @@ export interface ICreateExpenseResult {
   id: string;
   vehicleId: string;
   categoryId: string;
+  conceptCode: string | null;
   categoryCode: string;
   categoryName: string;
   amount: number;

@@ -23,4 +23,6 @@ public sealed class FuelLogItem
     public required bool IsFullTank { get; init; }
 
     public required string FuelType { get; init; }
+
+    public Guid? StationProviderId { get; init; }
 }

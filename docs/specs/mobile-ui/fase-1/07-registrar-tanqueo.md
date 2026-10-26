@@ -1,69 +1,66 @@
+> **Fase 1 (única).** No implementar hasta cerrar web-services **16–18** (roles, proveedores, combustible estructurado). Fuente: diseño final §10.
 # Spec: Registrar tanqueo (mobile-ui)
 
-## Identificación
+## Identificacion
 
 | Campo | Valor |
 | --- | --- |
 | Id | `mobile-ui-07` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `mobile-ui` |
-| Dependencias | `mobile-ui-04`, `web-services-06` |
+| Dependencias | fuel-logs |
 
 ## Objetivo
 
-Captura rápida de tanqueo (< 15 s): galones, precio, odómetro, switch tanque lleno.
+UX-07; camara; offline.
 
 ## Resultado esperado
 
-Total calculado en pantalla; prefill odómetro; submit a `POST /vehicles/{id}/fuel-logs`. Eliminar tanqueo desde el detalle vía `DELETE /expenses/{expenseId}` (el API limpia el `fuel_log`).
+<15 s; AT-29.
 
 ## Alcance
 
-- Formulario compacto + switch tanque lleno.
-- `POST /vehicles/{id}/fuel-logs`.
-- Tipos de combustible del contrato cerrado del API.
+Defaults UX-07.
+
+Tabs **Inicio**, **Vehiculos**, **Pendientes**; hoja **+ Registrar**. Formularios UX-07. Offline + `Idempotency-Key`. `profileComplete` igual que web. Sin samples.
 
 ## Fuera de alcance
 
-- Proyecciones (Fase 2).
-- `PUT /fuel-logs` (no existe en el contrato).
+Push (Fase 2); OCR (Fase 3); cobro.
 
-## Tecnologías
+## Tecnologias
 
-Expo, design system (switch), cliente API.
+Expo, Clerk Expo, NativeWind, Axios, TanStack Query, RHF+Zod, Lucide.
 
 ## Contrato
 
-POST fuel-logs. Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+`docs/context/dominio/api.md`.
 
-## Interfaz y lógica
+## Interfaz y logica
 
-Prefill odómetro → calcular total → submit → detalle. Sin datos inventados.
+Esqueleto y vacios primero; textos del diseno; boton primario abajo.
 
 ## Validaciones
 
-Galones/precio > 0; tipo combustible; odómetro.
+§6.5 / UX-11.
 
 ## Estados
 
-Carga, error, éxito.
+Carga, error, cola offline.
 
-## Caché
+## Cache
 
-No aplica.
+TanStack Query; cola offline.
 
 ## Seguridad
 
-Sesión + ownership vía API.
+Clerk; Bearer; profileComplete; roles tras ws-16.
 
-## Criterios de aceptación
+## Criterios de aceptacion
 
-- [ ] Alta en flujo corto (< 15 s objetivo).
-- [ ] Tanque lleno se envía correctamente.
-- [ ] Total visible antes de guardar.
-- [ ] Error de odómetro visible.
+- <15 s; AT-29.
+- Diseno §10; AT-29 si aplica.
 
-## Pruebas mínimas
+## Pruebas minimas
 
-- Lleno / no lleno.
-- Validaciones.
+Smoke emulador.

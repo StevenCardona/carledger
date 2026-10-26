@@ -2,15 +2,15 @@ import { z } from "zod";
 
 import { todayColombiaIsoDate } from "@/features/vehicles/shared/lib/colombia-period";
 
-/** Positive COP amount typed as a decimal string. */
+/** Positive COP amount typed as a decimal string (design §6.5). */
 export const copAmountString = z
   .string()
   .trim()
-  .min(1, "Ingresa el monto.")
+  .min(1, "Escribe cuánto fue.")
   .refine((value) => {
     const parsed = Number(value.replace(",", "."));
-    return Number.isFinite(parsed) && parsed > 0;
-  }, "El monto debe ser mayor que 0.");
+    return Number.isFinite(parsed) && parsed >= 1 && parsed <= 999_999_999;
+  }, "Escribe cuánto fue.");
 
 /** Non-negative COP amount (e.g. estimated recurring cost). */
 export const copAmountStringNonNegative = z
@@ -34,15 +34,26 @@ export const isoDateStringNotFuture = isoDateString.refine(
   "La fecha no puede ser futura.",
 );
 
-/** Whole-kilometer odometer as a string. */
+/** Whole-kilometer reading as a string (label: Kilometraje). */
 export const odometerString = z
   .string()
   .trim()
-  .min(1, "Ingresa el odómetro.")
+  .min(1, "Ingresa el kilometraje.")
   .refine((value) => {
     const parsed = Number(value);
     return Number.isInteger(parsed) && parsed >= 0;
-  }, "El odómetro debe ser un número entero mayor o igual a 0.");
+  }, "El kilometraje debe ser un número entero mayor o igual a 0.");
+
+/** Optional kilometraje (empty allowed). */
+export const optionalOdometerString = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      value === "" ||
+      (Number.isInteger(Number(value)) && Number(value) >= 0),
+    "El kilometraje debe ser un número entero mayor o igual a 0.",
+  );
 
 /** UUID v4-ish string for selects backed by catalog/API ids. */
 export function uuidSelectString(message: string): z.ZodString {

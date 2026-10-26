@@ -16,6 +16,8 @@ public sealed class CoreDbContextFactory : IDesignTimeDbContextFactory<CoreDbCon
             ?? Environment.GetEnvironmentVariable("ConnectionStrings__CoreDb")
             ?? "Host=localhost;Port=5432;Database=carledger;Username=postgres;Password=postgres";
 
+        connectionString = NeonConnectionString.ResolveForWindowsDns(connectionString);
+
         var optionsBuilder = new DbContextOptionsBuilder<CoreDbContext>();
         optionsBuilder.UseNpgsql(
             connectionString,

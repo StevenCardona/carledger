@@ -90,7 +90,7 @@ public sealed class CreateIncomeUseCase(
         {
             Id = Guid.NewGuid(),
             VehicleId = input.VehicleId,
-            ActivityId = activityResult.Data!,
+            ActivityId = activityResult.Data,
             Amount = new Money(
                 input.Amount,
                 string.IsNullOrWhiteSpace(input.Currency)
@@ -98,8 +98,9 @@ public sealed class CreateIncomeUseCase(
                     : input.Currency),
             EventDate = input.Date,
             Odometer = input.Odometer,
-            Period = IncomePeriods.Normalize(input.Period),
-            Description = NormalizeOptional(input.Description)
+            Period = NormalizePeriod(input.Period),
+            Description = NormalizeOptional(input.Description),
+            CreatedByUserId = profile.Data!.Id
         };
 
         incomeRepository.Add(income);
@@ -110,7 +111,7 @@ public sealed class CreateIncomeUseCase(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(input.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(input.VehicleId, profile.Data.Id, cancellationToken);
 
         return Result<CreateIncomeOutput>.Success(new CreateIncomeOutput
         {
@@ -122,6 +123,9 @@ public sealed class CreateIncomeUseCase(
         Result<CreateIncomeOutput>.Failure(
             ResultStatus.NotFound,
             new Message("VEHICLE_NOT_FOUND", "Vehicle was not found."));
+
+    private static string? NormalizePeriod(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : IncomePeriods.Normalize(value);
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

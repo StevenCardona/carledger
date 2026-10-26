@@ -1,3 +1,4 @@
+using CarLedger.WebServices.Application.Caching;
 using CarLedger.WebServices.Application.Catalog.Models;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Entities.Catalog;
@@ -8,6 +9,7 @@ namespace CarLedger.WebServices.Application.Catalog.UseCases.ListMakes;
 
 public sealed class ListMakesUseCase(
     IReadOnlyRepository<VehicleMake> makeReadRepository,
+    ICachePort cache,
     IValidator<ListMakesInput> validator) : IListMakesUseCase
 {
     public async Task<Result<ListMakesOutput>> ExecuteAsync(
@@ -24,17 +26,28 @@ public sealed class ListMakesUseCase(
                     error.ErrorMessage)));
         }
 
-        var makes = await makeReadRepository.ListAsync(cancellationToken: cancellationToken);
-        var items = makes
-            .OrderBy(make => make.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(make => new CatalogMakeItem
-            {
-                Id = make.Id,
-                Code = make.Code,
-                Name = make.Name
-            })
-            .ToArray();
+        var cacheKey = CacheKeys.Catalog("makes");
+        var cached = await cache.GetAsync<ListMakesOutput>(cacheKey, cancellationToken);
+        if (cached is not null)
+        {
+            return Result<ListMakesOutput>.Success(cached);
+        }
 
-        return Result<ListMakesOutput>.Success(new ListMakesOutput { Items = items });
+        var makes = await makeReadRepository.ListAsync(cancellationToken: cancellationToken);
+        var output = new ListMakesOutput
+        {
+            Items = makes
+                .OrderBy(make => make.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(make => new CatalogMakeItem
+                {
+                    Id = make.Id,
+                    Code = make.Code,
+                    Name = make.Name
+                })
+                .ToArray()
+        };
+
+        await cache.SetAsync(cacheKey, output, CacheKeys.CatalogTtl, cancellationToken);
+        return Result<ListMakesOutput>.Success(output);
     }
 }

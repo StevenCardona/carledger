@@ -1,92 +1,67 @@
-﻿# Spec: Datos de referencia y caché
+# Spec: Datos de referencia y cache
+
+> **Fase 1 (única).** Fuente: `docs/carledger-diseno-final.md`. Estado implementación: **abierto**.
 
 ## Identificación
 
 | Campo | Valor |
 | --- | --- |
 | Id | `web-services-11` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `web-services` |
-| Dependencias | `web-services-03`, `web-services-10` |
+| Dependencias | web-services-03,10 |
 
 ## Objetivo
 
-Cargar por proceso controlado (API key de carga) reglas y tarifas de referencia de Colombia, y unificar el resto del patrón cache-aside Redis del dominio (pico y placa, precios, tarifas).
+Reglas referencia + Redis cache-aside (F1-01, F1-02).
 
 ## Resultado esperado
 
-Lecturas autenticadas de `regulatory_rules`. Escritura con clave de administración en configuración (no hay rol admin en `users`). Sin Redis el sistema sigue desde PostgreSQL.
+GET /reference/rules; admin X-Api-Key; Redis catalog/summary/dashboard/rules.
 
 ## Alcance
 
-- Tabla `regulatory_rules` ya existe.
-- Endpoints de lectura autenticada y de escritura/aprobación con API key de carga.
-- Convención de claves Redis documentada e implementada para: pico-placa, fuel-price, tariffs (catalog y vehicle-summary ya existen desde specs 03 y 10).
-- Seed o carga manual inicial de al menos un ejemplo por tipo crítico (el demo ya tiene una regla de pico y placa).
+- Tipos pico_y_placa, soat_rate, etc.
+- Fail-open a PostgreSQL.
 
 ## Fuera de alcance
 
-- Panel web de administración.
-- Scraping o IA como fuente.
-- Ingesta automática programada (Fase 2).
-- Benchmarks de Insights.
-- Roles de usuario en la tabla `users`.
+Panel admin UI.
 
 ## Tecnologías
 
-ASP.NET Core, EF Core, Redis, OpenAPI.
+ASP.NET Core, EF Core, OpenAPI
 
 ## Contrato
 
-Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+api.md F1-01/02.
 
-| Método | Ruta | Quién |
-| --- | --- | --- |
-| `GET` | `/reference/rules?cityId=&type=` | Usuario autenticado |
-| `POST` | `/admin/reference/rules` | API key de carga |
-| `POST` | `/admin/reference/rules/{id}/approve` | API key de carga |
+Publicar/actualizar en `docs/context/dominio/api.md` y `modelo-de-datos.md` al implementar.
 
 ## Interfaz y lógica
 
-Cache-aside: leer Redis → miss → DB → set con TTL. Al aprobar una regla nueva, invalidar la clave del dominio. Mantener reglas anteriores por vigencia.
+Solo dominio Application / Persistence / Infrastructure según el caso. Sin UI.
 
 ## Validaciones
 
-- JSON de parámetros validado por esquema según `rule_type`.
-- `valid_from` ≤ `valid_to` (si hay to).
-- Solo la clave de carga escribe.
-- Rangos plausibles en carga (alerta soft si variación > 15%).
+Según diseño final citado en Objetivo/Alcance. Mensajes 422 en español del diseño cuando aplique.
 
 ## Estados
 
-`200`/`201`; `400`; `401`/`403`; `404`.
+`200` / `201` / `400` / `401` / `403` / `404` / `422` según operación.
 
 ## Caché
 
-| Dominio | TTL | Invalidación |
-| --- | --- | --- |
-| pico-placa | Hasta medianoche | Regla aprobada |
-| fuel-price | 24 h | Precio nuevo |
-| tariffs | 24 h | Tarifa aprobada |
-
-Si Redis no está disponible: bypass a DB, log de degradación, sin fallar la request de lectura.
+Invalidar summary/dashboard/catalog/rules según mutaciones (claves F1-02 / diseño §7). Sin Redis: PostgreSQL.
 
 ## Seguridad
 
-- Escritura con secreto de carga en configuración.
-- Lectura autenticada de reglas.
-- No exponer hashes internos innecesarios al cliente.
+JWT Clerk. Acceso por propietario hasta spec 16; desde 16 `IVehicleAccessService`.
 
 ## Criterios de aceptación
 
-- [ ] Se puede cargar y aprobar una regla versionada con la API key de carga.
-- [ ] La lectura usa caché y refleja el valor aprobado tras invalidación.
-- [ ] Sin Redis, las lecturas siguen funcionando.
-- [ ] Las claves siguen el formato `cl:{entorno}:{dominio}:{id}`.
-- [ ] No existe UI de admin en este spec; solo API/carga.
+AT-25, AT-26 diseno.
 
 ## Pruebas mínimas
 
-- Carga + aprobación + lectura.
-- Firma/clave inválida rechazada.
-- Bypass sin Redis.
+Integración del contrato; migración con reversa si hay esquema.

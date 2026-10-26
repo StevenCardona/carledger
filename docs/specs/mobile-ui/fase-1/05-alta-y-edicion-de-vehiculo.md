@@ -1,70 +1,66 @@
-# Spec: Alta y edición de vehículo (mobile-ui)
+> **Fase 1 (única).** No implementar hasta cerrar web-services **16–18** (roles, proveedores, combustible estructurado). Fuente: diseño final §10.
+# Spec: Alta y edicion (mobile-ui)
 
-## Identificación
+## Identificacion
 
 | Campo | Valor |
 | --- | --- |
 | Id | `mobile-ui-05` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `mobile-ui` |
-| Dependencias | `mobile-ui-03`, `web-services-03`, `web-services-04`, `web-services-09` |
+| Dependencias | mobile-ui-03; vehicles |
 
 ## Objetivo
 
-Formulario móvil para crear/editar vehículo con catálogo, tres ejes de clasificación y foto opcional.
+Una pantalla UX-08.
 
 ## Resultado esperado
 
-Flujo por pasos o pantalla larga con teclado cómodo; selects nativos/modales; foto vía image-picker → `POST /attachments` (`vehicle_photo`); guardado con feedback. Sin datos inventados en selects (solo catálogo API).
+Alta <= 60 s.
 
 ## Alcance
 
-- Catálogo encadenado: makes → models → trims (trim opcional).
-- Clase, servicio y actividad por separado; cambio de actividad con `POST .../activities` en edición.
-- Alta y edición (`POST`/`PUT /vehicles`).
-- Odómetro inicial, placa, color, combustible, ciudad de matrícula (campos alineados a `web-ui-05`).
-- Foto opcional del vehículo.
+5-6 campos; uso Personal/Trabajo.
+
+Tabs **Inicio**, **Vehiculos**, **Pendientes**; hoja **+ Registrar**. Formularios UX-07. Offline + `Idempotency-Key`. `profileComplete` igual que web. Sin samples.
 
 ## Fuera de alcance
 
-- OCR (Fase 3).
+Push (Fase 2); OCR (Fase 3); cobro.
 
-## Tecnologías
+## Tecnologias
 
-Expo, expo-image-picker, design system, cliente API.
+Expo, Clerk Expo, NativeWind, Axios, TanStack Query, RHF+Zod, Lucide.
 
 ## Contrato
 
-Catálogo + POST/PUT vehicles + attachments + activities. Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+`docs/context/dominio/api.md`.
 
-## Interfaz y lógica
+## Interfaz y logica
 
-UI → cargar catálogo → submit → volver a lista/detalle. Empty de catálogo = error/reintento, no mock.
+Esqueleto y vacios primero; textos del diseno; boton primario abajo.
 
 ## Validaciones
 
-Obligatorios, odómetro ≥ 0, errores de placa duplicada visibles.
+§6.5 / UX-11.
 
 ## Estados
 
-Carga catálogo, submit, error, éxito.
+Carga, error, cola offline.
 
-## Caché
+## Cache
 
-Catálogo vía API (Redis en backend cuando esté activo).
+TanStack Query; cola offline.
 
 ## Seguridad
 
-Sesión + perfil completo.
+Clerk; Bearer; profileComplete; roles tras ws-16.
 
-## Criterios de aceptación
+## Criterios de aceptacion
 
-- [ ] Alta completa en dispositivo.
-- [ ] Tres ejes separados.
-- [ ] Edición persiste; actividad cambia con el endpoint de activities.
-- [ ] Foto opcional asociada cuando se elige.
-- [ ] Design system en inputs/chips.
+- Alta <= 60 s.
+- Diseno §10; AT-29 si aplica.
 
-## Pruebas mínimas
+## Pruebas minimas
 
-- Alta, edición, validación vacía, placa duplicada.
+Smoke emulador.

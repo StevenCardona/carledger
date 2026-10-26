@@ -149,42 +149,8 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
                 Transmission = "manual"
             });
 
-        db.ExpenseCategories.AddRange(
-            new ExpenseCategory
-            {
-                Id = DemoSeedIds.CategoryMaintenance,
-                Code = "maintenance",
-                Name = "Mantenimiento",
-                Group = "maintenance"
-            },
-            new ExpenseCategory
-            {
-                Id = DemoSeedIds.CategoryFuel,
-                Code = "fuel",
-                Name = "Combustible",
-                Group = "fuel"
-            },
-            new ExpenseCategory
-            {
-                Id = DemoSeedIds.CategoryAnnual,
-                Code = "annual",
-                Name = "Anual",
-                Group = "annual"
-            },
-            new ExpenseCategory
-            {
-                Id = DemoSeedIds.CategoryOwnership,
-                Code = "ownership",
-                Name = "Tenencia",
-                Group = "ownership"
-            },
-            new ExpenseCategory
-            {
-                Id = DemoSeedIds.CategoryOther,
-                Code = "other",
-                Name = "Otro",
-                Group = "other"
-            });
+        // Expense categories (fuel, maintenance, documents, other) are created by the
+        // Phase1Nucleus migration so every environment shares the same four active rows.
     }
 
     private void SeedUsers()
@@ -397,7 +363,8 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
         var expSoat = AddExpense(
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001"),
             DemoSeedIds.VehicleSwift,
-            DemoSeedIds.CategoryAnnual,
+            DemoSeedIds.CategoryDocuments,
+            ExpenseConceptCodes.Soat,
             520_000m,
             today.AddMonths(-10),
             24000,
@@ -409,7 +376,8 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
         AddExpense(
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0002"),
             DemoSeedIds.VehicleSwift,
-            DemoSeedIds.CategoryAnnual,
+            DemoSeedIds.CategoryDocuments,
+            ExpenseConceptCodes.Tecnomecanica,
             280_000m,
             today.AddMonths(-9),
             25500,
@@ -420,7 +388,8 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
         AddExpense(
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0003"),
             DemoSeedIds.VehicleSwift,
-            DemoSeedIds.CategoryOwnership,
+            DemoSeedIds.CategoryDocuments,
+            ExpenseConceptCodes.VehicleTax,
             650_000m,
             today.AddMonths(-8),
             26800,
@@ -432,6 +401,7 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0004"),
             DemoSeedIds.VehicleSwift,
             DemoSeedIds.CategoryOther,
+            ExpenseConceptCodes.Other,
             35_000m,
             today.AddMonths(-3),
             31000,
@@ -441,6 +411,7 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0005"),
             DemoSeedIds.VehicleSwift,
             DemoSeedIds.CategoryOther,
+            ExpenseConceptCodes.Other,
             40_000m,
             today.AddMonths(-1),
             33200,
@@ -452,6 +423,7 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0006"),
             DemoSeedIds.VehicleSwift,
             DemoSeedIds.CategoryMaintenance,
+            ExpenseConceptCodes.OilChange,
             280_000m,
             today.AddMonths(-4),
             30000,
@@ -502,6 +474,7 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0007"),
             DemoSeedIds.VehicleSwift,
             DemoSeedIds.CategoryMaintenance,
+            ExpenseConceptCodes.MaintenanceGeneral,
             420_000m,
             today.AddMonths(-2),
             32000,
@@ -597,46 +570,40 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
                 Description = "Transporte familiar remunerado"
             });
 
-        db.RecurringCosts.AddRange(
-            new RecurringCost
-            {
-                Id = Guid.Parse("12121212-1212-1212-1212-121212120001"),
-                VehicleId = DemoSeedIds.VehicleSwift,
-                Category = "soat",
-                EstimatedAmount = new Money(540_000m),
-                DueDate = today.AddMonths(2),
-                Frequency = "yearly"
-            },
-            new RecurringCost
-            {
-                Id = Guid.Parse("12121212-1212-1212-1212-121212120002"),
-                VehicleId = DemoSeedIds.VehicleSwift,
-                Category = "tax",
-                EstimatedAmount = new Money(680_000m),
-                DueDate = today.AddMonths(4),
-                Frequency = "yearly"
-            });
-
-        db.Reminders.AddRange(
-            new Reminder
+        db.PendingItems.AddRange(
+            new PendingItem
             {
                 Id = Guid.Parse("13131313-1313-1313-1313-131313130001"),
                 VehicleId = DemoSeedIds.VehicleSwift,
-                ReminderType = "soat",
+                ConceptCode = ExpenseConceptCodes.Soat,
                 DueDate = today.AddMonths(2),
-                Status = ReminderStatuses.Pending,
-                Channel = "in_app",
-                Notes = "Renovar SOAT"
+                RepeatEveryMonths = 12,
+                EstimatedAmount = 540_000m,
+                Status = PendingItemStatuses.Pending,
+                Notes = "Renovar SOAT",
+                CreatedByUserId = DemoSeedIds.UserSteven
             },
-            new Reminder
+            new PendingItem
+            {
+                Id = Guid.Parse("13131313-1313-1313-1313-131313130003"),
+                VehicleId = DemoSeedIds.VehicleSwift,
+                ConceptCode = ExpenseConceptCodes.VehicleTax,
+                DueDate = today.AddMonths(4),
+                RepeatEveryMonths = 12,
+                EstimatedAmount = 680_000m,
+                Status = PendingItemStatuses.Pending,
+                CreatedByUserId = DemoSeedIds.UserSteven
+            },
+            new PendingItem
             {
                 Id = Guid.Parse("13131313-1313-1313-1313-131313130002"),
                 VehicleId = DemoSeedIds.VehicleSwift,
-                ReminderType = "oil",
-                DueOdometer = 40000,
-                Status = ReminderStatuses.Pending,
-                Channel = "in_app",
-                Notes = "Próximo cambio de aceite"
+                ConceptCode = ExpenseConceptCodes.OilChange,
+                DueOdometerKm = 40000,
+                RepeatEveryKm = 5000,
+                Status = PendingItemStatuses.Pending,
+                Notes = "Próximo cambio de aceite",
+                CreatedByUserId = DemoSeedIds.UserSteven
             });
 
         // link attachment related ids
@@ -653,7 +620,8 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
         AddExpense(
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0101"),
             DemoSeedIds.VehicleCb,
-            DemoSeedIds.CategoryAnnual,
+            DemoSeedIds.CategoryDocuments,
+            ExpenseConceptCodes.Soat,
             210_000m,
             today.AddMonths(-6),
             42000,
@@ -664,6 +632,7 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0102"),
             DemoSeedIds.VehicleCb,
             DemoSeedIds.CategoryMaintenance,
+            ExpenseConceptCodes.MaintenanceGeneral,
             180_000m,
             today.AddMonths(-3),
             44000,
@@ -707,24 +676,16 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             15_200m,
             true);
 
-        db.Reminders.Add(new Reminder
+        db.PendingItems.Add(new PendingItem
         {
             Id = Guid.Parse("13131313-1313-1313-1313-131313130101"),
             VehicleId = DemoSeedIds.VehicleCb,
-            ReminderType = "soat",
+            ConceptCode = ExpenseConceptCodes.Soat,
             DueDate = today.AddMonths(6),
-            Status = ReminderStatuses.Pending,
-            Channel = "in_app"
-        });
-
-        db.RecurringCosts.Add(new RecurringCost
-        {
-            Id = Guid.Parse("12121212-1212-1212-1212-121212120101"),
-            VehicleId = DemoSeedIds.VehicleCb,
-            Category = "soat",
-            EstimatedAmount = new Money(220_000m),
-            DueDate = today.AddMonths(6),
-            Frequency = "yearly"
+            RepeatEveryMonths = 12,
+            EstimatedAmount = 220_000m,
+            Status = PendingItemStatuses.Pending,
+            CreatedByUserId = DemoSeedIds.UserSteven
         });
 
         db.Attachments.Add(new Attachment
@@ -762,6 +723,7 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
         Guid id,
         Guid vehicleId,
         Guid categoryId,
+        string conceptCode,
         decimal amount,
         DateOnly date,
         int odometer,
@@ -774,6 +736,7 @@ public sealed class DemoDataSeeder(CoreDbContext db, ILogger<DemoDataSeeder> log
             Id = id,
             VehicleId = vehicleId,
             CategoryId = categoryId,
+            ConceptCode = conceptCode,
             Amount = new Money(amount),
             EventDate = date,
             Odometer = odometer,

@@ -74,7 +74,9 @@ public sealed class GetVehicleUseCase(
             vehicle.TrimId,
             vehicle.MakeId,
             vehicle.ModelId,
-            cancellationToken);
+            cancellationToken,
+            vehicle.CustomMake,
+            vehicle.CustomModel);
 
         var (from, to) = ColombiaCalendar.CurrentMonthRange();
         var periodSummary = await summaryCalculator.CalculateAsync(

@@ -7,7 +7,14 @@ public sealed class ExpenseWritableFieldsValidator : AbstractValidator<IExpenseW
 {
     public ExpenseWritableFieldsValidator()
     {
-        RuleFor(x => x.CategoryId).NotEmpty();
+        // Fuel aliases pass validation on purpose: the use case answers them with 422.
+        RuleFor(x => x.ConceptCode)
+            .NotEmpty()
+            .WithErrorCode("CONCEPT_REQUIRED")
+            .WithMessage("conceptCode is required.")
+            .Must(code => ExpenseConceptCodes.IsValid(code) || ExpenseConceptCodes.IsFuel(code))
+            .WithErrorCode("CONCEPT_INVALID")
+            .WithMessage("conceptCode must be one of: oil_change, maintenance_general, soat, tecnomecanica, vehicle_tax, insurance, other.");
         RuleFor(x => x.Amount)
             .GreaterThan(0)
             .WithErrorCode("AMOUNT_INVALID")

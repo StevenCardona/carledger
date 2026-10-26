@@ -13,14 +13,16 @@ internal static class VehicleNaming
         Guid? trimId,
         Guid? makeId,
         Guid? modelId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? customMake = null,
+        string? customModel = null)
     {
         var map = await ResolveManyAsync(
             trimReadRepository,
             modelReadRepository,
             makeReadRepository,
             [
-                new NamingKey(Guid.Empty, trimId, makeId, modelId)
+                new NamingKey(Guid.Empty, trimId, makeId, modelId, customMake, customModel)
             ],
             cancellationToken);
 
@@ -35,7 +37,13 @@ internal static class VehicleNaming
         CancellationToken cancellationToken)
     {
         var keys = vehicles
-            .Select(vehicle => new NamingKey(vehicle.Id, vehicle.TrimId, vehicle.MakeId, vehicle.ModelId))
+            .Select(vehicle => new NamingKey(
+                vehicle.Id,
+                vehicle.TrimId,
+                vehicle.MakeId,
+                vehicle.ModelId,
+                vehicle.CustomMake,
+                vehicle.CustomModel))
             .ToArray();
         return await ResolveManyAsync(
             trimReadRepository,
@@ -102,6 +110,8 @@ internal static class VehicleNaming
                 key.TrimId,
                 key.MakeId,
                 key.ModelId,
+                key.CustomMake,
+                key.CustomModel,
                 trimsById,
                 modelsById,
                 makesById);
@@ -114,6 +124,8 @@ internal static class VehicleNaming
         Guid? trimId,
         Guid? makeId,
         Guid? modelId,
+        string? customMake,
+        string? customModel,
         IReadOnlyDictionary<Guid, VehicleTrim> trimsById,
         IReadOnlyDictionary<Guid, VehicleModel> modelsById,
         IReadOnlyDictionary<Guid, VehicleMake> makesById)
@@ -136,7 +148,9 @@ internal static class VehicleNaming
 
         if (modelId is null && makeId is null)
         {
-            return CatalogNames.Empty;
+            return string.IsNullOrWhiteSpace(customMake) && string.IsNullOrWhiteSpace(customModel)
+                ? CatalogNames.Empty
+                : new CatalogNames(null, null, customMake?.Trim() ?? string.Empty, customModel?.Trim() ?? string.Empty, null);
         }
 
         VehicleModel? model = null;
@@ -184,5 +198,7 @@ internal static class VehicleNaming
         Guid VehicleId,
         Guid? TrimId,
         Guid? MakeId,
-        Guid? ModelId);
+        Guid? ModelId,
+        string? CustomMake,
+        string? CustomModel);
 }

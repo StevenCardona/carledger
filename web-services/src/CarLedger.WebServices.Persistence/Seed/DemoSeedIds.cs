@@ -25,8 +25,7 @@ public static class DemoSeedIds
 
     public static readonly Guid CategoryMaintenance = Guid.Parse("44444444-4444-4444-4444-444444444001");
     public static readonly Guid CategoryFuel = Guid.Parse("44444444-4444-4444-4444-444444444002");
-    public static readonly Guid CategoryAnnual = Guid.Parse("44444444-4444-4444-4444-444444444003");
-    public static readonly Guid CategoryOwnership = Guid.Parse("44444444-4444-4444-4444-444444444004");
+    public static readonly Guid CategoryDocuments = Guid.Parse("44444444-4444-4444-4444-444444444006");
     public static readonly Guid CategoryOther = Guid.Parse("44444444-4444-4444-4444-444444444005");
 
     public static readonly Guid UserSteven = Guid.Parse("55555555-5555-5555-5555-555555555001");

@@ -1,357 +1,243 @@
 # DDS: Plataforma de historial y rentabilidad vehicular
 
-*Nombre tentativo: CarLedger. Versión 0.2.*
+*Nombre: CarLedger. Versión 0.3 · alineado a [`carledger-diseno-final.md`](carledger-diseno-final.md).*
 
-Este documento define el **alcance de producto** (qué construir y por qué). Las decisiones de implementación vigentes —stack, capas, contrato HTTP, secuencia de specs— viven en [`docs/context/`](context/). Si hay conflicto entre este DDS y `docs/context/`, manda el contexto hasta que se alinee el DDS.
+Este documento define el **alcance de producto** (qué construir y por qué). El detalle de implementación (textos de interfaz, cálculos, IDs de trabajo, gates) vive en el **diseño final**. Las decisiones técnicas vigentes —stack, capas, contrato HTTP publicado— viven en [`docs/context/`](context/).
+
+**Jerarquía:** si hay conflicto, manda [`carledger-diseno-final.md`](carledger-diseno-final.md). Luego este DDS. Luego `docs/context/` (lo implementado hoy puede estar en “vigente” y lo pendiente en “objetivo”).
 
 ## 1. Qué es y por qué vale
 
-Una app (móvil + web) para llevar la contabilidad de uno o varios vehículos: mantenimientos, combustible, gastos fijos anuales, ingresos (taxi, plataformas, contratos) y recordatorios. Responde dos preguntas: **¿cuánto me cuesta o me genera este carro al mes?** y **¿qué historial real tiene si lo voy a comprar o vender?**
+**CarLedger es la hoja de vida y la contabilidad de los vehículos que una persona tiene o administra.** Responde: ¿cuánto me cuesta, cuánto debo reservar, qué me toca hacerle, es rentable, me está dando problemas, y qué historial puedo mostrar al venderlo? Con los datos de muchos usuarios se vuelve una red de costos reales de tenencia en Colombia y, al final, intermediario legal de la compraventa (Fase 4, con requisito jurídico).
 
 ### Valor por tipo de usuario
 
-| Usuario | Dolor | Valor que entrega |
-| --- | --- | --- |
-| Dueño con un carro particular | No sabe cuánto le cuesta realmente tenerlo | Costo mensual real, costo por km, recordatorios de SOAT, tecnomecánica, impuesto, aceite |
-| Dueño de flota / carros productivos (taxi, plataformas, contratos) | Mezcla ingresos y gastos en cuadernos o WhatsApp | Rentabilidad por carro, comparativo entre carros, qué carro conviene sostener |
-| Comprador de carro usado | Odómetros alterados, mantenimientos dudosos | Hoja de vida verificable y compartible con enlace o QR |
-| Vendedor | Su carro bien cuidado vale igual que uno descuidado | Historial documentado que justifica mejor precio |
-| Futuro bot y buscador | Falta de datos estructurados | Base normalizada de costos reales por marca, modelo y versión |
+| Usuario | Valor |
+| --- | --- |
+| Dueño particular | Costo, pendientes, historial |
+| Administrador / delegado | Operar vehículos ajenos con permiso (Fase 1 (acceso/ampliación)) |
+| Dueño de flota | Costo vs ingreso por vehículo |
+| Vendedor | Hoja de vida que justifica el precio (Fase 2) |
+| Comprador | Historial verificable (Fases 2–3) |
+| Aliados (talleres, estaciones, aseguradoras, tramitadores) | Clientes y reputación (Fases 3–4) |
 
 ### El activo estratégico
 
-El diferenciador a largo plazo no es la app, es **la base de datos de costos reales de tenencia por modelo**. Casi nadie tiene eso en Colombia. Por eso el diseño de datos pesa más que cualquier pantalla.
+El diferenciador a largo plazo es la **base de datos de costos reales de tenencia por modelo** en Colombia. El diseño de datos pesa más que cualquier pantalla.
+
+### Decisiones de producto (D-01 a D-17)
+
+Resumen; el detalle vive en el diseño final, sección 5.
+
+| ID | Decisión |
+| --- | --- |
+| D-01 | El tanqueo es la única forma de registrar combustible. |
+| D-02 | Cuatro categorías de gasto y siete conceptos fijos. |
+| D-03 | El ingreso pertenece al vehículo; la actividad es interna y opcional. |
+| D-04 | Todo ingreso se registra “una sola vez” al inicio; la recurrencia posterior genera movimientos reales (spec ingresos repetidos). |
+| D-05 | Recordatorios y costos recurrentes se reemplazan por `pending_items`. |
+| D-06 | “Anual” y “Tenencia” migran a “Documentos e impuestos”. |
+| D-07 | La lógica de resultados vive en el servidor (`GET /dashboard`, `summary`). |
+| D-08 | Vehículo personal: nunca “Ganancia”; con ingresos muestra “Costo neto”. Trabajo: “Ganancia”. |
+| D-09 | Comparaciones en pesos, no en porcentaje; solo con historial completo del periodo anterior. |
+| D-10 | El paso “Legal” del wizard se elimina; sus campos pasan a la pestaña Ficha. |
+| D-11 | Núcleo simplificado y contrato de acceso (roles/proveedores) antes del móvil. |
+| D-12 | Invitaciones por enlace de un solo uso (7 días); sin correos. |
+| D-13 | OCR en Fase 3; importación histórica en Fase 1 solo CSV/Excel. |
+| D-14 | Calificaciones de proveedores privadas en Fase 1; públicas (opt-in) en Fase 3. |
+| D-15 | La plataforma no custodia dinero en la compraventa. |
+| D-16 | Gratis para particulares; suscripción por vehículo desde el cuarto activo, solo desde Fase 4. Hoja pública y comparador gratis. |
+| D-17 | Fase 4 (ofertas, cierre, tramitación) no empieza sin concepto jurídico escrito. |
 
 ## 2. Alcance por fases
 
-### Fase 1: MVP (backend + frontend básico)
+Secuencia y gates: [`docs/context/build-plan.md`](context/build-plan.md) y diseño final sección 15.
 
-- Registro e inicio de sesión.
-- Un usuario tiene N vehículos; un vehículo tiene un solo propietario activo.
-- Catálogo de marca, modelo, año y versión (seed inicial).
-- Registro de gastos: mantenimiento, combustible, gastos anuales (SOAT, tecnomecánica, impuesto, seguro), otros.
-- Registro de ingresos por vehículo (opcional según uso: taxi, plataforma, contrato, particular).
-- Odómetro asociado a cada evento.
-- Recordatorios por fecha y por kilometraje.
-- Dashboard por vehículo: costo del mes, ingresos, utilidad, costo por km, consumo (km por galón).
-- Adjuntar foto de factura o documento.
-- App móvil con las mismas funciones básicas (captura rápida) y web de consulta y reportes.
+### Fase 1 (única — todo el trabajo hasta Gate Fase 1)
 
-### Fase 2: Mejoras
+Secuencia en [`build-plan.md`](context/build-plan.md). Specs: `docs/specs/*/fase-1/`.
 
-- Proyección de combustible (según km promedio y precio del galón).
-- Comparador: cuánto cuestan los mantenimientos de carros iguales (mismo modelo y generación) con rangos de estimado.
-- Simulador de cambio de vehículo: cuánto subiría o bajaría el costo mensual y anual.
-- Hoja de vida pública compartible para compra y venta.
-- Transferencia de propiedad del vehículo (el historial viaja con el carro).
-- Exportar reportes (PDF, Excel) para contabilidad.
-- Notificaciones push.
+**Ya hay código (MVP antiguo a reemplazar/alinear):** login Clerk, perfil, vehículos, gastos/tanqueos/ingresos, reminders/recurring, summary, adjuntos.
 
-### Fase 3: Datos e IA
+**Incluye (IDs del diseño = trabajo interno, no subfases):**
 
-- Buscador de carros con costos reales de tenencia.
-- Bot que responde costos, repuestos y mantenimientos.
-- Catálogo de repuestos y talleres con precios de referencia.
+1. **Núcleo:** conceptos/combustible; ingreso simple; `pending_items`; dashboard/movements; formularios mínimos; alta una pantalla; glosario; KPIs por uso.
+2. **Plataforma:** referencia + Redis; webhook Clerk; JIT; reingreso; consentimientos C1/C2; estado reglamentario.
+3. **Acceso (bloquea móvil):** roles/miembros; proveedores; combustible estructurado — specs ws 16–18.
+4. **Móvil** tras ws 16–18.
+5. **Ampliación:** flotas, pólizas, eventos, ingresos repetidos, reserva anual, plan, salud, importación, ficha compradores.
 
-### Ajustes de alcance (v0.2)
+### Fase 2 — Decidir y mostrar
 
-La verificación de identidad y de vehículo con foto queda en Fase 3, como pediste. Antes conviene confirmar la cuenta y modelar bien la clasificación del vehículo.
+Hoja de vida pública con niveles de respaldo, comparador (muestra mínima 30), simulador, transferencia, proyección de combustible, exportación, ingesta de reglas, MFA (Clerk), push (móvil), esquema `insights` (agregados anónimos). **Sin servicio Insights en Express ni gateway/BFF:** cálculos en `web-services`.
 
-| Funcionalidad | Fase |
-| --- | --- |
-| Verificación de correo (código o enlace) | 1 |
-| Clase de vehículo, tipo de servicio y actividad (tres ejes) | 1 |
-| Datos de referencia cargados a mano por un administrador (pico y placa, SOAT, impuesto, gasolina) | 1 |
-| Caché con Redis | 1 |
-| SMS y app autenticadora (TOTP) como segundo factor | 2 |
-| Ingesta automática de fuentes y alertas de cambio de normas | 2 |
-| Verificación de identidad con foto de la cédula | 3 |
-| Verificación de vehículo con foto de la tarjeta de propiedad | 3 |
-| Insignias de identidad verificada y vehículo verificado en la hoja de vida pública | 3 |
+### Fase 3 — Confianza y red de datos
+
+Verificación de identidad y vehículo, verificado por taller, insignias, directorio con reseñas públicas, precios de combustible, buscador/bot, repuestos, OCR de facturas.
+
+### Fase 4 — Transacción y servicios
+
+Publicar para la venta, ofertas y mensajes, cierre acompañado, tramitadores, flotas avanzadas (conductores), aliados/comisiones, suscripciones (D-16). **F4-02 a F4-04 bloqueados por D-17.**
 
 ## 3. Arquitectura
 
 ### Organización del repositorio
 
-Tres proyectos independientes en la raíz. Cada uno tendrá su propio código, dependencias, CI y cliente de API cuando se implemente. No hay monorepo ni paquete compartido entre web y móvil. La identidad la provee **Clerk** (servicio externo); no hay `auth-service` propio.
+Tres proyectos independientes. Sin monorepo ni paquete compartido entre web y móvil. Identidad: **Clerk**; no hay `auth-service`.
 
 ```text
 carlegder/
-  web-services/   # Dominio del vehículo (ASP.NET Core + EF Core)
+  web-services/   # Dominio (.NET 8 + EF Core)
   web-ui/         # Next.js + Clerk
-  mobile-ui/      # React Native con Expo + Clerk
+  mobile-ui/      # Expo + Clerk
   docs/
 ```
 
 ### Componentes
 
-- **Clerk:** registro, login, sesión, confirmación de correo y recuperación de acceso. Emite el JWT de sesión. Única capa de identidad.
-- **web-services (.NET 8 + EF Core):** vehículos, propiedad, gastos, ingresos, recordatorios, catálogo, adjuntos y resúmenes. Es la fuente de verdad del dominio. Solo valida el JWT emitido por Clerk (JWKS); no emite sesión. Internamente: Clean Architecture en seis capas (Common, Domain, Application, Persistence, Infrastructure, Web API), repositorios + unit of work, migraciones EF Core y Swagger (Swashbuckle). Detalle en [`docs/context/architecture.md`](context/architecture.md) y en el `code-standards.md` / `library-docs.md` de `web-services`.
-- **Servicio Insights (Express, Fase 2):** comparador, proyecciones, simulador, agregados anónimos y, a futuro, el endpoint del bot. Es lectura y cálculo.
-- **web-ui:** Next.js. Consulta y reportes. Auth con `@clerk/nextjs`.
-- **mobile-ui:** React Native con Expo. Captura rápida de gastos y tanqueos. Auth con `@clerk/clerk-expo`.
-- **Base de datos:** PostgreSQL. Un solo motor, dos esquemas (`core` e `insights`). Insights solo lee de `core` mediante vistas o réplicas de lectura, nunca escribe en él. En el MVP, `web-services` usa el esquema `core`. La identidad de usuario vive en Clerk; el dominio asocia datos al subject del JWT.
-- **Almacenamiento de archivos:** S3 compatible (facturas, fotos), gestionado por `web-services`.
-- **Gateway o BFF (Fase 2):** un punto de entrada que enruta a cada servicio. En el MVP, `web-ui` y `mobile-ui` llaman a Clerk y a `web-services` con su propio cliente HTTP.
+- **Clerk:** registro, login, sesión, confirmación de correo, recuperación. Emite el JWT. Única capa de identidad. MFA en Fase 2.
+- **web-services (.NET 8 + EF Core):** fuente de verdad del dominio (vehículos, movimientos, pendientes, catálogo, adjuntos, dashboard/summary, referencia, y en Fase 1+ membresías, proveedores, etc.). Seis capas (Common, Domain, Application, Persistence, Infrastructure, Web API). Solo valida JWT de Clerk (JWKS).
+- **web-ui / mobile-ui:** clientes HTTP propios; sin lógica de negocio del dominio.
+- **PostgreSQL:** esquema `core` (MVP y Fase 1). Esquema `insights` en Fase 2 (F2-11), calculado/leído por `web-services`; no hay servicio Express separado.
+- **Redis:** cache-aside; nunca fuente de verdad. Prefijo de entorno `cl:{entorno}:` delante de las claves de producto.
+- **S3 compatible:** facturas y fotos; metadatos en `attachments`.
+- **Sin gateway/BFF:** web y móvil llaman a Clerk y a `web-services`.
 
-#### Contrato HTTP de web-services (MVP)
+#### Contrato HTTP
 
-- Prefijo `/api/v1` delante de la ruta del recurso (ej. `GET /vehicles` se publica como `GET /api/v1/vehicles`).
-- Toda respuesta usa el sobre JSON `{ data, messages, statusCode }`. La carga útil del dominio va en `data`; `messages` es siempre un arreglo.
-- Detalle e invariantes: [`docs/context/architecture.md`](context/architecture.md).
+- Prefijo `/api/v1`; sobre `{ data, messages, statusCode }`; JSON en `camelCase`.
+- Detalle publicado vs objetivo: [`docs/context/dominio/api.md`](context/dominio/api.md).
 
-### Redis: qué se guarda y qué no
+### Redis (objetivo F1-02)
 
-Redis acelera lecturas y lleva contadores. Nunca es la fuente de verdad: si se vacía, el sistema sigue funcionando desde PostgreSQL, solo más lento.
-
-| Dato | TTL sugerido | Se invalida cuando |
+| Clave (tras prefijo de entorno) | TTL | Invalidación |
 | --- | --- | --- |
-| Catálogo de marcas, modelos y versiones | 24 horas | Se carga un catálogo nuevo |
-| Reglas de pico y placa por ciudad | Hasta la medianoche | Se aprueba una regla nueva |
-| Precio de combustible por ciudad | 24 horas | Se publica un precio nuevo |
-| Tarifas de SOAT, revisión e impuesto | 24 horas | Se aprueba una tarifa nueva |
-| Resumen del dashboard de un vehículo | 5 minutos | Se registra un gasto, tanqueo o ingreso |
-| Benchmarks de costos | 1 hora | Corre el job de recálculo |
-Convención: patrón cache-aside y claves con el formato `cl:{entorno}:{dominio}:{id}`, iguales en .NET y Express, para que ambos servicios lean e invaliden lo mismo. Los contadores de intentos de login y códigos de verificación los gestiona Clerk, no Redis de CarLedger.
+| `catalog:{kind}` | 24 h | Al cambiar el seed |
+| `summary:{vehicleId}:{periodKey}`, `dashboard:{userId}:{scopeKey}:{periodKey}` | 5 min | Escritura de movimiento, kilometraje o pendiente |
+| `rules:{type}:{cityId}` | 24 h | Al aprobar reglas |
 
-### Autenticación
+Si Redis falla: capturar, registrar y leer de PostgreSQL.
 
-**Clerk** emite el JWT de sesión. `web-services` e Insights (Fase 2) solo validan el token con el JWKS de Clerk. Un solo login (misma aplicación Clerk) para web y móvil. La UI de Clerk se temiza con los tokens de `docs/design/design-system.md`.
+### Autenticación y acceso
 
-### Confirmación de cuenta y segundo factor
+- JWT de Clerk; un login para web y móvil.
+- Consentimientos en onboarding de la app (no solo metadata de Clerk): C1 tratamiento (obligatorio), C2 datos anónimos opcionales (`consent_aggregate_at`).
+- **Vigente:** acceso por propietario activo (`vehicle_ownerships`).
+- **objetivo Fase 1 (B-01):** membresías `owner` / `admin` / `collaborator` / `viewer` vía `IVehicleAccessService`; ownership legal sigue en `vehicle_ownerships`.
 
-El correo se confirma en el MVP mediante el flujo de Clerk. SMS y app autenticadora (MFA) entran en la Fase 2 si el producto los activa en Clerk.
+### Separación auth / dominio
 
-| Canal | Fase | Uso | Nota |
-| --- | --- | --- | --- |
-| Correo (flujo Clerk) | 1 | Confirmar el registro y recuperar acceso | Gestionado por Clerk |
-| App autenticadora (TOTP) | 2 | Segundo factor al iniciar sesión | Activable en Clerk |
-| SMS | 2 | Segundo factor alterno | Activable en Clerk; tiene costo por mensaje |
+1. Clerk no conoce vehículos ni gastos; `web-services` no emite ni renueva tokens.
+2. Los cálculos de producto (dashboard, comparador, etc.) viven en `web-services`; el esquema `insights` es lectura/agregados, no un segundo servicio de negocio.
+3. Contrato con OpenAPI; cada frontend mantiene su cliente TypeScript.
 
-Consentimiento de datos (Ley 1581): capturar en el flujo de onboarding de la app o vía campos/metadata de Clerk, según el spec de autenticación de cada frontend.
+## 4. Modelo de datos (alcance)
 
-### Separación auth / dominio / Insights
+Principios: categorías tipificadas; catálogo normalizado; kilometraje y fecha en eventos; moneda y fecha en valores; propiedad como historial; consentimiento explícito (Ley 1581); soft delete y auditoría.
 
-En el MVP: Clerk escribe identidad y sesión; `web-services` escribe el dominio y solo valida el JWT para autorizar. Insights en Express entra en la Fase 2, cuando existan datos que analizar.
+### Conceptos de producto (lo que ve el usuario)
 
-Reglas:
-
-1. Mantener una frontera estricta: Clerk no conoce vehículos ni gastos; `web-services` no emite ni renueva tokens.
-2. Cuando exista Insights: `web-services` escribe, Insights lee. Nunca compartan lógica de negocio duplicada.
-3. Definir el contrato de `web-services` con **OpenAPI**. `web-ui` y `mobile-ui` generan o mantienen cada uno su propio cliente TypeScript; no hay paquete compartido entre ambos.
-
-## 4. Modelo de datos
-
-Principios de diseño pensando en el futuro modelo y buscador:
-
-- **Categorías tipificadas**, no texto libre. Lo libre ensucia el entrenamiento.
-- **Catálogo normalizado** de vehículos: marca, modelo, generación, versión, motor, combustible, transmisión.
-- **Odómetro y fecha en cada evento.** Es la variable que hace comparables los costos.
-- **Moneda y fecha** en todo valor monetario (COP por defecto) para poder ajustar inflación.
-- **Propiedad como historial**, no como campo fijo en el vehículo.
-- **Consentimiento explícito** para usar datos anonimizados (Ley 1581 de Habeas Data en Colombia).
-- **Soft delete y auditoría** (`created_at`, `updated_at`, `deleted_at`).
-
-### Entidades principales (esquema core)
-
-**users** (perfil de dominio, no emisor de sesión): id (alineado o referenciado al user id de Clerk), nombre, email, teléfono, país, ciudad, consentimiento\_datos (bool + fecha). La autenticación y los secretos viven en Clerk; esta tabla guarda lo que el dominio necesita (consentimiento, ciudad, etc.).
-
-**vehicle\_makes / vehicle\_models / vehicle\_trims**: marca → modelo → versión (año inicio y fin de producción, motor, cilindraje, combustible, transmisión, consumo oficial si existe).
-
-**vehicles**: id, trim\_id (nullable si no está en catálogo), vehicle\_class\_id, service\_type\_id, placa, VIN, número de motor, número de chasis, año (modelo), color, cilindraje, combustible, capacidad (pasajeros o toneladas), ciudad de matrícula (organismo de tránsito), fecha de matrícula, odómetro\_actual, fecha\_compra, precio\_compra, estado (activo, vendido, inactivo), verification\_status (unverified, pending, verified). Los campos de la tarjeta de propiedad se capturan a mano en el MVP y los llena el OCR en la Fase 3, sin cambiar el esquema.
-
-**vehicle\_ownerships**: id, vehicle\_id, user\_id, desde, hasta (null = propietario actual). Restricción única: un solo registro activo por vehículo. Así un usuario tiene muchos carros y un carro tiene un solo dueño a la vez, pero queda el historial de dueños.
-
-**vehicle\_activities**: id, vehicle\_id, tipo\_actividad (uso personal, taxi, plataforma, transporte especial o contrato, carga, otro), plataforma\_o\_cliente (ej. DiDi, Uber, empresa contratante), desde, hasta. Un vehículo cambia de actividad con el tiempo y los ingresos se asocian a la actividad vigente. Es independiente de la clase y del tipo de servicio (ver la sección de clasificación).
-
-**expense\_categories**: id, código, nombre, grupo (mantenimiento, combustible, anual, tenencia, otro). Se siembra con valores fijos.
-
-**expenses**: id, vehicle\_id, category\_id, monto, fecha, odómetro, descripción, proveedor\_id (nullable), metodo\_pago, adjunto\_id.
-
-**maintenance\_records**: id, expense\_id, tipo (preventivo, correctivo), taller\_id (nullable), notas.
-
-**maintenance\_items**: id, maintenance\_record\_id, tipo (mano de obra, repuesto), part\_id (nullable), descripción, cantidad, precio\_unitario. Este nivel de detalle es el que permite luego responder cuánto cuesta cambiar un kit de distribución en una Mazda 3 2015.
-
-**fuel\_logs**: id, vehicle\_id, expense\_id, fecha, odómetro, galones, precio\_por\_galón, tanque\_lleno (bool), tipo\_combustible. Con tanque lleno se calcula consumo real.
-
-**incomes**: id, vehicle\_id, use\_id, monto, fecha, periodo (diario, semanal, mensual, por contrato), descripción.
-
-**recurring\_costs**: id, vehicle\_id, categoría (SOAT, tecnomecánica, impuesto, seguro todo riesgo), monto estimado, vencimiento, frecuencia.
-
-**reminders**: id, vehicle\_id, tipo, disparador por fecha y/o por km, estado, canal.
-
-**attachments**: id, vehicle\_id, tipo, url, entidad\_relacionada.
-
-**parts** (opcional en MVP, clave en Fase 3): id, nombre normalizado, número de parte, sistema (frenos, motor, suspensión). Relacionable con trims compatibles.
-
-**workshops**: id, nombre, ciudad, tipo.
-
-### Clasificación del vehículo: tres ejes separados
-
-Clase, servicio y actividad son datos distintos y no deben mezclarse en un solo campo. Una moto en DiDi y un carro de uso personal comparten tipo de dato pero no servicio ni actividad, y las reglas legales y los costos cambian con cada eje.
-
-| Eje | Qué responde | Ejemplos | De dónde sale |
-| --- | --- | --- | --- |
-| Clase de vehículo | Qué es físicamente | Motocicleta, motocarro, automóvil, camioneta, campero, microbús, buseta, bus, camión, tractocamión, volqueta | Tarjeta de propiedad |
-| Tipo de servicio | Bajo qué régimen legal está matriculado | Particular, público, oficial, diplomático | Tarjeta de propiedad |
-| Actividad | Qué hace el dueño con el vehículo | Uso personal, taxi, plataforma, contrato, carga | La declara el usuario |
-
-Tablas de apoyo:
-
-- **vehicle\_classes**: id, código, nombre, grupo (moto, liviano, pasajeros, carga).
-- **vehicle\_service\_types**: id, código, nombre.
-- **cities**: id, código DANE, nombre, departamento. Se usa para la ciudad de residencia, la de matrícula y la de circulación.
-- **regulatory\_rules**: id, tipo\_regla (pico y placa, revisión técnico-mecánica, SOAT, impuesto, otra), city\_id o department\_id (nullable), vehicle\_class\_id (nullable), service\_type\_id (nullable), parámetros (JSON validado por esquema), valid\_from, valid\_to, source\_url, source\_hash, approved\_by.
-
-Las reglas son filas versionadas con vigencia, no código. Cuando sale un decreto nuevo se agrega una fila y no hace falta un despliegue.
-
-Estos ejes cambian, entre otras cosas, la obligación y periodicidad de la revisión técnico-mecánica, la tarifa del SOAT, la restricción de pico y placa y la exigencia de tarjeta de operación en servicio público (taxi, transporte especial). Los valores concretos se toman de la norma vigente al cargar cada regla; este documento no los fija. Los vehículos que trabajan en plataformas tienen particularidades legales en Colombia: conviene validar con un abogado qué mensajes normativos se le muestran al usuario.
-
-### Esquema insights (Fase 2)
-
-**cost\_benchmarks**: trim\_id, categoría, ciudad, p25, mediana, p75, n\_muestras, periodo. Se recalcula por job. Solo se publica un benchmark si `n_muestras` supera un mínimo (ej. 10) para proteger privacidad y evitar números engañosos.
-
-**fuel\_prices**: ciudad, tipo\_combustible, precio, fecha.
-
-### Datos de referencia de Colombia: cómo obtenerlos
-
-Respuesta corta: ni scraping ni IA como fuente principal. Estos datos cambian pocas veces al año y salen de normas y archivos oficiales, así que lo más confiable es una tabla curada y versionada, alimentada por una ingesta automática con aprobación humana. El scraping sirve para detectar que algo cambió, y la IA para leer documentos largos con revisión de una persona. Nunca se calcula una cifra en tiempo real con un modelo de lenguaje.
-
-| Dato | Qué lo determina | Cómo obtenerlo | Frecuencia |
-| --- | --- | --- | --- |
-| Pico y placa | Decreto de cada ciudad, por clase de vehículo y servicio | Reglas en regulatory\_rules cargadas por un administrador desde el decreto, más un detector de cambios sobre la página oficial de la ciudad | Cuando salga un decreto nuevo |
-| Precio de la gasolina | Precio regulado, distinto por ciudad | Datos abiertos o archivo oficial (fuente a confirmar, p. ej. datos.gov.co o el Ministerio de Minas y Energía), más los precios reales de los fuel\_logs de los usuarios | La que fije la fuente, probablemente mensual |
-| Valor del SOAT | Tarifa fijada por norma según clase, cilindraje y antigüedad | Tabla soat\_tariffs cargada desde la norma de tarifas (fuente a confirmar, Superintendencia Financiera) | Revisar cada año |
-| Impuesto vehicular | Avalúo del vehículo publicado por el Ministerio de Transporte, multiplicado por la tarifa del departamento | Importar el archivo anual de avalúos y mapearlo al catálogo; tarifa por departamento en regulatory\_rules | Anual |
-| Revisión técnico-mecánica | Tarifa nacional por clase | Regla en regulatory\_rules | Revisar cada año |
-
-Las fuentes de la tabla las verifica una persona antes de construir cada integración; van como punto de partida, no como confirmadas. Mientras tanto, el usuario puede corregir el valor estimado con el que realmente pagó, y ese dato real también alimenta tu base.
-
-**Pipeline de ingesta**
-
-1. Un job programado descarga el archivo o la página de cada fuente (un adaptador por fuente) y guarda el original con su hash.
-2. Si el hash no cambió, termina; si cambió, parsea y normaliza a tablas de staging.
-3. Validaciones automáticas: rangos plausibles, variación frente al valor anterior (alerta si pasa de un umbral, por ejemplo 15%) y campos obligatorios.
-4. Un administrador revisa las diferencias y aprueba; el valor nuevo se publica con vigencia desde-hasta y el anterior se conserva.
-5. Se invalida la caché de Redis de ese dato.
-6. Si una fuente falla o cambia de formato, llega una alerta y el sistema sigue sirviendo el último valor aprobado.
-
-**Dónde sí ayuda la IA**
-
-- Extraer la tabla de un decreto o resolución en PDF a un borrador de regla, que una persona revisa antes de aprobar.
-- Mapear los nombres de vehículos del archivo de avalúos a tu catálogo (marca, línea, modelo, cilindraje) con coincidencia difusa y revisión de los casos dudosos.
-- A futuro, indexar esos documentos para que el bot cite la norma al responder.
-
-**Scraping: cuándo y con qué cuidado**
-
-Úsalo solo si no hay archivo ni API oficial, y como detector de cambios antes que como fuente de cifras. Revisa los términos de uso, respeta límites de frecuencia y no automatices consultas a sistemas con captcha o acceso restringido (por ejemplo RUNT o SIMIT): para eso se necesita un convenio o un proveedor autorizado. Conviene validarlo con un abogado.
-
-**Qué ciudad usar**
-
-Cada dato mira una ciudad distinta: el pico y placa usa la ciudad donde circula el vehículo, el impuesto usa el departamento de matrícula y el combustible la ciudad de residencia. Por eso el usuario tiene ciudad de residencia, el vehículo tiene ciudad de matrícula y ambas apuntan a la tabla cities con código DANE.
-
-## 5. Cálculos clave
-
-- **Utilidad mensual** = ingresos del mes − gastos del mes.
-- **Costo por km** = gastos del periodo ÷ km recorridos (diferencia de odómetro).
-- **Consumo real** = km entre dos tanques llenos ÷ galones del segundo tanque.
-- **Costo anual de tenencia** = suma de gastos anuales + mantenimiento + combustible + depreciación estimada (opcional).
-- **Proyección de combustible** = km mensuales promedio ÷ consumo real × precio actual del galón.
-- **Simulador de cambio de carro:** con el uso de km del usuario, estima combustible, mantenimiento (benchmark del nuevo modelo), seguro e impuesto, y compara contra el costo actual. Resultado en delta mensual y anual.
-
-Todo esto es determinista y se resuelve con SQL y código. No necesita IA.
-
-## 6. Endpoints del MVP
-
-Las rutas siguientes son el **recurso**. En `web-services` se publican bajo `/api/v1` (ej. `GET /api/v1/vehicles`) y la carga útil de éxito o error va en el sobre `{ data, messages, statusCode }` descrito en la sección de arquitectura.
-
-### Identidad (Clerk)
-
-- Sign-up, sign-in, sesión, confirmación de correo y recuperación de acceso vía Clerk (no endpoints propios de CarLedger).
-
-### web-services
-
-- `GET/POST /vehicles`, `GET/PUT/DELETE /vehicles/{id}`
-- `GET/POST /vehicles/{id}/expenses`, `PUT/DELETE /expenses/{id}`
-- `GET/POST /vehicles/{id}/fuel-logs`
-- `GET/POST /vehicles/{id}/incomes`
-- `GET/POST /vehicles/{id}/reminders`
-- `GET /vehicles/{id}/summary?from=&to=` (utilidad, costo por km, consumo)
-- `GET /catalog/makes`, `/catalog/models?makeId=`, `/catalog/trims?modelId=`
-- `POST /attachments`
-
-## 7. Pantallas del MVP
-
-1. Login y registro.
-2. Lista de mis vehículos (tarjeta con utilidad o costo del mes).
-3. Detalle del vehículo: resumen, línea de tiempo de eventos, próximos vencimientos.
-4. Agregar gasto (captura rápida: monto, categoría, odómetro, foto).
-5. Agregar tanqueo (galones, precio, odómetro, tanque lleno).
-6. Agregar ingreso.
-7. Recordatorios.
-8. Reportes mensuales y anuales (web con más detalle).
-
-**Principio de UX:** registrar un tanqueo o gasto debe tomar menos de 15 segundos. Si es tedioso, la gente abandona y la base de datos nace pobre.
-
-## 8. Plan sugerido
-
-La secuencia de construcción del MVP (Fase 1) es [`docs/context/build-plan.md`](context/build-plan.md): primero `web-services` (`fase-1/` specs 01 → 11), luego `web-ui` (`fase-1/` 01 → 10), luego `mobile-ui` (`fase-1/` 01 → 10). **Un solo spec y un solo proyecto por paso**; no mezclar backend y frontends en el mismo paso de implementación.
-
-| Etapa | Contenido |
+| Concepto | Qué es |
 | --- | --- |
-| Fundación | Modelo de datos, proyectos independientes, Clerk + validación JWT en `web-services` (`01-fundacion-de-datos`) |
-| Dominio | Catálogo, vehículos, gastos, combustible, ingresos, recordatorios, adjuntos, resumen y datos de referencia (`web-services` 02 → 11) |
-| Web | Pantallas de `web-ui` contra el contrato ya publicado |
-| Móvil | Pantallas de `mobile-ui` (captura rápida), por separado de web |
-| Validación | Pruebas con 10-20 usuarios reales, ajustes |
-| Fase 2 | Proyecciones, comparador, simulador, hoja de vida compartible, transferencia, exportación, MFA (specs en `docs/specs/*/fase-2/`; cálculos en `web-services`) |
+| **Vehículo** | Con un **uso** (Personal o Trabajo), derivado de la actividad vigente |
+| **Movimiento** | Gasto, tanqueo o ingreso ya ocurrido |
+| **Pendiente** | Documento por vencer o mantenimiento por km/fecha (`pending_items`) |
 
-## 9. Preparación para el bot y el buscador
+### Categorías y conceptos de gasto (objetivo Fase 1)
 
-1. **Primero determinista.** El 80% de las preguntas (cuánto cuesta el mantenimiento de X, cuánto gasta de gasolina Y) se responde con consultas SQL sobre `cost_benchmarks`. El bot solo traduce la pregunta a una consulta y redacta la respuesta (patrón de herramientas o tool calling sobre los endpoints de Insights), sin necesidad de entrenar un modelo propio.
-2. **Entrenar o afinar un modelo** solo tiene sentido cuando haya volumen real y preguntas que el SQL no resuelva. Hasta entonces, un LLM consultando tu API da mejores resultados y menos riesgo de alucinar cifras.
-3. **Pipeline de datos:** vistas anonimizadas, sin placa ni identificadores personales, solo para usuarios con consentimiento.
-4. **Calidad antes que cantidad:** validaciones (odómetro nunca decrece, montos dentro de rangos plausibles, categorías obligatorias) para que la data sirva.
+Categorías: `fuel`, `maintenance`, `documents`, `other`. Siete conceptos (`oil_change`, `maintenance_general`, `soat`, `tecnomecanica`, `vehicle_tax`, `insurance`, `other`); el servidor deriva la categoría. Combustible solo vía tanqueo.
 
-## 10. Riesgos y preguntas abiertas
+### Línea base vs objetivo
 
-- **Arranque en frío del comparador:** sin muchos usuarios no hay benchmarks. Mitigación: sembrar con datos públicos (precios de repuestos, manuales de mantenimiento por modelo) y mostrar rangos solo con muestra suficiente.
-- **Adopción:** registrar gastos es un hábito. Considerar recordatorios suaves, captura por foto de factura y, en Fase 2, lectura automática (OCR).
-- **Privacidad y legal:** política de tratamiento de datos, consentimiento claro, anonimización.
-- **Confianza en el historial compartido:** un historial autodeclarado puede manipularse. Idea futura: marcar registros con factura adjunta o validados por taller como más confiables.
-- **Preguntas para definir antes de codificar:**
-  - ¿Empiezas solo en Colombia? (afecta SOAT, tecnomecánica, pico y placa, moneda)
-  - ¿Los ingresos son un registro simple o necesitas manejar conductores y repartos de ganancia?
-  - ¿Modelo de negocio: gratis con datos como activo, suscripción para flotas, o ambos?
-  - ¿Quién carga el catálogo de vehículos inicial?
-  - ¿Cómo se captura el consentimiento Ley 1581 con Clerk (metadata vs pantalla propia)?
+- **Hoy en `core`:** geografía, users, catálogo, vehicles/ownerships/activities/field_changes, expenses/maintenance, fuel_logs, incomes, **reminders**, **recurring_costs**, attachments, regulatory_rules.
+- **Fase 1:** `pending_items` reemplaza reminders/recurring_costs; `concept_code`; ingresos con `activity_id` nullable; `custom_make`/`custom_model`; etc. (diseño final §14).
+- **También en Fase 1:** `vehicle_members`, `providers`, pólizas, eventos, flotas, schedules, planes, imports, ficha comprador.
+- **Fase 2+:** hoja pública, `insights`, verificaciones, directorio, listings/deals (Fase 4).
+
+Detalle vivo: [`modelo-de-datos.md`](context/dominio/modelo-de-datos.md).
+
+### Clasificación: tres ejes
+
+Clase, tipo de servicio y actividad siguen separados. En la interfaz, “actividad” se presenta como **Uso** (Personal / Trabajo + subtipos).
+
+### Datos de referencia (Colombia)
+
+Tabla `regulatory_rules` versionada; carga/aprobación con API key (F1-01). Ingesta automática con aprobación humana en Fase 2 (F2-08). Fuentes oficiales curadas; scraping solo como detector de cambios.
+
+## 5. Cálculos clave (servidor)
+
+Reglas exactas: diseño final §6.6.
+
+| Cálculo | Regla (resumen) |
+| --- | --- |
+| Km del periodo | Última lectura del periodo − lectura base |
+| Costo por km (vehículo / agregado) | Gastos ÷ km; agregado solo con vehículos que tienen km > 0 |
+| Km por galón | Entre tanques llenos; solo por vehículo; `suspect` fuera de rango |
+| Promedio mensual | Últimos 3 meses completos, o año ÷ meses transcurridos |
+| Resultado | `work` → Ganancia/Pérdida; `personal` con ingresos → Costo neto; sin ingresos → sin resultado |
+| Comparación | Diferencia en pesos si hay historial completo del periodo anterior; nunca % |
+
+Todo determinista (SQL + código). Sin IA en estas fases.
+
+## 6. Endpoints (mapa de producto)
+
+Contrato publicado vs objetivo: [`api.md`](context/dominio/api.md).
+
+**Línea base publicada:** users/me, catálogo, vehículos + activities, expenses, fuel-logs, incomes, reminders, recurring-costs, attachments, summary.
+
+**objetivo Fase 1 (entre otros):** `GET /catalog/expense-concepts`, `PUT /fuel-logs/{id}`, `pending-items` (+ complete), `GET /dashboard`, `GET /movements`, `PATCH /vehicles/{id}/odometer`; retiro de rutas reminders/recurring-costs.
+
+**objetivo Fase 1:** members/invitations, providers, policies, fleets, annual-cost, imports, etc.
+
+## 7. Pantallas (objetivo en Fase 1)
+
+1. Login / registro (Clerk).
+2. Onboarding (ciudad, teléfono, C1 + C2).
+3. Inicio (dashboard según uso; “Lo que viene”; últimos movimientos).
+4. Mis vehículos (tarjeta según uso + próximo pendiente).
+5. Detalle: Resumen | Historial | Pendientes | Ficha.
+6. Registrar gasto / tanqueo / ingreso (máx. 3 obligatorios).
+7. Pendientes (`/pendientes` y pestaña).
+8. Alta de vehículo en una pantalla.
+
+**Móvil (tras cierre web-services 16–18):** pestañas Inicio / Vehículos / Pendientes; hoja “+ Registrar”; cola sin conexión con `Idempotency-Key`; tanqueo &lt; 15 s.
+
+## 8. Plan de construcción
+
+Orden: diseño final §15 y [`build-plan.md`](context/build-plan.md).
+
+1. Núcleo simplificado (specs tempranos) + plataforma (11–15) en paralelo.
+2. Acceso ws 16–18 → móvil.
+3. Ampliación 19–27 en paralelo al móvil → **Gate Fase 1**.
+4. Fase 2 → 3 → 4 (con D-17 para intermediación).
+
+Un solo spec y un solo proyecto por paso.
+
+## 9. Preparación para bot y buscador (Fase 3)
+
+1. Primero respuestas deterministas sobre agregados (`insights`) con muestra mínima.
+2. El bot traduce pregunta → consulta a API; no se entrena un modelo propio al inicio.
+3. Solo usuarios con `consent_aggregate_at`.
+4. Calidad: validaciones de kilometraje, montos y conceptos.
+
+## 10. Riesgos y preguntas
+
+**Abiertas**
+
+- ¿Quién mantiene el catálogo más allá del seed Colombia?
+- Nicho y ciudad de arranque comercial (ver `commercial-strategy.md`).
+- Arranque en frío del comparador (mitigación: muestra mínima y mensaje vacío).
+- Copy legal definitivo Ley 1581.
+
+**Cerradas (diseño final)**
+
+- Mercado inicial: Colombia (COP, DANE, SOAT / tecnomecánica / pico y placa).
+- Modelo de cobro: D-16 (gratis hasta Fase 4; suscripción desde el 4.º vehículo activo).
+- Ingresos: del vehículo; sin conductores hasta F4-05.
+- Consentimiento: onboarding en app.
+- Identidad: Clerk.
+- Sin Insights Express ni BFF.
 
 ## 11. Verificación de identidad y de vehículo (Fase 3)
 
-La verificación convierte datos autodeclarados en datos confiables: el usuario sube la foto de su cédula y de la tarjeta de propiedad, el sistema extrae los campos y los cruza entre sí. Es lo que respalda las insignias de identidad verificada y vehículo verificado en la hoja de vida pública.
-
-**Flujo**
-
-1. El usuario da consentimiento explícito para tratar sus documentos.
-2. Sube la cédula (frente y reverso) y, si el proveedor lo ofrece, una selfie con prueba de vida para compararla con la foto del documento.
-3. El OCR extrae nombre, número de documento y fecha de nacimiento, con un puntaje de confianza por campo.
-4. Sube la tarjeta de propiedad; el OCR extrae placa, marca, línea, modelo, clase, servicio, combustible, cilindraje, número de motor, VIN y chasis, ciudad de matrícula, fecha de matrícula, propietario y limitaciones a la propiedad.
-5. Reglas de cruce: el nombre y el documento del propietario en la tarjeta coinciden con la cédula, la placa no está ya verificada por otro usuario, y la clase y el servicio coinciden con lo declarado.
-6. Resultado: verificado, rechazado o revisión manual (confianza baja o datos que no cuadran). Una persona atiende la cola de revisión manual.
-7. Los datos extraídos corrigen los declarados y el vehículo queda con su estado de verificación.
-
-**Construir o comprar:** el OCR y la prueba de vida conviene comprarlos a un proveedor especializado en verificación de identidad en lugar de construirlos, porque detectar fraude (foto de una pantalla, documentos alterados) es difícil. Se cotiza antes de la Fase 3 y la integración queda detrás de una interfaz.
-
-**Datos y tablas**
-
-- **identity\_verifications**: id, user\_id, estado, proveedor, referencia externa, campos extraídos (JSON), confianza, verified\_at.
-- **vehicle\_verifications**: id, vehicle\_id, user\_id, estado, campos extraídos (JSON), confianza, resultado del cruce, limitaciones detectadas, verified\_at.
-- **verification\_documents**: id, tipo, referencia al archivo cifrado, hash, retención hasta, eliminado\_en.
-
-**Privacidad y seguridad:** son datos sensibles y la imagen del rostro es un dato biométrico. Se necesita consentimiento expreso (Ley 1581), cifrado en reposo, acceso restringido con registro de quién consulta, y borrar las imágenes después de verificar, conservando solo los campos extraídos y un hash. Conviene revisarlo con un abogado antes de lanzar.
-
-**Casos borde por decidir**
-
-- Los taxis y vehículos de flota suelen estar matriculados a nombre de una empresa o cooperativa y no de la persona. La regla de un carro, un propietario se mantiene, pero el propietario puede ser persona natural o jurídica, y hay que definir cómo se acredita que el usuario administra ese vehículo.
-- Si la tarjeta muestra una prenda o limitación a la propiedad, se muestra como alerta en la hoja de vida y no como rechazo.
-- Cuando cambia el propietario, la verificación del vehículo se reinicia con el nuevo dueño y el historial de mantenimientos se conserva.
+Puerto `IIdentityVerificationProvider` (adaptador reemplazable). Identidad: cédula + selfie. Vehículo: tarjeta de propiedad con OCR; cruce placa/nombre. Insignias y “verificado por taller” según diseño final §12. Datos biométricos: consentimiento expreso, cifrado, retención limitada; revisar con abogado antes de lanzar.

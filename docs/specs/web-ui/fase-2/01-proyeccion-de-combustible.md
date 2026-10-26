@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-06 — Misma regla que servicios; UI oculta bloque si faltan datos.
+
 # Spec: Proyección de combustible (web-ui)
 
 ## Identificación

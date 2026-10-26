@@ -21,5 +21,9 @@ public sealed class UserProfileOutput
 
     public DateTimeOffset? DataConsentGrantedAt { get; init; }
 
+    public string? ConsentVersion { get; init; }
+
+    public DateTimeOffset? ConsentAggregateAt { get; init; }
+
     public required bool ProfileComplete { get; init; }
 }

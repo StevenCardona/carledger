@@ -1,10 +1,13 @@
 using CarLedger.WebServices.Application.FuelLogs.Models;
+using CarLedger.WebServices.Application.Providers;
 using CarLedger.WebServices.Application.Vehicles;
+using CarLedger.WebServices.Application.Vehicles.Access;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Catalog;
 using CarLedger.WebServices.Domain.Entities.Expenses;
 using CarLedger.WebServices.Domain.Entities.Identity;
+using CarLedger.WebServices.Domain.Entities.Providers;
 using CarLedger.WebServices.Domain.Entities.Vehicles;
 using CarLedger.WebServices.Domain.Ports;
 using CarLedger.WebServices.Domain.ValueObjects;
@@ -14,10 +17,11 @@ namespace CarLedger.WebServices.Application.FuelLogs.UseCases.CreateFuelLog;
 
 public sealed class CreateFuelLogUseCase(
     IReadOnlyRepository<User> userReadRepository,
-    IReadOnlyRepository<VehicleOwnership> ownershipReadRepository,
+    IVehicleAccessService vehicleAccessService,
     IRepository<Vehicle> vehicleRepository,
     IRepository<Expense> expenseRepository,
     IRepository<FuelLog> fuelLogRepository,
+    IRepository<Provider> providerRepository,
     IReadOnlyRepository<ExpenseCategory> categoryReadRepository,
     IUnitOfWork unitOfWork,
     IVehicleSummaryCache summaryCache,
@@ -48,12 +52,12 @@ public sealed class CreateFuelLogUseCase(
             return Result<CreateFuelLogOutput>.Failure(profile.Status, profile.Messages);
         }
 
-        var ownership = await VehicleOwnershipAccess.FindActiveAsync(
-            ownershipReadRepository,
+        var canRecord = await vehicleAccessService.CanAsync(
             input.VehicleId,
             profile.Data!.Id,
+            VehicleAccessActions.RecordMovement,
             cancellationToken);
-        if (ownership is null)
+        if (!canRecord)
         {
             return NotFound();
         }
@@ -66,7 +70,7 @@ public sealed class CreateFuelLogUseCase(
 
         var futureDate = VehicleEventGuards.RejectFutureDate(
             input.Date,
-            "Fuel log date cannot be in the future.");
+            "La fecha del tanqueo no puede ser futura.");
         if (futureDate is not null)
         {
             return Result<CreateFuelLogOutput>.Failure(ResultStatus.ValidationError, futureDate);
@@ -88,14 +92,25 @@ public sealed class CreateFuelLogUseCase(
         {
             return Result<CreateFuelLogOutput>.Failure(
                 ResultStatus.ValidationError,
-                new Message("FUEL_CATEGORY_MISSING", "Fuel expense category was not found."));
+                new Message("FUEL_CATEGORY_MISSING", "No se encontró la categoría de combustible."));
         }
 
-        var amount = Math.Round(
-            input.Gallons * input.PricePerGallon,
-            2,
-            MidpointRounding.AwayFromZero);
-        var fuelType = FuelTypes.Normalize(input.FuelType);
+        var station = await ProviderResolver.ResolveAsync(
+            providerRepository,
+            input.StationProviderId,
+            input.StationProviderName,
+            ProviderTypes.FuelStation,
+            profile.Data.CityId,
+            profile.Data.Id,
+            cancellationToken);
+
+        var (amount, pricePerGallon) = FuelLogCalculator.Resolve(
+            input.Gallons,
+            input.Amount,
+            input.PricePerGallon);
+        var fuelType = string.IsNullOrWhiteSpace(input.FuelType)
+            ? FuelLogCalculator.NormalizeFuelType(vehicle.FuelType)
+            : FuelLogCalculator.NormalizeFuelType(input.FuelType);
 
         var expenseId = Guid.NewGuid();
         var fuelLogId = Guid.NewGuid();
@@ -108,7 +123,11 @@ public sealed class CreateFuelLogUseCase(
             Amount = new Money(amount, Money.DefaultCurrency),
             EventDate = input.Date,
             Odometer = input.Odometer,
-            Description = input.IsFullTank ? "Tanqueo lleno" : "Tanqueo"
+            ConceptCode = null,
+            Description = FuelLogCalculator.Description(input.IsFullTank),
+            ProviderId = station?.Id,
+            ProviderName = station?.Name,
+            CreatedByUserId = profile.Data.Id
         };
 
         var fuelLog = new FuelLog
@@ -119,9 +138,11 @@ public sealed class CreateFuelLogUseCase(
             EventDate = input.Date,
             Odometer = input.Odometer,
             Gallons = input.Gallons,
-            PricePerGallon = new Money(input.PricePerGallon, Money.DefaultCurrency),
+            PricePerGallon = new Money(pricePerGallon, Money.DefaultCurrency),
             IsFullTank = input.IsFullTank,
-            FuelType = fuelType
+            FuelType = fuelType,
+            StationProviderId = station?.Id,
+            CreatedByUserId = profile.Data.Id
         };
 
         expenseRepository.Add(expense);
@@ -133,7 +154,7 @@ public sealed class CreateFuelLogUseCase(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(input.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(input.VehicleId, profile.Data.Id, cancellationToken);
 
         return Result<CreateFuelLogOutput>.Success(new CreateFuelLogOutput
         {

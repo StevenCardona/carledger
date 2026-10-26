@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-04 — Mostrar etiqueta Referencia cuando no hay benchmarks.
+
 # Spec: Simulador de cambio de vehículo (web-ui)
 
 ## Identificación

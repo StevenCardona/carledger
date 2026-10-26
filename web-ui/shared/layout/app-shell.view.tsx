@@ -11,6 +11,7 @@ import {
   SIDEBAR_NAV_ITEMS,
 } from "@/shared/layout/navigation";
 import { SidebarAccount } from "@/shared/layout/sidebar-account";
+import { SidebarAggregateConsent } from "@/shared/layout/sidebar-aggregate-consent";
 
 interface IAppShellViewProps {
   children: ReactNode;
@@ -77,6 +78,7 @@ export function AppShellView({
         </nav>
 
         <div className="border-t border-sidebar-border px-3 py-4">
+          <SidebarAggregateConsent />
           <SidebarAccount />
         </div>
       </aside>

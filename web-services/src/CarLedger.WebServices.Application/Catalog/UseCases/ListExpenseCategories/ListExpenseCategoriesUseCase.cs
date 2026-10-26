@@ -24,7 +24,9 @@ public sealed class ListExpenseCategoriesUseCase(
                     error.ErrorMessage)));
         }
 
-        var categories = await categoryReadRepository.ListAsync(cancellationToken: cancellationToken);
+        var categories = await categoryReadRepository.ListAsync(
+            category => category.IsActive,
+            cancellationToken);
         var items = categories
             .OrderBy(category => category.Name, StringComparer.OrdinalIgnoreCase)
             .Select(category => new CatalogExpenseCategoryItem

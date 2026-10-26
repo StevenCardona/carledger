@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-07 — Descarga CSV/Excel/PDF según API.
+
 # Spec: Exportación (web-ui)
 
 ## Identificación

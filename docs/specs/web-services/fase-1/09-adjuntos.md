@@ -1,86 +1,67 @@
-﻿# Spec: Adjuntos
+# Spec: Adjuntos
+
+> **Fase 1 (única).** Fuente: `docs/carledger-diseno-final.md`. Estado implementación: **hecho parcial**.
 
 ## Identificación
 
 | Campo | Valor |
 | --- | --- |
 | Id | `web-services-09` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `web-services` |
-| Dependencias | `web-services-04` |
+| Dependencias | web-services-04 |
 
 ## Objetivo
 
-Permitir adjuntar foto de factura o documento a un vehículo (y relacionarlo a un gasto cuando aplique) usando almacenamiento S3 compatible.
+Metadatos + S3 compatible.
 
 ## Resultado esperado
 
-`POST /attachments` sube el archivo, guarda metadatos en `attachments` y devuelve id/url usable desde gastos.
+POST/GET/DELETE attachments; content stream.
 
 ## Alcance
 
-- Tabla `attachments` ya existe (metadatos: vehicle_id, tipo, storage_key, entidad relacionada opcional).
-- Subida a bucket S3 compatible.
-- Límite de tamaño (5 MB) y tipos MIME (jpeg, png, webp, pdf).
-- Soft delete del metadato; borrado del objeto según política simple del MVP.
-- URLs firmadas de corta duración.
+- Vinculo a vehiculo/gasto/etc.
+- is_public es Fase 2.
 
 ## Fuera de alcance
 
-- OCR.
-- Verificación de documentos (Fase 3).
-- Galería completa de medios.
+OCR Fase 3.
 
 ## Tecnologías
 
-ASP.NET Core, SDK S3 compatible, EF Core, OpenAPI. Paquetes de `library-docs.md`.
+ASP.NET Core, EF Core, OpenAPI
 
 ## Contrato
 
-Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+attachments endpoints publicados.
 
-| Método | Ruta |
-| --- | --- |
-| `POST` | `/attachments` (multipart) |
-| `GET` | `/vehicles/{id}/attachments` |
-| `GET` | `/attachments/{id}` |
-| `DELETE` | `/attachments/{id}` |
+Publicar/actualizar en `docs/context/dominio/api.md` y `modelo-de-datos.md` al implementar.
 
 ## Interfaz y lógica
 
-Validar ownership del vehículo → validar MIME/tamaño → subir → persistir → devolver id y URL firmada. Gastos referencian `attachmentId`.
+Solo dominio Application / Persistence / Infrastructure según el caso. Sin UI.
 
 ## Validaciones
 
-- Tamaño máximo 5 MB.
-- MIME allowlist.
-- `vehicleId` del propietario activo.
-- Perfil completo.
+Según diseño final citado en Objetivo/Alcance. Mensajes 422 en español del diseño cuando aplique.
 
 ## Estados
 
-`201` creado; `400` archivo inválido; `401`/`403`; `404`; `413` si aplica.
+`200` / `201` / `400` / `401` / `403` / `404` / `422` según operación.
 
 ## Caché
 
-No aplica.
+Invalidar summary/dashboard/catalog/rules según mutaciones (claves F1-02 / diseño §7). Sin Redis: PostgreSQL.
 
 ## Seguridad
 
-- Acceso solo al propietario.
-- URLs firmadas de corta duración si el bucket no es público.
-- No ejecutar contenido subido; solo almacenamiento.
+JWT Clerk. Acceso por propietario hasta spec 16; desde 16 `IVehicleAccessService`.
 
 ## Criterios de aceptación
 
-- [x] Usuario sube una imagen y recibe `attachmentId`.
-- [x] `GET /vehicles/{id}/attachments` lista los adjuntos del propietario.
-- [x] Otro usuario no puede leer el adjunto.
-- [x] Archivo no permitido se rechaza.
-- [x] Un gasto puede referenciar el adjunto (`attachmentId` en spec 05).
+Upload y preview funcionan.
 
 ## Pruebas mínimas
 
-- Subida JPEG válida.
-- MIME rechazado.
-- Acceso cruzado.
+Integración del contrato; migración con reversa si hay esquema.

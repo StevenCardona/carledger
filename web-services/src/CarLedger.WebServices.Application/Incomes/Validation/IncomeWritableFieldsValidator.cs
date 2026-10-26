@@ -14,6 +14,7 @@ public sealed class IncomeWritableFieldsValidator : AbstractValidator<IIncomeWri
         RuleFor(x => x.Currency).MaximumLength(3).When(x => x.Currency is not null);
         RuleFor(x => x.Period)
             .Must(IncomePeriods.IsValid)
+            .When(x => !string.IsNullOrWhiteSpace(x.Period))
             .WithErrorCode("PERIOD_INVALID")
             .WithMessage("period must be daily, weekly, monthly, or contract.");
         RuleFor(x => x.Description).MaximumLength(1000);

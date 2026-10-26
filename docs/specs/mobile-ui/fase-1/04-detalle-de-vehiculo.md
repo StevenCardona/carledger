@@ -1,78 +1,66 @@
-# Spec: Detalle de vehículo (mobile-ui)
+> **Fase 1 (única).** No implementar hasta cerrar web-services **16–18** (roles, proveedores, combustible estructurado). Fuente: diseño final §10.
+# Spec: Detalle de vehiculo (mobile-ui)
 
-## Identificación
+## Identificacion
 
 | Campo | Valor |
 | --- | --- |
 | Id | `mobile-ui-04` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `mobile-ui` |
-| Dependencias | `mobile-ui-03`, `web-services-04`, `web-services-05`, `web-services-06`, `web-services-07`, `web-services-08`, `web-services-09`, `web-services-10` |
+| Dependencias | mobile-ui-03 |
 
 ## Objetivo
 
-Detalle móvil con resumen, secciones por tipo de movimiento, timeline corta y vencimientos, priorizando acciones de captura.
+Resumen|Historial|Pendientes|Ficha; FAB.
 
 ## Resultado esperado
 
-Botones grandes / accesibles para gasto, tanqueo e ingreso. Métricas del mes desde el API. Próximos recordatorios. Foto real cuando hay `photoUrl`. Baja de vehículo con confirmación. Sin datos inventados.
+KPIs por uso; Hecho.
 
 ## Alcance
 
-- Header: foto/`photoUrl`, placa, odómetro, color, combustible, actividad.
-- Summary del mes (`GET /vehicles/{id}/summary` / `monthSummary`).
-- Secciones o tabs: resumen (timeline mixta), gastos, combustible, ingresos — datos de los listados del API.
-- Recordatorios próximos; enlace a pantalla de recordatorios.
-- CTAs de captura; enlace a edición.
-- Baja: `DELETE /vehicles/{id}` con confirmación → volver a lista.
-- Editar/eliminar gasto e ingreso; eliminar tanqueo vía `DELETE /expenses/{expenseId}`.
-- Preview de adjunto de gasto cuando exista `attachmentId`.
+VD-*; hoja captura; camara.
+
+Tabs **Inicio**, **Vehiculos**, **Pendientes**; hoja **+ Registrar**. Formularios UX-07. Offline + `Idempotency-Key`. `profileComplete` igual que web. Sin samples.
 
 ## Fuera de alcance
 
-- Dashboard anual denso de web (`web-ui-10` en `/`).
-- Edición de galones de tanqueo (no hay `PUT /fuel-logs`).
-- Estado reglamentario desde reglas de referencia (tras `web-services-11`).
+Push (Fase 2); OCR (Fase 3); cobro.
 
-## Tecnologías
+## Tecnologias
 
-Expo, design system, cliente API.
+Expo, Clerk Expo, NativeWind, Axios, TanStack Query, RHF+Zod, Lucide.
 
 ## Contrato
 
-`GET /vehicles/{id}`, summary, expenses, fuel-logs, incomes, reminders, attachments; `PUT`/`DELETE` expenses e incomes; `DELETE /vehicles/{id}`. Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+`docs/context/dominio/api.md`.
 
-## Interfaz y lógica
+## Interfaz y logica
 
-Skeleton por bloque → cablear cada sección → CTAs de captura siempre visibles (sticky o header). Empty real por sección.
+Esqueleto y vacios primero; textos del diseno; boton primario abajo.
 
 ## Validaciones
 
-404 → pantalla no encontrado.
+§6.5 / UX-11.
 
 ## Estados
 
-Carga, vacío por sección, error, éxito.
+Carga, error, cola offline.
 
-## Caché
+## Cache
 
-Refrescar al volver de un alta o edición.
+TanStack Query; cola offline.
 
 ## Seguridad
 
-Ruta protegida; ownership vía API.
+Clerk; Bearer; profileComplete; roles tras ws-16.
 
-## Criterios de aceptación
+## Criterios de aceptacion
 
-- [ ] Métricas visibles desde el API.
-- [ ] Timeline / secciones con datos reales o vacío real.
-- [ ] CTAs a gasto/tanqueo/ingreso.
-- [ ] Recordatorios próximos desde reminders.
-- [ ] Baja con confirmación.
-- [ ] Sin payloads de ejemplo.
+- KPIs por uso; Hecho.
+- Diseno §10; AT-29 si aplica.
 
-## Pruebas mínimas
+## Pruebas minimas
 
-- Con datos y sin eventos.
-- Navegación a captura.
-- Eliminar gasto / ingreso.
+Smoke emulador.

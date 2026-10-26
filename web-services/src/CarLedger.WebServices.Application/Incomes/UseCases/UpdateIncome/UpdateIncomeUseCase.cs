@@ -93,7 +93,7 @@ public sealed class UpdateIncomeUseCase(
             return Result<UpdateIncomeOutput>.Failure(activityResult.Status, activityResult.Messages);
         }
 
-        income.ActivityId = activityResult.Data!;
+        income.ActivityId = activityResult.Data;
         income.Amount = new Money(
             input.Amount,
             string.IsNullOrWhiteSpace(input.Currency)
@@ -101,7 +101,7 @@ public sealed class UpdateIncomeUseCase(
                 : input.Currency);
         income.EventDate = input.Date;
         income.Odometer = input.Odometer;
-        income.Period = IncomePeriods.Normalize(input.Period);
+        income.Period = string.IsNullOrWhiteSpace(input.Period) ? null : IncomePeriods.Normalize(input.Period);
         income.Description = NormalizeOptional(input.Description);
 
         incomeRepository.Update(income);
@@ -112,7 +112,7 @@ public sealed class UpdateIncomeUseCase(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(income.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(income.VehicleId, profile.Data.Id, cancellationToken);
 
         return Result<UpdateIncomeOutput>.Success(new UpdateIncomeOutput
         {

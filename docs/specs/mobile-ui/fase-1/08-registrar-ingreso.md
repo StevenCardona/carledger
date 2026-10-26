@@ -1,67 +1,66 @@
+> **Fase 1 (única).** No implementar hasta cerrar web-services **16–18** (roles, proveedores, combustible estructurado). Fuente: diseño final §10.
 # Spec: Registrar ingreso (mobile-ui)
 
-## Identificación
+## Identificacion
 
 | Campo | Valor |
 | --- | --- |
 | Id | `mobile-ui-08` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `mobile-ui` |
-| Dependencias | `mobile-ui-04`, `web-services-07` |
+| Dependencias | incomes |
 
 ## Objetivo
 
-Captura rápida de ingreso: monto, periodo, actividad, fecha. Edición desde el detalle cuando aplique.
+Sin actividad/periodo; offline.
 
 ## Resultado esperado
 
-Formulario corto; selector de actividad desde `GET /vehicles/{id}/activities`; éxito al detalle; utilidad del mes se actualiza al volver.
+Ingreso en personal.
 
 ## Alcance
 
-- Formulario móvil (alta y edición vía `POST`/`PUT`).
-- `POST /vehicles/{id}/incomes` y `PUT /incomes/{id}`.
-- Actividades del vehículo.
+UX-07 ingreso.
+
+Tabs **Inicio**, **Vehiculos**, **Pendientes**; hoja **+ Registrar**. Formularios UX-07. Offline + `Idempotency-Key`. `profileComplete` igual que web. Sin samples.
 
 ## Fuera de alcance
 
-- Repartos / conductores.
+Push (Fase 2); OCR (Fase 3); cobro.
 
-## Tecnologías
+## Tecnologias
 
-Expo, design system, cliente API.
+Expo, Clerk Expo, NativeWind, Axios, TanStack Query, RHF+Zod, Lucide.
 
 ## Contrato
 
-POST/PUT incomes + GET activities. Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+`docs/context/dominio/api.md`.
 
-## Interfaz y lógica
+## Interfaz y logica
 
-UI → cablear → redirect detalle. Sin actividades mock.
+Esqueleto y vacios primero; textos del diseno; boton primario abajo.
 
 ## Validaciones
 
-Monto > 0; periodo; actividad vigente o explícita.
+§6.5 / UX-11.
 
 ## Estados
 
-Carga, error, éxito.
+Carga, error, cola offline.
 
-## Caché
+## Cache
 
-No aplica.
+TanStack Query; cola offline.
 
 ## Seguridad
 
-Sesión requerida.
+Clerk; Bearer; profileComplete; roles tras ws-16.
 
-## Criterios de aceptación
+## Criterios de aceptacion
 
-- [ ] Ingreso guardado y visible al volver.
-- [ ] Actividad seleccionable desde el API.
-- [ ] Edición desde detalle cuando se abra el mismo formulario.
+- Ingreso en personal.
+- Diseno §10; AT-29 si aplica.
 
-## Pruebas mínimas
+## Pruebas minimas
 
-- Alta válida.
-- Validación monto.
+Smoke emulador.

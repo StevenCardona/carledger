@@ -22,6 +22,7 @@ public sealed class CreateExpenseUseCase(
     IRepository<MaintenanceItem> itemRepository,
     IReadOnlyRepository<ExpenseCategory> categoryReadRepository,
     IReadOnlyRepository<Attachment> attachmentReadRepository,
+    IReadOnlyRepository<InsurancePolicy> policyReadRepository,
     IUnitOfWork unitOfWork,
     IVehicleSummaryCache summaryCache,
     IValidator<CreateExpenseInput> validator) : ICreateExpenseUseCase
@@ -81,13 +82,16 @@ public sealed class CreateExpenseUseCase(
             return Result<CreateExpenseOutput>.Failure(ResultStatus.ValidationError, odometerError);
         }
 
-        var category = await categoryReadRepository.GetByIdAsync(input.CategoryId, cancellationToken);
-        if (category is null)
+        var resolved = await ExpenseConceptResolver.ResolveAsync(
+            categoryReadRepository,
+            input.ConceptCode,
+            cancellationToken);
+        if (!resolved.IsSuccess)
         {
-            return Result<CreateExpenseOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message("CATEGORY_NOT_FOUND", "Expense category was not found."));
+            return Result<CreateExpenseOutput>.Failure(resolved.Status, resolved.Messages);
         }
+
+        var category = resolved.Data!;
 
         if (input.AttachmentId is not null)
         {
@@ -102,12 +106,23 @@ public sealed class CreateExpenseUseCase(
             }
         }
 
+        var policyError = await ExpenseHealthFlags.ValidatePolicyAsync(
+            policyReadRepository,
+            input.PolicyId,
+            input.VehicleId,
+            cancellationToken);
+        if (policyError is not null)
+        {
+            return Result<CreateExpenseOutput>.Failure(ResultStatus.ValidationError, policyError);
+        }
+
         var expenseId = Guid.NewGuid();
         var expense = new Expense
         {
             Id = expenseId,
             VehicleId = input.VehicleId,
-            CategoryId = input.CategoryId,
+            CategoryId = category.Id,
+            ConceptCode = ExpenseConceptCodes.Normalize(input.ConceptCode),
             Amount = new Money(
                 input.Amount,
                 string.IsNullOrWhiteSpace(input.Currency)
@@ -117,8 +132,11 @@ public sealed class CreateExpenseUseCase(
             Odometer = input.Odometer,
             Description = NormalizeOptional(input.Description),
             ProviderName = NormalizeOptional(input.ProviderName),
+            CreatedByUserId = profile.Data!.Id,
             PaymentMethod = ExpensePaymentMethods.Normalize(input.PaymentMethod),
-            AttachmentId = input.AttachmentId
+            AttachmentId = input.AttachmentId,
+            PolicyId = input.PolicyId,
+            IsCorrective = ExpenseHealthFlags.ResolveIsCorrective(input)
         };
 
         expenseRepository.Add(expense);
@@ -138,7 +156,7 @@ public sealed class CreateExpenseUseCase(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(input.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(input.VehicleId, profile.Data.Id, cancellationToken);
 
         MaintenanceRecord? maintenance = null;
         IReadOnlyList<MaintenanceItem> lines = Array.Empty<MaintenanceItem>();

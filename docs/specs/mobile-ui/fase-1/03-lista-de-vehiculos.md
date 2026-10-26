@@ -1,70 +1,66 @@
-# Spec: Lista de vehículos (mobile-ui)
+> **Fase 1 (única).** No implementar hasta cerrar web-services **16–18** (roles, proveedores, combustible estructurado). Fuente: diseño final §10.
+# Spec: Lista de vehiculos (mobile-ui)
 
-## Identificación
+## Identificacion
 
 | Campo | Valor |
 | --- | --- |
 | Id | `mobile-ui-03` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `mobile-ui` |
-| Dependencias | `mobile-ui-01`, `mobile-ui-02`, `web-services-04`, `web-services-10` |
+| Dependencias | mobile-ui-02; GET /vehicles |
 
 ## Objetivo
 
-Lista táctil de vehículos con utilidad/costo del mes y acceso rápido al detalle y a captura.
+Tarjetas VL-01 + nextPending.
 
 ## Resultado esperado
 
-Tarjetas según design system (foto/`photoUrl` o placeholder, marca/modelo, color, combustible, actividad, `monthSummary`); skeleton al cargar; vacío real con CTA. FAB o botón para agregar. Sin payloads de ejemplo.
+Metricas segun use.
 
 ## Alcance
 
-- `GET /vehicles` (incluye `monthSummary` y `upcomingReminderCount`).
-- Pull-to-refresh.
-- Navegación a detalle y alta.
-- Filtros/sort ligeros en cliente si no sobrecargan el uso a una mano.
+Tab Vehiculos; empty 6.7.
+
+Tabs **Inicio**, **Vehiculos**, **Pendientes**; hoja **+ Registrar**. Formularios UX-07. Offline + `Idempotency-Key`. `profileComplete` igual que web. Sin samples.
 
 ## Fuera de alcance
 
-- Comparador de flota (Fase 2).
-- Dashboard denso de Home web (`web-ui-10`).
+Push (Fase 2); OCR (Fase 3); cobro.
 
-## Tecnologías
+## Tecnologias
 
-Expo, expo-router, design system, cliente API propio.
+Expo, Clerk Expo, NativeWind, Axios, TanStack Query, RHF+Zod, Lucide.
 
 ## Contrato
 
-`GET /vehicles`. Detalle: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+`docs/context/dominio/api.md`.
 
-## Interfaz y lógica
+## Interfaz y logica
 
-Skeleton → fetch → tarjetas. Acciones rápidas opcionales (gasto/tanqueo) desde la tarjeta si no sobrecarga la UI. Empty = cero vehículos del usuario.
+Esqueleto y vacios primero; textos del diseno; boton primario abajo.
 
 ## Validaciones
 
-Sesión + perfil completo requeridos.
+§6.5 / UX-11.
 
 ## Estados
 
-Skeleton, vacío, error con reintento, éxito.
+Carga, error, cola offline.
 
-## Caché
+## Cache
 
-Revalidar en focus/refresh; no cache local stale agresivo.
+TanStack Query; cola offline.
 
 ## Seguridad
 
-Bearer desde SecureStore.
+Clerk; Bearer; profileComplete; roles tras ws-16.
 
-## Criterios de aceptación
+## Criterios de aceptacion
 
-- [ ] Vacío y con datos correctos desde el API.
-- [ ] Pull-to-refresh actualiza métricas.
-- [ ] Tap abre detalle.
-- [ ] Design system (cards, Number style).
-- [ ] Sin textos ni payloads de ejemplo.
+- Metricas segun use.
+- Diseno §10; AT-29 si aplica.
 
-## Pruebas mínimas
+## Pruebas minimas
 
-- Vacío, con datos, error de red.
+Smoke emulador.

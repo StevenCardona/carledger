@@ -1,3 +1,5 @@
+> **Reglas que prevalecen** (diseño final §11): F2-05 — Código 7 días; historial en vehículo; dueño anterior pierde acceso; membresías revocadas; calificaciones privadas no se transfieren.
+
 # Spec: Transferencia de propiedad
 
 ## Identificación

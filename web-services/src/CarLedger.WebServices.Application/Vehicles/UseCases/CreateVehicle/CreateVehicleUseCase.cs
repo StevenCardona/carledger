@@ -17,6 +17,7 @@ public sealed class CreateVehicleUseCase(
     IReadOnlyRepository<User> userReadRepository,
     IRepository<Vehicle> vehicleRepository,
     IRepository<VehicleOwnership> ownershipRepository,
+    IRepository<VehicleMember> memberRepository,
     IRepository<VehicleActivity> activityRepository,
     IReadOnlyRepository<VehicleTrim> trimReadRepository,
     IReadOnlyRepository<VehicleModel> modelReadRepository,
@@ -28,6 +29,8 @@ public sealed class CreateVehicleUseCase(
     IUnitOfWork unitOfWork,
     IValidator<CreateVehicleInput> validator) : ICreateVehicleUseCase
 {
+    private const string DefaultFuelType = "Gasolina";
+
     public async Task<Result<CreateVehicleOutput>> ExecuteAsync(
         CreateVehicleInput input,
         CancellationToken cancellationToken)
@@ -105,6 +108,8 @@ public sealed class CreateVehicleUseCase(
             TrimId = input.TrimId,
             MakeId = makeId,
             ModelId = modelId,
+            CustomMake = makeId is null ? NormalizeOptional(input.CustomMake) : null,
+            CustomModel = modelId is null ? NormalizeOptional(input.CustomModel) : null,
             VehicleClassId = input.VehicleClassId,
             ServiceTypeId = input.ServiceTypeId,
             Plate = plate,
@@ -113,8 +118,13 @@ public sealed class CreateVehicleUseCase(
             ChassisNumber = NormalizeOptional(input.ChassisNumber),
             ModelYear = input.ModelYear,
             Color = NormalizeOptional(input.Color),
-            DisplacementCc = input.DisplacementCc,
-            FuelType = input.FuelType.Trim(),
+            DisplacementCc = input.EngineCc ?? input.DisplacementCc,
+            Transmission = string.IsNullOrWhiteSpace(input.Transmission)
+                ? null
+                : VehicleTransmissionTypes.Normalize(input.Transmission),
+            PreviousOwnersCount = input.PreviousOwnersCount,
+            HasGnv = input.HasGnv ?? false,
+            FuelType = string.IsNullOrWhiteSpace(input.FuelType) ? DefaultFuelType : input.FuelType.Trim(),
             Capacity = input.Capacity,
             RegistrationCityId = input.RegistrationCityId,
             RegistrationDate = input.RegistrationDate,
@@ -140,6 +150,17 @@ public sealed class CreateVehicleUseCase(
             EndedOn = null
         };
 
+        var ownerMember = new VehicleMember
+        {
+            Id = Guid.NewGuid(),
+            VehicleId = vehicleId,
+            UserId = profile.Data.Id,
+            Role = VehicleMemberRoles.Owner,
+            Status = VehicleMemberStatuses.Active,
+            AcceptedAt = DateTimeOffset.UtcNow,
+            InvitedByUserId = null
+        };
+
         var activity = new VehicleActivity
         {
             Id = Guid.NewGuid(),
@@ -152,6 +173,7 @@ public sealed class CreateVehicleUseCase(
 
         vehicleRepository.Add(vehicle);
         ownershipRepository.Add(ownership);
+        memberRepository.Add(ownerMember);
         activityRepository.Add(activity);
 
         try
@@ -172,7 +194,9 @@ public sealed class CreateVehicleUseCase(
             vehicle.TrimId,
             vehicle.MakeId,
             vehicle.ModelId,
-            cancellationToken);
+            cancellationToken,
+            vehicle.CustomMake,
+            vehicle.CustomModel);
 
         var (from, to) = ColombiaCalendar.CurrentMonthRange();
         var periodSummary = await summaryCalculator.CalculateAsync(

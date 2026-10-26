@@ -8,6 +8,8 @@ public sealed class ExpenseItem
 
     public required Guid CategoryId { get; init; }
 
+    public string? ConceptCode { get; init; }
+
     public required string CategoryCode { get; init; }
 
     public required string CategoryName { get; init; }
@@ -27,6 +29,11 @@ public sealed class ExpenseItem
     public string? PaymentMethod { get; init; }
 
     public Guid? AttachmentId { get; init; }
+
+    /// <summary>True when a maintenance/repair expense was due to a failure (design B-10).</summary>
+    public bool IsCorrective { get; init; }
+
+    public Guid? PolicyId { get; init; }
 
     public ExpenseMaintenanceItem? Maintenance { get; init; }
 }

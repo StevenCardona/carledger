@@ -1,89 +1,66 @@
-﻿# Spec: Autenticación (web-ui)
+# Spec: Autenticacion
+
+> **Fase 1 (única).** Fuente: `docs/carledger-diseno-final.md`. Estado implementación: **hecho parcial**.
 
 ## Identificación
 
 | Campo | Valor |
 | --- | --- |
 | Id | `web-ui-01` |
-| Fase | 1 (MVP) |
+| Fase | 1 |
 | Proyecto | `web-ui` |
-| Dependencias | Instancia Clerk; `docs/design/design-system.md` |
+| Dependencias | Clerk; design system |
 
 ## Objetivo
 
-Integrar Clerk (sign-up, sign-in, sesión, recuperación de acceso) y proteger rutas en Next.js, con UI temizada al design system.
+Clerk sign-up/in; rutas protegidas; ApiContext JWT.
 
 ## Resultado esperado
 
-El usuario autentica con Clerk, conserva la sesión y accede a las rutas protegidas. Los componentes de Clerk usan Appearance con tokens del design system. `ApiContext` adjunta el JWT de Clerk a las llamadas a `web-services`.
+Sesion usable; Appearance design system.
 
 ## Alcance
 
-- Páginas o rutas de sign-up, sign-in y recuperación gestionadas por Clerk (`@clerk/nextjs`).
-- Middleware / guards en `shared/guards/` para rutas autenticadas (`proxy.ts`).
-- Appearance de Clerk alineada a `docs/design/design-system.md` (primary `#2563EB`, surfaces, tipografía Inter).
-- `ApiContext` + Axios: Bearer = token de sesión de Clerk.
-- Logout vía Clerk (`UserButton`).
-- Layout autenticado (`AppShell`).
+- proxy.ts; AppShell; ApiContext Bearer.
 
 ## Fuera de alcance
 
-- Consentimiento Ley 1581 y perfil de dominio (spec `web-ui-02`).
-- MFA (Fase 2 vía Clerk si se activa).
-- Implementación de un `auth-service` propio.
-- Edición de perfil avanzada.
+MFA (Fase 2).
 
 ## Tecnologías
 
-Next.js App Router, TypeScript, `@clerk/nextjs`, Tailwind, shadcn, Lucide, design system.
+Next.js, TanStack Query, RHF+Zod, design system, Axios, Clerk.
 
 ## Contrato
 
-- Auth: APIs y componentes de Clerk (no endpoints propios de CarLedger).
-- Dominio: llamadas posteriores a `web-services` con Bearer de Clerk. Contrato: [`docs/context/dominio/api.md`](../../../context/dominio/api.md).
+JWT a web-services.
+
+Detalle: `docs/context/dominio/api.md`.
 
 ## Interfaz y lógica
 
-1. Montar ClerkProvider y Appearance con tokens del design system.
-2. Pantallas de sign-in / sign-up (Clerk) + esqueleto de layout autenticado.
-3. Guards: sin sesión → redirect a sign-in.
-4. Tras sesión válida → redirect a lista de vehículos (el gate de perfil lo aplica `web-ui-02`).
-5. Cablear `ApiContext` para inyectar el token en Axios.
+Esqueleto y estados vacíos primero; **sin payloads de ejemplo**; textos literales del diseño; luego cableado al API.
 
 ## Validaciones
 
-- Validación de formularios Clerk según reglas de la instancia.
-- Mostrar errores de forma legible (sin stack traces).
+Cliente alineado al API; mensajes §6.5 / UX-11 (suaves ámbar + Guardar de todos modos).
 
 ## Estados
 
-- Carga: botones deshabilitados / skeleton del shell.
-- Error: mensaje bajo el formulario o toast (Sonner).
-- Éxito: redirect a lista de vehículos o mensaje de “revisa tu correo” (flujo Clerk).
-- Vacío: no aplica.
+Carga → reintento → error; vacíos §6.7 cuando aplique.
 
 ## Caché
 
-No aplica (sesión en Clerk; no Redis en el browser).
+TanStack Query; invalidar tras mutaciones.
 
 ## Seguridad
 
-- No loguear tokens.
-- Secret key de Clerk solo en servidor (`CLERK_SECRET_KEY`).
-- Rutas de app autenticada exigen sesión Clerk.
-- No reintroducir almacenamiento manual de JWT en `localStorage`.
+Sesión Clerk + profileComplete.
 
 ## Criterios de aceptación
 
-- [x] Sign-up y sign-in funcionan con Clerk.
-- [x] Appearance respeta colores y tipografía del design system.
-- [x] Rutas protegidas exigen sesión.
-- [x] Logout cierra sesión y vuelve a sign-in (`UserButton`).
-- [x] `ApiContext` envía Bearer de Clerk a `web-services`.
-- [x] UI cumple design system (botones, campos, iconos Lucide).
+Login y rutas protegidas.
 
 ## Pruebas mínimas
 
-- Flujo feliz sign-up → (confirmación si aplica) → sign-in.
-- Sign-in inválido.
-- Acceso a `/vehicles` sin sesión → redirect.
+Smoke browser del flujo.
