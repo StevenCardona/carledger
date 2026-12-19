@@ -1,31 +1,40 @@
-# Specs — CarLedger
+# Specs
 
-Unidad de construcción por archivo. Orden: [`docs/context/build-plan.md`](../context/build-plan.md).
+What to build, in order. **One spec = one branch = one merge into `dev`.** Process: [`../../AGENTS.md`](../../AGENTS.md) §5.
 
-Fuente: [`docs/carledger-diseno-final.md`](../carledger-diseno-final.md). **Fases de producto: 1, 2, 3, 4** (sin 1A/1B).
+| Phase | Index | Context |
+| --- | --- | --- |
+| Backend core | [`bc/`](./bc/README.md) | [`../context/bc/`](../context/bc/overview.md) |
+| Frontend | [`frontend/`](./frontend/README.md) | [`../context/frontend/`](../context/frontend/overview.md) |
+
+New spec → copy [`_template.md`](./_template.md), name it `<PHASE>-<NN>-<slug>.md`, add it to the phase index.
+
+## Global order
+
+Risk first: the document reading (BC-02) and the screens (FE-00) are validated before the features that depend on them. Each backend spec is followed by the frontend that uses it, so every merge can be seen working in the browser.
 
 ```text
-docs/specs/
-  web-services/fase-1/   01–27
-  web-ui/fase-1/         01–25
-  mobile-ui/fase-1/      01–10  (tras ws 16–18)
-  */fase-2/ … fase-4/
+BC-01 ─► BC-02 (spike) ─► FE-00 (wireframes) ─► BC-03 ─► BC-04 ─► FE-01 ─► FE-02
+      ─► BC-05 ─► BC-06 ─► FE-03 ─► FE-04 ─► BC-07 ─► FE-05 ─► BC-08 ─► FE-06
+      ─► BC-09 ─► BC-10 ─► FE-07 ─► BC-11 ─► FE-08 ─► BC-12 ─► FE-09 ─► BC-13 ─► FE-10 ─► BC-14
 ```
 
-## Plantilla
+The order may change only with the user's OK.
 
-1 Identificación · 2 Objetivo · 3 Resultado · 4 Alcance / fuera · 5 Tecnologías · 6 Contrato · 7 Interfaz · 8 Validaciones · 9 Estados · 10 Caché · 11 Seguridad · 12 Aceptación · 13 Pruebas
+## Sizing rule
 
-## Fase 1 — índice corto
+- **One verifiable outcome** a human can check (run, call, see) in one sitting.
+- Roughly **1–3 working sessions** and **one reviewable merge**.
+- Do **not** mix a new technical risk (spike, new external system) with lots of feature work — risk first.
+- Too big? Split by outcome, not by layer. Too small? It is a task inside a spec.
 
-**web-services:** 01 fundación … 08 pendientes … 10 dashboard … 11–15 plataforma … 16–18 acceso (bloquea móvil) … 19–27 ampliación.
+## Definition of Ready
 
-**web-ui:** 01 auth … 03 glosario … 10 pendientes … 11 inicio … 14–16 acceso … 17–25 ampliación.
+A spec moves from `Draft` to `Ready` only when, together with the user:
 
-**mobile-ui:** 01–10 captura rápida; dependencia ws 16–18.
+- [ ] Goal, Scope In/Out and acceptance criteria are written and each criterion says how it is verified
+- [ ] Every domain fact it uses is in the KB (no `[por confirmar]` it depends on)
+- [ ] For frontend specs: its FE-00 wireframes are approved
+- [ ] Nothing in it was not asked for (golden rule)
 
-Detalle de nombres: listar carpetas `fase-1/` o ver `build-plan.md`.
-
-## Fase 2+
-
-`fase-2/` con reglas del diseño §11. `fase-3/` / `fase-4/` índices por ID. F4-02…04 → D-17.
+Every spec already has a file with goal, scope, tasks and acceptance criteria as a `Draft`; it is refined with the user and set to `Ready` right before it starts.

@@ -1,34 +1,148 @@
-# CarLedger — instrucciones para el agente
+# AGENTS.md — CarLedger
 
-Cuando el usuario diga implementar / continuar / el siguiente, **no pidas la lista de archivos**. Resuelve el spec, lee y trabaja.
+Operating manual for **any** coding agent (Claude Code, Codex, Cursor…) and for humans working in this repo. If something here conflicts with a spec, **stop and ask** — do not guess.
 
-## Fuente de producto
+---
 
-1. [`docs/carledger-diseno-final.md`](docs/carledger-diseno-final.md) — manda  
-2. [`docs/dds.md`](docs/dds.md)  
-3. [`docs/context/`](docs/context/)  
-4. Spec en `docs/specs/`
+## 1. Golden rule — simple and professional
 
-**Fases:** solo **1, 2, 3, 4**. No hay fase 1A/1B; IDs UX/B/F1 del diseño viven dentro de `fase-1/`.
+- **Professional, clean code, good architecture and patterns — without over-engineering.**
+- **Build only what was asked or discussed.** No extra features, layers, abstractions, packages, endpoints or config "just in case". If you think something is needed, propose it and wait for the user's OK.
+- **Prefer the obvious solution.** Concrete classes over interfaces unless there is a real second implementation or a real testing need. No generic repositories, no mediators, no wrappers around framework APIs.
+- **Few, readable files.** A new reader should follow a use case from endpoint to database in a few minutes.
+- **Simple docs too.** Short, direct, no repetition. Update the one place that owns the information.
 
-## Al recibir el pedido
+Before opening a spec and before merging it, ask: *"Is there anything here nobody asked for? Could this be simpler and still correct?"*
 
-1. Spec nombrado → `docs/specs/README.md` + `build-plan.md`. Sin nombre → siguiente abierto en `progress-tracker.md` (Fase 1).
-2. Leer: overview → architecture → ai-workflow-rules → spec → tracker.
-3. Según proyecto: dominio + code-standards + library-docs (+ design system / ui-registry en UI).
-4. Un spec y un proyecto por paso. No inventar comportamiento. UI: esqueleto → vacíos → API.
-5. Al cerrar: tracker (+ estado-actual / contrato al Gate Fase 1); ui-registry si aplica; Git por proyecto en `dev`.
+Why this rule is strict here: the first CarLedger build (Oct 2026) grew features nobody had validated and became hard to change. The scope was reset on 2026-12-19 ([`docs/context/decisions.md`](docs/context/decisions.md)).
 
-## Mapa
+---
 
-| Pedido | Carpeta |
-| --- | --- |
-| Cualquier trabajo Fase 1 web/API | `docs/specs/web-services|web-ui/fase-1/` |
-| Móvil | `mobile-ui/fase-1/` tras ws **16–18** |
-| Fase 2+ | `fase-2/` … `fase-4/` |
+## 2. What this repo is
 
-## No cambiar
+**CarLedger**: owners of one or many vehicles in Colombia (a motorbike, a family car, taxis, trucks) register them from a photo of the registration card read and verified by AI — and see what each vehicle costs to own (legal obligations by city of registration), what it costs to use (fuel, maintenance), what it earns, what is due next, and who drives it. Backend: ASP.NET Core (.NET 10) + PostgreSQL on Neon; identity with Clerk; AI through `IAiProvider` (LM-Kit, OpenAI or Anthropic). Frontend: Next.js + TypeScript in `web/`, responsive.
 
-- Diseño final / design system salvo pedido explícito.
-- No `auth-service`. No paquetes fuera de library-docs.
-- No móvil antes de ws 16–18.
+Phases: **BC** (backend core) and **frontend**, in the global order of [`docs/specs/README.md`](docs/specs/README.md). Status of every spec: [`docs/specs/bc/README.md`](docs/specs/bc/README.md) and [`docs/specs/frontend/README.md`](docs/specs/frontend/README.md) — the only places status is tracked.
+
+Sister projects with the same rules: `rag-portal` (AskAI) and `prepwise`. When in doubt about a pattern, look at how PrepWise does it.
+
+**Legacy code:** `web-services/` and `web-ui/` are the first build. Reference only — never extend them. BC-01 removes `web-services/` and FE-01 removes `web-ui/` after rescuing what their specs list.
+
+---
+
+## 3. Read order — before any change
+
+1. This file.
+2. [`docs/context/knowledge-base/carledger.md`](docs/context/knowledge-base/carledger.md) — domain truth — and, for anything legal, [`colombia-normativa.md`](docs/context/knowledge-base/colombia-normativa.md). Unknown fact → `[por confirmar]` and ask.
+3. [`docs/context/bc/architecture.md`](docs/context/bc/architecture.md), [`workflow.md`](docs/context/bc/workflow.md) and [`security.md`](docs/context/bc/security.md).
+4. The active spec and the status table in its phase README.
+
+Frontend work: same order with `docs/context/frontend/` + [`docs/design/DESIGN.md`](docs/design/DESIGN.md) + the FE-00 wireframes. The API contract is [`docs/context/bc/api-reference.md`](docs/context/bc/api-reference.md): never call an endpoint or read a field that is not there.
+
+---
+
+## 4. Repo map
+
+```text
+README.md                 Project overview
+AGENTS.md  CLAUDE.md      Agent instructions (CLAUDE.md imports this file)
+.env.example              Config template (real .env is gitignored) — from BC-01
+backend/                  .NET solution (from BC-01)
+  src/CarLedger.Models          Entities + enums
+  src/CarLedger.Database        DbContext, EF configurations, migrations, seeders
+  src/CarLedger.Infrastructure  AI providers (LM-Kit, OpenAI, Anthropic), file storage
+  src/CarLedger.Application     Use cases + domain rules (legal rules, calculations)
+  src/CarLedger.WebApi          Controllers, Shared/Security, Program.cs, appsettings.json, prompts.json, rules/
+  tests/CarLedger.Tests         Use cases, rules, security
+web/                      Next.js app (from FE-01)
+docs/context/             knowledge-base/, bc/, frontend/, future/, decisions.md
+docs/specs/               What to build — one spec = one branch; README = status
+docs/design/              Visual system
+web-services/  web-ui/    Legacy first build — reference only, removed by BC-01 / FE-01
+data/  logs/  /models/    Runtime only — never committed
+```
+
+---
+
+## 5. Workflow — spec → branch → dev
+
+Branches: `main` (stable) ← `dev` (integration) ← `spec/<phase>-NN-<slug>` (one per spec).
+
+1. `git checkout dev` → `git checkout -b spec/<phase>-NN-<slug>`
+2. Check the spec is `Ready` (Definition of Ready in [`docs/specs/README.md`](docs/specs/README.md)); set it `In progress`; present a short plan to the user.
+3. Implement the tasks in order; small commits (Conventional Commits, English).
+4. Verify the acceptance criteria against the running system; write a short *Close-out* in the spec.
+5. Spec → `Done` in the spec file and the phase README; commit on the spec branch.
+6. **Ask the user**, then `git checkout dev` → `git merge --no-ff spec/<phase>-NN-<slug>`.
+7. Next spec starts again from `dev`.
+
+Rules: one spec at a time; extra ideas go to the spec's *Follow-ups* or [`docs/context/future/`](docs/context/future/README.md); a spec is not `Done` while an acceptance criterion is unverified (verify it or move it explicitly to another spec); merge, push, merge to `main` or rewrite history only with explicit user approval.
+
+---
+
+## 6. Architecture (summary)
+
+```text
+WebApi ──► Application ──► Database ──────► Models
+                      └──► Infrastructure ─► Models
+```
+
+- Same folder pattern in every project: `<Context>/…` + `Shared/…`. Contexts: `Profile`, `Catalog`, `Vehicles`, `Legal`, `Movements`, `Maintenance`, `People`, `Dashboard`.
+- Use case = folder `<Name>/` with `<Name>UseCase.cs` (+ `Input` / `Output` when needed); receives the acting user's id and filters by it; a foreign id → 404.
+- Controllers only bind → call use case → return result. Inherit `Shared/ApiController`. Every route needs a valid Clerk token unless `[AllowAnonymous]`.
+- Interfaces only for `IAiProvider` (three real implementations). Do not add others without the user's OK.
+- Legal rules are versioned JSON data (`WebApi/rules/`), never constants in code. Calculations are pure functions in `Application/<Context>/Rules/` with unit tests.
+- AI provider, model and limits in `appsettings.json` (`Ai`); API key only in `.env`. Prompts in `prompts.json`. Never hard-code them.
+
+Frontend: `web/src/<module>/` with the PrepWise layers (`<Module>Page.tsx` · `apis/` · `hooks/` · `models/` · `components/` · `utils/` · `tests/`), `src/shared/`, and `src/app/` for Next.js routes only. HTTP only through `shared/api/httpClient`. Details: [`docs/context/frontend/architecture.md`](docs/context/frontend/architecture.md).
+
+---
+
+## 7. Conventions
+
+- English for identifiers, files, tables, routes, config keys, logs, comments, commits, specs and technical docs. The KB stays in Spanish. User-visible text only in `web/messages/es.json`.
+- **Braces always** in C# and TypeScript; no expression-bodied members in C# (lambdas excepted).
+- **Names are never ambiguous:** `dbContext`, `cancellationToken`, `vehicle => …` — never `db`, `ct`, `x`.
+- 4 spaces in C#, 2 in JSON / csproj / TS. Nullable on, warnings as errors, file-scoped namespaces, async with `CancellationToken`. Tables/columns snake_case.
+- Money: `decimal` / `numeric(14,2)`, COP. Business dates `DateOnly` in `America/Bogota`; timestamps UTC.
+- Secrets only in `.env` or environment variables. Never in code, docs, logs or commits.
+- Never log plates with owner data, document images (registration cards, ID cards, driving licences), document numbers or API keys. Sensitive data is encrypted (`security.md`).
+- TypeScript: strict, no `any`, named exports, Prettier, lint warnings fail; never `dangerouslySetInnerHTML`; no hex colours in components; API limits only in `shared/constants/limits.ts`.
+- Evaluation sets (document images excluded — personal data), end-to-end scripts and rule fixtures are versioned in the repo, not left in the scratchpad.
+- Never commit `.env`, `data/`, `logs/`, `/models/`, `node_modules/`, `.next/`. Before committing, `git status` must show every new source file.
+
+---
+
+## 8. Definition of Done
+
+- [ ] Spec tasks done; acceptance criteria verified (evidence in the close-out)
+- [ ] Golden rule respected — nothing unrequested, nothing over-built
+- [ ] `dotnet build` 0 warnings; `dotnet test` green; app runs
+- [ ] `dotnet list backend/CarLedger.slnx package --vulnerable --include-transitive` clean
+- [ ] New endpoints follow [`security.md`](docs/context/bc/security.md)
+- [ ] Frontend: `npm run build`, `npm run lint` (0 warnings), `npm test` green; `npm audit` no high/critical; checked in the browser against the running API, desktop and mobile width
+- [ ] Docs updated only where behavior changed (`api-reference.md` for any API change; README and architecture docs re-read); spec status in the phase README
+- [ ] User approved the merge to `dev`
+
+---
+
+## 9. Commands
+
+```bash
+dotnet build backend/CarLedger.slnx
+dotnet test  backend/CarLedger.slnx
+dotnet run --project backend/src/CarLedger.WebApi       # http://localhost:5346 · Scalar /scalar/v1 · /health
+dotnet ef migrations add <Name> -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi
+dotnet ef database update      -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi
+dotnet list backend/CarLedger.slnx package --vulnerable --include-transitive
+
+# frontend (inside web/)
+npm install
+npm run dev        # http://localhost:3001 · rewrites /api and /health to http://localhost:5346
+npm run build
+npm run lint
+npm test
+npm audit
+```
+
+Ports: rag-portal uses 5146/5173 and PrepWise 5246/3000, so all three can run at once.
