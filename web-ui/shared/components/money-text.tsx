@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 
+import { formatCop } from "@/shared/lib/format-cop";
 import { cn } from "@/lib/utils";
 
 export type MoneyTone = "default" | "success" | "destructive" | "muted";
@@ -10,22 +11,35 @@ export interface IMoneyTextProps {
   className?: string;
   tone?: MoneyTone;
   emptyLabel?: string;
+  /** When true, shows −$ / +$ (mixed lists). */
+  signed?: boolean;
 }
 
 /**
- * Formats COP (or other) amounts with Colombia thousand separators.
+ * Formats COP amounts with Colombia thousand separators (design §6.4).
+ * Prefer {@link formatCop} for non-React callers.
  */
 export function formatMoneyAmount(
   amount: number,
   currency: string = "COP",
+  options?: { signed?: boolean },
 ): string {
+  if (currency === "COP") {
+    return formatCop(amount, { signed: options?.signed });
+  }
+
   const formatted = new Intl.NumberFormat("es-CO", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(Math.abs(amount));
 
-  if (currency === "COP") {
-    return `$ ${formatted}`;
+  if (options?.signed) {
+    if (amount > 0) {
+      return `+${formatted} ${currency}`;
+    }
+    if (amount < 0) {
+      return `−${formatted} ${currency}`;
+    }
   }
 
   return `${formatted} ${currency}`;
@@ -40,6 +54,7 @@ export function MoneyText({
   className,
   tone = "default",
   emptyLabel = "—",
+  signed = false,
 }: IMoneyTextProps): JSX.Element {
   if (amount === null || amount === undefined) {
     return (
@@ -58,7 +73,7 @@ export function MoneyText({
 
   return (
     <span className={cn(toneClass, className)}>
-      {formatMoneyAmount(amount, currency)}
+      {formatMoneyAmount(amount, currency, { signed })}
     </span>
   );
 }

@@ -1,0 +1,49 @@
+# FE-01 — Frontend foundation
+
+| Field | Value |
+| --- | --- |
+| Status | Draft |
+| Branch | `spec/fe-01-frontend-foundation` |
+| Depends on | FE-00, BC-04 |
+
+## Goal
+
+`web/` exists with the layout of `coding-guidelines.md` §7 (`src/app` routes only, `src/modules`, `src/shared`, `src/providers`, `src/lib`); a user signs in with Clerk in Spanish and lands in the app shell (sidebar on desktop, bottom bar on mobile) talking to the real API through one HTTP client. The legacy `web-ui/` is gone.
+
+## Scope
+
+**In:**
+
+- Next.js (App Router) + TypeScript strict, Tailwind v4 + shadcn themed with DESIGN tokens, lucide, oxlint, Prettier, Vitest; port 3001; rewrites `/api` and `/health` to 5346.
+- Clerk (`@clerk/nextjs`) with the Spanish localization and appearance rescued from `web-ui/lib/clerk/`; middleware protecting everything but sign-in/up.
+- `shared/api/httpClient.ts` (axios, Bearer token from Clerk, every error → `ApiError` with `code`; 401 → sign out), React Query provider, sonner toasts.
+- Copy in `messages/es.json` and the helper chosen in this spec (tiny `t()` or next-intl with one locale); Vitest test that every key used exists.
+- Shared: `formatCop`, `formatDate`, labels, `limits.ts`, `HelpTip` (ⓘ with a plain-Spanish explanation, KB §16.1), empty-state component, page states (loading, error).
+- App shell with the menu of KB §16 and placeholder pages.
+- Delete `web-ui/` after rescuing Clerk localization/appearance, tokens and the `SearchableSelect` idea.
+
+**Out:** screens with data (FE-02 on).
+
+## Decisions
+
+- Types are hand-written in each module's `models/` (PrepWise). Generating types from OpenAPI is a follow-up if drift appears.
+
+## Tasks
+
+- [ ] 1. Scaffold with the folder layout of `coding-guidelines.md` §7, tooling (lint rules that forbid nested ternaries and barrel files where oxlint allows), tokens, shadcn
+- [ ] 2. Clerk + middleware + shell
+- [ ] 3. httpClient + React Query + toasts
+- [ ] 4. Copy helper + messages + key test
+- [ ] 5. Shared formatters and components
+- [ ] 6. Rescue and delete `web-ui/`
+
+## Acceptance criteria
+
+- [ ] AC1 — `npm run build`, `npm run lint` (0 warnings), `npm test` green; `npm audit` no high/critical
+- [ ] AC2 — Sign in with Clerk in Spanish → shell; `GET /api/profile` returns 200 through the rewrite (browser network tab)
+- [ ] AC3 — At 360 px the bottom bar shows; at desktop the sidebar
+- [ ] AC4 — `web-ui/` no longer exists
+
+## Follow-ups
+
+## Close-out

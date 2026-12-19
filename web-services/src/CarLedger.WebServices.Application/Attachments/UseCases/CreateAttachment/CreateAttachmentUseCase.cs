@@ -1,6 +1,7 @@
 using CarLedger.WebServices.Application.Attachments.Models;
 using CarLedger.WebServices.Application.Vehicles;
 using CarLedger.WebServices.Common.Results;
+using CarLedger.WebServices.Domain.Attachments;
 using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Identity;
 using CarLedger.WebServices.Domain.Entities.Operations;
@@ -33,6 +34,34 @@ public sealed class CreateAttachmentUseCase(
                     error.ErrorMessage)));
         }
 
+        await using var ownedBuffer = await BufferIfNeededAsync(input.Content, cancellationToken);
+        var content = ownedBuffer ?? input.Content;
+        if (content.CanSeek)
+        {
+            content.Position = 0;
+        }
+
+        var detectedContentType = await AttachmentContentSniffer.DetectAsync(content, cancellationToken);
+        if (detectedContentType is null || !AttachmentContentTypes.IsAllowed(detectedContentType))
+        {
+            return Result<CreateAttachmentOutput>.Failure(
+                ResultStatus.ValidationError,
+                new Message(
+                    "CONTENT_TYPE_INVALID",
+                    "File content must be image/jpeg, image/png, image/webp, or application/pdf."));
+        }
+
+        var attachmentType = AttachmentTypes.Normalize(input.Type);
+        if (attachmentType == AttachmentTypes.VehiclePhoto
+            && !AttachmentContentTypes.IsImage(detectedContentType))
+        {
+            return Result<CreateAttachmentOutput>.Failure(
+                ResultStatus.ValidationError,
+                new Message(
+                    "CONTENT_TYPE_INVALID",
+                    "Vehicle photo must be image/jpeg, image/png, or image/webp."));
+        }
+
         var profile = await DomainProfileGate.RequireCompleteProfileAsync(
             userReadRepository,
             input.ClerkUserId,
@@ -60,15 +89,20 @@ public sealed class CreateAttachmentUseCase(
 
         var attachmentId = Guid.NewGuid();
         var storageKey = $"attachments/{input.VehicleId:D}/{attachmentId:D}";
-        var contentType = input.ContentType.Trim();
+        var contentType = detectedContentType;
 
-        await objectStorage.PutAsync(storageKey, input.Content, contentType, cancellationToken);
+        if (content.CanSeek)
+        {
+            content.Position = 0;
+        }
+
+        await objectStorage.PutAsync(storageKey, content, contentType, cancellationToken);
 
         var attachment = new Attachment
         {
             Id = attachmentId,
             VehicleId = input.VehicleId,
-            AttachmentType = AttachmentTypes.Normalize(input.Type),
+            AttachmentType = attachmentType,
             StorageKey = storageKey,
             ContentType = contentType,
             SizeBytes = input.SizeBytes,
@@ -101,4 +135,20 @@ public sealed class CreateAttachmentUseCase(
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>Returns a disposable buffer when the upload stream is not seekable; otherwise null.</summary>
+    private static async Task<MemoryStream?> BufferIfNeededAsync(
+        Stream content,
+        CancellationToken cancellationToken)
+    {
+        if (content.CanSeek)
+        {
+            return null;
+        }
+
+        var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken);
+        buffer.Position = 0;
+        return buffer;
+    }
 }

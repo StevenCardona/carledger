@@ -60,24 +60,27 @@ public sealed class CreateIncomeUseCase(
             return NotFound();
         }
 
-        var today = ColombiaCalendar.Today();
-        if (input.Date > today)
+        var futureDate = VehicleEventGuards.RejectFutureDate(
+            input.Date,
+            "Income date cannot be in the future.");
+        if (futureDate is not null)
         {
-            return Result<CreateIncomeOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message("DATE_IN_FUTURE", "Income date cannot be in the future."));
+            return Result<CreateIncomeOutput>.Failure(ResultStatus.ValidationError, futureDate);
         }
 
-        if (input.Odometer is not null && input.Odometer.Value < vehicle.CurrentOdometer)
+        var odometerError = VehicleEventGuards.RejectOdometerRegression(
+            input.Odometer,
+            vehicle.CurrentOdometer);
+        if (odometerError is not null)
         {
-            return Result<CreateIncomeOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message(
-                    "ODOMETER_REGRESSION",
-                    "Odometer cannot be less than the vehicle current odometer."));
+            return Result<CreateIncomeOutput>.Failure(ResultStatus.ValidationError, odometerError);
         }
 
-        var activityResult = await ResolveActivityAsync(input, cancellationToken);
+        var activityResult = await IncomeActivityResolver.ResolveAsync(
+            activityReadRepository,
+            input.VehicleId,
+            input.ActivityId,
+            cancellationToken);
         if (!activityResult.IsSuccess)
         {
             return Result<CreateIncomeOutput>.Failure(activityResult.Status, activityResult.Messages);
@@ -87,7 +90,7 @@ public sealed class CreateIncomeUseCase(
         {
             Id = Guid.NewGuid(),
             VehicleId = input.VehicleId,
-            ActivityId = activityResult.Data!,
+            ActivityId = activityResult.Data,
             Amount = new Money(
                 input.Amount,
                 string.IsNullOrWhiteSpace(input.Currency)
@@ -95,20 +98,20 @@ public sealed class CreateIncomeUseCase(
                     : input.Currency),
             EventDate = input.Date,
             Odometer = input.Odometer,
-            Period = IncomePeriods.Normalize(input.Period),
-            Description = NormalizeOptional(input.Description)
+            Period = NormalizePeriod(input.Period),
+            Description = NormalizeOptional(input.Description),
+            CreatedByUserId = profile.Data!.Id
         };
 
         incomeRepository.Add(income);
 
-        if (input.Odometer is not null && input.Odometer.Value > vehicle.CurrentOdometer)
+        if (VehicleEventGuards.ApplyOdometerBump(vehicle, input.Odometer))
         {
-            vehicle.CurrentOdometer = input.Odometer.Value;
             vehicleRepository.Update(vehicle);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(input.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(input.VehicleId, profile.Data.Id, cancellationToken);
 
         return Result<CreateIncomeOutput>.Success(new CreateIncomeOutput
         {
@@ -116,47 +119,13 @@ public sealed class CreateIncomeUseCase(
         });
     }
 
-    private async Task<Result<Guid>> ResolveActivityAsync(
-        CreateIncomeInput input,
-        CancellationToken cancellationToken)
-    {
-        if (input.ActivityId is not null)
-        {
-            var activity = await activityReadRepository.GetByIdAsync(
-                input.ActivityId.Value,
-                cancellationToken);
-            if (activity is null || activity.VehicleId != input.VehicleId)
-            {
-                return Result<Guid>.Failure(
-                    ResultStatus.ValidationError,
-                    new Message(
-                        "ACTIVITY_INVALID",
-                        "Activity does not belong to this vehicle."));
-            }
-
-            return Result<Guid>.Success(activity.Id);
-        }
-
-        var current = await activityReadRepository.ListAsync(
-            activity => activity.VehicleId == input.VehicleId && activity.EndedOn == null,
-            cancellationToken);
-        var currentActivity = current.FirstOrDefault();
-        if (currentActivity is null)
-        {
-            return Result<Guid>.Failure(
-                ResultStatus.ValidationError,
-                new Message(
-                    "ACTIVITY_NOT_FOUND",
-                    "Vehicle has no current activity."));
-        }
-
-        return Result<Guid>.Success(currentActivity.Id);
-    }
-
     private static Result<CreateIncomeOutput> NotFound() =>
         Result<CreateIncomeOutput>.Failure(
             ResultStatus.NotFound,
             new Message("VEHICLE_NOT_FOUND", "Vehicle was not found."));
+
+    private static string? NormalizePeriod(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : IncomePeriods.Normalize(value);
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

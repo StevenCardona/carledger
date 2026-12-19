@@ -9,20 +9,17 @@ import type {
 } from "react-hook-form";
 
 import {
-  INCOME_PERIOD_OPTIONS,
+  INCOME_DESCRIPTION_SUGGESTIONS,
+  INCOME_REPEAT_FREQUENCY_OPTIONS,
   type IncomeFormValues,
 } from "@/features/vehicles/capture/income/types/income-form-schema";
-import type { IVehicleActivityApiItem } from "@/features/vehicles/capture/income/types/vehicle-activity";
-import { ACTIVITY_TYPE_OPTIONS } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
+import { CaptureFormShell } from "@/shared/components/capture-form-shell";
 import { FieldLabel } from "@/shared/components/field-label";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { Button } from "@/shared/components/ui/button";
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { DialogFooter } from "@/shared/components/ui/dialog";
+import { Switch } from "@/shared/components/ui/switch";
+import { cn } from "@/lib/utils";
 
 export interface IIncomeFormViewProps {
   vehicleLabel: string;
@@ -31,7 +28,6 @@ export interface IIncomeFormViewProps {
   watch: UseFormWatch<IncomeFormValues>;
   setValue: UseFormSetValue<IncomeFormValues>;
   errors: FieldErrors<IncomeFormValues>;
-  activities: readonly IVehicleActivityApiItem[];
   catalogStatus: "loading" | "success" | "error";
   catalogErrorMessage?: string;
   onRetryCatalog: () => void;
@@ -41,23 +37,8 @@ export interface IIncomeFormViewProps {
   onCancel: () => void;
 }
 
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
-
-function activityOptionLabel(activity: IVehicleActivityApiItem): string {
-  const typeLabel =
-    ACTIVITY_TYPE_OPTIONS.find(
-      (option) => option.value === activity.activityType,
-    )?.label ?? activity.activityType;
-  const current = activity.endedOn ? "" : " (vigente)";
-  const platform = activity.platformOrClient
-    ? ` · ${activity.platformOrClient}`
-    : "";
-  return `${typeLabel}${platform}${current}`;
-}
-
 /**
- * Quick income capture markup for the detail dialog.
+ * Income capture: amount + optional description; optional repeating schedule (B-07).
  */
 export function IncomeFormView({
   vehicleLabel,
@@ -66,7 +47,6 @@ export function IncomeFormView({
   watch,
   setValue,
   errors,
-  activities,
   catalogStatus,
   catalogErrorMessage,
   onRetryCatalog,
@@ -75,198 +55,201 @@ export function IncomeFormView({
   onSubmit,
   onCancel,
 }: IIncomeFormViewProps): JSX.Element {
-  const period = watch("period");
-  const activityId = watch("activityId");
+  const description = watch("description") ?? "";
+  const repeats = watch("repeats");
+  const frequency = watch("frequency");
   const isEdit = mode === "edit";
 
   return (
-    <div className="space-y-4">
-      <DialogHeader>
-        <DialogTitle>
-          {isEdit ? "Editar ingreso" : "Registrar ingreso"}
-        </DialogTitle>
-        <DialogDescription>
-          {isEdit
-            ? `Actualiza el ingreso de ${vehicleLabel}.`
-            : `Captura rápida para ${vehicleLabel}. Monto, fecha, periodo y actividad.`}
-          <span className="sr-only">
-            {" "}
-            Los campos con asterisco son obligatorios.
-          </span>
-        </DialogDescription>
-      </DialogHeader>
-
-      {catalogStatus === "loading" ? (
-        <div className="space-y-3">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
+    <CaptureFormShell
+      title={isEdit ? "Editar ingreso" : "Registrar ingreso"}
+      description={
+        isEdit
+          ? `Actualiza el ingreso de ${vehicleLabel}.`
+          : `Captura rápida para ${vehicleLabel}.`
+      }
+      catalogStatus={catalogStatus}
+      catalogErrorMessage={catalogErrorMessage}
+      onRetryCatalog={onRetryCatalog}
+    >
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit();
+        }}
+        noValidate
+      >
+        <div className="space-y-1.5">
+          <FieldLabel htmlFor="income-amount" required>
+            ¿Cuánto te entró?
+          </FieldLabel>
+          <input
+            id="income-amount"
+            type="number"
+            inputMode="decimal"
+            min={1}
+            step="1"
+            placeholder="150000"
+            className={formFieldClassName}
+            disabled={isSubmitting}
+            {...register("amount")}
+          />
+          {errors.amount ? (
+            <p className="text-sm text-destructive">{errors.amount.message}</p>
+          ) : null}
         </div>
-      ) : null}
 
-      {catalogStatus === "error" ? (
-        <div className="space-y-3">
-          <p className="text-sm text-destructive">
-            {catalogErrorMessage ?? "No se pudieron cargar las actividades."}
-          </p>
-          <Button type="button" variant="outline" onClick={onRetryCatalog}>
-            Reintentar
-          </Button>
-        </div>
-      ) : null}
-
-      {catalogStatus === "success" ? (
-        <form
-          className="space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            onSubmit();
-          }}
-          noValidate
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="income-amount" required>
-                Monto (COP)
-              </FieldLabel>
-              <input
-                id="income-amount"
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step="1"
-                className={fieldClassName}
-                aria-invalid={Boolean(errors.amount)}
-                {...register("amount")}
-              />
-              {errors.amount ? (
-                <p className="text-xs text-destructive">{errors.amount.message}</p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="income-date" required>
-                Fecha
-              </FieldLabel>
-              <input
-                id="income-date"
-                type="date"
-                className={fieldClassName}
-                aria-invalid={Boolean(errors.date)}
-                {...register("date")}
-              />
-              {errors.date ? (
-                <p className="text-xs text-destructive">{errors.date.message}</p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <FieldLabel htmlFor="income-description">¿De qué fue?</FieldLabel>
+          <div className="mb-2 flex flex-wrap gap-2">
+            {INCOME_DESCRIPTION_SUGGESTIONS.map((suggestion) => {
+              const selected = description === suggestion;
+              return (
+                <button
+                  key={suggestion}
+                  type="button"
+                  disabled={isSubmitting}
+                  className={cn(
+                    "min-h-11 rounded-xl px-3 py-2 text-sm font-medium ring-1 transition-colors",
+                    selected
+                      ? "bg-primary text-primary-foreground ring-primary"
+                      : "bg-background text-foreground ring-border hover:bg-muted",
+                  )}
+                  onClick={() => {
+                    setValue("description", suggestion, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                  }}
+                >
+                  {suggestion}
+                </button>
+              );
+            })}
           </div>
+          <input
+            id="income-description"
+            type="text"
+            maxLength={200}
+            placeholder="Ingreso"
+            className={formFieldClassName}
+            disabled={isSubmitting}
+            {...register("description")}
+          />
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="income-period" required>
-                Periodo
+        <div className="space-y-1.5">
+          <FieldLabel htmlFor="income-date">Fecha</FieldLabel>
+          <input
+            id="income-date"
+            type="date"
+            className={formFieldClassName}
+            disabled={isSubmitting}
+            {...register("date")}
+          />
+          {errors.date ? (
+            <p className="text-sm text-destructive">{errors.date.message}</p>
+          ) : null}
+        </div>
+
+        {!isEdit ? (
+          <div className="space-y-3 rounded-xl bg-muted/40 px-3 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <FieldLabel htmlFor="income-repeats" className="mb-0">
+                Se repite
               </FieldLabel>
-              <select
-                id="income-period"
-                className={fieldClassName}
-                aria-invalid={Boolean(errors.period)}
-                value={period}
-                onChange={(event) => {
-                  setValue("period", event.target.value, {
+              <Switch
+                id="income-repeats"
+                checked={repeats}
+                disabled={isSubmitting}
+                onCheckedChange={(checked) => {
+                  setValue("repeats", checked, {
+                    shouldDirty: true,
                     shouldValidate: true,
                   });
                 }}
-              >
-                {INCOME_PERIOD_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              {errors.period ? (
-                <p className="text-xs text-destructive">{errors.period.message}</p>
-              ) : null}
+              />
             </div>
 
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="income-activity" required>
-                Actividad
-              </FieldLabel>
-              <select
-                id="income-activity"
-                className={fieldClassName}
-                aria-invalid={Boolean(errors.activityId)}
-                value={activityId}
-                onChange={(event) => {
-                  setValue("activityId", event.target.value, {
-                    shouldValidate: true,
-                  });
-                }}
-              >
-                <option value="">Selecciona una actividad</option>
-                {activities.map((activity) => (
-                  <option key={activity.id} value={activity.id}>
-                    {activityOptionLabel(activity)}
-                  </option>
-                ))}
-              </select>
-              {errors.activityId ? (
-                <p className="text-xs text-destructive">
-                  {errors.activityId.message}
-                </p>
-              ) : null}
-              {activities.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Este vehículo no tiene actividades. Edítalo para definir una.
-                </p>
-              ) : null}
-            </div>
-          </div>
+            {repeats ? (
+              <div className="space-y-3 border-t border-border/50 pt-3">
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Frecuencia</p>
+                  <div className="space-y-1">
+                    {INCOME_REPEAT_FREQUENCY_OPTIONS.map((option) => (
+                      <label
+                        key={option.id}
+                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-1 hover:bg-muted/60"
+                      >
+                        <input
+                          type="radio"
+                          name="income-frequency"
+                          checked={frequency === option.id}
+                          disabled={isSubmitting}
+                          onChange={() => {
+                            setValue("frequency", option.id, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            });
+                          }}
+                        />
+                        <span className="text-sm">{option.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
 
-          <div className="space-y-1.5">
-            <FieldLabel htmlFor="income-description">Descripción</FieldLabel>
-            <input
-              id="income-description"
-              type="text"
-              className={fieldClassName}
-              placeholder="Opcional"
-              aria-invalid={Boolean(errors.description)}
-              {...register("description")}
-            />
-            {errors.description ? (
-              <p className="text-xs text-destructive">
-                {errors.description.message}
-              </p>
+                <div className="space-y-1.5">
+                  <FieldLabel htmlFor="income-ends-on">Hasta</FieldLabel>
+                  <input
+                    id="income-ends-on"
+                    type="date"
+                    className={formFieldClassName}
+                    disabled={isSubmitting}
+                    {...register("endsOn")}
+                  />
+                  {errors.endsOn ? (
+                    <p className="text-sm text-destructive">
+                      {errors.endsOn.message}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Opcional. Sin fecha, se genera hasta que lo detengas.
+                    </p>
+                  )}
+                </div>
+              </div>
             ) : null}
           </div>
+        ) : null}
 
-          {submitError ? (
-            <p className="text-sm text-destructive" role="alert">
-              {submitError}
-            </p>
-          ) : null}
+        {submitError ? (
+          <p className="text-sm text-destructive" role="alert">
+            {submitError}
+          </p>
+        ) : null}
 
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              disabled={isSubmitting}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting
-                ? "Guardando…"
-                : isEdit
-                  ? "Guardar cambios"
-                  : "Registrar ingreso"}
-            </Button>
-          </DialogFooter>
-        </form>
-      ) : null}
-    </div>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSubmitting}
+            onClick={onCancel}
+          >
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting
+              ? "Guardando…"
+              : isEdit
+                ? "Guardar cambios"
+                : repeats
+                  ? "Guardar ingreso repetido"
+                  : "Guardar ingreso"}
+          </Button>
+        </DialogFooter>
+      </form>
+    </CaptureFormShell>
   );
 }

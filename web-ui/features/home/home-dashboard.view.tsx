@@ -1,137 +1,83 @@
 "use client";
 
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import Link from "next/link";
 import {
-  Banknote,
-  Fuel,
+  ChevronLeft,
+  ChevronRight,
   Gauge,
-  Route,
   TrendingDown,
   TrendingUp,
   Wallet,
+  Banknote,
 } from "lucide-react";
 
-import type { ICategoryShareRow } from "@/features/home/lib/category-breakdown";
-import { resolveExpenseCategoryStyle } from "@/features/vehicles/shared/lib/expense-category-style";
+import type { IDashboardApi } from "@/features/home/types/dashboard";
 import type { ReportPeriodMode } from "@/features/vehicles/shared/lib/colombia-period";
-import type { IVehicleExpenseApiItem } from "@/features/vehicles/shared/types/vehicle-expense";
-import type { IVehicleIncomeApiItem } from "@/features/vehicles/shared/types/vehicle-income";
+import type { IMovementApiItem } from "@/features/vehicles/shared/types/movement";
 import type { IVehicleListItem } from "@/features/vehicles/shared/types/vehicle-list-item";
-import type { IVehicleSummaryApiItem } from "@/features/vehicles/shared/types/vehicle-summary";
 import {
   CategoryBarChart,
   type ICategoryBarMonth,
 } from "@/shared/components/category-bar-chart";
 import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
+import { formatMoneyAmount } from "@/shared/components/money-text";
 import { PageHeader } from "@/shared/components/page-header";
 import {
-  RemindersCard,
-  type IReminderRow,
-} from "@/shared/components/reminders-card";
+  PendientesCard,
+  PendientesLinkFooter,
+  type IPendienteRow,
+} from "@/shared/components/pendientes-card";
+import { QueryErrorState } from "@/shared/components/query-error-state";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { TransactionRow } from "@/shared/components/transaction-row";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { formatMoneyAmount } from "@/shared/components/money-text";
-import { cn } from "@/lib/utils";
-import { APP_ROUTES } from "@/shared/layout/navigation";
+import { formatCop } from "@/shared/lib/format-cop";
+import { formatIsoDateEsCO, formatKm } from "@/shared/lib/format-es-co";
+import {
+  categoryCodeLabel,
+  resultKindLabel,
+} from "@/shared/lib/glossary-labels";
 import { HOME_FLEET_SCOPE } from "@/features/home/constants/home-query-parsers";
+import { resolveExpenseCategoryStyle } from "@/features/vehicles/shared/lib/expense-category-style";
+import { cn } from "@/lib/utils";
 
 export type HomeDashboardStatus =
   | "loading"
   | "empty_vehicles"
   | "empty_period"
-  | "error_retry"
   | "error"
   | "success";
-
-export interface IFleetVehicleRow {
-  vehicleId: string;
-  displayName: string;
-  plate: string;
-  totalExpenses: number;
-  totalIncomes: number;
-  profit: number;
-  kmDriven: number;
-  costPerKm: number | null;
-  currency: string;
-}
 
 export interface IHomeDashboardViewProps {
   status: HomeDashboardStatus;
   vehicles: readonly IVehicleListItem[];
   selectedVehicleId: string;
-  isFleet: boolean;
   onVehicleChange: (vehicleId: string) => void;
   periodMode: ReportPeriodMode;
   onPeriodModeChange: (mode: ReportPeriodMode) => void;
+  periodLabel: string;
+  onPrevPeriod: () => void;
+  onNextPeriod: () => void;
+  canGoNext: boolean;
   year: number;
   month: number;
+  yearOptions: readonly number[];
   onYearChange: (year: number) => void;
   onMonthChange: (month: number) => void;
-  periodLabel: string;
-  yearOptions: readonly number[];
-  summary: IVehicleSummaryApiItem | null;
+  dashboard: IDashboardApi | null;
   expenseDeltaLabel: string | null;
   incomeDeltaLabel: string | null;
-  profitDeltaLabel: string | null;
-  fleetRows: readonly IFleetVehicleRow[];
-  expenses: readonly IVehicleExpenseApiItem[];
-  incomes: readonly IVehicleIncomeApiItem[];
-  expenseVehicleLabel: (expense: IVehicleExpenseApiItem) => string | null;
-  incomeVehicleLabel: (income: IVehicleIncomeApiItem) => string | null;
-  categoryMonths: readonly ICategoryBarMonth[];
-  categoryLegend: readonly {
-    id: string;
-    label: string;
-    colorClass: string;
-  }[];
-  categoryShares: readonly ICategoryShareRow[];
-  reminders: readonly IReminderRow[];
+  resultDeltaLabel: string | null;
+  movements: readonly IMovementApiItem[];
+  pendingRows: readonly IPendienteRow[];
+  pendientesHref: string;
+  vehiclesHref: string;
   onRetry: () => void;
-}
-
-const LIST_LIMIT = 15;
-
-function formatDateLabel(isoDate: string): string {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  if (!year || !month || !day) {
-    return isoDate;
-  }
-  return new Intl.DateTimeFormat("es-CO", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
-}
-
-function formatKm(value: number | null | undefined): string {
-  if (value === null || value === undefined) {
-    return "—";
-  }
-  return `${new Intl.NumberFormat("es-CO").format(value)} km`;
-}
-
-function formatConsumption(value: number | null | undefined): string {
-  if (value === null || value === undefined) {
-    return "—";
-  }
-  return `${new Intl.NumberFormat("es-CO", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(value)} km/gal`;
-}
-
-function formatCostPerKm(
-  value: number | null | undefined,
-  currency: string,
-): string {
-  if (value === null || value === undefined) {
-    return "—";
-  }
-  return `${formatMoneyAmount(value, currency)} / km`;
+  addVehicleHref: string;
+  emptyVehiclesCta: ReactNode;
 }
 
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, index) => {
@@ -146,523 +92,474 @@ const MONTH_OPTIONS = Array.from({ length: 12 }, (_, index) => {
   };
 });
 
-const selectClassName =
-  "flex h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+function formatCostPerKm(value: number | null | undefined): string {
+  if (value == null) {
+    return "—";
+  }
+  return `${formatCop(value)} / km`;
+}
 
 /**
- * Home dashboard: fleet/vehicle control of expenses, incomes, and obligations.
+ * Home dashboard presentation (wireframe §8.2).
  */
 export function HomeDashboardView({
   status,
   vehicles,
   selectedVehicleId,
-  isFleet,
   onVehicleChange,
   periodMode,
   onPeriodModeChange,
+  periodLabel,
+  onPrevPeriod,
+  onNextPeriod,
+  canGoNext,
   year,
   month,
+  yearOptions,
   onYearChange,
   onMonthChange,
-  periodLabel,
-  yearOptions,
-  summary,
+  dashboard,
   expenseDeltaLabel,
   incomeDeltaLabel,
-  profitDeltaLabel,
-  fleetRows,
-  expenses,
-  incomes,
-  expenseVehicleLabel,
-  incomeVehicleLabel,
-  categoryMonths,
-  categoryLegend,
-  categoryShares,
-  reminders,
+  resultDeltaLabel,
+  movements,
+  pendingRows,
+  pendientesHref,
+  vehiclesHref,
   onRetry,
+  emptyVehiclesCta,
 }: IHomeDashboardViewProps): JSX.Element {
-  const currency = summary?.currency ?? "COP";
-  const profit = summary?.profit ?? 0;
-  const totalExpenses = summary?.totalExpenses ?? 0;
-  const totalIncomes = summary?.totalIncomes ?? 0;
-  const expenseShare =
-    totalExpenses + totalIncomes > 0
-      ? Math.round((totalExpenses / (totalExpenses + totalIncomes)) * 100)
-      : 0;
-  const incomeShare = 100 - expenseShare;
+  const displayMode = dashboard?.displayMode ?? "personal";
+  const totals = dashboard?.totals;
+  const showIncomes = displayMode === "work" || displayMode === "withIncome";
+  const showResult = displayMode === "work" || displayMode === "withIncome";
+  const resultTitle =
+    resultKindLabel(totals?.resultKind, totals?.result) ||
+    (displayMode === "withIncome" ? "Costo neto" : "Ganancia");
+  const resultTone =
+    totals?.result == null
+      ? "default"
+      : totals.resultKind === "profit"
+        ? totals.result >= 0
+          ? "success"
+          : "destructive"
+        : "default";
 
-  const topExpenses = expenses.slice(0, LIST_LIMIT);
-  const topIncomes = incomes.slice(0, LIST_LIMIT);
-  const extraExpenses = Math.max(0, expenses.length - LIST_LIMIT);
-  const extraIncomes = Math.max(0, incomes.length - LIST_LIMIT);
+  const categoryColor: Record<string, string> = {
+    fuel: "bg-amber-500",
+    maintenance: "bg-sky-500",
+    documents: "bg-violet-500",
+    other: "bg-slate-400",
+  };
+
+  const categoryMonths: ICategoryBarMonth[] = (dashboard?.monthly ?? []).map(
+    (item) => {
+      const total =
+        item.fuel + item.maintenance + item.documents + item.other || 1;
+      const segments = [
+        { id: "fuel", label: "Combustible", amount: item.fuel },
+        {
+          id: "maintenance",
+          label: "Mantenimiento",
+          amount: item.maintenance,
+        },
+        {
+          id: "documents",
+          label: "Documentos e impuestos",
+          amount: item.documents,
+        },
+        { id: "other", label: "Otros", amount: item.other },
+      ];
+      return {
+        id: String(item.month),
+        label:
+          MONTH_OPTIONS[item.month - 1]?.label.slice(0, 3) ??
+          String(item.month),
+        segments: segments.map((segment) => ({
+          id: segment.id,
+          label: segment.label,
+          percent: Math.round((segment.amount / total) * 100),
+          colorClass: categoryColor[segment.id] ?? "bg-slate-400",
+        })),
+      };
+    },
+  );
+
+  const categoryLegend = [
+    { id: "fuel", label: "Combustible", colorClass: categoryColor.fuel },
+    {
+      id: "maintenance",
+      label: "Mantenimiento",
+      colorClass: categoryColor.maintenance,
+    },
+    {
+      id: "documents",
+      label: "Documentos e impuestos",
+      colorClass: categoryColor.documents,
+    },
+    { id: "other", label: "Otros", colorClass: categoryColor.other },
+  ];
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
       <PageHeader
         title="Inicio"
-        description="Control de gastos, ingresos, utilidad y vencimientos de tu flota o de un vehículo."
+        description="Control de tus vehículos y gastos"
       />
 
       {status === "loading" ? (
         <div className="space-y-4">
           <Skeleton className="h-14 w-full rounded-xl" />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-36 rounded-2xl" />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Skeleton className="h-28 rounded-2xl" />
             <Skeleton className="h-28 rounded-2xl" />
             <Skeleton className="h-28 rounded-2xl" />
             <Skeleton className="h-28 rounded-2xl" />
           </div>
-          <Skeleton className="h-48 rounded-2xl" />
         </div>
       ) : null}
 
       {status === "empty_vehicles" ? (
         <section className="rounded-2xl bg-surface-card p-6 text-center shadow-sm ring-1 ring-border/60">
           <p className="text-base font-medium text-foreground">
-            Aún no tienes vehículos
+            Aún no tienes vehículos. Agrega el primero para empezar.
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Registra el primero para ver el resumen de control.
-          </p>
-          <Button asChild className="mt-4">
-            <Link href={APP_ROUTES.vehicleNew}>Agregar vehículo</Link>
-          </Button>
+          <div className="mt-4 flex justify-center">{emptyVehiclesCta}</div>
         </section>
       ) : null}
 
-      {status === "error_retry" || status === "error" ? (
-        <section className="rounded-2xl bg-surface-card p-6 text-center shadow-sm ring-1 ring-border/60">
-          <p className="text-base font-medium text-foreground">
-            No se pudo cargar el resumen
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Revisa tu conexión e inténtalo de nuevo.
-          </p>
-          {status === "error_retry" ? (
-            <Button className="mt-4" type="button" onClick={onRetry}>
-              Reintentar
-            </Button>
-          ) : null}
-        </section>
+      {status === "error" ? (
+        <QueryErrorState
+          title="No pudimos cargar el inicio"
+          message="Revisa tu conexión e inténtalo de nuevo."
+          onRetry={onRetry}
+        />
       ) : null}
 
       {status === "success" || status === "empty_period" ? (
         <>
-          <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_auto_minmax(0,0.7fr)_minmax(0,0.9fr)] lg:items-end">
-              <label className="block space-y-1.5 text-sm">
-                <span className="font-medium text-foreground">Ámbito</span>
-                <select
-                  className={selectClassName}
-                  value={selectedVehicleId}
-                  onChange={(event) => onVehicleChange(event.target.value)}
-                >
-                  <option value={HOME_FLEET_SCOPE}>Toda la flota</option>
-                  {vehicles.map((vehicle) => (
-                    <option key={vehicle.id} value={vehicle.id}>
-                      {vehicle.displayName} · {vehicle.plate}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium text-foreground">Periodo</p>
-                <FilterChips
-                  ariaLabel="Tipo de periodo"
-                  value={periodMode}
-                  onChange={(id) =>
-                    onPeriodModeChange(id as ReportPeriodMode)
-                  }
-                  options={[
-                    { id: "month", label: "Mes" },
-                    { id: "year", label: "Año" },
-                  ]}
+          <div className="flex flex-col gap-3 rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 lg:flex-row lg:items-center lg:justify-between">
+            <SearchableSelect
+              className="w-full lg:max-w-xs"
+              options={[
+                { id: HOME_FLEET_SCOPE, label: "Todos mis vehículos" },
+                ...vehicles.map((vehicle) => ({
+                  id: vehicle.id,
+                  label: `${vehicle.displayName} · ${vehicle.plate}`,
+                })),
+              ]}
+              value={selectedVehicleId}
+              onChange={onVehicleChange}
+              placeholder="Todos mis vehículos"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="min-h-11 min-w-11"
+                aria-label="Periodo anterior"
+                onClick={onPrevPeriod}
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+              <span className="min-w-[10rem] text-center text-sm font-semibold">
+                {periodLabel}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="min-h-11 min-w-11"
+                aria-label="Periodo siguiente"
+                disabled={!canGoNext}
+                onClick={onNextPeriod}
+              >
+                <ChevronRight className="size-4" />
+              </Button>
+              <FilterChips
+                options={[
+                  { id: "month", label: "Mes" },
+                  { id: "year", label: "Año" },
+                ]}
+                value={periodMode}
+                onChange={(id) =>
+                  onPeriodModeChange(id as ReportPeriodMode)
+                }
+                ariaLabel="Ver por"
+              />
+              {periodMode === "year" ? (
+                <SearchableSelect
+                  className="w-28"
+                  options={yearOptions.map((option) => ({
+                    id: String(option),
+                    label: String(option),
+                  }))}
+                  value={String(year)}
+                  onChange={(next) => onYearChange(Number(next))}
                 />
-              </div>
-
-              <label className="block space-y-1.5 text-sm">
-                <span className="font-medium text-foreground">Año</span>
-                <select
-                  className={selectClassName}
-                  value={year}
-                  onChange={(event) =>
-                    onYearChange(Number(event.target.value))
-                  }
-                >
-                  {yearOptions.map((optionYear) => (
-                    <option key={optionYear} value={optionYear}>
-                      {optionYear}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {periodMode === "month" ? (
-                <label className="block space-y-1.5 text-sm">
-                  <span className="font-medium text-foreground">Mes</span>
-                  <select
-                    className={selectClassName}
-                    value={month}
-                    onChange={(event) =>
-                      onMonthChange(Number(event.target.value))
-                    }
-                  >
-                    {MONTH_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
               ) : (
-                <div className="hidden lg:block" aria-hidden />
+                <SearchableSelect
+                  className="w-36"
+                  options={MONTH_OPTIONS.map((option) => ({
+                    id: String(option.value),
+                    label: option.label,
+                  }))}
+                  value={String(month)}
+                  onChange={(next) => onMonthChange(Number(next))}
+                />
               )}
             </div>
-          </section>
+          </div>
+
+          <PendientesCard
+            title="Lo que viene"
+            items={pendingRows}
+            emptyLabel="No tienes pendientes. Agrega el vencimiento de tu SOAT."
+            footer={
+              <PendientesLinkFooter
+                href={pendientesHref}
+                label="Ver todos los pendientes →"
+              />
+            }
+          />
 
           {status === "empty_period" ? (
-            <section className="rounded-2xl bg-surface-card p-6 text-center shadow-sm ring-1 ring-border/60">
-              <p className="text-base font-medium text-foreground">
-                Sin movimientos en {periodLabel}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                No hay gastos ni ingresos registrados en este periodo.
-              </p>
+            <p className="text-sm text-muted-foreground">
+              Todavía no hay movimientos en este periodo. Registra tu primer
+              tanqueo o gasto.
+            </p>
+          ) : null}
+
+          <div
+            className={cn(
+              "grid gap-4",
+              showResult && showIncomes
+                ? "sm:grid-cols-2 xl:grid-cols-4"
+                : "sm:grid-cols-2",
+            )}
+          >
+            <MetricCard
+              label="Gastos"
+              icon={Wallet}
+              amount={totals?.expenses ?? 0}
+              footer={
+                <span className="text-muted-foreground">
+                  {expenseDeltaLabel ??
+                    (totals?.monthlyAverage != null
+                      ? `Promedio mensual: ${formatCop(totals.monthlyAverage)}`
+                      : "Aún no hay un mes completo para calcular tu promedio.")}
+                </span>
+              }
+            />
+            {showIncomes ? (
+              <MetricCard
+                label="Ingresos"
+                icon={Banknote}
+                amount={totals?.incomes ?? 0}
+                tone="success"
+                footer={
+                  <span className="text-muted-foreground">
+                    {incomeDeltaLabel ?? ""}
+                  </span>
+                }
+              />
+            ) : null}
+            {showResult ? (
+              <MetricCard
+                label={resultTitle}
+                icon={
+                  (totals?.result ?? 0) >= 0 ? TrendingUp : TrendingDown
+                }
+                amount={totals?.result ?? 0}
+                tone={resultTone}
+                footer={
+                  <span className="text-muted-foreground">
+                    {resultDeltaLabel ?? ""}
+                  </span>
+                }
+              />
+            ) : null}
+            <MetricCard
+              label="Costo por km"
+              icon={Gauge}
+              value={
+                <span className="text-foreground">
+                  {formatCostPerKm(totals?.costPerKm ?? null)}
+                </span>
+              }
+              footer={
+                <span className="text-muted-foreground">
+                  {totals?.kmTotal
+                    ? `${formatKm(totals.kmTotal)} recorridos`
+                    : "Registra el kilometraje en tu próximo tanqueo para calcular el costo por km."}
+                </span>
+              }
+            />
+          </div>
+
+          {(dashboard?.vehicles.length ?? 0) > 0 ? (
+            <section className="overflow-hidden rounded-2xl bg-surface-card shadow-sm ring-1 ring-border/60">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                <h2 className="text-base font-semibold">Mis vehículos</h2>
+                <Link
+                  href={vehiclesHref}
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
+                  Ver lista →
+                </Link>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[40rem] text-left text-sm">
+                  <thead className="bg-muted/40 text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-3 font-semibold">Vehículo</th>
+                      <th className="px-3 py-3 font-semibold">Gastos</th>
+                      {showIncomes ? (
+                        <th className="px-3 py-3 font-semibold">Ingresos</th>
+                      ) : null}
+                      {showResult ? (
+                        <th className="px-3 py-3 font-semibold">Resultado</th>
+                      ) : null}
+                      <th className="px-3 py-3 font-semibold">Km</th>
+                      <th className="px-3 py-3 font-semibold">$/km</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...(dashboard?.vehicles ?? [])]
+                      .sort((a, b) => b.expenses - a.expenses)
+                      .map((row) => (
+                        <tr
+                          key={row.vehicleId}
+                          className="border-t border-border/70"
+                        >
+                          <td className="px-3 py-3">
+                            <Link
+                              href={`/vehicles/${row.vehicleId}`}
+                              className="font-medium text-primary hover:underline"
+                            >
+                              {row.name} · {row.plate}
+                            </Link>
+                          </td>
+                          <td className="px-3 py-3">
+                            {formatMoneyAmount(row.expenses)}
+                          </td>
+                          {showIncomes ? (
+                            <td className="px-3 py-3">
+                              {row.incomes > 0
+                                ? formatMoneyAmount(row.incomes)
+                                : "—"}
+                            </td>
+                          ) : null}
+                          {showResult ? (
+                            <td className="px-3 py-3">
+                              {row.resultKind
+                                ? formatMoneyAmount(row.result ?? 0)
+                                : "—"}
+                            </td>
+                          ) : null}
+                          <td className="px-3 py-3">
+                            {row.km > 0 ? formatKm(row.km) : "—"}
+                          </td>
+                          <td className="px-3 py-3">
+                            {formatCostPerKm(row.costPerKm)}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           ) : null}
 
-          {status === "success" && summary ? (
-            <>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <MetricCard
-                  label="Gastos"
-                  icon={TrendingDown}
-                  amount={summary.totalExpenses}
-                  currency={currency}
-                  tone="destructive"
-                  footer={expenseDeltaLabel}
-                />
-                <MetricCard
-                  label="Ingresos"
-                  icon={TrendingUp}
-                  amount={summary.totalIncomes}
-                  currency={currency}
-                  tone="success"
-                  footer={incomeDeltaLabel}
-                />
-                <MetricCard
-                  label="Utilidad"
-                  icon={Wallet}
-                  amount={summary.profit}
-                  currency={currency}
-                  tone={profit >= 0 ? "success" : "destructive"}
-                  footer={profitDeltaLabel}
-                />
-                <MetricCard
-                  label="Costo por km"
-                  icon={Gauge}
-                  value={formatCostPerKm(summary.costPerKm, currency)}
-                />
-                <MetricCard
-                  label="Consumo real"
-                  icon={Fuel}
-                  value={formatConsumption(
-                    summary.fuelConsumptionKmPerGallon,
-                  )}
-                />
-                <MetricCard
-                  label="Km recorridos"
-                  icon={Route}
-                  value={formatKm(summary.kmDriven)}
-                />
-              </div>
-
-              {isFleet && fleetRows.length > 0 ? (
-                <section className="overflow-hidden rounded-2xl bg-surface-card shadow-sm ring-1 ring-border/60">
-                  <div className="border-b border-border px-4 py-3 sm:px-5">
-                    <h2 className="text-base font-semibold text-foreground">
-                      Comparativo por vehículo · {periodLabel}
-                    </h2>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                      Qué genera y qué gasta cada unidad de tu flota.
-                    </p>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[40rem] text-left text-sm">
-                      <thead className="bg-muted/40 text-xs tracking-wide text-muted-foreground uppercase">
-                        <tr>
-                          <th className="px-4 py-3 font-semibold sm:px-5">
-                            Vehículo
-                          </th>
-                          <th className="px-3 py-3 font-semibold">Gastos</th>
-                          <th className="px-3 py-3 font-semibold">Ingresos</th>
-                          <th className="px-3 py-3 font-semibold">Utilidad</th>
-                          <th className="px-3 py-3 font-semibold">Km</th>
-                          <th className="px-3 py-3 pr-4 font-semibold sm:pr-5">
-                            $/km
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/60">
-                        {fleetRows.map((row) => (
-                          <tr
-                            key={row.vehicleId}
-                            className="hover:bg-muted/30"
-                          >
-                            <td className="px-4 py-3 sm:px-5">
-                              <button
-                                type="button"
-                                className="text-left font-medium text-foreground hover:text-primary"
-                                onClick={() =>
-                                  onVehicleChange(row.vehicleId)
-                                }
-                              >
-                                {row.displayName}
-                              </button>
-                              <p className="text-xs text-muted-foreground">
-                                {row.plate}
-                              </p>
-                            </td>
-                            <td className="px-3 py-3 tabular-nums text-destructive">
-                              {formatMoneyAmount(
-                                row.totalExpenses,
-                                row.currency,
-                              )}
-                            </td>
-                            <td className="px-3 py-3 tabular-nums text-success">
-                              {formatMoneyAmount(
-                                row.totalIncomes,
-                                row.currency,
-                              )}
-                            </td>
-                            <td
-                              className={cn(
-                                "px-3 py-3 tabular-nums font-medium",
-                                row.profit >= 0
-                                  ? "text-success"
-                                  : "text-destructive",
-                              )}
-                            >
-                              {formatMoneyAmount(row.profit, row.currency)}
-                            </td>
-                            <td className="px-3 py-3 tabular-nums text-muted-foreground">
-                              {formatKm(row.kmDriven)}
-                            </td>
-                            <td className="px-3 py-3 pr-4 tabular-nums text-muted-foreground sm:pr-5">
-                              {formatCostPerKm(row.costPerKm, row.currency)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60">
+              <h2 className="text-base font-semibold">
+                En qué se va la plata
+              </h2>
+              {periodMode === "year" && categoryMonths.length > 0 ? (
+                <div className="mt-4">
+                  <CategoryBarChart
+                    title=""
+                    months={categoryMonths}
+                    legend={categoryLegend}
+                    className="shadow-none ring-0"
+                  />
+                </div>
               ) : null}
+              <ul className="mt-4 space-y-2">
+                {(dashboard?.categories ?? []).map((category) => (
+                  <li
+                    key={category.code}
+                    className="flex items-center justify-between gap-3 text-sm"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        className={cn(
+                          "size-2.5 rounded-full",
+                          categoryColor[category.code] ?? "bg-slate-400",
+                        )}
+                        aria-hidden
+                      />
+                      {category.label || categoryCodeLabel(category.code)}
+                    </span>
+                    <span className="tabular-nums text-muted-foreground">
+                      {category.percent}% · {formatMoneyAmount(category.amount)}
+                    </span>
+                  </li>
+                ))}
+                {(dashboard?.categories.length ?? 0) === 0 ? (
+                  <li className="text-sm text-muted-foreground">
+                    Todavía no hay movimientos en este periodo.
+                  </li>
+                ) : null}
+              </ul>
+            </section>
 
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-                <CategoryBarChart
-                  title={
-                    periodMode === "year"
-                      ? `Gastos por mes · ${periodLabel}`
-                      : `Gastos por categoría · ${periodLabel}`
+            <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-semibold">
+                  Últimos movimientos
+                </h2>
+                <Link
+                  href={
+                    selectedVehicleId !== HOME_FLEET_SCOPE
+                      ? `/vehicles/${selectedVehicleId}?tab=historial`
+                      : vehiclesHref
                   }
-                  months={categoryMonths}
-                  legend={categoryLegend}
-                  className="h-full"
-                />
-
-                <section className="space-y-4">
-                  <div className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
-                    <h2 className="text-base font-semibold text-foreground">
-                      Ingresos vs gastos
-                    </h2>
-                    <div className="mt-4 space-y-3">
-                      <div>
-                        <div className="mb-1 flex justify-between text-sm">
-                          <span className="text-muted-foreground">Gastos</span>
-                          <span className="font-medium text-destructive">
-                            {formatMoneyAmount(totalExpenses, currency)}
-                          </span>
-                        </div>
-                        <div className="h-3 overflow-hidden rounded-full bg-muted">
-                          <div
-                            className="h-full rounded-full bg-destructive/80"
-                            style={{ width: `${expenseShare}%` }}
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="mb-1 flex justify-between text-sm">
-                          <span className="text-muted-foreground">
-                            Ingresos
-                          </span>
-                          <span className="font-medium text-success">
-                            {formatMoneyAmount(totalIncomes, currency)}
-                          </span>
-                        </div>
-                        <div className="h-3 overflow-hidden rounded-full bg-muted">
-                          <div
-                            className="h-full rounded-full bg-success"
-                            style={{ width: `${incomeShare}%` }}
-                          />
-                        </div>
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        Utilidad neta:{" "}
-                        <span
-                          className={cn(
-                            "font-semibold",
-                            profit >= 0 ? "text-success" : "text-destructive",
-                          )}
-                        >
-                          {formatMoneyAmount(profit, currency)}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-
-                  {categoryShares.length > 0 ? (
-                    <div className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
-                      <h2 className="text-base font-semibold text-foreground">
-                        Participación por categoría
-                      </h2>
-                      <ul className="mt-3 space-y-2.5">
-                        {categoryShares.map((share) => (
-                          <li key={share.id}>
-                            <div className="mb-1 flex items-center justify-between gap-2 text-sm">
-                              <span className="inline-flex items-center gap-2 font-medium text-foreground">
-                                <span
-                                  className={cn(
-                                    "size-2.5 rounded-sm",
-                                    share.colorClass,
-                                  )}
-                                />
-                                {share.label}
-                              </span>
-                              <span className="tabular-nums text-muted-foreground">
-                                {share.percent}% ·{" "}
-                                {formatMoneyAmount(share.amount, currency)}
-                              </span>
-                            </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                              <div
-                                className={cn("h-full rounded-full", share.colorClass)}
-                                style={{ width: `${share.percent}%` }}
-                              />
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </section>
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
+                  Ver todos →
+                </Link>
               </div>
-
-              <RemindersCard
-                title="Vencimientos y obligaciones"
-                items={reminders}
-                emptyLabel="Sin vencimientos pendientes en este ámbito."
-                footer={
-                  !isFleet && selectedVehicleId !== HOME_FLEET_SCOPE ? (
-                    <Link
-                      href={`/vehicles/${selectedVehicleId}/reminders`}
-                      className="text-sm font-semibold text-primary hover:underline"
-                    >
-                      Ver recordatorios del vehículo
-                    </Link>
-                  ) : (
-                    <Link
-                      href={APP_ROUTES.vehicles}
-                      className="text-sm font-semibold text-primary hover:underline"
-                    >
-                      Ir a mis vehículos
-                    </Link>
-                  )
-                }
-              />
-
-              <div className="grid gap-4 lg:grid-cols-2">
-                <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
-                  <h2 className="text-base font-semibold text-foreground">
-                    Gastos del periodo
-                  </h2>
-                  {topExpenses.length === 0 ? (
-                    <p className="mt-4 text-sm text-muted-foreground">
-                      Sin gastos en este periodo.
-                    </p>
-                  ) : (
-                    <div className="mt-3">
-                      {topExpenses.map((expense) => {
-                        const style = resolveExpenseCategoryStyle(
-                          expense.categoryCode,
-                          Boolean(expense.maintenance),
-                        );
-                        const vehicleHint = expenseVehicleLabel(expense);
-                        return (
-                          <TransactionRow
-                            key={expense.id}
-                            title={
-                              expense.description?.trim() ||
-                              expense.categoryName
-                            }
-                            subtitle={[vehicleHint, expense.categoryName]
-                              .filter(Boolean)
-                              .join(" · ")}
-                            icon={style.icon}
-                            iconAccent={style.iconAccent}
-                            amount={-Math.abs(expense.amount)}
-                            currency={expense.currency}
-                            dateLabel={formatDateLabel(expense.date)}
-                          />
-                        );
-                      })}
-                      {extraExpenses > 0 ? (
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          Y {extraExpenses} más en el periodo.
-                        </p>
-                      ) : null}
-                    </div>
-                  )}
-                </section>
-
-                <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
-                  <h2 className="text-base font-semibold text-foreground">
-                    Ingresos del periodo
-                  </h2>
-                  {topIncomes.length === 0 ? (
-                    <p className="mt-4 text-sm text-muted-foreground">
-                      Sin ingresos en este periodo.
-                    </p>
-                  ) : (
-                    <div className="mt-3">
-                      {topIncomes.map((income) => {
-                        const vehicleHint = incomeVehicleLabel(income);
-                        return (
-                          <TransactionRow
-                            key={income.id}
-                            title={income.description?.trim() || "Ingreso"}
-                            subtitle={[vehicleHint, income.period]
-                              .filter(Boolean)
-                              .join(" · ")}
-                            icon={Banknote}
-                            iconAccent="success"
-                            amount={Math.abs(income.amount)}
-                            currency={income.currency}
-                            dateLabel={formatDateLabel(income.date)}
-                          />
-                        );
-                      })}
-                      {extraIncomes > 0 ? (
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          Y {extraIncomes} más en el periodo.
-                        </p>
-                      ) : null}
-                    </div>
-                  )}
-                </section>
-              </div>
-            </>
-          ) : null}
+              <ul className="mt-4 space-y-2">
+                {movements.map((movement) => {
+                  const style = resolveExpenseCategoryStyle(
+                    movement.categoryCode ?? movement.kind,
+                  );
+                  return (
+                    <TransactionRow
+                      key={`${movement.kind}-${movement.id}`}
+                      icon={style.icon}
+                      iconAccent={
+                        movement.kind === "income" ? "success" : style.iconAccent
+                      }
+                      title={movement.title}
+                      subtitle={`${movement.vehicleName} · ${movement.plate}`}
+                      amount={movement.signedAmount}
+                      dateLabel={formatIsoDateEsCO(movement.date)}
+                    />
+                  );
+                })}
+                {movements.length === 0 ? (
+                  <li className="text-sm text-muted-foreground">
+                    Todavía no hay movimientos en este periodo.
+                  </li>
+                ) : null}
+              </ul>
+            </section>
+          </div>
         </>
       ) : null}
     </div>

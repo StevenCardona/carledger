@@ -1,13 +1,16 @@
 import type { JSX } from "react";
 import Link from "next/link";
-import { Droplets, Gauge, Palette } from "lucide-react";
+import { Gauge } from "lucide-react";
 
+import { formatNextPendingChip } from "@/features/vehicles/shared/lib/map-pending-item";
+import type { IPendingItemApiItem } from "@/features/vehicles/shared/types/pending-item";
 import { MoneyText } from "@/shared/components/money-text";
 import {
   StatusBadge,
   type StatusBadgeTone,
 } from "@/shared/components/status-badge";
 import { VehiclePhoto } from "@/shared/components/vehicle-photo";
+import { resultKindLabel } from "@/shared/lib/glossary-labels";
 import { cn } from "@/lib/utils";
 
 export type VehicleStatusTone = StatusBadgeTone;
@@ -18,21 +21,26 @@ export interface IVehicleSummaryCardProps {
   classLabel: string;
   title: string;
   modelLabel?: string;
-  activityLabel?: string;
+  modelYear?: number;
+  useLabel?: string;
   statusLabel?: string;
   statusTone?: VehicleStatusTone;
-  color?: string | null;
-  fuelTypeLabel?: string | null;
   monthExpense: number | null;
-  monthProfit: number | null;
+  monthResult?: number | null;
+  resultKind?: string | null;
+  /** When use is work, show Ganancia/Pérdida; personal only shows Gasto. */
+  use?: string;
   currency?: string;
   currentOdometer?: number | null;
+  nextPending?: IPendingItemApiItem | null;
   photoUrl?: string | null;
+  /** Non-owner access badge (Administras / Colaboras / Solo consulta). */
+  roleBadge?: string | null;
   className?: string;
 }
 
 /**
- * Vehicle card for list grids: entire card navigates to detail.
+ * Vehicle card for list grids (VL-01).
  */
 export function VehicleSummaryCard({
   href,
@@ -40,26 +48,36 @@ export function VehicleSummaryCard({
   classLabel,
   title,
   modelLabel,
-  activityLabel,
+  modelYear,
+  useLabel,
   statusLabel,
   statusTone = "success",
-  color,
-  fuelTypeLabel,
   monthExpense,
-  monthProfit,
+  monthResult,
+  resultKind,
+  use = "personal",
   currency = "COP",
   currentOdometer,
+  nextPending,
   photoUrl,
+  roleBadge,
   className,
 }: IVehicleSummaryCardProps): JSX.Element {
-  const profitTone =
-    monthProfit === null || monthProfit === undefined
+  const showResult = use === "work" && resultKind === "profit";
+  const resultTitle = resultKindLabel(resultKind, monthResult) || "Ganancia";
+  const resultTone =
+    monthResult == null
       ? "muted"
-      : monthProfit >= 0
+      : monthResult >= 0
         ? "success"
         : "destructive";
-
-  const colorLabel = color?.trim() || null;
+  const pendingChip = formatNextPendingChip(nextPending);
+  const pendingTone: StatusBadgeTone =
+    nextPending?.urgency === "overdue"
+      ? "destructive"
+      : nextPending?.urgency === "due_soon"
+        ? "warning"
+        : "success";
 
   return (
     <article
@@ -81,11 +99,18 @@ export function VehicleSummaryCard({
             src={photoUrl}
             label={`Foto de ${title}`}
           />
-          {activityLabel ? (
-            <span className="absolute top-3 left-3 rounded-full bg-foreground/80 px-2.5 py-1 text-xs font-medium text-background">
-              {activityLabel}
-            </span>
-          ) : null}
+          <div className="absolute top-3 left-3 flex flex-col gap-1">
+            {useLabel ? (
+              <span className="rounded-full bg-foreground/80 px-2.5 py-1 text-xs font-medium text-background">
+                {useLabel}
+              </span>
+            ) : null}
+            {roleBadge ? (
+              <span className="rounded-full bg-primary/90 px-2.5 py-1 text-xs font-medium text-primary-foreground">
+                {roleBadge}
+              </span>
+            ) : null}
+          </div>
           <span className="absolute top-3 right-3 rounded-full bg-surface-card/95 px-2.5 py-1 text-xs font-semibold tracking-wide text-foreground ring-1 ring-border">
             {plate}
           </span>
@@ -95,6 +120,7 @@ export function VehicleSummaryCard({
           <div>
             <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {classLabel}
+              {modelYear ? ` · ${modelYear}` : ""}
             </p>
             <div className="mt-0.5 flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -118,24 +144,28 @@ export function VehicleSummaryCard({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className={cn("grid gap-3", showResult ? "grid-cols-2" : "grid-cols-1")}>
             <div>
-              <p className="text-xs text-muted-foreground">Gasto mes</p>
+              <p className="text-xs text-muted-foreground">Gasto del mes</p>
               <MoneyText
                 amount={monthExpense}
                 currency={currency}
                 className="text-base font-semibold"
               />
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Utilidad mes</p>
-              <MoneyText
-                amount={monthProfit}
-                currency={currency}
-                tone={profitTone}
-                className="text-base font-semibold"
-              />
-            </div>
+            {showResult ? (
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {resultTitle} del mes
+                </p>
+                <MoneyText
+                  amount={monthResult}
+                  currency={currency}
+                  tone={resultTone}
+                  className="text-base font-semibold"
+                />
+              </div>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -145,23 +175,17 @@ export function VehicleSummaryCard({
                 {new Intl.NumberFormat("es-CO").format(currentOdometer)} km
               </span>
             ) : null}
-            {fuelTypeLabel ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Droplets className="size-3.5" aria-hidden />
-                {fuelTypeLabel}
-              </span>
-            ) : null}
-            {colorLabel ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Palette className="size-3.5" aria-hidden />
-                {colorLabel}
-              </span>
-            ) : null}
           </div>
+
+          {pendingChip ? (
+            <StatusBadge tone={pendingTone} className="w-fit">
+              {pendingChip}
+            </StatusBadge>
+          ) : null}
 
           <div className="mt-auto border-t border-border pt-3">
             <span className="text-sm font-semibold text-primary">
-              Ver detalle y gastos
+              Ver detalle
             </span>
           </div>
         </div>

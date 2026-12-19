@@ -57,7 +57,7 @@ public sealed class DeleteIncomeUseCase(
 
         incomeRepository.Remove(income);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(income.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(income.VehicleId, profile.Data.Id, cancellationToken);
 
         return Result<DeleteIncomeOutput>.Success(new DeleteIncomeOutput());
     }

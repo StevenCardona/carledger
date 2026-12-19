@@ -10,4 +10,5 @@ export interface IVehicleFuelLogApiItem {
   currency: string;
   isFullTank: boolean;
   fuelType: string;
+  stationProviderId?: string | null;
 }

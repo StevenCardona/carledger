@@ -13,6 +13,7 @@ import type { IReminderRow } from "@/shared/components/reminders-card";
 import { RemindersCard } from "@/shared/components/reminders-card";
 import { MoneyText } from "@/shared/components/money-text";
 import { PageHeader } from "@/shared/components/page-header";
+import { formatIsoDateEsCO } from "@/shared/lib/format-es-co";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { vehicleDetailHref } from "@/features/vehicles/shared/constants/vehicle-actions";
@@ -37,15 +38,6 @@ export interface IVehicleRemindersViewProps {
   onAddReminder: () => void;
   onAddRecurringCost: () => void;
   onComplete: (reminderId: string) => void;
-}
-
-function formatDueDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Intl.DateTimeFormat("es-CO", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(year, month - 1, day));
 }
 
 function categoryLabel(category: string): string {
@@ -80,8 +72,14 @@ export function VehicleRemindersView({
   onAddRecurringCost,
   onComplete,
 }: IVehicleRemindersViewProps): JSX.Element {
+  const recurringTotal = recurringCosts.reduce(
+    (sum, cost) => sum + (Number(cost.estimatedAmount) || 0),
+    0,
+  );
+  const recurringCurrency = recurringCosts[0]?.currency ?? "COP";
+
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <div>
         <Link
           href={vehicleDetailHref(vehicleId)}
@@ -95,7 +93,11 @@ export function VehicleRemindersView({
           description={`Vencimientos y costos recurrentes de ${vehicleLabel}.`}
           actions={
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={onAddRecurringCost}>
+              <Button
+                type="button"
+                className="bg-success text-white hover:bg-success/90"
+                onClick={onAddRecurringCost}
+              >
                 <Plus className="size-4" aria-hidden />
                 Costo recurrente
               </Button>
@@ -109,7 +111,7 @@ export function VehicleRemindersView({
       </div>
 
       {status === "loading" ? (
-        <div className="space-y-4">
+        <div className="grid gap-6 lg:grid-cols-2">
           <Skeleton className="h-40 rounded-2xl" />
           <Skeleton className="h-40 rounded-2xl" />
         </div>
@@ -139,43 +141,45 @@ export function VehicleRemindersView({
       ) : null}
 
       {status === "empty" || status === "success" ? (
-        <>
-          <RemindersCard
-            title="Próximos vencimientos"
-            items={pendingRows}
-            emptyLabel="Sin recordatorios. Crea el primero con el botón de arriba."
-            footer={
-              pendingRows.length > 0 ? (
-                <ul className="space-y-2">
-                  {pendingRows.map((row) => (
-                    <li key={`complete-${row.id}`}>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-start"
-                        disabled={completingId === row.id}
-                        onClick={() => onComplete(row.id)}
-                      >
-                        <Check className="size-4" aria-hidden />
-                        {completingId === row.id
-                          ? `Completando ${row.title}…`
-                          : `Marcar ${row.title} como completado`}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null
-            }
-          />
-
-          {completedRows.length > 0 ? (
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+          <div className="space-y-6">
             <RemindersCard
-              title="Completados"
-              items={completedRows}
-              emptyLabel=""
+              title="Próximos vencimientos"
+              items={pendingRows}
+              emptyLabel="Sin recordatorios. Crea el primero con el botón de arriba."
+              footer={
+                pendingRows.length > 0 ? (
+                  <ul className="space-y-2">
+                    {pendingRows.map((row) => (
+                      <li key={`complete-${row.id}`}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="w-full justify-start"
+                          disabled={completingId === row.id}
+                          onClick={() => onComplete(row.id)}
+                        >
+                          <Check className="size-4" aria-hidden />
+                          {completingId === row.id
+                            ? `Completando ${row.title}…`
+                            : `Marcar ${row.title} como completado`}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null
+              }
             />
-          ) : null}
+
+            {completedRows.length > 0 ? (
+              <RemindersCard
+                title="Completados"
+                items={completedRows}
+                emptyLabel=""
+              />
+            ) : null}
+          </div>
 
           <section className="rounded-2xl bg-surface-card p-4 shadow-sm ring-1 ring-border/60 sm:p-5">
             <h2 className="text-base font-semibold text-foreground">
@@ -186,32 +190,44 @@ export function VehicleRemindersView({
                 Aún no hay costos recurrentes registrados.
               </p>
             ) : (
-              <ul className="mt-4 space-y-3">
-                {recurringCosts.map((cost) => (
-                  <li
-                    key={cost.id}
-                    className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 last:border-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">
-                        {categoryLabel(cost.category)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Vence el {formatDueDate(cost.dueDate)} ·{" "}
-                        {frequencyLabel(cost.frequency)}
-                      </p>
-                    </div>
-                    <MoneyText
-                      amount={cost.estimatedAmount}
-                      currency={cost.currency}
-                      className="text-sm font-semibold"
-                    />
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="mt-4 space-y-3">
+                  {recurringCosts.map((cost) => (
+                    <li
+                      key={cost.id}
+                      className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 last:border-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground">
+                          {categoryLabel(cost.category)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Vence el {formatIsoDateEsCO(cost.dueDate)} ·{" "}
+                          {frequencyLabel(cost.frequency)}
+                        </p>
+                      </div>
+                      <MoneyText
+                        amount={cost.estimatedAmount}
+                        currency={cost.currency}
+                        className="text-sm font-semibold"
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+                  <span className="text-sm font-medium text-foreground">
+                    Total
+                  </span>
+                  <MoneyText
+                    amount={recurringTotal}
+                    currency={recurringCurrency}
+                    className="text-base font-semibold"
+                  />
+                </div>
+              </>
             )}
           </section>
-        </>
+        </div>
       ) : null}
     </div>
   );

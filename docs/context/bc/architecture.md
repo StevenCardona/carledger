@@ -1,0 +1,126 @@
+# BC — Architecture
+
+How the backend is built. Same layers, patterns and conventions as PrepWise (and rag-portal). Domain rules: [`../knowledge-base/carledger.md`](../knowledge-base/carledger.md). Decisions: [`../decisions.md`](../decisions.md).
+
+---
+
+## Stack
+
+| Concern | Choice |
+| --- | --- |
+| API | ASP.NET Core Web API (.NET 10), controllers |
+| Database | PostgreSQL on Neon · EF Core (Npgsql) · snake_case (`EFCore.NamingConventions`) · jsonb where a value has no identity |
+| Auth | Clerk: the frontend signs in with Clerk and sends the session JWT; the API validates it (`JwtBearer` against Clerk's JWKS) — no Identity, no own passwords |
+| Validation | Inside use cases, returning `Result` / `Error` with a stable `code` — no FluentValidation |
+| Mapping | By hand in the use case — no mapper library |
+| Logging | Serilog (console + daily file in `logs/`) |
+| API docs | `Microsoft.AspNetCore.OpenApi` + Scalar (`/scalar/v1`, Development only) |
+| Health | `AspNetCore.HealthChecks.NpgSql` at `/health` |
+| Local secrets | `DotNetEnv` loads the repo-root `.env` |
+| AI | `IAiProvider` → `LmKitAiProvider` (LM-Kit.NET, vision model, CUDA) · `OpenAiAiProvider` · `AnthropicAiProvider` — final model after BC-02 |
+| Files | Documents and receipts behind one concrete class `FileStorage`: local disk under `data/`; private cloud storage when deployment needs it |
+| Tests | xUnit + EF Core InMemory + `FakeAiProvider`; rule tables tested with fixtures |
+
+## Solution
+
+```text
+backend/
+  CarLedger.slnx  Directory.Build.props  .editorconfig  README.md
+  src/
+    CarLedger.Models          Entities + enums
+    CarLedger.Database        AppDbContext, EF configurations, migrations, seeders (DIVIPOLA, catalog, maintenance types)
+    CarLedger.Infrastructure  AI providers, file storage
+    CarLedger.Application     Use cases + pure domain rules (legal resolution, calculations, projections)
+    CarLedger.WebApi          Controllers, Shared/Security, Program.cs, appsettings.json, prompts.json, rules/*.json
+  tests/
+    CarLedger.Tests
+```
+
+### References
+
+```text
+WebApi ──► Application ──► Database ──────► Models
+                      └──► Infrastructure ─► Models
+```
+
+Each layer only uses the layers below it. WebApi references Database and Infrastructure only to register them in `Program.cs`. Application uses `AppDbContext` directly (no repositories).
+
+### Folders — same pattern in every project
+
+`<Context>/…` + `Shared/…`. Contexts:
+
+| Context | Owns |
+| --- | --- |
+| `Profile` | Current user (created on first request from the Clerk token), onboarding, consent |
+| `Catalog` | Departments/municipalities (DIVIPOLA), vehicle classes, makes and models, expense concepts, maintenance types |
+| `Vehicles` | Vehicles, odometer readings, registration-card reading |
+| `Legal` | Legal rules (loaded from JSON), obligations per vehicle, legal monthly cost, pico y placa |
+| `Movements` | Fuel logs, expenses, incomes |
+| `Maintenance` | Records, workshops, plan items, projections, workshop comparison |
+| `People` | Drivers and helpers, assignments, licences |
+| `Dashboard` | Monthly summaries, "lo que viene" |
+
+```text
+CarLedger.Application/
+  Vehicles/
+    UseCases/
+      CreateVehicle/
+        CreateVehicleUseCase.cs    # class = folder name + UseCase
+        CreateVehicleInput.cs      # Input / Output only when needed
+    VehicleOutput.cs               # outputs shared by several use cases of the context
+    Rules/                         # pure rules used by 2+ use cases, unit-tested
+  Shared/
+    Helpers/  Models/              # Result, Error, settings
+```
+
+### Use case shape
+
+- Receives the acting user's id (`actorId`, resolved from the Clerk `sub`) and filters every query by it; a foreign id → `Error.NotFound` (404).
+- Returns `Result` / `Result<T>`; expected failures are `Error.Validation|NotFound|Conflict|Busy(...)` with a stable `code` (`context.reason`) and a Spanish `detail` ready to show (Spanish-only UI, like rag-portal).
+- Controllers: bind → call use case with `CurrentUserId` → `FromResult(...)`. No rules in controllers.
+- Reads: `AsNoTracking` + projection to the output; filter, sort and page **in SQL**, never in memory.
+
+## Legal rules engine
+
+- `WebApi/rules/` holds the JSON files of KB §6.2 (reference values, vehicle types and modalities, national, per department, per municipality, depreciation, maintenance intervals) plus `rules/schema/*.json` (JSON Schema). Loaded and validated at startup; an invalid file stops the API with a clear message. Changing a rule = edit JSON + tests + restart; no code, no migration.
+- `Application/Legal/Rules/` resolves, for one vehicle and one date, the applicable rule per obligation type: filter by jurisdiction (municipality → department → national, most specific wins), type/group, service, modality, fuel, displacement, age or model year, appraisal range and validity dates.
+- Outputs per obligation: next due date, estimated annual amount (or none), rule `id`, source and validity. Amounts in COP, SMDLV/SMMLV/UVT multiples or % of a base are converted with the yearly reference values.
+- What the user paid always wins over the estimate. A payment stores its real amount and the rule `id`; nothing already recorded is recomputed when rules change (KB §6.4). Tests use rule fixtures per city.
+
+## Fixed quotas (recurring payments)
+
+Incomes and expenses that repeat (`FixedQuota`, direction in/out). Expected quotas are **computed on read** from amount, frequency, days and from/to — no row per day. Only exceptions are stored (`FixedQuotaEntry`: not paid, partial, not applicable, payment of debt, write-off). Balances and monthly paid amounts are pure functions in `Application/Movements/Rules/` with unit tests.
+
+## Documents
+
+Registration cards, ID cards (cédulas) and driving licences (front + back, image or PDF) are stored through `FileStorage` (local `data/` in development, private object storage in production `[decide at deploy]`), encrypted at rest, served only through an authenticated endpoint. PDFs are rendered to images before the AI call. Older documents are kept as history. Sensitive columns use an EF Core value converter that encrypts with the app key (search by plate is fine; document numbers are never searched).
+
+## Vehicle verification
+
+Creating a vehicle = upload card → AI reading → form → `VerifyRegistrationCard` rule (pure function, unit-tested): normalised comparison of the must-match fields from `rules/vehicle-types.json`, plus owner vs the user's cédula when "in my name". Any mismatch → `Error.Validation` with `code` `vehicle.card_mismatch` and the list of fields; no override. Reading unavailable → vehicle stays `draft`.
+
+## Calculations
+
+All formulas of KB §10 live as pure functions in `Application/<Context>/Rules/` (period km, km per gallon, cost per km, monthly costs, result by use, depreciation, km-per-day projection) with unit tests. No calculation in the frontend.
+
+## Configuration
+
+| Section | File | Holds |
+| --- | --- | --- |
+| `ConnectionStrings:Database` | `.env` | Neon connection string |
+| `Encryption:Key` | `.env` | Key for document files and sensitive columns (AES-GCM) |
+| `Clerk` | `appsettings.json` (+ `.env`) | `Authority` (issuer), `AuthorizedParties` (allowed frontend origins) |
+| `Ai` | `appsettings.json` (+ `.env` for `Ai__ApiKey`) | `Provider`, `Model`, `RequestTimeoutSeconds`, `JsonRetries`, `MaxOutputTokens` |
+| `Security`, `RateLimits`, `Cors`, `Uploads` | `appsettings.json` | Same meaning as in PrepWise; `Uploads` = image size and count limits |
+| Prompts | `prompts.json` | `Version` + one prompt per AI operation, hot reload |
+| Legal rules | `rules/*.json` | See above |
+
+Domain limits (field lengths, amount range) are constants next to the rule that uses them, not configuration.
+
+## Startup (`Program.cs`)
+
+Load `.env` → config → Serilog → `AddDatabase` / `AddInfrastructure` / `AddApplication` → load and validate legal rules → `AddApiSecurity` (Clerk JWT, fallback policy, headers, rate limits) → controllers (enums as strings) → ProblemDetails, OpenAPI, health → seed catalog → pipeline.
+
+## Ports
+
+API `http://localhost:5346`. Web `http://localhost:3001` (rag-portal 5146/5173, PrepWise 5246/3000).

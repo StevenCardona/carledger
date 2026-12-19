@@ -5,7 +5,7 @@ export interface IUpdateIncomeBody {
   amount: number;
   currency: "COP";
   date: string;
-  period: string;
+  period?: string | null;
   description?: string | null;
   activityId?: string | null;
   odometer?: number | null;

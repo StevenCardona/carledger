@@ -22,6 +22,7 @@ public sealed class UpdateExpenseUseCase(
     IRepository<MaintenanceItem> itemRepository,
     IReadOnlyRepository<ExpenseCategory> categoryReadRepository,
     IReadOnlyRepository<Attachment> attachmentReadRepository,
+    IReadOnlyRepository<InsurancePolicy> policyReadRepository,
     IUnitOfWork unitOfWork,
     IVehicleSummaryCache summaryCache,
     IValidator<UpdateExpenseInput> validator) : IUpdateExpenseUseCase
@@ -71,30 +72,42 @@ public sealed class UpdateExpenseUseCase(
             return NotFound();
         }
 
-        var today = ColombiaCalendar.Today();
-        if (input.Date > today)
+        var futureDate = VehicleEventGuards.RejectFutureDate(
+            input.Date,
+            "Expense date cannot be in the future.");
+        if (futureDate is not null)
         {
-            return Result<UpdateExpenseOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message("DATE_IN_FUTURE", "Expense date cannot be in the future."));
+            return Result<UpdateExpenseOutput>.Failure(ResultStatus.ValidationError, futureDate);
         }
 
-        if (input.Odometer < vehicle.CurrentOdometer && input.Odometer != expense.Odometer)
+        var odometerError = VehicleEventGuards.RejectOdometerRegression(
+            input.Odometer,
+            vehicle.CurrentOdometer,
+            allowIfEquals: expense.Odometer);
+        if (odometerError is not null)
         {
-            return Result<UpdateExpenseOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message(
-                    "ODOMETER_REGRESSION",
-                    "Odometer cannot be less than the vehicle current odometer."));
+            return Result<UpdateExpenseOutput>.Failure(ResultStatus.ValidationError, odometerError);
         }
 
-        var category = await categoryReadRepository.GetByIdAsync(input.CategoryId, cancellationToken);
-        if (category is null)
+        // Fuel spending is edited through fuel logs only.
+        var currentCategory = await categoryReadRepository.GetByIdAsync(expense.CategoryId, cancellationToken);
+        if (currentCategory is not null && currentCategory.Code == ExpenseCategoryCodes.Fuel)
         {
             return Result<UpdateExpenseOutput>.Failure(
-                ResultStatus.ValidationError,
-                new Message("CATEGORY_NOT_FOUND", "Expense category was not found."));
+                ResultStatus.UnprocessableEntity,
+                ExpenseConceptResolver.FuelNotAllowed());
         }
+
+        var resolved = await ExpenseConceptResolver.ResolveAsync(
+            categoryReadRepository,
+            input.ConceptCode,
+            cancellationToken);
+        if (!resolved.IsSuccess)
+        {
+            return Result<UpdateExpenseOutput>.Failure(resolved.Status, resolved.Messages);
+        }
+
+        var category = resolved.Data!;
 
         if (input.AttachmentId is not null)
         {
@@ -109,7 +122,18 @@ public sealed class UpdateExpenseUseCase(
             }
         }
 
-        expense.CategoryId = input.CategoryId;
+        var policyError = await ExpenseHealthFlags.ValidatePolicyAsync(
+            policyReadRepository,
+            input.PolicyId,
+            expense.VehicleId,
+            cancellationToken);
+        if (policyError is not null)
+        {
+            return Result<UpdateExpenseOutput>.Failure(ResultStatus.ValidationError, policyError);
+        }
+
+        expense.CategoryId = category.Id;
+        expense.ConceptCode = ExpenseConceptCodes.Normalize(input.ConceptCode);
         expense.Amount = new Money(
             input.Amount,
             string.IsNullOrWhiteSpace(input.Currency)
@@ -121,6 +145,8 @@ public sealed class UpdateExpenseUseCase(
         expense.ProviderName = NormalizeOptional(input.ProviderName);
         expense.PaymentMethod = ExpensePaymentMethods.Normalize(input.PaymentMethod);
         expense.AttachmentId = input.AttachmentId;
+        expense.PolicyId = input.PolicyId;
+        expense.IsCorrective = ExpenseHealthFlags.ResolveIsCorrective(input);
         expenseRepository.Update(expense);
 
         await ExpenseMaintenanceWriter.ReplaceAsync(
@@ -130,14 +156,13 @@ public sealed class UpdateExpenseUseCase(
             input.Maintenance,
             cancellationToken);
 
-        if (input.Odometer > vehicle.CurrentOdometer)
+        if (VehicleEventGuards.ApplyOdometerBump(vehicle, input.Odometer))
         {
-            vehicle.CurrentOdometer = input.Odometer;
             vehicleRepository.Update(vehicle);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(expense.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(expense.VehicleId, profile.Data.Id, cancellationToken);
 
         var records = await maintenanceRepository.ListAsync(
             record => record.ExpenseId == expense.Id,

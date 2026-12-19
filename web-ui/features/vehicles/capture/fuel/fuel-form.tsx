@@ -1,47 +1,52 @@
 "use client";
 
-import { useEffect, useMemo, useState, type JSX } from "react";
+import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { createProvider } from "@/features/providers/api/create-provider";
 import { createVehicleFuelLog } from "@/features/vehicles/capture/fuel/api/create-vehicle-fuel-log";
-import {
-  VEHICLE_DETAIL_QUERY_KEY,
-  VEHICLE_EXPENSES_QUERY_KEY,
-  VEHICLE_FUEL_LOGS_QUERY_KEY,
-  VEHICLE_SUMMARY_QUERY_KEY,
-  VEHICLES_QUERY_KEY,
-} from "@/features/vehicles/shared/constants/query-keys";
+import { updateFuelLog } from "@/features/vehicles/capture/fuel/api/update-fuel-log";
+import { invalidateVehicleQueries } from "@/features/vehicles/shared/lib/invalidate-vehicle-queries";
 import { FuelFormView } from "@/features/vehicles/capture/fuel/fuel-form.view";
 import {
-  computeFuelAmountPreview,
+  computePricePerGallon,
   emptyFuelFormValues,
   fuelFormSchema,
   mapVehicleFuelTypeToLogType,
   type FuelFormValues,
 } from "@/features/vehicles/capture/fuel/types/fuel-form-schema";
+import type { IVehicleFuelLogApiItem } from "@/features/vehicles/shared/types/vehicle-fuel-log";
+import { useVehicleLabel } from "@/features/vehicles/shared/hooks/use-vehicle-label";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
+import { useCurrentUser } from "@/features/onboarding/hooks/use-current-user";
 import { ApiRequestError } from "@/lib/api/api-agent";
 
 interface IFuelFormProps {
   vehicleId: string;
   onClose: () => void;
+  initialFuelLog?: IVehicleFuelLogApiItem | null;
 }
 
 /**
- * Smart fuel form for the detail dialog: POST fuel-logs.
+ * Smart fuel form: POST or PUT fuel-logs.
  */
 export function FuelForm({
   vehicleId,
   onClose,
+  initialFuelLog = null,
 }: IFuelFormProps): JSX.Element {
   const queryClient = useQueryClient();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [softWarning, setSoftWarning] = useState<string | null>(null);
+  const skipSoftCheck = useRef(false);
   const [hydrated, setHydrated] = useState(false);
+  const isEdit = Boolean(initialFuelLog);
 
   const detailQuery = useVehicleDetail(vehicleId, true);
+  const userQuery = useCurrentUser();
 
   const {
     register,
@@ -57,15 +62,32 @@ export function FuelForm({
     mode: "onSubmit",
   });
 
+  const amount = watch("amount");
   const gallons = watch("gallons");
-  const pricePerGallon = watch("pricePerGallon");
-  const totalPreview = useMemo(
-    () => computeFuelAmountPreview(gallons, pricePerGallon),
-    [gallons, pricePerGallon],
+  const pricePerGallon = useMemo(
+    () => computePricePerGallon(amount, gallons),
+    [amount, gallons],
   );
 
   useEffect(() => {
-    if (!detailQuery.data || hydrated) {
+    if (hydrated) {
+      return;
+    }
+    if (initialFuelLog) {
+      reset({
+        amount: String(initialFuelLog.amount),
+        gallons: String(initialFuelLog.gallons),
+        date: initialFuelLog.date,
+        odometer: String(initialFuelLog.odometer),
+        fuelType: mapVehicleFuelTypeToLogType(initialFuelLog.fuelType),
+        isFullTank: initialFuelLog.isFullTank,
+        stationName: "",
+        stationProviderId: initialFuelLog.stationProviderId ?? "",
+      });
+      setHydrated(true);
+      return;
+    }
+    if (!detailQuery.data) {
       return;
     }
     reset(
@@ -75,58 +97,88 @@ export function FuelForm({
       ),
     );
     setHydrated(true);
-  }, [detailQuery.data, hydrated, reset]);
+  }, [detailQuery.data, hydrated, initialFuelLog, reset]);
 
   const saveMutation = useMutation({
-    mutationFn: (values: FuelFormValues) => {
+    mutationFn: async (values: FuelFormValues) => {
+      let stationProviderId = values.stationProviderId?.trim() || null;
+      const stationName = values.stationName?.trim();
+      if (!stationProviderId && stationName) {
+        try {
+          const provider = await createProvider({
+            type: "fuel_station",
+            name: stationName,
+            cityId: userQuery.data?.cityId ?? null,
+          });
+          stationProviderId = provider.id;
+        } catch {
+          // Station catalog is best-effort; fuel log still saves.
+        }
+      }
       const gallonsValue = Number(values.gallons.replace(",", "."));
-      const priceValue = Number(values.pricePerGallon.replace(",", "."));
+      const amountValue = Number(values.amount.replace(",", "."));
       const odometer = Number(values.odometer);
-      return createVehicleFuelLog(vehicleId, {
+      const body = {
         date: values.date,
         odometer,
         gallons: gallonsValue,
-        pricePerGallon: priceValue,
+        amount: amountValue,
         isFullTank: values.isFullTank,
         fuelType: values.fuelType,
-      });
+        stationProviderId,
+      };
+      if (initialFuelLog) {
+        return updateFuelLog(initialFuelLog.id, body);
+      }
+      return createVehicleFuelLog(vehicleId, body);
     },
   });
 
-  async function onSubmit(values: FuelFormValues): Promise<void> {
+  async function persist(values: FuelFormValues): Promise<void> {
     setSubmitError(null);
     try {
       await saveMutation.mutateAsync(values);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: VEHICLE_EXPENSES_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_FUEL_LOGS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_DETAIL_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLE_SUMMARY_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: VEHICLES_QUERY_KEY }),
-      ]);
-      toast.success("Tanqueo registrado");
+      await invalidateVehicleQueries(queryClient);
+      toast.success(isEdit ? "Tanqueo actualizado" : "Tanqueo registrado");
       onClose();
     } catch (error) {
       if (
         error instanceof ApiRequestError &&
         error.code === "ODOMETER_REGRESSION"
       ) {
+        const current = detailQuery.data?.currentOdometer ?? 0;
         setError("odometer", {
           type: "server",
-          message:
-            "El odómetro no puede ser menor al odómetro actual del vehículo.",
+          message: `El kilometraje no puede ser menor a ${current.toLocaleString("es-CO")} km, el último que registraste.`,
         });
-        setSubmitError(
-          "Corrige el odómetro e intenta de nuevo. Debe ser igual o mayor al kilometraje actual.",
-        );
+        setSubmitError("Corrige el kilometraje e intenta de nuevo.");
         return;
       }
       setSubmitError(
         error instanceof Error
           ? error.message
-          : "No se pudo registrar el tanqueo.",
+          : isEdit
+            ? "No se pudo actualizar el tanqueo."
+            : "No se pudo registrar el tanqueo.",
       );
     }
+  }
+
+  async function onSubmit(values: FuelFormValues): Promise<void> {
+    const price = computePricePerGallon(values.amount, values.gallons);
+    if (
+      !skipSoftCheck.current &&
+      price != null &&
+      (price < 5000 || price > 40000)
+    ) {
+      setSoftWarning(
+        "El precio por galón parece fuera de lo normal. Revisa el valor y los galones.",
+      );
+      return;
+    }
+    skipSoftCheck.current = false;
+    setSoftWarning(null);
+    await persist(values);
   }
 
   const catalogStatus = useMemo((): "loading" | "success" | "error" => {
@@ -151,32 +203,34 @@ export function FuelForm({
     return undefined;
   }, [detailQuery.error, detailQuery.isError]);
 
-  const vehicleLabel = useMemo(() => {
-    const detail = detailQuery.data;
-    if (!detail) {
-      return "el vehículo";
-    }
-    const name = [detail.makeName, detail.modelName].filter(Boolean).join(" ");
-    return name || detail.plate || "el vehículo";
-  }, [detailQuery.data]);
-
-  function onRetryCatalog(): void {
-    void detailQuery.refetch();
-  }
+  const vehicleLabel = useVehicleLabel(detailQuery.data);
 
   return (
     <FuelFormView
       vehicleLabel={vehicleLabel}
+      mode={isEdit ? "edit" : "create"}
       register={register}
       watch={watch}
       setValue={setValue}
       errors={errors}
-      totalPreview={totalPreview}
+      pricePerGallon={pricePerGallon}
       catalogStatus={catalogStatus}
       catalogErrorMessage={catalogErrorMessage}
-      onRetryCatalog={onRetryCatalog}
+      onRetryCatalog={() => {
+        void detailQuery.refetch();
+      }}
       isSubmitting={isSubmitting || saveMutation.isPending}
       submitError={submitError}
+      softWarning={softWarning}
+      onDismissSoftWarning={() => {
+        setSoftWarning(null);
+        skipSoftCheck.current = true;
+      }}
+      onSaveAnyway={() => {
+        skipSoftCheck.current = true;
+        void handleSubmit(onSubmit)();
+      }}
+      stationCityId={userQuery.data?.cityId ?? null}
       onSubmit={() => {
         void handleSubmit(onSubmit)();
       }}

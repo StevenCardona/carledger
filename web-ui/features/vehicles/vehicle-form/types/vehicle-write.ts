@@ -6,8 +6,10 @@ export interface ICreateVehicleActivityBody {
 
 export interface ICreateVehicleBody {
   trimId?: string | null;
-  makeId: string;
-  modelId: string;
+  makeId?: string | null;
+  modelId?: string | null;
+  customMake?: string | null;
+  customModel?: string | null;
   vehicleClassId: string;
   serviceTypeId: string;
   plate: string;
@@ -30,8 +32,10 @@ export interface ICreateVehicleBody {
 
 export interface IUpdateVehicleBody {
   trimId?: string | null;
-  makeId: string;
-  modelId: string;
+  makeId?: string | null;
+  modelId?: string | null;
+  customMake?: string | null;
+  customModel?: string | null;
   vehicleClassId: string;
   serviceTypeId: string;
   plate: string;

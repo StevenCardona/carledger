@@ -1,3 +1,4 @@
+using CarLedger.WebServices.Application.Caching;
 using CarLedger.WebServices.Application.Catalog.Models;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Entities.Geography;
@@ -9,6 +10,7 @@ namespace CarLedger.WebServices.Application.Catalog.UseCases.ListCities;
 public sealed class ListCitiesUseCase(
     IReadOnlyRepository<City> cityReadRepository,
     IReadOnlyRepository<Department> departmentReadRepository,
+    ICachePort cache,
     IValidator<ListCitiesInput> validator) : IListCitiesUseCase
 {
     public async Task<Result<ListCitiesOutput>> ExecuteAsync(
@@ -25,11 +27,21 @@ public sealed class ListCitiesUseCase(
                     error.ErrorMessage)));
         }
 
+        var query = string.IsNullOrWhiteSpace(input.Q) ? null : input.Q.Trim();
+        var cacheKey = CacheKeys.Catalog("cities");
+        if (query is null)
+        {
+            var cached = await cache.GetAsync<ListCitiesOutput>(cacheKey, cancellationToken);
+            if (cached is not null)
+            {
+                return Result<ListCitiesOutput>.Success(cached);
+            }
+        }
+
         var cities = await cityReadRepository.ListAsync(cancellationToken: cancellationToken);
         var departments = await departmentReadRepository.ListAsync(cancellationToken: cancellationToken);
         var departmentNames = departments.ToDictionary(d => d.Id, d => d.Name);
 
-        var query = string.IsNullOrWhiteSpace(input.Q) ? null : input.Q.Trim();
         IEnumerable<City> filtered = cities;
         if (query is not null)
         {
@@ -38,18 +50,26 @@ public sealed class ListCitiesUseCase(
                 || city.DaneCode.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
-        var items = filtered
-            .OrderBy(city => city.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(city => new CatalogCityItem
-            {
-                Id = city.Id,
-                DaneCode = city.DaneCode,
-                Name = city.Name,
-                DepartmentId = city.DepartmentId,
-                DepartmentName = departmentNames.GetValueOrDefault(city.DepartmentId, string.Empty)
-            })
-            .ToArray();
+        var output = new ListCitiesOutput
+        {
+            Items = filtered
+                .OrderBy(city => city.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(city => new CatalogCityItem
+                {
+                    Id = city.Id,
+                    DaneCode = city.DaneCode,
+                    Name = city.Name,
+                    DepartmentId = city.DepartmentId,
+                    DepartmentName = departmentNames.GetValueOrDefault(city.DepartmentId, string.Empty)
+                })
+                .ToArray()
+        };
 
-        return Result<ListCitiesOutput>.Success(new ListCitiesOutput { Items = items });
+        if (query is null)
+        {
+            await cache.SetAsync(cacheKey, output, CacheKeys.CatalogTtl, cancellationToken);
+        }
+
+        return Result<ListCitiesOutput>.Success(output);
     }
 }

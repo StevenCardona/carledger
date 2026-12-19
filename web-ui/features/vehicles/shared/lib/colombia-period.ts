@@ -34,6 +34,14 @@ export function colombiaParts(date: Date = new Date()): IColombiaParts {
 }
 
 /**
+ * Today's calendar date (YYYY-MM-DD) in America/Bogota.
+ */
+export function todayColombiaIsoDate(date: Date = new Date()): string {
+  const { year, month, day } = colombiaParts(date);
+  return `${year}-${pad2(month)}-${pad2(day)}`;
+}
+
+/**
  * Inclusive calendar month range (YYYY-MM-DD).
  */
 export function monthRange(year: number, month: number): IDateRange {

@@ -1,5 +1,6 @@
 using CarLedger.WebServices.Application.Vehicles.Models;
 using CarLedger.WebServices.Application.Vehicles.Summary;
+using CarLedger.WebServices.Common.Exceptions;
 using CarLedger.WebServices.Common.Results;
 using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Catalog;
@@ -70,7 +71,21 @@ public sealed class UpdateVehicleUseCase(
             return NotFound();
         }
 
-        var fkError = await ValidateForeignKeysAsync(input, cancellationToken);
+        var fkError = await VehicleCatalogForeignKeys.ValidateAsync(
+            new VehicleCatalogForeignKeys.KeySet(
+                input.MakeId,
+                input.ModelId,
+                input.TrimId,
+                input.VehicleClassId,
+                input.ServiceTypeId,
+                input.RegistrationCityId),
+            makeReadRepository,
+            modelReadRepository,
+            trimReadRepository,
+            classReadRepository,
+            serviceTypeReadRepository,
+            cityReadRepository,
+            cancellationToken);
         if (fkError is not null)
         {
             return Result<UpdateVehicleOutput>.Failure(ResultStatus.ValidationError, fkError);
@@ -108,11 +123,15 @@ public sealed class UpdateVehicleUseCase(
             }
         }
 
-        var fuelType = input.FuelType.Trim();
+        var fuelType = string.IsNullOrWhiteSpace(input.FuelType) ? vehicle.FuelType : input.FuelType.Trim();
+        var customMake = makeId is null ? NormalizeOptional(input.CustomMake) : null;
+        var customModel = modelId is null ? NormalizeOptional(input.CustomModel) : null;
         var changedAt = DateTimeOffset.UtcNow;
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "trim_id", FormatGuid(vehicle.TrimId), FormatGuid(input.TrimId), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "make_id", FormatGuid(vehicle.MakeId), FormatGuid(makeId), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "model_id", FormatGuid(vehicle.ModelId), FormatGuid(modelId), changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "custom_make", vehicle.CustomMake, customMake, changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "custom_model", vehicle.CustomModel, customModel, changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "vehicle_class_id", vehicle.VehicleClassId.ToString(), input.VehicleClassId.ToString(), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "service_type_id", vehicle.ServiceTypeId.ToString(), input.ServiceTypeId.ToString(), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "plate", vehicle.Plate, plate, changedAt);
@@ -121,7 +140,18 @@ public sealed class UpdateVehicleUseCase(
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "chassis_number", vehicle.ChassisNumber, NormalizeOptional(input.ChassisNumber), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "model_year", vehicle.ModelYear.ToString(), input.ModelYear.ToString(), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "color", vehicle.Color, NormalizeOptional(input.Color), changedAt);
-        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "displacement_cc", FormatInt(vehicle.DisplacementCc), FormatInt(input.DisplacementCc), changedAt);
+        var engineCc = input.EngineCc ?? input.DisplacementCc;
+        var transmission = input.Transmission is null
+            ? vehicle.Transmission
+            : string.IsNullOrWhiteSpace(input.Transmission)
+                ? null
+                : VehicleTransmissionTypes.Normalize(input.Transmission);
+        var previousOwnersCount = input.PreviousOwnersCount ?? vehicle.PreviousOwnersCount;
+        var hasGnv = input.HasGnv ?? vehicle.HasGnv;
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "displacement_cc", FormatInt(vehicle.DisplacementCc), FormatInt(engineCc), changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "transmission", vehicle.Transmission, transmission, changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "previous_owners_count", FormatInt(vehicle.PreviousOwnersCount), FormatInt(previousOwnersCount), changedAt);
+        TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "has_gnv", vehicle.HasGnv.ToString().ToLowerInvariant(), hasGnv.ToString().ToLowerInvariant(), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "fuel_type", vehicle.FuelType, fuelType, changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "capacity", FormatDecimal(vehicle.Capacity), FormatDecimal(input.Capacity), changedAt);
         TrackChange(fieldChangeRepository, vehicle.Id, profile.Data.Id, "registration_city_id", FormatGuid(vehicle.RegistrationCityId), FormatGuid(input.RegistrationCityId), changedAt);
@@ -153,6 +183,8 @@ public sealed class UpdateVehicleUseCase(
         vehicle.TrimId = input.TrimId;
         vehicle.MakeId = makeId;
         vehicle.ModelId = modelId;
+        vehicle.CustomMake = customMake;
+        vehicle.CustomModel = customModel;
         vehicle.VehicleClassId = input.VehicleClassId;
         vehicle.ServiceTypeId = input.ServiceTypeId;
         vehicle.Plate = plate;
@@ -161,7 +193,10 @@ public sealed class UpdateVehicleUseCase(
         vehicle.ChassisNumber = NormalizeOptional(input.ChassisNumber);
         vehicle.ModelYear = input.ModelYear;
         vehicle.Color = NormalizeOptional(input.Color);
-        vehicle.DisplacementCc = input.DisplacementCc;
+        vehicle.DisplacementCc = engineCc;
+        vehicle.Transmission = transmission;
+        vehicle.PreviousOwnersCount = previousOwnersCount;
+        vehicle.HasGnv = hasGnv;
         vehicle.FuelType = fuelType;
         vehicle.Capacity = input.Capacity;
         vehicle.RegistrationCityId = input.RegistrationCityId;
@@ -178,7 +213,7 @@ public sealed class UpdateVehicleUseCase(
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception ex) when (IsUniqueViolation(ex))
+        catch (Exception ex) when (ExceptionClassification.IsUniqueViolation(ex))
         {
             return Result<UpdateVehicleOutput>.Failure(
                 ResultStatus.Conflict,
@@ -195,7 +230,9 @@ public sealed class UpdateVehicleUseCase(
             vehicle.TrimId,
             vehicle.MakeId,
             vehicle.ModelId,
-            cancellationToken);
+            cancellationToken,
+            vehicle.CustomMake,
+            vehicle.CustomModel);
 
         var (from, to) = ColombiaCalendar.CurrentMonthRange();
         var periodSummary = await summaryCalculator.CalculateAsync(
@@ -219,75 +256,6 @@ public sealed class UpdateVehicleUseCase(
                 MonthSummaryItem.FromPeriodSummary(periodSummary),
                 photoUrl)
         });
-    }
-
-    private async Task<Message?> ValidateForeignKeysAsync(
-        UpdateVehicleInput input,
-        CancellationToken cancellationToken)
-    {
-        var make = await makeReadRepository.GetByIdAsync(input.MakeId, cancellationToken);
-        if (make is null)
-        {
-            return new Message("MAKE_NOT_FOUND", "Make was not found.");
-        }
-
-        var model = await modelReadRepository.GetByIdAsync(input.ModelId, cancellationToken);
-        if (model is null)
-        {
-            return new Message("MODEL_NOT_FOUND", "Model was not found.");
-        }
-
-        if (model.MakeId != input.MakeId)
-        {
-            return new Message(
-                "MODEL_MAKE_MISMATCH",
-                "Model does not belong to the selected make.");
-        }
-
-        if (input.TrimId is not null)
-        {
-            var trim = await trimReadRepository.GetByIdAsync(input.TrimId.Value, cancellationToken);
-            if (trim is null)
-            {
-                return new Message("TRIM_NOT_FOUND", "Trim was not found.");
-            }
-
-            if (trim.ModelId != input.ModelId)
-            {
-                return new Message(
-                    "TRIM_MODEL_MISMATCH",
-                    "Trim does not belong to the selected model.");
-            }
-        }
-
-        var vehicleClass = await classReadRepository.GetByIdAsync(
-            input.VehicleClassId,
-            cancellationToken);
-        if (vehicleClass is null)
-        {
-            return new Message("VEHICLE_CLASS_NOT_FOUND", "Vehicle class was not found.");
-        }
-
-        var serviceType = await serviceTypeReadRepository.GetByIdAsync(
-            input.ServiceTypeId,
-            cancellationToken);
-        if (serviceType is null)
-        {
-            return new Message("SERVICE_TYPE_NOT_FOUND", "Service type was not found.");
-        }
-
-        if (input.RegistrationCityId is not null)
-        {
-            var city = await cityReadRepository.GetByIdAsync(
-                input.RegistrationCityId.Value,
-                cancellationToken);
-            if (city is null)
-            {
-                return new Message("CITY_NOT_FOUND", "Registration city was not found.");
-            }
-        }
-
-        return null;
     }
 
     private static void TrackChange(
@@ -331,20 +299,4 @@ public sealed class UpdateVehicleUseCase(
     private static string? FormatDecimal(decimal? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private static string? FormatDate(DateOnly? value) => value?.ToString("yyyy-MM-dd");
-
-    private static bool IsUniqueViolation(Exception exception)
-    {
-        for (var current = exception; current is not null; current = current.InnerException)
-        {
-            var message = current.Message;
-            if (message.Contains("23505", StringComparison.Ordinal)
-                || message.Contains("unique", StringComparison.OrdinalIgnoreCase)
-                || message.Contains("duplicate", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

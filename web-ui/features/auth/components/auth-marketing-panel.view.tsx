@@ -45,7 +45,7 @@ export function AuthMarketingPanelView(): JSX.Element {
 
         <div className="grid w-full max-w-lg gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-border/80 bg-white p-3 text-left shadow-sm lg:p-4">
-            <p className="text-sm text-muted-foreground">Utilidad del mes</p>
+            <p className="text-sm text-muted-foreground">Resultado del mes</p>
             <p className="mt-1 text-[24px] leading-8 font-bold text-foreground lg:text-[28px] lg:leading-9">
               $ 1.250.000
             </p>

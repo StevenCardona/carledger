@@ -1,5 +1,6 @@
 using CarLedger.WebServices.Application.Catalog.UseCases.ListCities;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListExpenseCategories;
+using CarLedger.WebServices.Application.Catalog.UseCases.ListExpenseConcepts;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListMakes;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListModels;
 using CarLedger.WebServices.Application.Catalog.UseCases.ListServiceTypes;
@@ -23,7 +24,8 @@ public sealed class CatalogController(
     IListVehicleClassesUseCase listVehicleClasses,
     IListServiceTypesUseCase listServiceTypes,
     IListCitiesUseCase listCities,
-    IListExpenseCategoriesUseCase listExpenseCategories) : ControllerBase
+    IListExpenseCategoriesUseCase listExpenseCategories,
+    IListExpenseConceptsUseCase listExpenseConcepts) : ControllerBase
 {
     /// <summary>Lists vehicle makes.</summary>
     [HttpGet("makes")]
@@ -122,6 +124,18 @@ public sealed class CatalogController(
     {
         var result = await listExpenseCategories.ExecuteAsync(
             new ListExpenseCategoriesInput(),
+            cancellationToken);
+        return ToListResult(result, output => output.Items);
+    }
+
+    /// <summary>Lists the seven expense concepts (code, Spanish label, derived category code).</summary>
+    [HttpGet("expense-concepts")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetExpenseConcepts(CancellationToken cancellationToken)
+    {
+        var result = await listExpenseConcepts.ExecuteAsync(
+            new ListExpenseConceptsInput(),
             cancellationToken);
         return ToListResult(result, output => output.Items);
     }

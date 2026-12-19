@@ -1,0 +1,35 @@
+# FE-10 — Final pass with real users
+
+| Field | Value |
+| --- | --- |
+| Status | Draft |
+| Branch | `spec/fe-10-final-pass` |
+| Depends on | FE-09, BC-13 |
+
+## Goal
+
+The app is checked with the people it is for: at least five owners or drivers (several aged 50+, different vehicle types) complete the main tasks without help; accessibility, mobile behaviour, copy and empty states are polished from what they show us.
+
+## Scope
+
+**In:**
+
+- Usability sessions: sign up, add a vehicle with the card, set a fixed quota, record fuel and a maintenance, find what is due.
+- Accessibility review (contrast, text sizes, touch targets, keyboard, screen-reader labels).
+- Copy review against KB §14 and the glossary; tone with real users.
+- Performance on a low-end Android phone.
+- Fixes found.
+
+## Tasks
+
+To refine with the user before it starts (who the testers are and where).
+
+## Acceptance criteria
+
+- [ ] AC1 — 4 of 5 testers aged 50+ complete the main tasks unaided (notes in the close-out)
+- [ ] AC2 — No accessibility issue of KB §14 open
+- [ ] AC3 — `npm run build`, lint, tests, audit green
+
+## Follow-ups
+
+## Close-out

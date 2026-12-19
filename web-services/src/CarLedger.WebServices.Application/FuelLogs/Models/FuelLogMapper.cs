@@ -17,6 +17,7 @@ internal static class FuelLogMapper
             Amount = expense.Amount.Amount,
             Currency = expense.Amount.Currency,
             IsFullTank = log.IsFullTank,
-            FuelType = log.FuelType
+            FuelType = log.FuelType,
+            StationProviderId = log.StationProviderId
         };
 }

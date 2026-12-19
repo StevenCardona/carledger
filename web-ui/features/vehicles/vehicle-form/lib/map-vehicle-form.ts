@@ -1,6 +1,7 @@
 import type { IVehicleApiDetail } from "@/features/vehicles/shared/types/vehicle-detail";
 import {
   emptyVehicleFormValues,
+  useKindFromActivity,
   type VehicleFormValues,
 } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
 import type {
@@ -30,20 +31,23 @@ export function toCreateVehicleBody(
   displacementCc: number | null,
 ): ICreateVehicleBody {
   const purchasePriceAmount = optionalNumber(values.purchasePriceAmount);
+  const useCustom = values.useCustomMakeModel;
   return {
-    trimId: optionalUuid(values.trimId) ?? null,
-    makeId: values.makeId,
-    modelId: values.modelId,
+    trimId: useCustom ? null : optionalUuid(values.trimId) ?? null,
+    makeId: useCustom ? null : optionalUuid(values.makeId) ?? null,
+    modelId: useCustom ? null : optionalUuid(values.modelId) ?? null,
+    customMake: useCustom ? optionalText(values.customMake) : null,
+    customModel: useCustom ? optionalText(values.customModel) : null,
     vehicleClassId: values.vehicleClassId,
     serviceTypeId: values.serviceTypeId,
-    plate: values.plate.trim(),
+    plate: values.plate.trim().toUpperCase(),
     vin: optionalText(values.vin),
     engineNumber: optionalText(values.engineNumber),
     chassisNumber: optionalText(values.chassisNumber),
     modelYear: Number(values.modelYear),
     color: optionalText(values.color),
     displacementCc: displacementCc ?? undefined,
-    fuelType: values.fuelType.trim(),
+    fuelType: values.fuelType.trim() || "gasoline",
     capacity: optionalNumber(values.capacity),
     registrationCityId: optionalUuid(values.registrationCityId),
     registrationDate: optionalText(values.registrationDate),
@@ -79,10 +83,14 @@ export function toFormValuesFromDetail(
     plate: detail.plate,
     makeId: detail.makeId ?? "",
     modelId: detail.modelId ?? "",
+    customMake: detail.customMake ?? "",
+    customModel: detail.customModel ?? "",
+    useCustomMakeModel: !detail.makeId && !detail.modelId,
     trimId: detail.trimId ?? "",
     modelYear: String(detail.modelYear),
-    fuelType: detail.fuelType ?? "",
+    fuelType: detail.fuelType ?? "gasoline",
     currentOdometer: String(detail.currentOdometer),
+    useKind: useKindFromActivity(detail.currentActivity?.activityType),
     activityType:
       (detail.currentActivity?.activityType as VehicleFormValues["activityType"]) ??
       "personal",

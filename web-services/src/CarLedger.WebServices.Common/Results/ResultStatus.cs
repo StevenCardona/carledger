@@ -9,5 +9,6 @@ public enum ResultStatus
     NotFound = 4,
     Conflict = 5,
     TooManyRequests = 6,
-    Error = 7
+    Error = 7,
+    UnprocessableEntity = 8
 }

@@ -1,13 +1,20 @@
 "use client";
 
 import type { JSX } from "react";
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import type {
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
 
 import {
   REMINDER_TYPE_OPTIONS,
   type ReminderFormValues,
 } from "@/features/vehicles/reminders/types/reminder-form-schema";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { FieldLabel } from "@/shared/components/field-label";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { Button } from "@/shared/components/ui/button";
 import {
   DialogDescription,
@@ -20,15 +27,14 @@ export interface IReminderFormViewProps {
   vehicleLabel: string;
   currentOdometerLabel: string;
   register: UseFormRegister<ReminderFormValues>;
+  watch: UseFormWatch<ReminderFormValues>;
+  setValue: UseFormSetValue<ReminderFormValues>;
   errors: FieldErrors<ReminderFormValues>;
   isSubmitting: boolean;
   submitError: string | null;
   onSubmit: () => void;
   onCancel: () => void;
 }
-
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
 
 /**
  * Quick reminder create markup for the reminders dialog.
@@ -37,12 +43,16 @@ export function ReminderFormView({
   vehicleLabel,
   currentOdometerLabel,
   register,
+  watch,
+  setValue,
   errors,
   isSubmitting,
   submitError,
   onSubmit,
   onCancel,
 }: IReminderFormViewProps): JSX.Element {
+  const type = watch("type");
+
   return (
     <div className="space-y-4">
       <DialogHeader>
@@ -64,18 +74,23 @@ export function ReminderFormView({
           <FieldLabel htmlFor="reminder-type" required>
             Tipo
           </FieldLabel>
-          <select
+          <SearchableSelect
             id="reminder-type"
-            className={fieldClassName}
+            options={REMINDER_TYPE_OPTIONS.map((option) => ({
+              id: option.value,
+              label: option.label,
+            }))}
+            value={type}
             disabled={isSubmitting}
-            {...register("type")}
-          >
-            {REMINDER_TYPE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            invalid={Boolean(errors.type)}
+            placeholder="Busca un tipo"
+            onChange={(next) => {
+              setValue("type", next as ReminderFormValues["type"], {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }}
+          />
           {errors.type ? (
             <p className="text-xs text-destructive">{errors.type.message}</p>
           ) : null}
@@ -87,7 +102,7 @@ export function ReminderFormView({
             <input
               id="reminder-due-date"
               type="date"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("dueDate")}
             />
@@ -105,7 +120,7 @@ export function ReminderFormView({
               inputMode="numeric"
               min={0}
               step={1}
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("dueOdometer")}
             />

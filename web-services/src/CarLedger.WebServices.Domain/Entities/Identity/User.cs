@@ -23,9 +23,17 @@ public sealed class User : AuditableEntity
 
     public DateTimeOffset? DataConsentGrantedAt { get; set; }
 
+    /// <summary>Privacy policy / C1 document version accepted at onboarding (F1-07).</summary>
+    public string? ConsentVersion { get; set; }
+
     /// <summary>
-    /// True when residence city and Ley 1581 consent are present.
-    /// Used by onboarding gates and (later) domain-route filters.
+    /// When set, the user opted into anonymous aggregates (C2) for comparatives (F1-07).
+    /// </summary>
+    public DateTimeOffset? ConsentAggregateAt { get; set; }
+
+    /// <summary>
+    /// True when residence city and Ley 1581 consent (C1) are present.
+    /// C2 (<see cref="ConsentAggregateAt"/>) is optional and does not gate the profile.
     /// </summary>
     public bool IsProfileComplete() =>
         CityId.HasValue && DataConsentGranted && DataConsentGrantedAt.HasValue;

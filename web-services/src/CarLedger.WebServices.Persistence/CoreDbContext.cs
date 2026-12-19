@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using CarLedger.WebServices.Persistence.Conventions;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,6 +37,8 @@ public sealed class CoreDbContext : DbContext
 
     public DbSet<VehicleOwnership> VehicleOwnerships => Set<VehicleOwnership>();
 
+    public DbSet<VehicleMember> VehicleMembers => Set<VehicleMember>();
+
     public DbSet<VehicleActivity> VehicleActivities => Set<VehicleActivity>();
 
     public DbSet<VehicleFieldChange> VehicleFieldChanges => Set<VehicleFieldChange>();
@@ -53,9 +55,27 @@ public sealed class CoreDbContext : DbContext
 
     public DbSet<Income> Incomes => Set<Income>();
 
-    public DbSet<RecurringCost> RecurringCosts => Set<RecurringCost>();
+    public DbSet<IncomeSchedule> IncomeSchedules => Set<IncomeSchedule>();
 
-    public DbSet<Reminder> Reminders => Set<Reminder>();
+    public DbSet<PendingItem> PendingItems => Set<PendingItem>();
+
+    public DbSet<Provider> Providers => Set<Provider>();
+
+    public DbSet<Fleet> Fleets => Set<Fleet>();
+
+    public DbSet<FleetVehicle> FleetVehicles => Set<FleetVehicle>();
+
+    public DbSet<InsurancePolicy> InsurancePolicies => Set<InsurancePolicy>();
+
+    public DbSet<VehicleEvent> VehicleEvents => Set<VehicleEvent>();
+
+    public DbSet<MaintenancePlan> MaintenancePlans => Set<MaintenancePlan>();
+
+    public DbSet<MaintenancePlanItem> MaintenancePlanItems => Set<MaintenancePlanItem>();
+
+    public DbSet<HistoricImport> HistoricImports => Set<HistoricImport>();
+
+    public DbSet<HistoricImportRow> HistoricImportRows => Set<HistoricImportRow>();
 
     public DbSet<Attachment> Attachments => Set<Attachment>();
 

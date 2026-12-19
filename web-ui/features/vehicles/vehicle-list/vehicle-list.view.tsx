@@ -1,13 +1,6 @@
 import type { JSX } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Banknote,
-  Plus,
-  RefreshCw,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { Banknote, Plus, TrendingUp, Wallet } from "lucide-react";
 
 import type { IVehicleListItem } from "@/features/vehicles/shared/types/vehicle-list-item";
 import type { VehicleListSortValue } from "@/features/vehicles/vehicle-list/types/vehicle-list";
@@ -15,6 +8,8 @@ import { AddVehicleCard } from "@/shared/components/add-vehicle-card";
 import { FilterChips } from "@/shared/components/filter-chips";
 import { MetricCard } from "@/shared/components/metric-card";
 import { PageHeader } from "@/shared/components/page-header";
+import { QueryErrorState } from "@/shared/components/query-error-state";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { VehicleSummaryCard } from "@/shared/components/vehicle-summary-card";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -92,38 +87,34 @@ export function VehicleListView({
         title="Mis vehículos"
         description="Controla gastos, ingresos y vencimientos de tu flota en un solo lugar."
         actions={
-          <Button asChild size="lg" className="gap-1.5">
-            <Link href={addHref}>
-              <Plus className="size-4" aria-hidden />
-              Agregar vehículo
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline" size="lg">
+              <Link href={APP_ROUTES.fleets}>Agrupar en flota</Link>
+            </Button>
+            <Button asChild size="lg" className="gap-1.5">
+              <Link href={addHref}>
+                <Plus className="size-4" aria-hidden />
+                Agregar vehículo
+              </Link>
+            </Button>
+          </>
         }
       />
 
       {status === "loading" ? <VehicleGridSkeleton /> : null}
 
       {status === "error_retry" || status === "error" ? (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-surface-card px-6 py-16 text-center shadow-sm ring-1 ring-border/60">
-          <AlertTriangle className="size-10 text-destructive" aria-hidden />
-          <div className="space-y-1">
-            <p className="text-lg font-semibold text-foreground">
-              No pudimos cargar tus vehículos
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {errorMessage ??
-                (status === "error_retry"
-                  ? "Reintentando automáticamente…"
-                  : "Revisa tu conexión e inténtalo de nuevo.")}
-            </p>
-          </div>
-          {status === "error" ? (
-            <Button type="button" variant="outline" onClick={onRetry} className="gap-1.5">
-              <RefreshCw className="size-4" aria-hidden />
-              Recargar
-            </Button>
-          ) : null}
-        </div>
+        <QueryErrorState
+          title="No pudimos cargar tus vehículos"
+          message={
+            errorMessage ??
+            (status === "error_retry"
+              ? "Reintentando automáticamente…"
+              : "Revisa tu conexión e inténtalo de nuevo.")
+          }
+          onRetry={onRetry}
+          isRetrying={status === "error_retry"}
+        />
       ) : null}
 
       {status === "empty" ? (
@@ -159,14 +150,14 @@ export function VehicleListView({
               footer="Suma de la flota (mes en curso)"
             />
             <MetricCard
-              label="Utilidad neta"
+              label={totals.profit >= 0 ? "Ganancia" : "Pérdida"}
               icon={TrendingUp}
               amount={totals.profit}
               tone={profitTone}
-              footer="Ingresos − gastos del mes"
+              footer="Resultado del mes (flota)"
             />
             <MetricCard
-              label="Vencimientos"
+              label="Pendientes"
               value={
                 <span className="text-foreground">
                   {totals.expiringDocuments}
@@ -174,8 +165,8 @@ export function VehicleListView({
               }
               footer={
                 totals.expiringDocuments === 1
-                  ? "recordatorio próximo"
-                  : "recordatorios próximos"
+                  ? "pendiente próximo"
+                  : "pendientes próximos"
               }
             />
           </div>
@@ -187,18 +178,19 @@ export function VehicleListView({
               onChange={onFilterChange}
               ariaLabel="Filtrar por tipo de vehículo"
             />
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <label className="flex w-full min-w-[11rem] flex-col gap-1 text-sm text-muted-foreground sm:w-56">
               <span className="sr-only">Ordenar</span>
-              <select
-                className="h-9 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground"
+              <SearchableSelect
+                options={[
+                  { id: "profit_desc", label: "Mayor resultado" },
+                  { id: "profit_asc", label: "Menor resultado" },
+                ]}
                 value={sortValue}
-                onChange={(event) =>
-                  onSortChange(event.target.value as VehicleListSortValue)
+                placeholder="Ordenar"
+                onChange={(next) =>
+                  onSortChange(next as VehicleListSortValue)
                 }
-              >
-                <option value="profit_desc">Mayor utilidad</option>
-                <option value="profit_asc">Menor utilidad</option>
-              </select>
+              />
             </label>
           </div>
 
@@ -209,22 +201,25 @@ export function VehicleListView({
                 href={`${APP_ROUTES.vehicles}/${vehicle.id}`}
                 plate={vehicle.plate}
                 classLabel={vehicle.classLabel}
-                title={`${vehicle.makeName} ${vehicle.modelName} · ${vehicle.modelYear}`}
+                title={vehicle.displayName}
+                modelYear={vehicle.modelYear}
                 modelLabel={
                   vehicle.trimName
                     ? `Versión ${vehicle.trimName}`
-                    : `Modelo ${vehicle.modelName}`
+                    : undefined
                 }
-                activityLabel={vehicle.activityLabel}
+                use={vehicle.use}
+                useLabel={vehicle.useLabel}
                 statusLabel={vehicle.statusLabel}
                 statusTone={vehicle.statusTone}
-                color={vehicle.color}
-                fuelTypeLabel={vehicle.fuelTypeLabel}
                 monthExpense={vehicle.monthExpense}
-                monthProfit={vehicle.monthProfit}
+                monthResult={vehicle.monthResult}
+                resultKind={vehicle.resultKind}
                 currency={vehicle.currency}
                 currentOdometer={vehicle.currentOdometer}
+                nextPending={vehicle.nextPending}
                 photoUrl={vehicle.photoUrl}
+                roleBadge={vehicle.roleBadge}
               />
             ))}
             <AddVehicleCard href={addHref} />

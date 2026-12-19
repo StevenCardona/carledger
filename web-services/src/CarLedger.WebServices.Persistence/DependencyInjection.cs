@@ -29,6 +29,8 @@ public static class DependencyInjection
                 "Connection string 'CoreDb' is required. Set ConnectionStrings__CoreDb.");
         }
 
+        connectionString = NeonConnectionString.ResolveForWindowsDns(connectionString);
+
         services.AddSingleton<AuditableEntityInterceptor>();
 
         services.AddDbContext<CoreDbContext>((serviceProvider, options) =>
@@ -42,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(IReadOnlyRepository<>), typeof(Repository<>));
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork.UnitOfWork>();
+        services.AddScoped<IDomainUserStore, Identity.DomainUserStore>();
         services.AddScoped<DemoDataSeeder>();
         services.AddScoped<CatalogReferenceSeeder>();
         services.AddScoped<ColombiaVehicleCatalogSeeder>();

@@ -1,6 +1,8 @@
+using CarLedger.WebServices.Application.Incomes.Validation;
+
 namespace CarLedger.WebServices.Application.Incomes.UseCases.UpdateIncome;
 
-public sealed class UpdateIncomeInput
+public sealed class UpdateIncomeInput : IIncomeWritableFields
 {
     /// <summary>Set by the API from the JWT; not accepted from the client body.</summary>
     public string ClerkUserId { get; set; } = string.Empty;
@@ -14,7 +16,8 @@ public sealed class UpdateIncomeInput
 
     public DateOnly Date { get; set; }
 
-    public required string Period { get; set; }
+    /// <summary>Optional (daily, weekly, monthly, contract).</summary>
+    public string? Period { get; set; }
 
     public string? Description { get; set; }
 

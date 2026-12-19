@@ -22,5 +22,11 @@ public sealed class FuelLog : VehicleEventEntity
     public bool IsFullTank { get; set; }
 
     public string FuelType { get; set; } = string.Empty;
+
+    public Guid? StationProviderId { get; set; }
+
+    public Provider? StationProvider { get; set; }
+
+    public Guid? CreatedByUserId { get; set; }
 }
 

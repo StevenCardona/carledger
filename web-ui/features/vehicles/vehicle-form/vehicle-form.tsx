@@ -26,10 +26,7 @@ import {
 import { VehicleFormView } from "@/features/vehicles/vehicle-form/vehicle-form.view";
 import {
   emptyVehicleFormValues,
-  VEHICLE_FORM_STEP_FIELDS,
-  VEHICLE_FORM_STEPS,
   vehicleFormSchema,
-  type VehicleFormStepId,
   type VehicleFormValues,
 } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
 import { ApiRequestError } from "@/lib/api/api-agent";
@@ -41,7 +38,7 @@ interface IVehicleFormProps {
 }
 
 /**
- * Smart vehicle create/edit wizard: catalog chain, RHF+Zod, POST/PUT + activities.
+ * Smart vehicle create/edit (UX-08): single screen on create; sections on edit.
  */
 export function VehicleForm({
   mode,
@@ -49,13 +46,13 @@ export function VehicleForm({
 }: IVehicleFormProps): JSX.Element {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [step, setStep] = useState<VehicleFormStepId>("type");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(mode === "create");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoObjectUrl, setPhotoObjectUrl] = useState<string | null>(null);
   const prevMakeId = useRef<string | null>(null);
   const prevModelId = useRef<string | null>(null);
+  const defaultServiceApplied = useRef(false);
 
   const detailQuery = useVehicleDetail(
     vehicleId ?? "",
@@ -63,13 +60,13 @@ export function VehicleForm({
   );
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
     setValue,
     reset,
     setError,
-    trigger,
     formState: { errors, isSubmitting },
   } = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleFormSchema),
@@ -80,6 +77,10 @@ export function VehicleForm({
   const makeId = watch("makeId");
   const modelId = watch("modelId");
   const trimId = watch("trimId");
+  const registrationCityId = watch("registrationCityId");
+  const registrationDepartmentId = watch("registrationDepartmentId");
+  const useKind = watch("useKind");
+  const serviceTypeId = watch("serviceTypeId");
 
   const catalog = useVehicleFormCatalog(makeId, modelId);
 
@@ -95,6 +96,22 @@ export function VehicleForm({
   }, [mode, detailQuery.data, hydrated, reset]);
 
   useEffect(() => {
+    if (mode !== "create" || defaultServiceApplied.current) {
+      return;
+    }
+    const services = catalog.servicesQuery.data;
+    if (!services?.length || serviceTypeId) {
+      return;
+    }
+    const particular =
+      services.find((item) => item.code === "particular") ?? services[0];
+    if (particular) {
+      setValue("serviceTypeId", particular.id, { shouldValidate: false });
+      defaultServiceApplied.current = true;
+    }
+  }, [mode, catalog.servicesQuery.data, serviceTypeId, setValue]);
+
+  useEffect(() => {
     if (!hydrated) {
       return;
     }
@@ -108,9 +125,11 @@ export function VehicleForm({
     prevMakeId.current = makeId;
     setValue("modelId", "");
     setValue("trimId", "");
-    setValue("fuelType", "");
+    if (mode === "edit") {
+      setValue("fuelType", "");
+    }
     prevModelId.current = "";
-  }, [makeId, hydrated, setValue]);
+  }, [makeId, hydrated, setValue, mode]);
 
   useEffect(() => {
     if (!hydrated) {
@@ -125,8 +144,10 @@ export function VehicleForm({
     }
     prevModelId.current = modelId;
     setValue("trimId", "");
-    setValue("fuelType", "");
-  }, [modelId, hydrated, setValue]);
+    if (mode === "edit") {
+      setValue("fuelType", "");
+    }
+  }, [modelId, hydrated, setValue, mode]);
 
   const selectedTrim = useMemo(() => {
     const trims = catalog.trimsQuery.data ?? [];
@@ -139,6 +160,34 @@ export function VehicleForm({
     }
     setValue("fuelType", selectedTrim.fuelType);
   }, [selectedTrim, setValue]);
+
+  useEffect(() => {
+    if (!registrationCityId || registrationDepartmentId) {
+      return;
+    }
+    const city = (catalog.citiesQuery.data ?? []).find(
+      (item) => item.id === registrationCityId,
+    );
+    if (city?.departmentId) {
+      setValue("registrationDepartmentId", city.departmentId);
+    }
+  }, [
+    registrationCityId,
+    registrationDepartmentId,
+    catalog.citiesQuery.data,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    if (useKind === "personal") {
+      setValue("activityType", "personal", { shouldValidate: true });
+      return;
+    }
+    const current = watch("activityType");
+    if (current === "personal") {
+      setValue("activityType", "platform", { shouldValidate: true });
+    }
+  }, [useKind, setValue, watch]);
 
   const makeName =
     catalog.makesQuery.data?.find((item) => item.id === makeId)?.name ?? "";
@@ -189,22 +238,31 @@ export function VehicleForm({
   const saveMutation = useMutation({
     mutationFn: async (values: VehicleFormValues) => {
       const displacementCc = selectedTrim?.displacementCc ?? null;
+      const activityType =
+        values.useKind === "personal" ? "personal" : values.activityType;
+      const normalized: VehicleFormValues = {
+        ...values,
+        activityType,
+        fuelType: values.fuelType.trim() || "gasoline",
+      };
       let saved;
       if (mode === "create") {
-        saved = await createVehicle(toCreateVehicleBody(values, displacementCc));
+        saved = await createVehicle(
+          toCreateVehicleBody(normalized, displacementCc),
+        );
       } else {
         if (!vehicleId || !detailQuery.data) {
           throw new Error("No se encontró el vehículo.");
         }
         saved = await updateVehicle(
           vehicleId,
-          toUpdateVehicleBody(values, displacementCc),
+          toUpdateVehicleBody(normalized, displacementCc),
         );
-        if (hasActivityChanged(values, detailQuery.data)) {
+        if (hasActivityChanged(normalized, detailQuery.data)) {
           await changeVehicleActivity(vehicleId, {
-            activityType: values.activityType,
-            platformOrClient: values.platformOrClient.trim() || null,
-            startedOn: values.activityStartedOn,
+            activityType: normalized.activityType,
+            platformOrClient: normalized.platformOrClient.trim() || null,
+            startedOn: normalized.activityStartedOn,
           });
         }
       }
@@ -236,7 +294,6 @@ export function VehicleForm({
           type: "server",
           message: "Ya existe un vehículo activo con esta placa.",
         });
-        setStep("specs");
         setSubmitError("Corrige la placa e intenta de nuevo.");
         return;
       }
@@ -253,36 +310,10 @@ export function VehicleForm({
       ? `${APP_ROUTES.vehicles}/${vehicleId}`
       : APP_ROUTES.vehicles;
 
-  async function goToStep(next: VehicleFormStepId): Promise<void> {
-    const currentIndex = VEHICLE_FORM_STEPS.findIndex((item) => item.id === step);
-    const nextIndex = VEHICLE_FORM_STEPS.findIndex((item) => item.id === next);
-    if (nextIndex <= currentIndex) {
-      setStep(next);
-      return;
-    }
-
-    for (let index = currentIndex; index < nextIndex; index += 1) {
-      const stepId = VEHICLE_FORM_STEPS[index]?.id;
-      if (!stepId) {
-        continue;
-      }
-      const fields = VEHICLE_FORM_STEP_FIELDS[stepId];
-      const valid = await trigger([...fields]);
-      if (!valid) {
-        setStep(stepId);
-        return;
-      }
-    }
-    setStep(next);
-  }
-
   return (
     <VehicleFormView
       mode={mode}
-      step={step}
-      onStepChange={(next) => {
-        void goToStep(next);
-      }}
+      control={control}
       register={register}
       watch={watch}
       errors={errors}
@@ -319,8 +350,14 @@ export function VehicleForm({
       makeName={makeName}
       modelName={modelName}
       photoPreviewUrl={photoPreviewUrl}
+      photoError={
+        typeof errors.photoFile?.message === "string"
+          ? errors.photoFile.message
+          : null
+      }
       onPhotoChange={(file) => {
         setPhotoFile(file);
+        setValue("photoFile", file ?? undefined, { shouldValidate: true });
         setPhotoObjectUrl((previous) => {
           if (previous) {
             URL.revokeObjectURL(previous);

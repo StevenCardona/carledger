@@ -17,6 +17,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Email).HasMaxLength(320);
         builder.Property(x => x.Phone).HasMaxLength(40);
         builder.Property(x => x.CountryCode).HasMaxLength(2).IsRequired();
+        builder.Property(x => x.ConsentVersion).HasMaxLength(32);
         builder.HasOne(x => x.City)
             .WithMany()
             .HasForeignKey(x => x.CityId)

@@ -11,11 +11,13 @@ export function SidebarAccount(): JSX.Element {
   const { user, isLoaded } = useUser();
   const userButtonHostRef = useRef<HTMLDivElement>(null);
 
+  const emailLocal =
+    user?.primaryEmailAddress?.emailAddress?.split("@")[0]?.trim() || "";
   const displayName =
     user?.fullName?.trim() ||
     user?.firstName?.trim() ||
-    user?.username?.trim() ||
-    "Usuario";
+    emailLocal ||
+    "Cuenta";
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
   const imageUrl = user?.imageUrl;
 

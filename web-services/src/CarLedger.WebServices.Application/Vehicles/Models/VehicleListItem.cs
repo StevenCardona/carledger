@@ -1,3 +1,5 @@
+using CarLedger.WebServices.Application.PendingItems.Models;
+
 namespace CarLedger.WebServices.Application.Vehicles.Models;
 
 public sealed class VehicleListItem
@@ -32,10 +34,19 @@ public sealed class VehicleListItem
 
     public VehicleActivityItem? CurrentActivity { get; init; }
 
+    /// <summary><c>personal</c> or <c>work</c> (current activity, design §6.6).</summary>
+    public string Use { get; init; } = "personal";
+
+    /// <summary>Caller's role on the vehicle (design B-01): owner|admin|collaborator|viewer.</summary>
+    public string MyRole { get; init; } = "owner";
+
     /// <summary>
-    /// Pending reminders that are overdue or due within 60 days / 2.000 km.
+    /// Pending items that are overdue or due soon (design UX-05 urgency).
     /// </summary>
-    public int UpcomingReminderCount { get; init; }
+    public int UpcomingPendingCount { get; init; }
+
+    /// <summary>Most urgent pending item of the vehicle (design VL-01); null when none.</summary>
+    public PendingItemItem? NextPending { get; init; }
 
     public required MonthSummaryItem MonthSummary { get; init; }
 }

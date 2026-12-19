@@ -1,15 +1,22 @@
 "use client";
 
-import type { JSX } from "react";
+import { useMemo, type JSX } from "react";
 import type {
+  Control,
   FieldErrors,
   UseFormRegister,
+  UseFormSetValue,
   UseFormWatch,
 } from "react-hook-form";
-import { ArrowLeft, ArrowRight, Bike, Car, X } from "lucide-react";
+import { Controller } from "react-hook-form";
+import { ArrowLeft, Bike, Car, X } from "lucide-react";
 import Link from "next/link";
 
 import type { ICatalogCity } from "@/features/onboarding/types/catalog-city";
+import {
+  toCityOptionsForDepartment,
+  toDepartmentOptions,
+} from "@/features/onboarding/types/catalog-city";
 import type {
   ICatalogMake,
   ICatalogModel,
@@ -17,16 +24,19 @@ import type {
   ICatalogTrim,
   ICatalogVehicleClass,
 } from "@/features/vehicles/vehicle-form/types/catalog";
+import { toVehicleColorSelectOptions } from "@/features/vehicles/vehicle-form/constants/vehicle-colors";
 import {
-  ACTIVITY_TYPE_OPTIONS,
   FUEL_TYPE_OPTIONS,
-  VEHICLE_FORM_STEPS,
+  USE_KIND_OPTIONS,
+  WORK_ACTIVITY_OPTIONS,
   fuelTypeLabel,
-  type VehicleFormStepId,
   type VehicleFormValues,
 } from "@/features/vehicles/vehicle-form/types/vehicle-form-schema";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { RequiredMark } from "@/shared/components/field-label";
+import { FilterChips } from "@/shared/components/filter-chips";
 import { PageHeader } from "@/shared/components/page-header";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { VehiclePhoto } from "@/shared/components/vehicle-photo";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -35,12 +45,11 @@ import { cn } from "@/lib/utils";
 
 export interface IVehicleFormViewProps {
   mode: "create" | "edit";
-  step: VehicleFormStepId;
-  onStepChange: (step: VehicleFormStepId) => void;
+  control: Control<VehicleFormValues>;
   register: UseFormRegister<VehicleFormValues>;
   watch: UseFormWatch<VehicleFormValues>;
   errors: FieldErrors<VehicleFormValues>;
-  setValue: (name: keyof VehicleFormValues, value: string) => void;
+  setValue: UseFormSetValue<VehicleFormValues>;
   classes: readonly ICatalogVehicleClass[];
   services: readonly ICatalogServiceType[];
   makes: readonly ICatalogMake[];
@@ -58,26 +67,23 @@ export interface IVehicleFormViewProps {
   makeName: string;
   modelName: string;
   photoPreviewUrl: string | null;
+  photoError?: string | null;
   onPhotoChange: (file: File | null) => void;
 }
 
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
-
-function classIcon(code: string): JSX.Element {
+function classIcon(code: string) {
   if (code.includes("moto")) {
-    return <Bike className="size-6" aria-hidden />;
+    return Bike;
   }
-  return <Car className="size-6" aria-hidden />;
+  return Car;
 }
 
 /**
- * Vehicle create/edit wizard markup (Tipo → Ficha → Legal).
+ * Vehicle create (UX-08 one screen) / edit (Datos · Uso · Ficha).
  */
 export function VehicleFormView({
   mode,
-  step,
-  onStepChange,
+  control,
   register,
   watch,
   errors,
@@ -99,27 +105,109 @@ export function VehicleFormView({
   makeName,
   modelName,
   photoPreviewUrl,
+  photoError = null,
   onPhotoChange,
 }: IVehicleFormViewProps): JSX.Element {
-  const stepIndex = VEHICLE_FORM_STEPS.findIndex((item) => item.id === step);
   const values = watch();
   const plate = values.plate?.trim() || "—";
   const odometerLabel = values.currentOdometer
     ? new Intl.NumberFormat("es-CO").format(Number(values.currentOdometer) || 0)
     : "0";
+  const isCreate = mode === "create";
+  const customMakeName = values.customMake?.trim() ?? "";
+  const customModelName = values.customModel?.trim() ?? "";
+  const previewName =
+    values.useCustomMakeModel && (customMakeName || customModelName)
+      ? `${customMakeName} ${customModelName}`.trim()
+      : makeName || modelName
+        ? `${makeName} ${modelName}`.trim()
+        : "Tu vehículo";
+
+  const classChipOptions = useMemo(
+    () =>
+      classes.map((item) => ({
+        id: item.id,
+        label: item.name,
+        icon: classIcon(item.code),
+      })),
+    [classes],
+  );
+
+  const serviceOptions = useMemo(
+    () => services.map((item) => ({ id: item.id, label: item.name })),
+    [services],
+  );
+
+  const makeOptions = useMemo(
+    () => makes.map((item) => ({ id: item.id, label: item.name })),
+    [makes],
+  );
+
+  const modelOptions = useMemo(
+    () => models.map((item) => ({ id: item.id, label: item.name })),
+    [models],
+  );
+
+  const trimOptions = useMemo(
+    () => trims.map((item) => ({ id: item.id, label: item.name })),
+    [trims],
+  );
+
+  const fuelOptions = useMemo(
+    () =>
+      FUEL_TYPE_OPTIONS.map((option) => ({
+        id: option.value,
+        label: option.label,
+      })),
+    [],
+  );
+
+  const useKindOptions = useMemo(
+    () => USE_KIND_OPTIONS.map((option) => ({ id: option.value, label: option.label })),
+    [],
+  );
+
+  const workOptions = useMemo(
+    () =>
+      WORK_ACTIVITY_OPTIONS.map((option) => ({
+        id: option.value,
+        label: option.label,
+      })),
+    [],
+  );
+
+  const departmentOptions = useMemo(
+    () => toDepartmentOptions(cities),
+    [cities],
+  );
+
+  const registrationCityOptions = useMemo(
+    () =>
+      toCityOptionsForDepartment(cities, values.registrationDepartmentId ?? ""),
+    [cities, values.registrationDepartmentId],
+  );
+
+  const colorOptions = useMemo(
+    () => toVehicleColorSelectOptions(values.color ?? ""),
+    [values.color],
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <PageHeader
-        title={mode === "create" ? "Datos del vehículo" : "Editar vehículo"}
+        title={isCreate ? "Agregar vehículo" : "Editar vehículo"}
         description={
-          mode === "create"
-            ? "Completa la ficha técnica para sincronizar historial y métricas."
-            : "Actualiza la ficha del vehículo. Los cambios se guardan en el API."
+          isCreate
+            ? "Cinco datos y listo. Completa el resto después en la ficha."
+            : "Actualiza Datos, Uso y Ficha. Los cambios se guardan en el API."
         }
         actions={
           mode === "edit" ? (
-            <Button asChild variant="outline" className="gap-1.5 text-muted-foreground">
+            <Button
+              asChild
+              variant="outline"
+              className="gap-1.5 text-muted-foreground"
+            >
               <Link href={onCancelHref}>
                 <ArrowLeft className="size-4" aria-hidden />
                 Volver al detalle
@@ -135,30 +223,6 @@ export function VehicleFormView({
           )
         }
       />
-
-      <nav aria-label="Pasos del formulario" className="flex flex-wrap gap-2">
-        {VEHICLE_FORM_STEPS.map((item, index) => {
-          const active = item.id === step;
-          const done = index < stepIndex;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onStepChange(item.id)}
-              className={cn(
-                "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : done
-                    ? "border border-primary/40 bg-primary/10 text-primary"
-                    : "border border-border bg-card text-muted-foreground",
-              )}
-            >
-              {index + 1}. {item.label}
-            </button>
-          );
-        })}
-      </nav>
 
       {catalogStatus === "loading" ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -184,161 +248,114 @@ export function VehicleFormView({
       {catalogStatus === "success" ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
           <form
-            className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
+            className="space-y-6 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
             onSubmit={(event) => {
               event.preventDefault();
-              if (step !== "legal") {
-                return;
-              }
               onSubmit();
             }}
             noValidate
           >
-            {step === "type" ? (
-              <section className="space-y-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-foreground">
-                    Tipo de vehículo
-                  </h2>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    Clase física y tipo de servicio, por separado.
-                    <span className="sr-only"> Los campos con asterisco son obligatorios.</span>
-                  </p>
-                </div>
+            <section className="space-y-3">
+              {!isCreate ? (
+                <h2 className="text-lg font-semibold text-foreground">Datos</h2>
+              ) : null}
+              <div>
                 <p className="text-sm font-medium text-foreground">
-                  Clase
+                  Tipo
                   <RequiredMark />
                 </p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {classes.map((item) => {
-                    const selected = values.vehicleClassId === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setValue("vehicleClassId", item.id)}
-                        className={cn(
-                          "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors",
-                          selected
-                            ? "border-primary bg-primary/5 text-foreground"
-                            : "border-border bg-background text-muted-foreground hover:border-primary/40",
-                        )}
-                      >
-                        {classIcon(item.code)}
-                        <span className="font-medium">{item.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {errors.vehicleClassId ? (
-                  <p className="text-sm text-destructive">
-                    {errors.vehicleClassId.message}
-                  </p>
-                ) : null}
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Carro, moto u otra clase.
+                  <span className="sr-only">
+                    {" "}
+                    Los campos con asterisco son obligatorios.
+                  </span>
+                </p>
+              </div>
+              <FilterChips
+                options={classChipOptions}
+                value={values.vehicleClassId}
+                onChange={(id) => {
+                  setValue("vehicleClassId", id);
+                }}
+                ariaLabel="Tipo de vehículo"
+              />
+              {errors.vehicleClassId ? (
+                <p className="text-sm text-destructive">
+                  {errors.vehicleClassId.message}
+                </p>
+              ) : null}
 
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label
-                    htmlFor="serviceTypeId"
-                    className="block text-sm font-medium"
-                  >
-                    Tipo de servicio
+                  <label htmlFor="plate" className="block text-sm font-medium">
+                    Placa
                     <RequiredMark />
                   </label>
-                  <select
-                    id="serviceTypeId"
-                    className={fieldClassName}
-                    aria-invalid={Boolean(errors.serviceTypeId)}
-                    {...register("serviceTypeId")}
-                  >
-                    <option value="">Selecciona un servicio</option>
-                    {services.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.serviceTypeId ? (
+                  <input
+                    id="plate"
+                    className={cn(formFieldClassName, "uppercase")}
+                    autoComplete="off"
+                    aria-invalid={Boolean(errors.plate)}
+                    disabled={isSubmitting}
+                    {...register("plate")}
+                  />
+                  {errors.plate ? (
                     <p className="text-sm text-destructive">
-                      {errors.serviceTypeId.message}
+                      {errors.plate.message}
                     </p>
                   ) : null}
                 </div>
-              </section>
-            ) : null}
-
-            {step === "specs" ? (
-              <section className="space-y-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-foreground">
-                    Ficha del vehículo
-                  </h2>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    Identidad, odómetro y cómo lo usas.
-                    <span className="sr-only">
-                      {" "}
-                      Los campos con asterisco son obligatorios.
-                    </span>
-                  </p>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="modelYear"
+                    className="block text-sm font-medium"
+                  >
+                    Año
+                    <RequiredMark />
+                  </label>
+                  <input
+                    id="modelYear"
+                    type="number"
+                    className={formFieldClassName}
+                    aria-invalid={Boolean(errors.modelYear)}
+                    disabled={isSubmitting}
+                    {...register("modelYear")}
+                  />
+                  {errors.modelYear ? (
+                    <p className="text-sm text-destructive">
+                      {errors.modelYear.message}
+                    </p>
+                  ) : null}
                 </div>
+              </div>
 
+              {!values.useCustomMakeModel ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label htmlFor="plate" className="block text-sm font-medium">
-                      Placa
-                      <RequiredMark />
-                    </label>
-                    <input
-                      id="plate"
-                      className={cn(fieldClassName, "uppercase")}
-                      autoComplete="off"
-                      aria-invalid={Boolean(errors.plate)}
-                      {...register("plate")}
-                    />
-                    {errors.plate ? (
-                      <p className="text-sm text-destructive">
-                        {errors.plate.message}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="space-y-1.5">
                     <label
-                      htmlFor="modelYear"
+                      htmlFor="makeId"
                       className="block text-sm font-medium"
                     >
-                      Año modelo
-                      <RequiredMark />
-                    </label>
-                    <input
-                      id="modelYear"
-                      type="number"
-                      className={fieldClassName}
-                      aria-invalid={Boolean(errors.modelYear)}
-                      {...register("modelYear")}
-                    />
-                    {errors.modelYear ? (
-                      <p className="text-sm text-destructive">
-                        {errors.modelYear.message}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="makeId" className="block text-sm font-medium">
                       Marca
                       <RequiredMark />
                     </label>
-                    <select
-                      id="makeId"
-                      className={fieldClassName}
-                      aria-invalid={Boolean(errors.makeId)}
-                      {...register("makeId")}
-                    >
-                      <option value="">Selecciona marca</option>
-                      {makes.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="makeId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="makeId"
+                          options={makeOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="Busca una marca"
+                          invalid={Boolean(errors.makeId)}
+                          disabled={isSubmitting}
+                        />
+                      )}
+                    />
                     {errors.makeId ? (
                       <p className="text-sm text-destructive">
                         {errors.makeId.message}
@@ -353,191 +370,333 @@ export function VehicleFormView({
                       Modelo
                       <RequiredMark />
                     </label>
-                    <select
-                      id="modelId"
-                      className={fieldClassName}
-                      disabled={!values.makeId}
-                      aria-invalid={Boolean(errors.modelId)}
-                      {...register("modelId")}
-                    >
-                      <option value="">Selecciona modelo</option>
-                      {models.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="modelId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="modelId"
+                          options={modelOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder={
+                            values.makeId
+                              ? "Busca un modelo"
+                              : "Primero selecciona una marca"
+                          }
+                          disabled={
+                            isSubmitting ||
+                            !values.makeId ||
+                            modelOptions.length === 0
+                          }
+                          invalid={Boolean(errors.modelId)}
+                        />
+                      )}
+                    />
                     {errors.modelId ? (
                       <p className="text-sm text-destructive">
                         {errors.modelId.message}
                       </p>
                     ) : null}
                   </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="trimId" className="block text-sm font-medium">
-                      Versión (opcional)
-                    </label>
-                    <select
-                      id="trimId"
-                      className={fieldClassName}
-                      disabled={!values.modelId}
-                      {...register("trimId")}
-                    >
-                      <option value="">Sin versión</option>
-                      {trims.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="text-xs text-muted-foreground">
-                      XEI, GLX… Sin versión, elige el combustible a mano.
-                    </p>
-                  </div>
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <label
-                      htmlFor="fuelType"
+                      htmlFor="customMake"
                       className="block text-sm font-medium"
                     >
-                      Combustible
-                      <RequiredMark />
-                    </label>
-                    {selectedTrim?.fuelType ? (
-                      <>
-                        <input type="hidden" {...register("fuelType")} />
-                        <input
-                          id="fuelType"
-                          className={fieldClassName}
-                          readOnly
-                          value={fuelTypeLabel(values.fuelType)}
-                        />
-                      </>
-                    ) : (
-                      <select
-                        id="fuelType"
-                        className={fieldClassName}
-                        aria-invalid={Boolean(errors.fuelType)}
-                        {...register("fuelType")}
-                      >
-                        <option value="">Selecciona combustible</option>
-                        {FUEL_TYPE_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    {errors.fuelType ? (
-                      <p className="text-sm text-destructive">
-                        {errors.fuelType.message}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="currentOdometer"
-                      className="block text-sm font-medium"
-                    >
-                      Odómetro (km)
+                      Marca
                       <RequiredMark />
                     </label>
                     <input
-                      id="currentOdometer"
-                      type="number"
-                      min={0}
-                      className={fieldClassName}
-                      aria-invalid={Boolean(errors.currentOdometer)}
-                      {...register("currentOdometer")}
+                      id="customMake"
+                      type="text"
+                      maxLength={60}
+                      className={formFieldClassName}
+                      disabled={isSubmitting}
+                      {...register("customMake")}
                     />
-                    {errors.currentOdometer ? (
+                    {errors.customMake ? (
                       <p className="text-sm text-destructive">
-                        {errors.currentOdometer.message}
+                        {errors.customMake.message}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="customModel"
+                      className="block text-sm font-medium"
+                    >
+                      Modelo
+                      <RequiredMark />
+                    </label>
+                    <input
+                      id="customModel"
+                      type="text"
+                      maxLength={60}
+                      className={formFieldClassName}
+                      disabled={isSubmitting}
+                      {...register("customModel")}
+                    />
+                    {errors.customModel ? (
+                      <p className="text-sm text-destructive">
+                        {errors.customModel.message}
                       </p>
                     ) : null}
                   </div>
                 </div>
+              )}
+              <button
+                type="button"
+                className="text-sm font-medium text-primary hover:underline"
+                onClick={() => {
+                  const next = !values.useCustomMakeModel;
+                  setValue("useCustomMakeModel", next, { shouldDirty: true });
+                  if (next) {
+                    setValue("makeId", "", { shouldDirty: true });
+                    setValue("modelId", "", { shouldDirty: true });
+                    setValue("trimId", "", { shouldDirty: true });
+                  } else {
+                    setValue("customMake", "", { shouldDirty: true });
+                    setValue("customModel", "", { shouldDirty: true });
+                  }
+                }}
+              >
+                {values.useCustomMakeModel
+                  ? "Elegir del catálogo"
+                  : "No lo encuentro"}
+              </button>
 
-                <div className="border-t border-border pt-3">
-                  <h3 className="text-sm font-semibold text-foreground">
-                    Actividad
-                  </h3>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    En edición, un cambio abre una nueva actividad.
+              {!isCreate && !values.useCustomMakeModel ? (
+                <div className="space-y-1.5">
+                  <label htmlFor="trimId" className="block text-sm font-medium">
+                    Versión (opcional)
+                  </label>
+                  <Controller
+                    name="trimId"
+                    control={control}
+                    render={({ field }) => (
+                      <SearchableSelect
+                        id="trimId"
+                        options={trimOptions}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        placeholder={
+                          values.modelId
+                            ? "Busca una versión"
+                            : "Primero selecciona un modelo"
+                        }
+                        disabled={isSubmitting || !values.modelId}
+                      />
+                    )}
+                  />
+                </div>
+              ) : null}
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="currentOdometer"
+                  className="block text-sm font-medium"
+                >
+                  Kilometraje actual
+                  <RequiredMark />
+                </label>
+                <input
+                  id="currentOdometer"
+                  type="number"
+                  min={0}
+                  className={formFieldClassName}
+                  aria-invalid={Boolean(errors.currentOdometer)}
+                  disabled={isSubmitting}
+                  {...register("currentOdometer")}
+                />
+                {errors.currentOdometer ? (
+                  <p className="text-sm text-destructive">
+                    {errors.currentOdometer.message}
                   </p>
-                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="activityType"
-                        className="block text-sm font-medium"
-                      >
-                        Tipo de actividad
-                        <RequiredMark />
-                      </label>
-                      <select
-                        id="activityType"
-                        className={fieldClassName}
-                        aria-invalid={Boolean(errors.activityType)}
-                        {...register("activityType")}
-                      >
-                        {ACTIVITY_TYPE_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.activityType ? (
-                        <p className="text-sm text-destructive">
-                          {errors.activityType.message}
-                        </p>
-                      ) : null}
-                    </div>
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="activityStartedOn"
-                        className="block text-sm font-medium"
-                      >
-                        Fecha de inicio
-                        <RequiredMark />
-                      </label>
+                ) : null}
+              </div>
+
+              {!isCreate ? (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="fuelType"
+                    className="block text-sm font-medium"
+                  >
+                    Combustible
+                  </label>
+                  {selectedTrim?.fuelType ? (
+                    <>
+                      <input type="hidden" {...register("fuelType")} />
                       <input
-                        id="activityStartedOn"
-                        type="date"
-                        className={fieldClassName}
-                        aria-invalid={Boolean(errors.activityStartedOn)}
-                        {...register("activityStartedOn")}
+                        id="fuelType"
+                        className={formFieldClassName}
+                        readOnly
+                        value={fuelTypeLabel(values.fuelType)}
                       />
-                      {errors.activityStartedOn ? (
-                        <p className="text-sm text-destructive">
-                          {errors.activityStartedOn.message}
-                        </p>
-                      ) : null}
-                    </div>
-                    <div className="space-y-1.5 sm:col-span-2">
-                      <label
-                        htmlFor="platformOrClient"
-                        className="block text-sm font-medium"
-                      >
-                        Plataforma o cliente (opcional)
-                      </label>
-                      <input
-                        id="platformOrClient"
-                        className={fieldClassName}
-                        {...register("platformOrClient")}
+                    </>
+                  ) : (
+                    <Controller
+                      name="fuelType"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="fuelType"
+                          options={fuelOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="Busca un combustible"
+                          invalid={Boolean(errors.fuelType)}
+                          disabled={isSubmitting}
+                        />
+                      )}
+                    />
+                  )}
+                </div>
+              ) : (
+                <input type="hidden" {...register("fuelType")} />
+              )}
+
+              {!isCreate ? (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="serviceTypeId"
+                    className="block text-sm font-medium"
+                  >
+                    Tipo de servicio
+                  </label>
+                  <Controller
+                    name="serviceTypeId"
+                    control={control}
+                    render={({ field }) => (
+                      <SearchableSelect
+                        id="serviceTypeId"
+                        options={serviceOptions}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        placeholder="Busca un servicio"
+                        invalid={Boolean(errors.serviceTypeId)}
+                        disabled={isSubmitting}
                       />
-                    </div>
+                    )}
+                  />
+                  {errors.serviceTypeId ? (
+                    <p className="text-sm text-destructive">
+                      {errors.serviceTypeId.message}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <input type="hidden" {...register("serviceTypeId")} />
+              )}
+            </section>
+
+            <section className="space-y-3 border-t border-border pt-4">
+              {!isCreate ? (
+                <h2 className="text-lg font-semibold text-foreground">Uso</h2>
+              ) : null}
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  ¿Para qué lo usas?
+                  <RequiredMark />
+                </p>
+              </div>
+              <FilterChips
+                options={useKindOptions}
+                value={values.useKind}
+                onChange={(id) => {
+                  setValue("useKind", id as "personal" | "work");
+                }}
+                ariaLabel="Uso del vehículo"
+              />
+              {errors.useKind ? (
+                <p className="text-sm text-destructive">
+                  {errors.useKind.message}
+                </p>
+              ) : null}
+
+              {values.useKind === "work" ? (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-foreground">
+                    ¿En qué trabaja?
+                    <RequiredMark />
+                  </p>
+                  <FilterChips
+                    options={workOptions}
+                    value={values.activityType}
+                    onChange={(id) => {
+                      setValue(
+                        "activityType",
+                        id as VehicleFormValues["activityType"],
+                      );
+                    }}
+                    ariaLabel="Tipo de trabajo"
+                  />
+                  {errors.activityType ? (
+                    <p className="text-sm text-destructive">
+                      {errors.activityType.message}
+                    </p>
+                  ) : null}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="platformOrClient"
+                      className="block text-sm font-medium"
+                    >
+                      Plataforma o cliente (opcional)
+                    </label>
+                    <input
+                      id="platformOrClient"
+                      className={formFieldClassName}
+                      disabled={isSubmitting}
+                      {...register("platformOrClient")}
+                    />
                   </div>
                 </div>
-              </section>
-            ) : null}
+              ) : null}
 
-            {step === "legal" ? (
-              <section className="space-y-3">
+              {!isCreate ? (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="activityStartedOn"
+                    className="block text-sm font-medium"
+                  >
+                    Fecha de inicio del uso
+                    <RequiredMark />
+                  </label>
+                  <input
+                    id="activityStartedOn"
+                    type="date"
+                    className={formFieldClassName}
+                    aria-invalid={Boolean(errors.activityStartedOn)}
+                    disabled={isSubmitting}
+                    {...register("activityStartedOn")}
+                  />
+                  {errors.activityStartedOn ? (
+                    <p className="text-sm text-destructive">
+                      {errors.activityStartedOn.message}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <input type="hidden" {...register("activityStartedOn")} />
+              )}
+              <input type="hidden" {...register("activityType")} />
+            </section>
+
+            {!isCreate ? (
+              <section className="space-y-3 border-t border-border pt-4">
                 <div>
                   <h2 className="text-lg font-semibold text-foreground">
-                    Datos opcionales
+                    Ficha
                   </h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    No bloquean el alta. Útiles para economía y pico y placa.
+                    Datos legales y foto. Ninguno es obligatorio.
                   </p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -551,7 +710,8 @@ export function VehicleFormView({
                     <input
                       id="purchaseDate"
                       type="date"
-                      className={fieldClassName}
+                      className={formFieldClassName}
+                      disabled={isSubmitting}
                       {...register("purchaseDate")}
                     />
                   </div>
@@ -566,8 +726,35 @@ export function VehicleFormView({
                       id="purchasePriceAmount"
                       type="number"
                       min={0}
-                      className={fieldClassName}
+                      className={formFieldClassName}
+                      disabled={isSubmitting}
                       {...register("purchasePriceAmount")}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="registrationDepartmentId"
+                      className="block text-sm font-medium"
+                    >
+                      Departamento de matrícula
+                    </label>
+                    <Controller
+                      name="registrationDepartmentId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="registrationDepartmentId"
+                          options={departmentOptions}
+                          value={field.value}
+                          onChange={(next) => {
+                            field.onChange(next);
+                            setValue("registrationCityId", "");
+                          }}
+                          onBlur={field.onBlur}
+                          placeholder="Busca un departamento"
+                          disabled={isSubmitting}
+                        />
+                      )}
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -577,27 +764,51 @@ export function VehicleFormView({
                     >
                       Ciudad de matrícula
                     </label>
-                    <select
-                      id="registrationCityId"
-                      className={fieldClassName}
-                      {...register("registrationCityId")}
-                    >
-                      <option value="">Sin ciudad</option>
-                      {cities.map((city) => (
-                        <option key={city.id} value={city.id}>
-                          {city.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      name="registrationCityId"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="registrationCityId"
+                          options={registrationCityOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder={
+                            values.registrationDepartmentId
+                              ? "Busca una ciudad"
+                              : "Primero selecciona un departamento"
+                          }
+                          disabled={
+                            isSubmitting ||
+                            !values.registrationDepartmentId ||
+                            registrationCityOptions.length === 0
+                          }
+                        />
+                      )}
+                    />
                   </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="color" className="block text-sm font-medium">
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <label
+                      htmlFor="color"
+                      className="block text-sm font-medium"
+                    >
                       Color
                     </label>
-                    <input
-                      id="color"
-                      className={fieldClassName}
-                      {...register("color")}
+                    <Controller
+                      name="color"
+                      control={control}
+                      render={({ field }) => (
+                        <SearchableSelect
+                          id="color"
+                          options={colorOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="Busca un color o Multicolor"
+                          disabled={isSubmitting}
+                        />
+                      )}
                     />
                   </div>
                   <div className="space-y-1.5 sm:col-span-2">
@@ -611,16 +822,21 @@ export function VehicleFormView({
                       id="vehiclePhoto"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      className={cn(fieldClassName, "py-2 file:mr-3")}
+                      className={cn(formFieldClassName, "py-2 file:mr-3")}
+                      disabled={isSubmitting}
                       onChange={(event) => {
                         const file = event.target.files?.[0] ?? null;
                         onPhotoChange(file);
                       }}
                     />
                     <p className="text-xs text-muted-foreground">
-                      JPEG, PNG o WebP. Opcional; en edición reemplaza la foto
-                      actual.
+                      Solo fotos JPG, PNG o WebP, de hasta 2 MB.
                     </p>
+                    {photoError ? (
+                      <p className="text-sm text-destructive" role="alert">
+                        {photoError}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <input type="hidden" {...register("vin")} />
@@ -629,7 +845,21 @@ export function VehicleFormView({
                 <input type="hidden" {...register("capacity")} />
                 <input type="hidden" {...register("registrationDate")} />
               </section>
-            ) : null}
+            ) : (
+              <>
+                <input type="hidden" {...register("vin")} />
+                <input type="hidden" {...register("engineNumber")} />
+                <input type="hidden" {...register("chassisNumber")} />
+                <input type="hidden" {...register("capacity")} />
+                <input type="hidden" {...register("registrationDate")} />
+                <input type="hidden" {...register("color")} />
+                <input type="hidden" {...register("purchaseDate")} />
+                <input type="hidden" {...register("purchasePriceAmount")} />
+                <input type="hidden" {...register("registrationDepartmentId")} />
+                <input type="hidden" {...register("registrationCityId")} />
+                <input type="hidden" {...register("trimId")} />
+              </>
+            )}
 
             {submitError ? (
               <p className="text-sm text-destructive" role="alert">
@@ -637,40 +867,14 @@ export function VehicleFormView({
               </p>
             ) : null}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={stepIndex === 0}
-                onClick={() =>
-                  onStepChange(VEHICLE_FORM_STEPS[stepIndex - 1]?.id ?? "type")
-                }
-              >
-                <ArrowLeft className="size-4" aria-hidden />
-                Paso anterior
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting
+                  ? "Guardando…"
+                  : isCreate
+                    ? "Crear vehículo"
+                    : "Guardar cambios"}
               </Button>
-              {stepIndex < VEHICLE_FORM_STEPS.length - 1 ? (
-                <Button
-                  key={step}
-                  type="button"
-                  onClick={() =>
-                    onStepChange(
-                      VEHICLE_FORM_STEPS[stepIndex + 1]?.id ?? "legal",
-                    )
-                  }
-                >
-                  Continuar
-                  <ArrowRight className="size-4" aria-hidden />
-                </Button>
-              ) : (
-                <Button key={step} type="submit" disabled={isSubmitting}>
-                  {isSubmitting
-                    ? "Guardando…"
-                    : mode === "create"
-                      ? "Crear vehículo"
-                      : "Guardar cambios"}
-                </Button>
-              )}
             </div>
           </form>
 
@@ -686,9 +890,7 @@ export function VehicleFormView({
             </div>
             <div className="mt-3 space-y-1">
               <p className="text-base font-semibold text-foreground">
-                {makeName || modelName
-                  ? `${makeName} ${modelName}`.trim()
-                  : "Tu vehículo"}
+                {previewName}
               </p>
               <p className="text-sm text-muted-foreground">{plate}</p>
               <p className="text-sm text-muted-foreground">
@@ -698,17 +900,11 @@ export function VehicleFormView({
             </div>
             <div className="mt-4 grid grid-cols-1 gap-2">
               <div className="rounded-lg bg-muted/60 px-3 py-2 text-sm">
-                <p className="text-muted-foreground">Odómetro</p>
-                <p className="font-medium text-foreground">{odometerLabel} km</p>
+                <p className="text-muted-foreground">Kilometraje</p>
+                <p className="font-medium text-foreground">
+                  {odometerLabel} km
+                </p>
               </div>
-              {selectedTrim?.officialConsumptionKmPerGallon ? (
-                <div className="rounded-lg bg-muted/60 px-3 py-2 text-sm">
-                  <p className="text-muted-foreground">Consumo est.</p>
-                  <p className="font-medium text-foreground">
-                    {selectedTrim.officialConsumptionKmPerGallon} km/gal
-                  </p>
-                </div>
-              ) : null}
             </div>
           </aside>
         </div>

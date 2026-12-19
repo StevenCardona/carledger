@@ -1,14 +1,21 @@
 "use client";
 
 import type { JSX } from "react";
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import type {
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
 
 import {
   RECURRING_COST_CATEGORY_OPTIONS,
   RECURRING_COST_FREQUENCY_OPTIONS,
   type RecurringCostFormValues,
 } from "@/features/vehicles/reminders/types/recurring-cost-form-schema";
+import { formFieldClassName } from "@/shared/lib/form-field-class";
 import { FieldLabel } from "@/shared/components/field-label";
+import { SearchableSelect } from "@/shared/components/searchable-select";
 import { Button } from "@/shared/components/ui/button";
 import {
   DialogDescription,
@@ -20,6 +27,8 @@ import {
 export interface IRecurringCostFormViewProps {
   vehicleLabel: string;
   register: UseFormRegister<RecurringCostFormValues>;
+  watch: UseFormWatch<RecurringCostFormValues>;
+  setValue: UseFormSetValue<RecurringCostFormValues>;
   errors: FieldErrors<RecurringCostFormValues>;
   isSubmitting: boolean;
   submitError: string | null;
@@ -27,21 +36,23 @@ export interface IRecurringCostFormViewProps {
   onCancel: () => void;
 }
 
-const fieldClassName =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60";
-
 /**
  * Quick recurring-cost create markup for the reminders dialog.
  */
 export function RecurringCostFormView({
   vehicleLabel,
   register,
+  watch,
+  setValue,
   errors,
   isSubmitting,
   submitError,
   onSubmit,
   onCancel,
 }: IRecurringCostFormViewProps): JSX.Element {
+  const category = watch("category");
+  const frequency = watch("frequency");
+
   return (
     <div className="space-y-4">
       <DialogHeader>
@@ -63,18 +74,24 @@ export function RecurringCostFormView({
           <FieldLabel htmlFor="cost-category" required>
             Categoría
           </FieldLabel>
-          <select
+          <SearchableSelect
             id="cost-category"
-            className={fieldClassName}
+            options={RECURRING_COST_CATEGORY_OPTIONS.map((option) => ({
+              id: option.value,
+              label: option.label,
+            }))}
+            value={category}
             disabled={isSubmitting}
-            {...register("category")}
-          >
-            {RECURRING_COST_CATEGORY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            invalid={Boolean(errors.category)}
+            placeholder="Busca una categoría"
+            onChange={(next) => {
+              setValue(
+                "category",
+                next as RecurringCostFormValues["category"],
+                { shouldValidate: true, shouldDirty: true },
+              );
+            }}
+          />
           {errors.category ? (
             <p className="text-xs text-destructive">
               {errors.category.message}
@@ -91,7 +108,7 @@ export function RecurringCostFormView({
               id="cost-amount"
               type="text"
               inputMode="decimal"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("estimatedAmount")}
             />
@@ -108,7 +125,7 @@ export function RecurringCostFormView({
             <input
               id="cost-due-date"
               type="date"
-              className={fieldClassName}
+              className={formFieldClassName}
               disabled={isSubmitting}
               {...register("dueDate")}
             />
@@ -124,18 +141,24 @@ export function RecurringCostFormView({
           <FieldLabel htmlFor="cost-frequency" required>
             Frecuencia
           </FieldLabel>
-          <select
+          <SearchableSelect
             id="cost-frequency"
-            className={fieldClassName}
+            options={RECURRING_COST_FREQUENCY_OPTIONS.map((option) => ({
+              id: option.value,
+              label: option.label,
+            }))}
+            value={frequency}
             disabled={isSubmitting}
-            {...register("frequency")}
-          >
-            {RECURRING_COST_FREQUENCY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            invalid={Boolean(errors.frequency)}
+            placeholder="Busca una frecuencia"
+            onChange={(next) => {
+              setValue(
+                "frequency",
+                next as RecurringCostFormValues["frequency"],
+                { shouldValidate: true, shouldDirty: true },
+              );
+            }}
+          />
           {errors.frequency ? (
             <p className="text-xs text-destructive">
               {errors.frequency.message}

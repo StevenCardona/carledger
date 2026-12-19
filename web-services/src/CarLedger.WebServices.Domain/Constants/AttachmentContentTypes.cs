@@ -15,6 +15,16 @@ public static class AttachmentContentTypes
         "application/pdf"
     };
 
+    public static readonly IReadOnlySet<string> Images = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    };
+
     public static bool IsAllowed(string? contentType) =>
         !string.IsNullOrWhiteSpace(contentType) && Allowed.Contains(contentType.Trim());
+
+    public static bool IsImage(string? contentType) =>
+        !string.IsNullOrWhiteSpace(contentType) && Images.Contains(contentType.Trim());
 }

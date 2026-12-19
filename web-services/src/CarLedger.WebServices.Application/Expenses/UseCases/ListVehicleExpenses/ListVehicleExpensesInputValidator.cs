@@ -10,7 +10,7 @@ public sealed class ListVehicleExpensesInputValidator : AbstractValidator<ListVe
         RuleFor(x => x.VehicleId).NotEmpty();
         RuleFor(x => x)
             .Must(x => x.From is null || x.To is null || x.From <= x.To)
-            .WithErrorCode("DATE_RANGE_INVALID")
+            .WithErrorCode("INVALID_DATE_RANGE")
             .WithMessage("from must be less than or equal to to.");
     }
 }

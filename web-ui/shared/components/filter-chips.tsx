@@ -38,15 +38,15 @@ const accentSelected: Record<FilterChipAccent, string> = {
 
 const accentIdle: Record<FilterChipAccent, string> = {
   primary:
-    "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10",
+    "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20",
   warning:
-    "border-warning/40 bg-warning/10 text-warning hover:bg-warning/15",
+    "border-warning/50 bg-warning/20 text-warning hover:bg-warning/25",
   success:
-    "border-success/40 bg-success/10 text-success hover:bg-success/15",
-  info: "border-info/40 bg-info/10 text-info hover:bg-info/15",
+    "border-success/50 bg-success/20 text-success hover:bg-success/25",
+  info: "border-info/50 bg-info/20 text-info hover:bg-info/25",
   muted:
-    "border-border/80 bg-muted/60 text-muted-foreground hover:bg-muted hover:text-muted-foreground",
-};
+    "border-border bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground",
+}
 
 /**
  * Pill filter chips. Optional icon/accent; selected uses brand primary by default.

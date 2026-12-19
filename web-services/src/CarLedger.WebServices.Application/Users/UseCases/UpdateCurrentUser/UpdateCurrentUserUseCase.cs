@@ -1,5 +1,6 @@
 using CarLedger.WebServices.Application.Users.Models;
 using CarLedger.WebServices.Common.Results;
+using CarLedger.WebServices.Domain.Constants;
 using CarLedger.WebServices.Domain.Entities.Geography;
 using CarLedger.WebServices.Domain.Entities.Identity;
 using CarLedger.WebServices.Domain.Ports;
@@ -8,6 +9,7 @@ using FluentValidation;
 namespace CarLedger.WebServices.Application.Users.UseCases.UpdateCurrentUser;
 
 public sealed class UpdateCurrentUserUseCase(
+    IDomainUserStore domainUserStore,
     IRepository<User> userRepository,
     IReadOnlyRepository<City> cityReadRepository,
     IUnitOfWork unitOfWork,
@@ -33,60 +35,44 @@ public sealed class UpdateCurrentUserUseCase(
         {
             return Result<UserProfileOutput>.Failure(
                 ResultStatus.ValidationError,
-                new Message("CITY_NOT_FOUND", "City was not found."));
+                new Message("CITY_NOT_FOUND", "La ciudad no existe."));
         }
 
-        var matches = await userRepository.ListAsync(
-            user => user.ClerkUserId == input.ClerkUserId,
+        var ensured = await domainUserStore.EnsureAsync(
+            input.ClerkUserId,
+            input.Email,
+            input.DisplayName,
             cancellationToken);
-        var listed = matches.FirstOrDefault();
 
-        User user;
-        if (listed is null)
+        var user = await userRepository.GetByIdAsync(ensured.Id, cancellationToken);
+        if (user is null)
         {
-            user = new User
-            {
-                Id = Guid.NewGuid(),
-                ClerkUserId = input.ClerkUserId,
-                Email = NormalizeOptional(input.Email),
-                DisplayName = NormalizeOptional(input.DisplayName),
-                CountryCode = "CO"
-            };
-            userRepository.Add(user);
+            return Result<UserProfileOutput>.Failure(
+                ResultStatus.Error,
+                new Message("USER_NOT_FOUND", "No se encontró el usuario de dominio."));
         }
-        else
+
+        if (!string.IsNullOrWhiteSpace(input.Email))
         {
-            var tracked = await userRepository.GetByIdAsync(listed.Id, cancellationToken);
-            if (tracked is null)
-            {
-                return Result<UserProfileOutput>.Failure(
-                    ResultStatus.Error,
-                    new Message("USER_NOT_FOUND", "Domain user was not found."));
-            }
+            user.Email = input.Email.Trim();
+        }
 
-            user = tracked;
-            if (!string.IsNullOrWhiteSpace(input.Email))
-            {
-                user.Email = input.Email.Trim();
-            }
-
-            if (!string.IsNullOrWhiteSpace(input.DisplayName))
-            {
-                user.DisplayName = input.DisplayName.Trim();
-            }
+        if (!string.IsNullOrWhiteSpace(input.DisplayName))
+        {
+            user.DisplayName = input.DisplayName.Trim();
         }
 
         user.CityId = input.CityId;
         user.Phone = NormalizeOptional(input.Phone);
         user.DataConsentGranted = true;
         user.DataConsentGrantedAt = DateTimeOffset.UtcNow;
+        user.ConsentVersion = ConsentVersions.Current;
+        user.ConsentAggregateAt = input.ConsentAggregateGranted
+            ? DateTimeOffset.UtcNow
+            : null;
         user.UpdatedAt = DateTimeOffset.UtcNow;
 
-        if (listed is not null)
-        {
-            userRepository.Update(user);
-        }
-
+        userRepository.Update(user);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<UserProfileOutput>.Success(UserProfileMapper.ToOutput(user));

@@ -4,6 +4,7 @@ import type {
   IReminderRow,
   ReminderUrgency,
 } from "@/shared/components/reminders-card";
+import { formatIsoDateEsCO, formatKm } from "@/shared/lib/format-es-co";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -58,7 +59,7 @@ function describeReminder(
     const days = daysUntil(reminder.dueDate);
     const urgency = urgencyFromDays(days);
     return {
-      dueLabel: `Vence el ${formatDateLabel(reminder.dueDate)}`,
+      dueLabel: `Vence el ${formatIsoDateEsCO(reminder.dueDate)}`,
       statusLabel: statusFromDays(days),
       urgency,
     };
@@ -82,7 +83,7 @@ function describeReminder(
 
 function dueSummary(reminder: IVehicleReminderApiItem): string {
   if (reminder.dueDate) {
-    return `Vence el ${formatDateLabel(reminder.dueDate)}`;
+    return `Vence el ${formatIsoDateEsCO(reminder.dueDate)}`;
   }
   if (reminder.dueOdometer != null) {
     return `A los ${formatKm(reminder.dueOdometer)}`;
@@ -143,16 +144,3 @@ function statusFromKm(remaining: number): string {
   return `Faltan ${formatKm(remaining)}`;
 }
 
-function formatDateLabel(isoDate: string): string {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  return new Intl.DateTimeFormat("es-CO", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-function formatKm(value: number): string {
-  return `${new Intl.NumberFormat("es-CO").format(value)} km`;
-}

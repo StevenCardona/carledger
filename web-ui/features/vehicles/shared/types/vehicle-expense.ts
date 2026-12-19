@@ -16,6 +16,7 @@ export interface IVehicleExpenseApiItem {
   id: string;
   vehicleId: string;
   categoryId: string;
+  conceptCode?: string | null;
   categoryCode: string;
   categoryName: string;
   amount: number;

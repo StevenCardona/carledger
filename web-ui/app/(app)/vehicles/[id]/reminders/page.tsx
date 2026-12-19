@@ -1,44 +1,15 @@
-import type { Metadata } from "next";
-import type { JSX } from "react";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { VehicleReminders } from "@/features/vehicles/reminders/vehicle-reminders";
-import { Skeleton } from "@/shared/components/ui/skeleton";
-
-export const instant = false;
-
-export const metadata: Metadata = {
-  title: "Recordatorios",
-  description:
-    "Vencimientos, recordatorios y costos recurrentes del vehículo.",
-};
-
-interface IVehicleRemindersPageProps {
+interface IRemindersRedirectPageProps {
   params: Promise<{ id: string }>;
 }
 
-function RemindersFallback(): JSX.Element {
-  return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
-      <Skeleton className="h-5 w-40" />
-      <Skeleton className="h-12 w-full rounded-xl" />
-      <Skeleton className="h-48 rounded-2xl" />
-      <Skeleton className="h-48 rounded-2xl" />
-    </div>
-  );
-}
-
 /**
- * Vehicle reminders route. Feature owns layout and data wiring.
+ * Legacy reminders route → detalle tab Pendientes (UX-05).
  */
-export default async function VehicleRemindersPage({
+export default async function VehicleRemindersRedirectPage({
   params,
-}: IVehicleRemindersPageProps): Promise<JSX.Element> {
+}: IRemindersRedirectPageProps) {
   const { id } = await params;
-
-  return (
-    <Suspense fallback={<RemindersFallback />}>
-      <VehicleReminders vehicleId={id} />
-    </Suspense>
-  );
+  redirect(`/vehicles/${id}?tab=pendientes`);
 }

@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { OnboardingForm } from "@/features/onboarding/components/onboarding-form";
 import { useCurrentUser } from "@/features/onboarding/hooks/use-current-user";
 import { OnboardingScreenView } from "@/features/onboarding/onboarding-screen.view";
-import { Button } from "@/shared/components/ui/button";
+import { QueryErrorState } from "@/shared/components/query-error-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { APP_ROUTES } from "@/shared/layout/navigation";
 
@@ -50,19 +50,19 @@ export function OnboardingScreen(): JSX.Element {
   if (isError) {
     return (
       <OnboardingScreenView accountSlot={accountSlot}>
-        <div className="mx-auto w-full max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 text-center">
-          <p className="text-sm text-destructive" role="alert">
-            {error.message || "No se pudo cargar tu perfil."}
-          </p>
-          <Button
-            type="button"
-            onClick={() => {
+        <div className="mx-auto w-full max-w-md">
+          <QueryErrorState
+            title="No se pudo cargar tu perfil"
+            message={
+              error.message
+              || "No se pudo cargar tu perfil. Inténtalo de nuevo."
+            }
+            onRetry={() => {
               void refetch();
             }}
-            disabled={isFetching}
-          >
-            {isFetching ? "Reintentando…" : "Reintentar"}
-          </Button>
+            retryLabel="Reintentar"
+            isRetrying={isFetching}
+          />
         </div>
       </OnboardingScreenView>
     );

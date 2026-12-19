@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useCurrentUser } from "@/features/onboarding/hooks/use-current-user";
-import { Button } from "@/shared/components/ui/button";
+import { QueryErrorState } from "@/shared/components/query-error-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { APP_ROUTES } from "@/shared/layout/navigation";
 
@@ -39,20 +39,18 @@ export function ProfileGate({ children }: IProfileGateProps): JSX.Element {
 
   if (isError) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface-page p-6">
-        <p className="max-w-md text-center text-sm text-destructive" role="alert">
-          {error.message || "No se pudo verificar tu perfil."}
-        </p>
-        <Button
-          type="button"
-          onClick={() => {
-            void refetch();
-          }}
-          disabled={isFetching}
-        >
-          {isFetching ? "Reintentando…" : "Reintentar"}
-        </Button>
-      </div>
+      <QueryErrorState
+        variant="page"
+        title="No se pudo cargar tu sesión"
+        message={
+          error.message || "No se pudo verificar tu perfil. Inténtalo de nuevo."
+        }
+        onRetry={() => {
+          void refetch();
+        }}
+        retryLabel="Reintentar"
+        isRetrying={isFetching}
+      />
     );
   }
 

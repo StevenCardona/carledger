@@ -6,7 +6,7 @@ public sealed class IncomeItem
 
     public required Guid VehicleId { get; init; }
 
-    public required Guid ActivityId { get; init; }
+    public Guid? ActivityId { get; init; }
 
     public required decimal Amount { get; init; }
 
@@ -14,7 +14,7 @@ public sealed class IncomeItem
 
     public required DateOnly Date { get; init; }
 
-    public required string Period { get; init; }
+    public string? Period { get; init; }
 
     public string? Description { get; init; }
 

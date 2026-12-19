@@ -37,10 +37,11 @@ function amountTone(amount: number | null): MoneyTone {
   if (amount == null || amount === 0) {
     return "default";
   }
-  if (amount < 0) {
-    return "destructive";
+  // Design §6.4: incomes green; expenses keep default text (signed −$).
+  if (amount > 0) {
+    return "success";
   }
-  return "success";
+  return "default";
 }
 
 /**
@@ -100,6 +101,7 @@ export function TransactionRow({
               amount={amount}
               currency={currency}
               tone={amountTone(amount)}
+              signed={amount != null && amount !== 0}
               className="text-sm font-semibold"
             />
             <p className="text-xs text-muted-foreground">{dateLabel}</p>

@@ -15,6 +15,8 @@ public sealed class FuelLogConfiguration : IEntityTypeConfiguration<FuelLog>
         builder.HasIndex(x => x.ExpenseId).IsUnique();
         builder.HasIndex(x => new { x.VehicleId, x.EventDate });
         builder.HasIndex(x => new { x.VehicleId, x.IsFullTank, x.EventDate });
+        builder.HasIndex(x => x.StationProviderId);
+        builder.HasIndex(x => x.CreatedByUserId);
 
         builder.HasOne(x => x.Vehicle)
             .WithMany()
@@ -25,6 +27,16 @@ public sealed class FuelLogConfiguration : IEntityTypeConfiguration<FuelLog>
             .WithOne(x => x.FuelLog)
             .HasForeignKey<FuelLog>(x => x.ExpenseId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.StationProvider)
+            .WithMany()
+            .HasForeignKey(x => x.StationProviderId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(x => x.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
 

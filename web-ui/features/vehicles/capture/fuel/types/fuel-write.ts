@@ -2,9 +2,12 @@ export interface ICreateFuelLogBody {
   date: string;
   odometer: number;
   gallons: number;
-  pricePerGallon: number;
+  amount?: number;
+  pricePerGallon?: number;
   isFullTank: boolean;
+  fullTank?: boolean;
   fuelType: string;
+  stationProviderId?: string | null;
 }
 
 export interface ICreateFuelLogResult {

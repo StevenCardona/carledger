@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type JSX } from "react";
+import { useMemo, useState, type JSX } from "react";
 
 import { useVehicles } from "@/features/vehicles/shared/hooks/use-vehicles";
 import type { IVehicleListItem } from "@/features/vehicles/shared/types/vehicle-list-item";
@@ -11,76 +11,19 @@ import {
   VEHICLE_FILTER_TRUCK,
   type VehicleListSortValue,
 } from "@/features/vehicles/vehicle-list/types/vehicle-list";
-import {
-  VehicleListView,
-  type VehicleListStatus,
-} from "@/features/vehicles/vehicle-list/vehicle-list.view";
+import { VehicleListView } from "@/features/vehicles/vehicle-list/vehicle-list.view";
+import { useAutoRetryQueryStatus } from "@/shared/hooks/use-auto-retry-query-status";
 
 /**
  * Smart vehicles list: GET /vehicles, client filters, empty and error from API.
  */
 export function VehicleList(): JSX.Element {
   const query = useVehicles(true);
+  const { status, errorMessage, onRetry } = useAutoRetryQueryStatus(query);
 
-  const [status, setStatus] = useState<VehicleListStatus>("loading");
   const [selectedFilter, setSelectedFilter] = useState<string>(VEHICLE_FILTER_ALL);
   const [sortValue, setSortValue] =
     useState<VehicleListSortValue>("profit_desc");
-  const [autoRetryDone, setAutoRetryDone] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | undefined>();
-  const [reloadToken, setReloadToken] = useState(0);
-
-  useEffect(() => {
-    if (query.isLoading || (query.isFetching && !query.data)) {
-      setStatus("loading");
-      return;
-    }
-
-    if (query.isError) {
-      if (!autoRetryDone) {
-        setStatus("error_retry");
-        setErrorMessage(
-          query.error instanceof Error
-            ? query.error.message
-            : "Reintentando automáticamente…",
-        );
-        const timer = window.setTimeout(() => {
-          setAutoRetryDone(true);
-          void query.refetch();
-        }, 900);
-        return () => window.clearTimeout(timer);
-      }
-      setStatus("error");
-      setErrorMessage(
-        query.error instanceof Error
-          ? query.error.message
-          : "No se pudo cargar la lista.",
-      );
-      return;
-    }
-
-    if (query.isSuccess) {
-      setAutoRetryDone(false);
-      setStatus(query.data.length === 0 ? "empty" : "success");
-      setErrorMessage(undefined);
-    }
-  }, [
-    autoRetryDone,
-    query,
-    query.data,
-    query.error,
-    query.isError,
-    query.isFetching,
-    query.isLoading,
-    query.isSuccess,
-    reloadToken,
-  ]);
-
-  const handleRetry = useCallback(() => {
-    setAutoRetryDone(false);
-    setReloadToken((value) => value + 1);
-    void query.refetch();
-  }, [query]);
 
   const sourceVehicles = query.data ?? [];
 
@@ -125,7 +68,7 @@ export function VehicleList(): JSX.Element {
       0,
     );
     const expiringDocuments = sourceVehicles.reduce(
-      (sum, item) => sum + item.upcomingReminderCount,
+      (sum, item) => sum + item.upcomingPendingCount,
       0,
     );
     return {
@@ -146,7 +89,7 @@ export function VehicleList(): JSX.Element {
       sortValue={sortValue}
       onSortChange={setSortValue}
       totals={totals}
-      onRetry={handleRetry}
+      onRetry={onRetry}
       errorMessage={errorMessage}
     />
   );

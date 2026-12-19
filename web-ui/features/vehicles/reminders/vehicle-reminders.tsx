@@ -27,10 +27,7 @@ import {
 } from "@/features/vehicles/reminders/vehicle-reminders.view";
 import { useVehicleDetail } from "@/features/vehicles/vehicle-detail/hooks/use-vehicle-detail";
 import { ApiRequestError } from "@/lib/api/api-agent";
-import {
-  Dialog,
-  DialogContent,
-} from "@/shared/components/ui/dialog";
+import { FormDialog } from "@/shared/components/form-dialog";
 
 interface IVehicleRemindersProps {
   vehicleId: string;
@@ -183,7 +180,7 @@ export function VehicleReminders({
         }}
       />
 
-      <Dialog
+      <FormDialog
         open={action === REMINDER_PAGE_ACTION_ADD}
         onOpenChange={(open) => {
           if (!open) {
@@ -191,14 +188,12 @@ export function VehicleReminders({
           }
         }}
       >
-        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-          {action === REMINDER_PAGE_ACTION_ADD ? (
-            <ReminderForm vehicleId={vehicleId} onClose={closeAction} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+        {action === REMINDER_PAGE_ACTION_ADD ? (
+          <ReminderForm vehicleId={vehicleId} onClose={closeAction} />
+        ) : null}
+      </FormDialog>
 
-      <Dialog
+      <FormDialog
         open={action === REMINDER_PAGE_ACTION_ADD_COST}
         onOpenChange={(open) => {
           if (!open) {
@@ -206,12 +201,10 @@ export function VehicleReminders({
           }
         }}
       >
-        <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-          {action === REMINDER_PAGE_ACTION_ADD_COST ? (
-            <RecurringCostForm vehicleId={vehicleId} onClose={closeAction} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+        {action === REMINDER_PAGE_ACTION_ADD_COST ? (
+          <RecurringCostForm vehicleId={vehicleId} onClose={closeAction} />
+        ) : null}
+      </FormDialog>
     </>
   );
 }

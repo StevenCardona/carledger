@@ -16,6 +16,8 @@ internal static class UserProfileMapper
             CityId = user.CityId,
             DataConsentGranted = user.DataConsentGranted,
             DataConsentGrantedAt = user.DataConsentGrantedAt,
+            ConsentVersion = user.ConsentVersion,
+            ConsentAggregateAt = user.ConsentAggregateAt,
             ProfileComplete = user.IsProfileComplete()
         };
 }

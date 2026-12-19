@@ -9,8 +9,6 @@ namespace CarLedger.WebServices.Infrastructure.Storage;
 public sealed class AttachmentContentTokenService(IOptions<StorageOptions> options)
     : IAttachmentContentTokenService
 {
-    private const string DevelopmentDefaultKey = "carledger-local-attachment-dev-key";
-
     public string CreateToken(Guid attachmentId, TimeSpan ttl)
     {
         var expiresAtUnix = DateTimeOffset.UtcNow.Add(ttl).ToUnixTimeSeconds();
@@ -48,10 +46,24 @@ public sealed class AttachmentContentTokenService(IOptions<StorageOptions> optio
         }
 
         var payload = $"{parts[0]}.{parts[1]}";
-        var expected = Sign(payload);
-        return CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(expected),
-            Encoding.UTF8.GetBytes(parts[2]));
+        byte[] expected;
+        byte[] actual;
+        try
+        {
+            expected = Convert.FromHexString(Sign(payload));
+            actual = Convert.FromHexString(parts[2]);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+
+        if (expected.Length == 0 || expected.Length != actual.Length)
+        {
+            return false;
+        }
+
+        return CryptographicOperations.FixedTimeEquals(expected, actual);
     }
 
     private string Sign(string payload)
@@ -59,7 +71,8 @@ public sealed class AttachmentContentTokenService(IOptions<StorageOptions> optio
         var key = options.Value.Local.TokenSigningKey;
         if (string.IsNullOrWhiteSpace(key))
         {
-            key = DevelopmentDefaultKey;
+            throw new InvalidOperationException(
+                "Storage:Local:TokenSigningKey is required when using the local storage provider.");
         }
 
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));

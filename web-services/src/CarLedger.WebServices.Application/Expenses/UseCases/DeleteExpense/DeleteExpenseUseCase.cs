@@ -74,7 +74,7 @@ public sealed class DeleteExpenseUseCase(
 
         expenseRepository.Remove(expense);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        await summaryCache.InvalidateAsync(expense.VehicleId, cancellationToken);
+        await summaryCache.InvalidateAsync(expense.VehicleId, profile.Data.Id, cancellationToken);
 
         return Result<DeleteExpenseOutput>.Success(new DeleteExpenseOutput());
     }

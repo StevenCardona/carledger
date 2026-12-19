@@ -7,9 +7,17 @@ public sealed class CreateVehicleInput
 
     public Guid? TrimId { get; set; }
 
-    public required Guid MakeId { get; set; }
+    /// <summary>Catalog make; null when <see cref="CustomMake"/> is used.</summary>
+    public Guid? MakeId { get; set; }
 
-    public required Guid ModelId { get; set; }
+    /// <summary>Catalog model; null when <see cref="CustomModel"/> is used.</summary>
+    public Guid? ModelId { get; set; }
+
+    /// <summary>Free-text make ("No lo encuentro"); requires <see cref="CustomModel"/>.</summary>
+    public string? CustomMake { get; set; }
+
+    /// <summary>Free-text model ("No lo encuentro"); requires <see cref="CustomMake"/>.</summary>
+    public string? CustomModel { get; set; }
 
     public required Guid VehicleClassId { get; set; }
 
@@ -29,7 +37,20 @@ public sealed class CreateVehicleInput
 
     public int? DisplacementCc { get; set; }
 
-    public required string FuelType { get; set; }
+    /// <summary>Buyer sheet alias of <see cref="DisplacementCc"/>; wins when both are sent (design B-12).</summary>
+    public int? EngineCc { get; set; }
+
+    /// <summary>Buyer sheet: <c>manual</c> or <c>automatic</c> (optional).</summary>
+    public string? Transmission { get; set; }
+
+    /// <summary>Buyer sheet: previous owners count (optional).</summary>
+    public int? PreviousOwnersCount { get; set; }
+
+    /// <summary>Buyer sheet: GNV conversion (optional, defaults to false).</summary>
+    public bool? HasGnv { get; set; }
+
+    /// <summary>Optional: defaults to Gasolina on create and keeps the current value on update.</summary>
+    public string? FuelType { get; set; }
 
     public decimal? Capacity { get; set; }
 

@@ -50,6 +50,12 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("group");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -336,9 +342,18 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("category_id");
 
+                    b.Property<string>("ConceptCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("concept_code");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
@@ -353,6 +368,12 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("event_date");
 
+                    b.Property<bool>("IsCorrective")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_corrective");
+
                     b.Property<int>("Odometer")
                         .HasColumnType("integer")
                         .HasColumnName("odometer");
@@ -362,10 +383,27 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("payment_method");
 
+                    b.Property<Guid?>("PolicyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_id");
+
+                    b.Property<Guid?>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
                     b.Property<string>("ProviderName")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("provider_name");
+
+                    b.Property<short?>("Rating")
+                        .HasColumnType("smallint")
+                        .HasColumnName("rating");
+
+                    b.Property<string>("RatingNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("rating_note");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -384,13 +422,28 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.HasIndex("CategoryId")
                         .HasDatabaseName("ix_expenses_category_id");
 
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_expenses_created_by_user_id");
+
+                    b.HasIndex("PolicyId")
+                        .HasDatabaseName("ix_expenses_policy_id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_expenses_provider_id");
+
+                    b.HasIndex("VehicleId", "ConceptCode")
+                        .HasDatabaseName("ix_expenses_vehicle_id_concept_code");
+
                     b.HasIndex("VehicleId", "EventDate")
                         .HasDatabaseName("ix_expenses_vehicle_id_event_date");
 
                     b.HasIndex("VehicleId", "CategoryId", "EventDate")
                         .HasDatabaseName("ix_expenses_vehicle_id_category_id_event_date");
 
-                    b.ToTable("expenses", "core");
+                    b.ToTable("expenses", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_expenses_concept_code", "concept_code IS NULL OR concept_code IN ('oil_change','maintenance_general','soat','tecnomecanica','vehicle_tax','insurance','other')");
+                        });
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Expenses.FuelLog", b =>
@@ -403,6 +456,10 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
@@ -435,6 +492,10 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("odometer");
 
+                    b.Property<Guid?>("StationProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("station_provider_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -446,9 +507,15 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_fuel_logs");
 
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_fuel_logs_created_by_user_id");
+
                     b.HasIndex("ExpenseId")
                         .IsUnique()
                         .HasDatabaseName("ix_fuel_logs_expense_id");
+
+                    b.HasIndex("StationProviderId")
+                        .HasDatabaseName("ix_fuel_logs_station_provider_id");
 
                     b.HasIndex("VehicleId", "EventDate")
                         .HasDatabaseName("ix_fuel_logs_vehicle_id_event_date");
@@ -555,6 +622,87 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasDatabaseName("ix_maintenance_records_expense_id");
 
                     b.ToTable("maintenance_records", "core");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Fleets.Fleet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fleets");
+
+                    b.HasIndex("OwnerUserId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_fleets_owner_user_id_name")
+                        .HasFilter("deleted_at IS NULL");
+
+                    b.ToTable("fleets", "core");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Fleets.FleetVehicle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("FleetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fleet_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fleet_vehicles");
+
+                    b.HasIndex("VehicleId")
+                        .HasDatabaseName("ix_fleet_vehicles_vehicle_id");
+
+                    b.HasIndex("FleetId", "VehicleId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_fleet_vehicles_fleet_id_vehicle_id")
+                        .HasFilter("deleted_at IS NULL");
+
+                    b.ToTable("fleet_vehicles", "core");
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Geography.City", b =>
@@ -666,6 +814,15 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("character varying(128)")
                         .HasColumnName("clerk_user_id");
 
+                    b.Property<DateTimeOffset?>("ConsentAggregateAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consent_aggregate_at");
+
+                    b.Property<string>("ConsentVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("consent_version");
+
                     b.Property<string>("CountryCode")
                         .IsRequired()
                         .HasMaxLength(2)
@@ -730,13 +887,17 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("ActivityId")
+                    b.Property<Guid?>("ActivityId")
                         .HasColumnType("uuid")
                         .HasColumnName("activity_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
@@ -756,10 +917,13 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnName("odometer");
 
                     b.Property<string>("Period")
-                        .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("period");
+
+                    b.Property<Guid?>("ScheduleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("schedule_id");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -775,6 +939,14 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.HasIndex("ActivityId")
                         .HasDatabaseName("ix_incomes_activity_id");
 
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_incomes_created_by_user_id");
+
+                    b.HasIndex("ScheduleId", "EventDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_incomes_schedule_id_event_date")
+                        .HasFilter("schedule_id IS NOT NULL AND deleted_at IS NULL");
+
                     b.HasIndex("VehicleId", "EventDate")
                         .HasDatabaseName("ix_incomes_vehicle_id_event_date");
 
@@ -782,6 +954,83 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasDatabaseName("ix_incomes_vehicle_id_activity_id_event_date");
 
                     b.ToTable("incomes", "core");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Incomes.IncomeSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("frequency");
+
+                    b.Property<bool>("IncludeSundays")
+                        .HasColumnType("boolean")
+                        .HasColumnName("include_sundays");
+
+                    b.Property<DateOnly?>("LastGeneratedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_generated_on");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_income_schedules");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_income_schedules_created_by_user_id");
+
+                    b.HasIndex("VehicleId", "Status")
+                        .HasDatabaseName("ix_income_schedules_vehicle_id_status");
+
+                    b.ToTable("income_schedules", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_income_schedules_frequency", "frequency IN ('daily','weekly','monthly')");
+
+                            t.HasCheckConstraint("ck_income_schedules_status", "status IN ('active','stopped')");
+                        });
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.Attachment", b =>
@@ -849,100 +1098,234 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.ToTable("attachments", "core");
                 });
 
-            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.RecurringCost", b =>
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.HistoricImport", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("category");
-
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
 
-                    b.Property<DateOnly>("DueDate")
-                        .HasColumnType("date")
-                        .HasColumnName("due_date");
-
-                    b.Property<string>("Frequency")
+                    b.Property<string>("FileName")
                         .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("frequency");
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)")
+                        .HasColumnName("file_name");
+
+                    b.Property<int>("InvalidRows")
+                        .HasColumnType("integer")
+                        .HasColumnName("invalid_rows");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TotalRows")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_rows");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.Property<int>("ValidRows")
+                        .HasColumnType("integer")
+                        .HasColumnName("valid_rows");
 
                     b.Property<Guid>("VehicleId")
                         .HasColumnType("uuid")
                         .HasColumnName("vehicle_id");
 
                     b.HasKey("Id")
-                        .HasName("pk_recurring_costs");
+                        .HasName("pk_imports");
 
-                    b.HasIndex("VehicleId", "Category")
-                        .HasDatabaseName("ix_recurring_costs_vehicle_id_category");
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_imports_created_by_user_id");
 
-                    b.HasIndex("VehicleId", "DueDate")
-                        .HasDatabaseName("ix_recurring_costs_vehicle_id_due_date");
+                    b.HasIndex("VehicleId", "CreatedAt")
+                        .HasDatabaseName("ix_imports_vehicle_id_created_at");
 
-                    b.ToTable("recurring_costs", "core");
+                    b.ToTable("imports", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_imports_status", "status IN ('preview','confirmed','failed')");
+                        });
                 });
 
-            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.Reminder", b =>
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.HistoricImportRow", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<string>("Channel")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("channel");
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("ConceptCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("concept_code");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("CreatedExpenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_expense_id");
+
+                    b.Property<Guid?>("CreatedFuelLogId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_fuel_log_id");
+
+                    b.Property<Guid?>("CreatedIncomeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_income_id");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
 
-                    b.Property<DateOnly?>("DueDate")
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("error_message");
+
+                    b.Property<DateOnly?>("EventDate")
                         .HasColumnType("date")
-                        .HasColumnName("due_date");
+                        .HasColumnName("event_date");
 
-                    b.Property<int?>("DueOdometer")
+                    b.Property<decimal?>("Gallons")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("gallons");
+
+                    b.Property<Guid>("ImportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("import_id");
+
+                    b.Property<bool>("IsValid")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_valid");
+
+                    b.Property<int?>("OdometerKm")
                         .HasColumnType("integer")
-                        .HasColumnName("due_odometer");
+                        .HasColumnName("odometer_km");
 
-                    b.Property<string>("Notes")
+                    b.Property<string>("ProviderName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("provider_name");
+
+                    b.Property<int>("RowNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("row_number");
+
+                    b.Property<string>("RowType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("row_type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_import_rows");
+
+                    b.HasIndex("ImportId", "RowNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_import_rows_import_id_row_number");
+
+                    b.ToTable("import_rows", "core");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.InsurancePolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CoverageNotes")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
-                        .HasColumnName("notes");
+                        .HasColumnName("coverage_notes");
 
-                    b.Property<string>("ReminderType")
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<DateOnly>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<decimal?>("InstallmentAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("installment_amount");
+
+                    b.Property<int?>("InstallmentsCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("installments_count");
+
+                    b.Property<Guid?>("InsurerProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("insurer_provider_id");
+
+                    b.Property<string>("PaymentMode")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("reminder_type");
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("payment_mode");
 
-                    b.Property<string>("Status")
+                    b.Property<string>("PolicyNumber")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("policy_number");
+
+                    b.Property<string>("PolicyType")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
+                        .HasColumnName("policy_type");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
@@ -954,18 +1337,337 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnName("vehicle_id");
 
                     b.HasKey("Id")
-                        .HasName("pk_reminders");
+                        .HasName("pk_insurance_policies");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_insurance_policies_created_by_user_id");
+
+                    b.HasIndex("InsurerProviderId")
+                        .HasDatabaseName("ix_insurance_policies_insurer_provider_id");
+
+                    b.HasIndex("VehicleId", "EndsOn")
+                        .HasDatabaseName("ix_insurance_policies_vehicle_id_ends_on");
+
+                    b.ToTable("insurance_policies", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_insurance_policies_payment_mode", "payment_mode IN ('single','installments')");
+
+                            t.HasCheckConstraint("ck_insurance_policies_policy_type", "policy_type IN ('soat','all_risk','civil_liability','life','other')");
+
+                            t.HasCheckConstraint("ck_insurance_policies_status", "status IN ('active','expired','cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.MaintenancePlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("ModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("source");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("VehicleClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_class_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_maintenance_plans");
+
+                    b.HasIndex("ModelId")
+                        .HasDatabaseName("ix_maintenance_plans_model_id");
+
+                    b.HasIndex("VehicleClassId", "ModelId", "Version")
+                        .HasDatabaseName("ix_maintenance_plans_vehicle_class_id_model_id_version");
+
+                    b.ToTable("maintenance_plans", "core");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.MaintenancePlanItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ConceptCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("concept_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<int?>("IntervalKm")
+                        .HasColumnType("integer")
+                        .HasColumnName("interval_km");
+
+                    b.Property<int?>("IntervalMonths")
+                        .HasColumnType("integer")
+                        .HasColumnName("interval_months");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("label");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plan_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_maintenance_plan_items");
+
+                    b.HasIndex("PlanId", "ConceptCode")
+                        .HasDatabaseName("ix_maintenance_plan_items_plan_id_concept_code");
+
+                    b.ToTable("maintenance_plan_items", "core");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.PendingItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<Guid?>("CompletedExpenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("completed_expense_id");
+
+                    b.Property<string>("ConceptCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("concept_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<int?>("DueOdometerKm")
+                        .HasColumnType("integer")
+                        .HasColumnName("due_odometer_km");
+
+                    b.Property<decimal?>("EstimatedAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("estimated_amount");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<int>("NotifyDaysBefore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(30)
+                        .HasColumnName("notify_days_before");
+
+                    b.Property<int>("NotifyKmBefore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(500)
+                        .HasColumnName("notify_km_before");
+
+                    b.Property<Guid?>("PlanItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plan_item_id");
+
+                    b.Property<int?>("RepeatEveryKm")
+                        .HasColumnType("integer")
+                        .HasColumnName("repeat_every_km");
+
+                    b.Property<int?>("RepeatEveryMonths")
+                        .HasColumnType("integer")
+                        .HasColumnName("repeat_every_months");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pending_items");
+
+                    b.HasIndex("CompletedExpenseId")
+                        .HasDatabaseName("ix_pending_items_completed_expense_id");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_pending_items_created_by_user_id");
+
+                    b.HasIndex("PlanItemId")
+                        .HasDatabaseName("ix_pending_items_plan_item_id");
 
                     b.HasIndex("VehicleId", "DueDate")
-                        .HasDatabaseName("ix_reminders_vehicle_id_due_date");
+                        .HasDatabaseName("ix_pending_items_vehicle_id_due_date");
 
-                    b.HasIndex("VehicleId", "DueOdometer")
-                        .HasDatabaseName("ix_reminders_vehicle_id_due_odometer");
+                    b.HasIndex("VehicleId", "DueOdometerKm")
+                        .HasDatabaseName("ix_pending_items_vehicle_id_due_odometer_km");
 
                     b.HasIndex("VehicleId", "Status")
-                        .HasDatabaseName("ix_reminders_vehicle_id_status");
+                        .HasDatabaseName("ix_pending_items_vehicle_id_status");
 
-                    b.ToTable("reminders", "core");
+                    b.ToTable("pending_items", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_pending_items_concept_code", "concept_code IN ('oil_change','maintenance_general','soat','tecnomecanica','vehicle_tax','insurance','other')");
+
+                            t.HasCheckConstraint("ck_pending_items_due", "due_date IS NOT NULL OR due_odometer_km IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_pending_items_other_title", "concept_code <> 'other' OR (title IS NOT NULL AND length(btrim(title)) > 0)");
+
+                            t.HasCheckConstraint("ck_pending_items_status", "status IN ('pending','done')");
+                        });
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Providers.Provider", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("city_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("MergedIntoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("merged_into_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("normalized_name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_providers");
+
+                    b.HasIndex("CityId")
+                        .HasDatabaseName("ix_providers_city_id");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_providers_created_by_user_id");
+
+                    b.HasIndex("MergedIntoId")
+                        .HasDatabaseName("ix_providers_merged_into_id");
+
+                    b.HasIndex("Type", "NormalizedName", "CityId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_providers_type_normalized_name_city_id")
+                        .HasFilter("deleted_at IS NULL AND status = 'active'");
+
+                    b.ToTable("providers", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_providers_status", "status IN ('active','merged')");
+
+                            t.HasCheckConstraint("ck_providers_type", "type IN ('workshop','fuel_station','car_wash','tow','insurer','tramitador','parts_store','other')");
+                        });
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Reference.RegulatoryRule", b =>
@@ -1095,6 +1797,16 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("current_odometer");
 
+                    b.Property<string>("CustomMake")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("custom_make");
+
+                    b.Property<string>("CustomModel")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("custom_model");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
@@ -1112,6 +1824,12 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
                         .HasColumnName("fuel_type");
+
+                    b.Property<bool>("HasGnv")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("has_gnv");
 
                     b.Property<Guid?>("MakeId")
                         .HasColumnType("uuid")
@@ -1131,6 +1849,14 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("plate");
 
+                    b.Property<int?>("PreviousOwnersCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("previous_owners_count");
+
+                    b.Property<DateTimeOffset?>("ProfileCardDismissedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("profile_card_dismissed_at");
+
                     b.Property<DateOnly?>("PurchaseDate")
                         .HasColumnType("date")
                         .HasColumnName("purchase_date");
@@ -1143,6 +1869,11 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("registration_date");
 
+                    b.Property<string>("RemovalReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("removal_reason");
+
                     b.Property<Guid>("ServiceTypeId")
                         .HasColumnType("uuid")
                         .HasColumnName("service_type_id");
@@ -1152,6 +1883,11 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("status");
+
+                    b.Property<string>("Transmission")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("transmission");
 
                     b.Property<Guid?>("TrimId")
                         .HasColumnType("uuid")
@@ -1206,7 +1942,10 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.HasIndex("VehicleClassId")
                         .HasDatabaseName("ix_vehicles_vehicle_class_id");
 
-                    b.ToTable("vehicles", "core");
+                    b.ToTable("vehicles", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_vehicles_make_model_or_custom", "(make_id IS NOT NULL AND model_id IS NOT NULL) OR (custom_make IS NOT NULL AND custom_model IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleActivity", b =>
@@ -1265,6 +2004,80 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.ToTable("vehicle_activities", "core");
                 });
 
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("EventDate")
+                        .HasColumnType("date")
+                        .HasColumnName("event_date");
+
+                    b.Property<Guid?>("ExpenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("expense_id");
+
+                    b.Property<int?>("OdometerKm")
+                        .HasColumnType("integer")
+                        .HasColumnName("odometer_km");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vehicle_events");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_vehicle_events_created_by_user_id");
+
+                    b.HasIndex("ExpenseId")
+                        .HasDatabaseName("ix_vehicle_events_expense_id");
+
+                    b.HasIndex("VehicleId", "EventDate")
+                        .HasDatabaseName("ix_vehicle_events_vehicle_id_event_date");
+
+                    b.ToTable("vehicle_events", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_vehicle_events_type", "type IN ('accident','inspection','modification','major_repair','ownership_change','other')");
+                        });
+                });
+
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleFieldChange", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1310,6 +2123,96 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .HasDatabaseName("ix_vehicle_field_changes_vehicle_id_changed_at");
 
                     b.ToTable("vehicle_field_changes", "core");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<DateTimeOffset?>("InviteExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("invite_expires_at");
+
+                    b.Property<string>("InviteTokenHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("invite_token_hash");
+
+                    b.Property<Guid?>("InvitedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invited_by_user_id");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("role");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vehicle_members");
+
+                    b.HasIndex("InviteTokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_vehicle_members_invite_token_hash")
+                        .HasFilter("invite_token_hash IS NOT NULL AND deleted_at IS NULL");
+
+                    b.HasIndex("InvitedByUserId")
+                        .HasDatabaseName("ix_vehicle_members_invited_by_user_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_vehicle_members_user_id");
+
+                    b.HasIndex("VehicleId", "Status")
+                        .HasDatabaseName("ix_vehicle_members_vehicle_id_status");
+
+                    b.HasIndex("VehicleId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_vehicle_members_vehicle_id_user_id")
+                        .HasFilter("user_id IS NOT NULL AND status = 'active' AND deleted_at IS NULL");
+
+                    b.ToTable("vehicle_members", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_vehicle_members_role", "role IN ('owner','admin','collaborator','viewer')");
+
+                            t.HasCheckConstraint("ck_vehicle_members_status", "status IN ('pending','active','revoked')");
+                        });
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleOwnership", b =>
@@ -1403,6 +2306,24 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_expenses_expense_categories_category_id");
 
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_expenses_users_created_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Operations.InsurancePolicy", "Policy")
+                        .WithMany()
+                        .HasForeignKey("PolicyId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_expenses_insurance_policies_policy_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Providers.Provider", "Provider")
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_expenses_providers_provider_id");
+
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
                         .WithMany()
                         .HasForeignKey("VehicleId")
@@ -1441,17 +2362,33 @@ namespace CarLedger.WebServices.Persistence.Migrations
 
                     b.Navigation("Category");
 
+                    b.Navigation("Policy");
+
+                    b.Navigation("Provider");
+
                     b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Expenses.FuelLog", b =>
                 {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_fuel_logs_users_created_by_user_id");
+
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Expenses.Expense", "Expense")
                         .WithOne("FuelLog")
                         .HasForeignKey("CarLedger.WebServices.Domain.Entities.Expenses.FuelLog", "ExpenseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_fuel_logs_expenses_expense_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Providers.Provider", "StationProvider")
+                        .WithMany()
+                        .HasForeignKey("StationProviderId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_fuel_logs_providers_station_provider_id");
 
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
                         .WithMany()
@@ -1488,6 +2425,8 @@ namespace CarLedger.WebServices.Persistence.Migrations
 
                     b.Navigation("PricePerGallon")
                         .IsRequired();
+
+                    b.Navigation("StationProvider");
 
                     b.Navigation("Vehicle");
                 });
@@ -1543,6 +2482,39 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.Navigation("Expense");
                 });
 
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Fleets.Fleet", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fleets_users_owner_user_id");
+
+                    b.Navigation("OwnerUser");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Fleets.FleetVehicle", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Fleets.Fleet", "Fleet")
+                        .WithMany("Vehicles")
+                        .HasForeignKey("FleetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_fleet_vehicles_fleets_fleet_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fleet_vehicles_vehicles_vehicle_id");
+
+                    b.Navigation("Fleet");
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Geography.City", b =>
                 {
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Geography.Department", "Department")
@@ -1572,8 +2544,19 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ActivityId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_incomes_vehicle_activities_activity_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_incomes_users_created_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Incomes.IncomeSchedule", "Schedule")
+                        .WithMany()
+                        .HasForeignKey("ScheduleId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_incomes_income_schedules_schedule_id");
 
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
                         .WithMany()
@@ -1611,6 +2594,53 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.Navigation("Amount")
                         .IsRequired();
 
+                    b.Navigation("Schedule");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Incomes.IncomeSchedule", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_income_schedules_users_created_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_income_schedules_vehicles_vehicle_id");
+
+                    b.OwnsOne("CarLedger.WebServices.Domain.ValueObjects.Money", "Amount", b1 =>
+                        {
+                            b1.Property<Guid>("IncomeScheduleId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("numeric(18,2)")
+                                .HasColumnName("amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("character varying(3)")
+                                .HasColumnName("currency");
+
+                            b1.HasKey("IncomeScheduleId");
+
+                            b1.ToTable("income_schedules", "core");
+
+                            b1.WithOwner()
+                                .HasForeignKey("IncomeScheduleId");
+                        });
+
+                    b.Navigation("Amount")
+                        .IsRequired();
+
                     b.Navigation("Vehicle");
                 });
 
@@ -1626,55 +2656,181 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.Navigation("Vehicle");
                 });
 
-            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.RecurringCost", b =>
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.HistoricImport", b =>
                 {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_imports_users_created_by_user_id");
+
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
                         .WithMany()
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_recurring_costs_vehicles_vehicle_id");
+                        .HasConstraintName("fk_imports_vehicles_vehicle_id");
 
-                    b.OwnsOne("CarLedger.WebServices.Domain.ValueObjects.Money", "EstimatedAmount", b1 =>
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.HistoricImportRow", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Operations.HistoricImport", "Import")
+                        .WithMany("Rows")
+                        .HasForeignKey("ImportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_import_rows_imports_import_id");
+
+                    b.Navigation("Import");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.InsurancePolicy", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_insurance_policies_users_created_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Providers.Provider", "InsurerProvider")
+                        .WithMany()
+                        .HasForeignKey("InsurerProviderId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_insurance_policies_providers_insurer_provider_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_insurance_policies_vehicles_vehicle_id");
+
+                    b.OwnsOne("CarLedger.WebServices.Domain.ValueObjects.Money", "PremiumTotal", b1 =>
                         {
-                            b1.Property<Guid>("RecurringCostId")
+                            b1.Property<Guid>("InsurancePolicyId")
                                 .HasColumnType("uuid");
 
                             b1.Property<decimal>("Amount")
                                 .HasPrecision(18, 2)
                                 .HasColumnType("numeric(18,2)")
-                                .HasColumnName("estimated_amount");
+                                .HasColumnName("premium_total_amount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
                                 .HasColumnType("character varying(3)")
-                                .HasColumnName("currency");
+                                .HasColumnName("premium_total_currency");
 
-                            b1.HasKey("RecurringCostId");
+                            b1.HasKey("InsurancePolicyId");
 
-                            b1.ToTable("recurring_costs", "core");
+                            b1.ToTable("insurance_policies", "core");
 
                             b1.WithOwner()
-                                .HasForeignKey("RecurringCostId");
+                                .HasForeignKey("InsurancePolicyId");
                         });
 
-                    b.Navigation("EstimatedAmount")
+                    b.Navigation("InsurerProvider");
+
+                    b.Navigation("PremiumTotal")
                         .IsRequired();
 
                     b.Navigation("Vehicle");
                 });
 
-            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.Reminder", b =>
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.MaintenancePlan", b =>
                 {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Catalog.VehicleModel", "Model")
+                        .WithMany()
+                        .HasForeignKey("ModelId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_maintenance_plans_vehicle_models_model_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Catalog.VehicleClass", "VehicleClass")
+                        .WithMany()
+                        .HasForeignKey("VehicleClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_maintenance_plans_vehicle_classes_vehicle_class_id");
+
+                    b.Navigation("Model");
+
+                    b.Navigation("VehicleClass");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.MaintenancePlanItem", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Operations.MaintenancePlan", "Plan")
+                        .WithMany("Items")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_maintenance_plan_items_maintenance_plans_plan_id");
+
+                    b.Navigation("Plan");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.PendingItem", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Expenses.Expense", "CompletedExpense")
+                        .WithMany()
+                        .HasForeignKey("CompletedExpenseId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_pending_items_expenses_completed_expense_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pending_items_users_created_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Operations.MaintenancePlanItem", "PlanItem")
+                        .WithMany()
+                        .HasForeignKey("PlanItemId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_pending_items_maintenance_plan_items_plan_item_id");
+
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
                         .WithMany()
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_reminders_vehicles_vehicle_id");
+                        .HasConstraintName("fk_pending_items_vehicles_vehicle_id");
+
+                    b.Navigation("CompletedExpense");
+
+                    b.Navigation("PlanItem");
 
                     b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Providers.Provider", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Geography.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_providers_cities_city_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_providers_users_created_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Providers.Provider", "MergedInto")
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_providers_providers_merged_into_id");
+
+                    b.Navigation("City");
+
+                    b.Navigation("MergedInto");
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Reference.RegulatoryRule", b =>
@@ -1803,6 +2959,32 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.Navigation("Vehicle");
                 });
 
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleEvent", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_vehicle_events_users_created_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Expenses.Expense", "Expense")
+                        .WithMany()
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_vehicle_events_expenses_expense_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicle_events_vehicles_vehicle_id");
+
+                    b.Navigation("Expense");
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleFieldChange", b =>
                 {
                     b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", null)
@@ -1818,6 +3000,34 @@ namespace CarLedger.WebServices.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_vehicle_field_changes_vehicles_vehicle_id");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleMember", b =>
+                {
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", "InvitedByUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_vehicle_members_users_invited_by_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Identity.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_vehicle_members_users_user_id");
+
+                    b.HasOne("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicle_members_vehicles_vehicle_id");
+
+                    b.Navigation("InvitedByUser");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.VehicleOwnership", b =>
@@ -1863,9 +3073,24 @@ namespace CarLedger.WebServices.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Fleets.Fleet", b =>
+                {
+                    b.Navigation("Vehicles");
+                });
+
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Geography.Department", b =>
                 {
                     b.Navigation("Cities");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.HistoricImport", b =>
+                {
+                    b.Navigation("Rows");
+                });
+
+            modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Operations.MaintenancePlan", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("CarLedger.WebServices.Domain.Entities.Vehicles.Vehicle", b =>

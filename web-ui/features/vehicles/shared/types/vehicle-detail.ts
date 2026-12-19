@@ -1,20 +1,19 @@
 import type { LucideIcon } from "lucide-react";
 
-import type { IReminderRow } from "@/shared/components/reminders-card";
+import type { IPendingItemApiItem } from "@/features/vehicles/shared/types/pending-item";
 import type { StatusBadgeTone } from "@/shared/components/status-badge";
 
 export type VehicleDetailSectionId =
-  | "summary"
-  | "expenses"
-  | "fuel"
-  | "incomes";
+  | "resumen"
+  | "historial"
+  | "pendientes"
+  | "ficha";
 
 export type VehicleDetailEventFilter =
   | "all"
+  | "expense"
   | "fuel"
-  | "workshop"
-  | "income"
-  | "other";
+  | "income";
 
 export interface IVehicleDetailHeader {
   id: string;
@@ -24,20 +23,24 @@ export interface IVehicleDetailHeader {
   currentOdometer: number;
   fuelTypeLabel: string;
   activityLabel: string;
+  use: string;
   color: string | null;
   statusLabel: string;
   statusTone: StatusBadgeTone;
   verified: boolean;
   photoUrl: string | null;
+  profileCardDismissedAt: string | null;
 }
 
 export interface IVehicleDetailMetrics {
+  displayMode: "personal" | "withIncome" | "work" | string;
   monthExpense: number;
   monthExpenseTrendLabel: string;
   monthIncome: number;
   monthIncomeTrendLabel: string;
-  monthProfit: number;
-  monthProfitTrendLabel: string;
+  monthResult: number | null;
+  resultKind: "profit" | "netCost" | string | null;
+  monthResultTrendLabel: string;
   costPerKm: number | null;
   kmDriven: number;
   consumptionKmPerGallon: number | null;
@@ -92,6 +95,8 @@ export interface IVehicleApiDetail {
   makeName: string;
   modelName: string;
   trimName: string | null;
+  customMake?: string | null;
+  customModel?: string | null;
   vin: string | null;
   engineNumber: string | null;
   chassisNumber: string | null;
@@ -109,7 +114,10 @@ export interface IVehicleApiDetail {
   status: string;
   verificationStatus: string;
   photoUrl: string | null;
+  profileCardDismissedAt?: string | null;
+  use?: string;
   currentActivity: IVehicleApiActivity | null;
+  nextPending?: IPendingItemApiItem | null;
   monthSummary?: {
     from: string;
     to: string;
@@ -118,7 +126,9 @@ export interface IVehicleApiDetail {
     profit: number;
     currency: string;
     costPerKm: number | null;
+    expenses?: number;
+    incomes?: number;
+    result?: number | null;
+    resultKind?: string | null;
   } | null;
 }
-
-export type { IReminderRow };
