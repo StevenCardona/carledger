@@ -8,11 +8,11 @@ Backend specifics. General process (branches, Definition of Done, golden rule) l
 
 1. **Use case** — `CarLedger.Application/<Context>/UseCases/<Name>/<Name>UseCase.cs`, plus `<Name>Input.cs` / `<Name>Output.cs` only when needed. Receives `actorId`, returns `Result` / `Result<T>` with stable error codes (`context.reason`) and a Spanish `detail`. Register it in `Application/DependencyInjection.cs`.
 2. **Rules** — pure calculations and legal resolution in `Application/<Context>/Rules/` with unit tests.
-3. **Endpoint** — a method in `CarLedger.WebApi/<Context>/<Context>Controller.cs`: verb + route, `/// <summary>` (shown in Scalar), `[AllowAnonymous]` only with a reason. Calls the use case with `CurrentUserId`, keeps the result in a variable, returns `FromResult(result)` — never one line ([`../coding-guidelines.md`](../coding-guidelines.md) §1.1).
+3. **Endpoint** — a method in `CarLedger.WebApi/<Context>/<Context>Controller.cs`: verb + route, `/// <summary>` (shown in Swagger), `[AllowAnonymous]` only with a reason. Calls the use case with `CurrentUserId`, keeps the result in a variable, returns `FromResult(result)` — never one line ([`../coding-guidelines.md`](../coding-guidelines.md) §1.1).
 4. **Security** — check [`security.md`](security.md): AI or upload route → rate-limit policy and body limit; never log personal data.
 5. **AI work** — through `IAiProvider`; prompt in `prompts.json`; output record + JSON schema owned by the use case.
 6. **Tests** — `tests/CarLedger.Tests/<Context>/` (InMemory `TestDb`, `FakeAiProvider`, rule fixtures from `Shared/`).
-7. **Contract** — update [`api-reference.md`](api-reference.md); try it in Scalar.
+7. **Contract** — update [`api-reference.md`](api-reference.md); try it in Swagger.
 
 ## Adding or changing a legal rule
 
@@ -27,7 +27,7 @@ Yearly checklist (December–January): SOAT circular, SMMLV/SMDLV/UVT, RTM tarif
 
 ## Practical tips
 
-- Run: `dotnet run --project backend/src/CarLedger.WebApi` (opens Scalar). From scripts: `--no-launch-profile` with `ASPNETCORE_ENVIRONMENT=Development` and `ASPNETCORE_URLS=http://localhost:5346`.
+- Run: `dotnet run --project backend/src/CarLedger.WebApi` (opens Swagger). From scripts: `--no-launch-profile` with `ASPNETCORE_ENVIRONMENT=Development` and `ASPNETCORE_URLS=http://localhost:5346`.
 - Calling the API from scripts needs a Clerk session token of a test user `[defined in BC-04]`.
 - Neon cold start: the first connection may fail; `EnableRetryOnFailure` retries.
 - Migrations: run `dotnet ef database update` against Neon's **direct** endpoint (host without `-pooler`); the app uses the pooled one. Do not pass `--no-build` right after `migrations add`.

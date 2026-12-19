@@ -63,6 +63,6 @@ Clerk middleware protects every route except `/sign-in` and `/sign-up`. After si
 - Every screen: loading, empty and error states from FE-00.
 - Toasts bottom right (bottom centre on mobile).
 
-## Legacy rescue (FE-01)
+## Legacy (FE-01)
 
-From `web-ui/` only: Clerk Spanish localization and appearance (`lib/clerk/`), the DESIGN tokens in `globals.css`, and the `SearchableSelect` idea for make/model/city. Everything else is rebuilt.
+The first frontend (`web-ui/`) was removed (D-25). FE-01 ports a few pieces from git history (Clerk Spanish localization and appearance, money and date formatters, the `SearchableSelect` idea); the exact paths are in the spec. Everything else is rebuilt.

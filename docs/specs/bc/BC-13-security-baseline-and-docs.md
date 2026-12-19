@@ -32,7 +32,7 @@ Every protection of `security.md` is in place and tested, the user can delete th
 
 - [ ] AC1 — Security tests green (list in close-out)
 - [ ] AC2 — Deleting an account hides all data at once; after the period the files are gone and personal columns anonymised (test with a short period)
-- [ ] AC3 — Every route in Scalar appears in `api-reference.md` and vice versa (script)
+- [ ] AC3 — Every route in Swagger appears in `api-reference.md` and vice versa (script)
 - [ ] AC4 — No vulnerable packages; build 0 warnings
 
 ## Follow-ups

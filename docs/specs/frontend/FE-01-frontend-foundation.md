@@ -8,19 +8,23 @@
 
 ## Goal
 
-`web/` exists with the layout of `coding-guidelines.md` §7 (`src/app` routes only, `src/modules`, `src/shared`, `src/providers`, `src/lib`); a user signs in with Clerk in Spanish and lands in the app shell (sidebar on desktop, bottom bar on mobile) talking to the real API through one HTTP client. The legacy `web-ui/` is gone.
+`web/` exists with the layout of `coding-guidelines.md` §7 (`src/app` routes only, `src/modules`, `src/shared`, `src/providers`, `src/lib`); a user signs in with Clerk in Spanish and lands in the app shell (sidebar on desktop, bottom bar on mobile) talking to the real API through one HTTP client.
 
 ## Scope
 
 **In:**
 
 - Next.js (App Router) + TypeScript strict, Tailwind v4 + shadcn themed with DESIGN tokens, lucide, oxlint, Prettier, Vitest; port 3001; rewrites `/api` and `/health` to 5346.
-- Clerk (`@clerk/nextjs`) with the Spanish localization and appearance rescued from `web-ui/lib/clerk/`; middleware protecting everything but sign-in/up.
+- Clerk (`@clerk/nextjs`) with the Spanish localization and appearance ported from the legacy (below); middleware protecting everything but sign-in/up.
 - `shared/api/httpClient.ts` (axios, Bearer token from Clerk, every error → `ApiError` with `code`; 401 → sign out), React Query provider, sonner toasts.
 - Copy in `messages/es.json` and the helper chosen in this spec (tiny `t()` or next-intl with one locale); Vitest test that every key used exists.
 - Shared: `formatCop`, `formatDate`, labels, `limits.ts`, `HelpTip` (ⓘ with a plain-Spanish explanation, KB §16.1), empty-state component, page states (loading, error).
 - App shell with the menu of KB §16 and placeholder pages.
-- Delete `web-ui/` after rescuing Clerk localization/appearance, tokens and the `SearchableSelect` idea.
+- Port from the legacy `web-ui/`, removed in `chore/legacy-cleanup` (D-25) and read from git history (`git show 6d64548:<path>`), adapted to `coding-guidelines.md`:
+  - `web-ui/lib/clerk/localization.ts` and `appearance.ts` (rewrite the copy: it mentions fleets, out of scope)
+  - `web-ui/shared/lib/format-cop.ts` and `format-es-co.ts` → `formatCop`, `formatDate`, `formatKm`
+  - `web-ui/shared/components/searchable-select.tsx` as the idea for make/model/city pickers
+  - Tokens: from `docs/design/DESIGN.md` (`web-ui/app/globals.css` matches it, as a reference)
 
 **Out:** screens with data (FE-02 on).
 
@@ -35,14 +39,13 @@
 - [ ] 3. httpClient + React Query + toasts
 - [ ] 4. Copy helper + messages + key test
 - [ ] 5. Shared formatters and components
-- [ ] 6. Rescue and delete `web-ui/`
+- [ ] 6. Port the legacy pieces listed in Scope
 
 ## Acceptance criteria
 
 - [ ] AC1 — `npm run build`, `npm run lint` (0 warnings), `npm test` green; `npm audit` no high/critical
 - [ ] AC2 — Sign in with Clerk in Spanish → shell; `GET /api/profile` returns 200 through the rewrite (browser network tab)
 - [ ] AC3 — At 360 px the bottom bar shows; at desktop the sidebar
-- [ ] AC4 — `web-ui/` no longer exists
 
 ## Follow-ups
 

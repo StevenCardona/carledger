@@ -64,9 +64,20 @@ Rules:
 ### 1.2 Abstraction that helps tests, nothing more
 
 - Controllers bind input, call one use case, keep the result in a variable and return it. No logic.
-- Use cases receive their dependencies in the constructor and are tested directly.
+- Use cases are concrete classes, injected straight into the controller (no `I<Name>UseCase`). They receive their dependencies in the constructor and are tested directly.
+- Data access: queries through `IReadOnlyRepository<T>`; changes through `IRepository<T>` and one `IUnitOfWork.SaveChangesAsync` at the end of the use case. A use case that only reads injects only read-only repositories.
 - Pure rules (calculations, verification, legal resolution) are static functions in their own files, tested without a database.
-- Interfaces only where AGENTS.md allows them (`IAiProvider`).
+- Interfaces only where AGENTS.md allows them (`IAiProvider`, the repositories and the unit of work).
+
+```csharp
+public sealed class RecordFuelLogUseCase(
+    IReadOnlyRepository<Vehicle> vehicleRepository,
+    IRepository<FuelLog> fuelLogRepository,
+    IUnitOfWork unitOfWork)
+{
+    // read the vehicle → validate → fuelLogRepository.Add(fuelLog) → await unitOfWork.SaveChangesAsync(...)
+}
+```
 
 ## 2. Names
 
@@ -134,7 +145,7 @@ A new domain word is added here before it is used in code.
 ## 3. Comments and documentation in code
 
 - Comments explain **why**, never what the next line does.
-- Backend: `/// <summary>` on every use case, rule, entity and controller action (the action summary shows in Scalar). Business rules cite their source: `// KB §7.3` or `// colombia-normativa §5`.
+- Backend: `/// <summary>` on every use case, rule, entity and controller action (the action summary shows in Swagger). Business rules cite their source: `// KB §7.3` or `// colombia-normativa §5`.
 - Frontend: JSDoc on exported hooks, utils and on component props that are not obvious.
 - A module with a non-obvious flow (vehicle registration and verification, fixed quotas, legal rules) gets a short `README.md` in its folder: what it does, main flow, where the rules live. Other modules do not.
 - No commented-out code; git keeps history.
@@ -164,6 +175,7 @@ backend/src/
         ServiceType.cs              one enum per file
         VehicleStatus.cs
     Shared/
+      Entity.cs
       AuditableEntity.cs
   CarLedger.Database/
     AppDbContext.cs
@@ -171,8 +183,15 @@ backend/src/
       VehicleConfiguration.cs       one EF configuration per entity
     Shared/
       Encryption/EncryptedStringConverter.cs
+      Repositories/
+        IReadOnlyRepository.cs      queries
+        IRepository.cs              Add / Update / Remove (soft delete for auditable entities)
+        Repository.cs               one generic implementation over AppDbContext
+        IUnitOfWork.cs
+        UnitOfWork.cs               SaveChangesAsync
     Migrations/
     Seeding/
+      Data/                         divipola.json, vehicle-catalog.json
   CarLedger.Infrastructure/
     Ai/
       IAiProvider.cs

@@ -11,10 +11,11 @@ How the backend is built. Same layers, patterns and conventions as PrepWise (and
 | API | ASP.NET Core Web API (.NET 10), controllers |
 | Database | PostgreSQL on Neon · EF Core (Npgsql) · snake_case (`EFCore.NamingConventions`) · jsonb where a value has no identity |
 | Auth | Clerk: the frontend signs in with Clerk and sends the session JWT; the API validates it (`JwtBearer` against Clerk's JWKS) — no Identity, no own passwords |
+| Data access | `IReadOnlyRepository<T>` (queries) and `IRepository<T>` + `IUnitOfWork` (changes), generic, over `AppDbContext` (decision D-26) |
 | Validation | Inside use cases, returning `Result` / `Error` with a stable `code` — no FluentValidation |
 | Mapping | By hand in the use case — no mapper library |
 | Logging | Serilog (console + daily file in `logs/`) |
-| API docs | `Microsoft.AspNetCore.OpenApi` + Scalar (`/scalar/v1`, Development only) |
+| API docs | Swagger UI (Swashbuckle) at `/swagger`, Development only (decision D-27) |
 | Health | `AspNetCore.HealthChecks.NpgSql` at `/health` |
 | Local secrets | `DotNetEnv` loads the repo-root `.env` |
 | AI | `IAiProvider` → `LmKitAiProvider` (LM-Kit.NET, vision model, CUDA) · `OpenAiAiProvider` · `AnthropicAiProvider` — final model after BC-02 |
@@ -28,7 +29,7 @@ backend/
   CarLedger.slnx  Directory.Build.props  .editorconfig  README.md
   src/
     CarLedger.Models          Entities + enums
-    CarLedger.Database        AppDbContext, EF configurations, migrations, seeders (DIVIPOLA, catalog, maintenance types)
+    CarLedger.Database        AppDbContext, EF configurations, repositories + unit of work, migrations, seeders (DIVIPOLA, catalog, maintenance types)
     CarLedger.Infrastructure  AI providers, file storage
     CarLedger.Application     Use cases + pure domain rules (legal resolution, calculations, projections)
     CarLedger.WebApi          Controllers, Shared/Security, Program.cs, appsettings.json, prompts.json, rules/*.json
@@ -43,7 +44,7 @@ WebApi ──► Application ──► Database ──────► Models
                       └──► Infrastructure ─► Models
 ```
 
-Each layer only uses the layers below it. WebApi references Database and Infrastructure only to register them in `Program.cs`. Application uses `AppDbContext` directly (no repositories).
+Each layer only uses the layers below it. WebApi references Database and Infrastructure only to register them in `Program.cs`. Application reaches the database only through the repositories and the unit of work of `CarLedger.Database` (see *Use case shape*).
 
 ### Folders — same pattern in every project
 
@@ -70,15 +71,17 @@ CarLedger.Application/
     VehicleOutput.cs               # outputs shared by several use cases of the context
     Rules/                         # pure rules used by 2+ use cases, unit-tested
   Shared/
-    Helpers/  Models/              # Result, Error, settings
+    Results/                       # Result, Error (coding-guidelines §6)
 ```
 
 ### Use case shape
 
 - Receives the acting user's id (`actorId`, resolved from the Clerk `sub`) and filters every query by it; a foreign id → `Error.NotFound` (404).
 - Returns `Result` / `Result<T>`; expected failures are `Error.Validation|NotFound|Conflict|Busy(...)` with a stable `code` (`context.reason`) and a Spanish `detail` ready to show (Spanish-only UI, like rag-portal).
+- Queries through `IReadOnlyRepository<T>`; inserts, updates and deletes through `IRepository<T>`, committed once at the end with `IUnitOfWork.SaveChangesAsync`. A use case that only reads never injects `IRepository<T>` or `IUnitOfWork`. `Remove` soft-deletes auditable entities.
+- Use cases are concrete classes (no `I<Name>UseCase`), registered in `Application/DependencyInjection.cs` and injected straight into controllers.
 - Controllers: bind → call use case with `CurrentUserId` → `FromResult(...)`. No rules in controllers.
-- Reads: `AsNoTracking` + projection to the output; filter, sort and page **in SQL**, never in memory.
+- Reads: `AsNoTracking`; filter, sort and page **in SQL**, never in memory. How the read repository exposes projection and paging is settled in BC-01.
 
 ## Legal rules engine
 
@@ -119,7 +122,7 @@ Domain limits (field lengths, amount range) are constants next to the rule that 
 
 ## Startup (`Program.cs`)
 
-Load `.env` → config → Serilog → `AddDatabase` / `AddInfrastructure` / `AddApplication` → load and validate legal rules → `AddApiSecurity` (Clerk JWT, fallback policy, headers, rate limits) → controllers (enums as strings) → ProblemDetails, OpenAPI, health → seed catalog → pipeline.
+Load `.env` → config → Serilog → `AddDatabase` / `AddInfrastructure` / `AddApplication` → load and validate legal rules → `AddApiSecurity` (Clerk JWT, fallback policy, headers, rate limits) → controllers (enums as strings) → ProblemDetails, Swagger, health → seed catalog → pipeline.
 
 ## Ports
 
