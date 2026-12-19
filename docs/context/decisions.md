@@ -4,6 +4,7 @@ One line per architecture or product decision, newest first, with its reason and
 
 | # | Date | Decision | Why | Detail |
 | --- | --- | --- | --- | --- |
+| D-24 | 2026-12-19 | Code style and structure rules in `coding-guidelines.md`: no one-liners hiding steps (also controllers), domain glossary names (no `candidates`), one type per file, folders for composite components and grouped hooks, frontend `src/modules/` with `screens/ components/ hooks/ apis/ models/ schemas/ constants/ utils/` | The project will be large; PrepWise showed one-line controllers, overloaded model files and flat component folders that were hard to read | coding-guidelines.md |
 | D-23 | 2026-12-19 | Database: same Neon project, new branch `rebuild`; the legacy schema is dropped on that branch only; the old branch stays as an untouched backup and is no longer used | Simplest and reversible; no new project or connection setup beyond one branch | BC-01 |
 | D-22 | 2026-12-19 | Target: Colombia only, people of estratos 1–4 and small businesses (up to ~30 vehicles); the app accepts informality (verbal agreements, cash, partial payments, vehicles not in the owner's name) and teaches: guided first time, contextual help, tips, help page | That is who will use it; many are older and not tech-savvy | KB §2, §2.1, §16.1 |
 | D-21 | 2026-12-19 | Every account has a fixed "Cliente ocasional" person for one-off renters and clients | Avoid creating a person for each daily rental | KB §9 |

@@ -89,7 +89,7 @@ CarLedger.Application/
 
 ## Fixed quotas (recurring payments)
 
-Incomes and expenses that repeat (`RecurringPayment`, direction in/out). Expected quotas are **computed on read** from amount, frequency, days and from/to — no row per day. Only exceptions are stored (`RecurringPaymentEntry`: not paid, partial, not applicable, payment of debt, write-off). Balances and monthly paid amounts are pure functions in `Application/Movements/Rules/` with unit tests.
+Incomes and expenses that repeat (`FixedQuota`, direction in/out). Expected quotas are **computed on read** from amount, frequency, days and from/to — no row per day. Only exceptions are stored (`FixedQuotaEntry`: not paid, partial, not applicable, payment of debt, write-off). Balances and monthly paid amounts are pure functions in `Application/Movements/Rules/` with unit tests.
 
 ## Documents
 

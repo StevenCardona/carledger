@@ -30,7 +30,7 @@
 
 ## Decisions
 
-- Copy PrepWise's shape and style rules as they are: one way of working across the three projects.
+- Copy PrepWise's shape, with the stricter readability rules of `coding-guidelines.md` (multi-line controllers, glossary names, one type per file).
 - Same Neon project, **new branch `rebuild`** (decision D-23). The user creates it in the Neon console and puts its connection strings in `.env` (pooled for the app, direct for migrations). On `rebuild` only, the legacy schema `core` and its `__EFMigrationsHistory` are dropped, so BC-03 starts from an empty database. The old branch stays untouched as a backup and is no longer used.
 - The legacy period calculations (`VehiclePeriodSummaryCalculator.cs`) are read as reference when writing KB §10 rules in BC-08/12, not copied.
 

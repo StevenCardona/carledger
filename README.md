@@ -16,6 +16,7 @@
 | --- | --- |
 | Understand the product and its rules | [`docs/context/knowledge-base/carledger.md`](docs/context/knowledge-base/carledger.md) |
 | Know the Colombian legal rules the app models | [`docs/context/knowledge-base/colombia-normativa.md`](docs/context/knowledge-base/colombia-normativa.md) |
+| Write code the way this project does (style, names, structure) | [`docs/context/coding-guidelines.md`](docs/context/coding-guidelines.md) |
 | See how the backend is built | [`docs/context/bc/architecture.md`](docs/context/bc/architecture.md) |
 | Call the API | [`docs/context/bc/api-reference.md`](docs/context/bc/api-reference.md) |
 | Know how security is handled | [`docs/context/bc/security.md`](docs/context/bc/security.md) |

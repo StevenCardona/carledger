@@ -18,13 +18,15 @@ npm run dev     # http://localhost:3001 — rewrites /api to http://localhost:53
 
 ## Adding a screen or API call
 
-1. Endpoint function in `<module>/apis/` (only fields from `api-reference.md`).
-2. React Query hook in `<module>/hooks/` (one per file, keys in `<module>QueryKeys.ts`); mutations invalidate related keys.
-3. Types and zod schemas in `<module>/models/`.
-4. Dumb components in `<module>/components/`; smart `<Module>Page.tsx`.
-5. Route file in `src/app/…/page.tsx` that only renders the page.
+Full rules: [`../coding-guidelines.md`](../coding-guidelines.md) §7–§8.
+
+1. Endpoint function in `modules/<module>/apis/` (only fields from `api-reference.md`).
+2. React Query hook in `modules/<module>/hooks/` (one per file, keys in `<module>QueryKeys.ts`); mutations invalidate related keys.
+3. Types in `models/`, zod schemas in `schemas/`, option lists in `constants/`.
+4. Dumb components in `components/` (a folder only for a composite component); smart screen in `screens/`.
+5. Route file in `src/app/…/page.tsx` that only renders the screen.
 6. Strings in `messages/es.json`, following the KB tone and glossary.
-7. Tests for pure logic in `<module>/tests/`.
+7. Tests for pure logic in `modules/<module>/tests/`.
 
 ## UI checklist (every spec)
 

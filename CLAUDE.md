@@ -12,3 +12,4 @@
 - Scripts read credentials from `.env`; never print, echo or commit them (including `Ai__ApiKey` and Clerk keys).
 - Never extend `web-services/` or `web-ui/` (legacy). Read them only to rescue what a spec lists.
 - Legal facts: never state a tariff or period as fact unless it is verified in `colombia-normativa.md`; otherwise mark `[por confirmar]`.
+- Code style and structure: follow `docs/context/coding-guidelines.md` on every change (no one-liners, glossary names, one type per file, module layout). If a case is not covered, propose the rule and add it there once the user agrees.

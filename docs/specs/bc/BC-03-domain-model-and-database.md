@@ -14,7 +14,7 @@ Every entity of KB §12 exists in code and in the Neon `rebuild` branch with its
 
 **In:**
 
-- Entities and enums in `CarLedger.Models` (KB §12): User, Department, Municipality, VehicleMake, VehicleModel, Vehicle, VehicleModality, OdometerReading, Obligation, Document, FuelLog, Expense, Income, RecurringPayment, RecurringPaymentEntry, MaintenanceRecord (+ performed types), MaintenancePlanItem, Workshop, Person, DriverAssignment, Attachment.
+- Entities and enums in `CarLedger.Models` (KB §12): User, Department, Municipality, VehicleMake, VehicleModel, Vehicle, VehicleModality, OdometerReading, Obligation, Document, FuelLog, Expense, Income, FixedQuota, FixedQuotaEntry, MaintenanceRecord (+ performed types), MaintenancePlanItem, Workshop, Person, DriverAssignment, Attachment.
 - EF configurations in `CarLedger.Database/<Context>/`: snake_case, `numeric(14,2)` money, `date` for business dates, `timestamptz` UTC, jsonb only for values without identity (card fields read, modality data, licence categories), soft-delete query filters, unique indexes for concurrency rules (active plate per account, document number per account, one current document per owner and type).
 - `DataProtector` (AES-GCM, key from `Encryption:Key`) + EF value converter for sensitive columns (document numbers, owner names, birth dates, read fields of identity documents).
 - First migration on the `rebuild` branch.

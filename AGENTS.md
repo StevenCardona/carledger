@@ -34,8 +34,9 @@ Sister projects with the same rules: `rag-portal` (AskAI) and `prepwise`. When i
 
 1. This file.
 2. [`docs/context/knowledge-base/carledger.md`](docs/context/knowledge-base/carledger.md) — domain truth — and, for anything legal, [`colombia-normativa.md`](docs/context/knowledge-base/colombia-normativa.md). Unknown fact → `[por confirmar]` and ask.
-3. [`docs/context/bc/architecture.md`](docs/context/bc/architecture.md), [`workflow.md`](docs/context/bc/workflow.md) and [`security.md`](docs/context/bc/security.md).
-4. The active spec and the status table in its phase README.
+3. [`docs/context/coding-guidelines.md`](docs/context/coding-guidelines.md) — how code is written and where it goes (backend and frontend).
+4. [`docs/context/bc/architecture.md`](docs/context/bc/architecture.md), [`workflow.md`](docs/context/bc/workflow.md) and [`security.md`](docs/context/bc/security.md).
+5. The active spec and the status table in its phase README.
 
 Frontend work: same order with `docs/context/frontend/` + [`docs/design/DESIGN.md`](docs/design/DESIGN.md) + the FE-00 wireframes. The API contract is [`docs/context/bc/api-reference.md`](docs/context/bc/api-reference.md): never call an endpoint or read a field that is not there.
 
@@ -55,7 +56,7 @@ backend/                  .NET solution (from BC-01)
   src/CarLedger.WebApi          Controllers, Shared/Security, Program.cs, appsettings.json, prompts.json, rules/
   tests/CarLedger.Tests         Use cases, rules, security
 web/                      Next.js app (from FE-01)
-docs/context/             knowledge-base/, bc/, frontend/, future/, decisions.md
+docs/context/             knowledge-base/, coding-guidelines.md, bc/, frontend/, future/, decisions.md
 docs/specs/               What to build — one spec = one branch; README = status
 docs/design/              Visual system
 web-services/  web-ui/    Legacy first build — reference only, removed by BC-01 / FE-01
@@ -94,7 +95,7 @@ WebApi ──► Application ──► Database ──────► Models
 - Legal rules are versioned JSON data (`WebApi/rules/`), never constants in code. Calculations are pure functions in `Application/<Context>/Rules/` with unit tests.
 - AI provider, model and limits in `appsettings.json` (`Ai`); API key only in `.env`. Prompts in `prompts.json`. Never hard-code them.
 
-Frontend: `web/src/<module>/` with the PrepWise layers (`<Module>Page.tsx` · `apis/` · `hooks/` · `models/` · `components/` · `utils/` · `tests/`), `src/shared/`, and `src/app/` for Next.js routes only. HTTP only through `shared/api/httpClient`. Details: [`docs/context/frontend/architecture.md`](docs/context/frontend/architecture.md).
+Frontend: `web/src/app/` for Next.js routes only, `web/src/modules/<module>/` (`screens/` · `components/` · `hooks/` · `apis/` · `models/` · `schemas/` · `constants/` · `utils/` · `tests/`), `src/shared/`, `src/providers/`, `src/lib/`. HTTP only through `shared/api/httpClient`. Details: [`docs/context/frontend/architecture.md`](docs/context/frontend/architecture.md) and [`docs/context/coding-guidelines.md`](docs/context/coding-guidelines.md).
 
 ---
 
@@ -102,7 +103,9 @@ Frontend: `web/src/<module>/` with the PrepWise layers (`<Module>Page.tsx` · `a
 
 - English for identifiers, files, tables, routes, config keys, logs, comments, commits, specs and technical docs. The KB stays in Spanish. User-visible text only in `web/messages/es.json`.
 - **Braces always** in C# and TypeScript; no expression-bodied members in C# (lambdas excepted).
-- **Names are never ambiguous:** `dbContext`, `cancellationToken`, `vehicle => …` — never `db`, `ct`, `x`.
+- **Names are never ambiguous:** domain words from the glossary (`coding-guidelines.md` §2.3) — never `db`, `ct`, `x`, `candidates`, `data`, `helper`.
+- **No one-liners that hide steps:** call → variable → next step, also in controllers and React handlers (`coding-guidelines.md` §1).
+- **One public type per file; folders group what belongs together; no catch-all files** (`coding-guidelines.md` §4–§7).
 - 4 spaces in C#, 2 in JSON / csproj / TS. Nullable on, warnings as errors, file-scoped namespaces, async with `CancellationToken`. Tables/columns snake_case.
 - Money: `decimal` / `numeric(14,2)`, COP. Business dates `DateOnly` in `America/Bogota`; timestamps UTC.
 - Secrets only in `.env` or environment variables. Never in code, docs, logs or commits.

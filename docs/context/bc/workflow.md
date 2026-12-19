@@ -1,6 +1,6 @@
 # BC — Workflow
 
-Backend specifics. General process (branches, Definition of Done, golden rule) lives in [`AGENTS.md`](../../../AGENTS.md) — not repeated here.
+Backend specifics. General process (branches, Definition of Done, golden rule) lives in [`AGENTS.md`](../../../AGENTS.md); how code is written and where it goes in [`../coding-guidelines.md`](../coding-guidelines.md) — not repeated here.
 
 ---
 
@@ -8,7 +8,7 @@ Backend specifics. General process (branches, Definition of Done, golden rule) l
 
 1. **Use case** — `CarLedger.Application/<Context>/UseCases/<Name>/<Name>UseCase.cs`, plus `<Name>Input.cs` / `<Name>Output.cs` only when needed. Receives `actorId`, returns `Result` / `Result<T>` with stable error codes (`context.reason`) and a Spanish `detail`. Register it in `Application/DependencyInjection.cs`.
 2. **Rules** — pure calculations and legal resolution in `Application/<Context>/Rules/` with unit tests.
-3. **Endpoint** — a method in `CarLedger.WebApi/<Context>/<Context>Controller.cs`: verb + route, one-line `/// <summary>` (shown in Scalar), `[AllowAnonymous]` only with a reason. Calls the use case with `CurrentUserId`, returns `FromResult(...)`.
+3. **Endpoint** — a method in `CarLedger.WebApi/<Context>/<Context>Controller.cs`: verb + route, `/// <summary>` (shown in Scalar), `[AllowAnonymous]` only with a reason. Calls the use case with `CurrentUserId`, keeps the result in a variable, returns `FromResult(result)` — never one line ([`../coding-guidelines.md`](../coding-guidelines.md) §1.1).
 4. **Security** — check [`security.md`](security.md): AI or upload route → rate-limit policy and body limit; never log personal data.
 5. **AI work** — through `IAiProvider`; prompt in `prompts.json`; output record + JSON schema owned by the use case.
 6. **Tests** — `tests/CarLedger.Tests/<Context>/` (InMemory `TestDb`, `FakeAiProvider`, rule fixtures from `Shared/`).

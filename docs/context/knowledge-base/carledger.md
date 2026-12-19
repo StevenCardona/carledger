@@ -405,8 +405,8 @@ Lista única, calculada al leer, ordenada por urgencia: vencimientos legales, ma
 | FuelLog | Vehículo, fecha, km, monto, cantidad y unidad, tanque lleno, estación, conductor |
 | Expense | Vehículo, concepto (→ categoría), monto, fecha, km, proveedor, conductor, adjunto, `ruleId` si es un papel |
 | Income | Vehículo, tipo (producido, viaje o flete, alquiler, otro), monto, fecha, desde–hasta, conductor o cliente, km, nota |
-| RecurringPayment | Vehículo, dirección (te pagan / pagas), persona o contraparte, concepto (si pagas), monto, periodicidad, días que aplica, desde, hasta, total de cuotas, estado |
-| RecurringPaymentEntry | Cuota fija, fecha, tipo (no se pagó, pago parcial, no aplica, abono, perdón), monto, nota |
+| FixedQuota | Vehículo, dirección (te pagan / pagas), persona o contraparte, concepto (si pagas), monto, periodicidad, días que aplica, desde, hasta, total de cuotas, estado |
+| FixedQuotaEntry | Cuota fija, fecha, tipo (no se pagó, pago parcial, no aplica, abono, perdón), monto, nota |
 | MaintenanceRecord | Vehículo, fecha, km, taller, total, repuestos, mano de obra, duración, correctivo, tipos realizados |
 | MaintenancePlanItem | Vehículo, tipo, intervalo km, intervalo meses, activo |
 | Workshop | Cuenta, nombre, nombre normalizado, ciudad |

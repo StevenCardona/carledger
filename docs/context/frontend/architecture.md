@@ -32,25 +32,22 @@ web/
   next.config.ts  package.json  tsconfig.json  components.json  .oxlintrc.json  .prettierrc  vitest.config.mts
   messages/es.json
   src/
-    app/                      Next.js routes only — each page.tsx renders a module's Page
+    app/                      Next.js routes only — each page.tsx renders a screen from a module
       sign-in  sign-up  onboarding
-      (app)/layout.tsx        Session + onboarding guard + AppLayout (sidebar / bottom bar)
-      (app)/page.tsx  vehicles/…  people/…  upcoming/  profile/
-      layout.tsx  providers.tsx
-    components/ui/            shadcn generated components (themed)
-    lib/utils.ts              shadcn `cn` helper
+      (app)/layout.tsx        Session + onboarding guard + app shell (sidebar / bottom bar)
+      (app)/page.tsx  vehicles/…  people/…  upcoming/  help/  profile/
+      layout.tsx
+    modules/                  One folder per feature module
+      profile/ vehicles/ legal/ people/ movements/ maintenance/ dashboard/ help/
     shared/                   Used by 2+ modules; never imports a module
-      api/  components/  constants/limits.ts  hooks/  utils/ (formatCop, formatDate, labels)
-    profile/ vehicles/ legal/ movements/ maintenance/ people/ dashboard/   One folder per module:
-      <Module>Page.tsx        Smart page: calls hooks, composes components
-      apis/                   Only endpoints, through httpClient
-      hooks/                  One React Query hook per file + page logic hooks
-      models/                 Types and zod schemas
-      components/             Dumb components (props in, events out)
-      utils/  tests/          Pure functions and their Vitest tests
+    components/ui/            shadcn generated components (themed)
+    providers/                Clerk, React Query, toasts
+    lib/                      Third-party setup (shadcn `cn`, Clerk localization and appearance)
 ```
 
-Flow: **page → hooks → apis → `shared/api/httpClient` → `/api/...`**.
+Inside each module: `screens/` · `components/` · `hooks/` · `apis/` · `models/` · `schemas/` · `constants/` · `utils/` · `tests/`, only the folders it needs. What goes in each one, when to group in subfolders and how to add a module: [`../coding-guidelines.md`](../coding-guidelines.md) §5, §7, §8.
+
+Flow: **screen → hooks → apis → `shared/api/httpClient` → `/api/...`**.
 
 ## Session
 
@@ -58,12 +55,12 @@ Clerk middleware protects every route except `/sign-in` and `/sign-up`. After si
 
 ## Rules
 
-- TypeScript strict, no `any`, named exports, braces always, full names; lint warnings fail.
+- TypeScript strict, no `any`, named exports, braces always, no one-liners hiding steps, names from the glossary ([`../coding-guidelines.md`](../coding-guidelines.md)); lint warnings fail.
 - No hex colours in components — tokens only.
 - User text rendered as plain text; never `dangerouslySetInnerHTML`.
 - One formatter for money and dates; a Vitest test fails if a raw internal value (`fuel`, `soat`, `daily`…) can reach the screen.
 - Mobile: bottom bar with the main sections; forms in a single column; primary button reachable with one hand.
-- Every page: loading, empty and error states from FE-00.
+- Every screen: loading, empty and error states from FE-00.
 - Toasts bottom right (bottom centre on mobile).
 
 ## Legacy rescue (FE-01)

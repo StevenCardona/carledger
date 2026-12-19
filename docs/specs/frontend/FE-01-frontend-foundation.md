@@ -8,7 +8,7 @@
 
 ## Goal
 
-`web/` exists with the PrepWise module layout and rules; a user signs in with Clerk in Spanish and lands in the app shell (sidebar on desktop, bottom bar on mobile) talking to the real API through one HTTP client. The legacy `web-ui/` is gone.
+`web/` exists with the layout of `coding-guidelines.md` §7 (`src/app` routes only, `src/modules`, `src/shared`, `src/providers`, `src/lib`); a user signs in with Clerk in Spanish and lands in the app shell (sidebar on desktop, bottom bar on mobile) talking to the real API through one HTTP client. The legacy `web-ui/` is gone.
 
 ## Scope
 
@@ -30,7 +30,7 @@
 
 ## Tasks
 
-- [ ] 1. Scaffold, tooling, tokens, shadcn
+- [ ] 1. Scaffold with the folder layout of `coding-guidelines.md` §7, tooling (lint rules that forbid nested ternaries and barrel files where oxlint allows), tokens, shadcn
 - [ ] 2. Clerk + middleware + shell
 - [ ] 3. httpClient + React Query + toasts
 - [ ] 4. Copy helper + messages + key test
