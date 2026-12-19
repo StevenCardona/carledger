@@ -8,6 +8,8 @@ appsettings.*.local.json
 
 # Runtime data and models (never commit)
 data/
+# Seed data is source, not runtime data ("data/" matches "Data/" on Windows).
+!backend/src/CarLedger.Database/Seeding/Data/
 logs/
 # Root only: "models/" would also hide code folders such as Shared/Models (Windows ignores case).
 /models/

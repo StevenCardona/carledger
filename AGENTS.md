@@ -8,7 +8,7 @@ Operating manual for **any** coding agent (Claude Code, Codex, Cursor…) and fo
 
 - **Professional, clean code, good architecture and patterns — without over-engineering.**
 - **Build only what was asked or discussed.** No extra features, layers, abstractions, packages, endpoints or config "just in case". If you think something is needed, propose it and wait for the user's OK.
-- **Prefer the obvious solution.** Concrete classes over interfaces unless there is a real second implementation or a real testing need. No generic repositories, no mediators, no wrappers around framework APIs.
+- **Prefer the obvious solution.** Concrete classes over interfaces unless there is a real second implementation or a real testing need. Data access only through the read/write repositories and the unit of work (§6); no mediators, no interface per use case, no wrappers around framework APIs.
 - **Few, readable files.** A new reader should follow a use case from endpoint to database in a few minutes.
 - **Simple docs too.** Short, direct, no repetition. Update the one place that owns the information.
 
@@ -26,7 +26,7 @@ Phases: **BC** (backend core) and **frontend**, in the global order of [`docs/sp
 
 Sister projects with the same rules: `rag-portal` (AskAI) and `prepwise`. When in doubt about a pattern, look at how PrepWise does it.
 
-**Legacy code:** `web-services/` and `web-ui/` are the first build. Reference only — never extend them. BC-01 removes `web-services/` and FE-01 removes `web-ui/` after rescuing what their specs list.
+**Legacy code:** the first build (`web-services/`, `web-ui/`) was removed on 2026-12-19 (decision D-25). It lives only in git history at commit `6d64548`; read it there (`git show 6d64548:<path>`) only to port what a spec lists.
 
 ---
 
@@ -48,9 +48,9 @@ Frontend work: same order with `docs/context/frontend/` + [`docs/design/DESIGN.m
 README.md                 Project overview
 AGENTS.md  CLAUDE.md      Agent instructions (CLAUDE.md imports this file)
 .env.example              Config template (real .env is gitignored) — from BC-01
-backend/                  .NET solution (from BC-01)
+backend/                  .NET solution (from BC-01; today only the seed data in Database/Seeding/Data/)
   src/CarLedger.Models          Entities + enums
-  src/CarLedger.Database        DbContext, EF configurations, migrations, seeders
+  src/CarLedger.Database        DbContext, EF configurations, repositories + unit of work, migrations, seeders
   src/CarLedger.Infrastructure  AI providers (LM-Kit, OpenAI, Anthropic), file storage
   src/CarLedger.Application     Use cases + domain rules (legal rules, calculations)
   src/CarLedger.WebApi          Controllers, Shared/Security, Program.cs, appsettings.json, prompts.json, rules/
@@ -59,7 +59,6 @@ web/                      Next.js app (from FE-01)
 docs/context/             knowledge-base/, coding-guidelines.md, bc/, frontend/, future/, decisions.md
 docs/specs/               What to build — one spec = one branch; README = status
 docs/design/              Visual system
-web-services/  web-ui/    Legacy first build — reference only, removed by BC-01 / FE-01
 data/  logs/  /models/    Runtime only — never committed
 ```
 
@@ -91,7 +90,8 @@ WebApi ──► Application ──► Database ──────► Models
 - Same folder pattern in every project: `<Context>/…` + `Shared/…`. Contexts: `Profile`, `Catalog`, `Vehicles`, `Legal`, `Movements`, `Maintenance`, `People`, `Dashboard`.
 - Use case = folder `<Name>/` with `<Name>UseCase.cs` (+ `Input` / `Output` when needed); receives the acting user's id and filters by it; a foreign id → 404.
 - Controllers only bind → call use case → return result. Inherit `Shared/ApiController`. Every route needs a valid Clerk token unless `[AllowAnonymous]`.
-- Interfaces only for `IAiProvider` (three real implementations). Do not add others without the user's OK.
+- Use cases read through `IReadOnlyRepository<T>` and write through `IRepository<T>` + `IUnitOfWork` (one `SaveChangesAsync` per use case). Use cases are concrete classes injected straight into controllers — no `I<Name>UseCase`.
+- Interfaces only for `IAiProvider` (three real implementations) and the data-access ports `IReadOnlyRepository<T>`, `IRepository<T>`, `IUnitOfWork`. Do not add others without the user's OK.
 - Legal rules are versioned JSON data (`WebApi/rules/`), never constants in code. Calculations are pure functions in `Application/<Context>/Rules/` with unit tests.
 - AI provider, model and limits in `appsettings.json` (`Ai`); API key only in `.env`. Prompts in `prompts.json`. Never hard-code them.
 
@@ -134,7 +134,7 @@ Frontend: `web/src/app/` for Next.js routes only, `web/src/modules/<module>/` (`
 ```bash
 dotnet build backend/CarLedger.slnx
 dotnet test  backend/CarLedger.slnx
-dotnet run --project backend/src/CarLedger.WebApi       # http://localhost:5346 · Scalar /scalar/v1 · /health
+dotnet run --project backend/src/CarLedger.WebApi       # http://localhost:5346 · Swagger /swagger · /health
 dotnet ef migrations add <Name> -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi
 dotnet ef database update      -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi
 dotnet list backend/CarLedger.slnx package --vulnerable --include-transitive

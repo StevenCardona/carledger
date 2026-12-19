@@ -8,7 +8,7 @@
 | Frontend | Next.js · TypeScript · Tailwind · shadcn/ui · responsive web |
 | Status | Scope reset on 2026-12-19; documentation done — next: [BC-01](docs/specs/bc/BC-01-backend-foundation.md) |
 
-`web-services/` and `web-ui/` hold the first build (October 2026), kept only as reference until BC-01 and FE-01 replace them.
+The first build (October 2026, `web-services/` and `web-ui/`) was removed on 2026-12-19; it stays in git history at commit `6d64548`. Only its seed data was kept (`backend/src/CarLedger.Database/Seeding/Data/`).
 
 ## Documentation map
 

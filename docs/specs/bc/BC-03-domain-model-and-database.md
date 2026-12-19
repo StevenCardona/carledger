@@ -18,7 +18,7 @@ Every entity of KB §12 exists in code and in the Neon `rebuild` branch with its
 - EF configurations in `CarLedger.Database/<Context>/`: snake_case, `numeric(14,2)` money, `date` for business dates, `timestamptz` UTC, jsonb only for values without identity (card fields read, modality data, licence categories), soft-delete query filters, unique indexes for concurrency rules (active plate per account, document number per account, one current document per owner and type).
 - `DataProtector` (AES-GCM, key from `Encryption:Key`) + EF value converter for sensitive columns (document numbers, owner names, birth dates, read fields of identity documents).
 - First migration on the `rebuild` branch.
-- Seeders (idempotent): DIVIPOLA, makes and models (from the JSON rescued in BC-01), expense concepts and categories (KB §7.2), maintenance types (KB §8.1).
+- Seeders (idempotent): DIVIPOLA, makes and models (from `Database/Seeding/Data/`, rescued in `chore/legacy-cleanup`; the catalog lacks bus, truck and many motorbike makes, complete it here), expense concepts and categories (KB §7.2), maintenance types (KB §8.1).
 
 **Out:** endpoints (BC-04 on), legal rule JSON files (BC-07; rules are not tables), file storage (BC-04).
 
