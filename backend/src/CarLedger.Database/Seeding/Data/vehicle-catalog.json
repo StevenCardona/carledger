@@ -1,472 +1,173 @@
 {
-  "source": "CarLedger first build (October 2026): curated Colombian-market makes with five well-known models each",
-  "note": "Car-centric starting point; bus, truck and more motorbike makes are missing (to complete in BC-03 / BC-05)",
+  "source": "CarLedger vehicle catalog, expanded 2026-12-20 (BC-03)",
+  "note": "Autocomplete only: a make or line missing here is typed as free text. Each line has a group (moto, liviano, pasajeros, carga) used to filter by vehicle type. Makes and the best-selling lines come from 2026 Andemos/RUNT sales rankings reported by El Carro Colombiano (motorcycles, first semester), Semana, Bloomberg Línea and Blu Radio (cars, May-July), La República and Valora Analitik (cargo vehicles, first semester) and Valora Analitik (used-vehicle transfers). Older lines of the fleet in circulation, vans, trucks and buses come from general market knowledge, not from a verified source: review them. Makes with no lines were in the rankings without a line list.",
   "makes": [
     {
-      "code": "chevrolet",
-      "name": "Chevrolet",
+      "code": "akt",
+      "name": "AKT",
       "models": [
         {
-          "code": "spark",
-          "name": "Spark"
+          "code": "ak125-nkd",
+          "name": "AK125 NKD",
+          "group": "moto"
         },
         {
-          "code": "onix",
-          "name": "Onix"
+          "code": "ak110",
+          "name": "AK110",
+          "group": "moto"
         },
         {
-          "code": "tracker",
-          "name": "Tracker"
+          "code": "ttx",
+          "name": "TTX",
+          "group": "moto"
         },
         {
-          "code": "d-max",
-          "name": "D-Max"
+          "code": "cr4",
+          "name": "CR4",
+          "group": "moto"
         },
         {
-          "code": "n300",
-          "name": "N300"
+          "code": "dynamic",
+          "name": "Dynamic",
+          "group": "moto"
+        },
+        {
+          "code": "special",
+          "name": "Special",
+          "group": "moto"
         }
       ]
     },
     {
-      "code": "renault",
-      "name": "Renault",
+      "code": "audi",
+      "name": "Audi",
       "models": [
         {
-          "code": "sandero",
-          "name": "Sandero"
+          "code": "a1",
+          "name": "A1",
+          "group": "liviano"
         },
         {
-          "code": "duster",
-          "name": "Duster"
+          "code": "a3",
+          "name": "A3",
+          "group": "liviano"
         },
         {
-          "code": "logan",
-          "name": "Logan"
+          "code": "a4",
+          "name": "A4",
+          "group": "liviano"
         },
         {
-          "code": "kwid",
-          "name": "Kwid"
+          "code": "q3",
+          "name": "Q3",
+          "group": "liviano"
         },
         {
-          "code": "koleos",
-          "name": "Koleos"
+          "code": "q5",
+          "name": "Q5",
+          "group": "liviano"
         }
       ]
     },
     {
-      "code": "mazda",
-      "name": "Mazda",
+      "code": "bajaj",
+      "name": "Bajaj",
       "models": [
         {
-          "code": "2",
-          "name": "2"
+          "code": "ct100-es",
+          "name": "CT100 ES",
+          "group": "moto"
         },
         {
-          "code": "3",
-          "name": "3"
+          "code": "ct100-ks",
+          "name": "CT100 KS",
+          "group": "moto"
         },
         {
-          "code": "cx-30",
-          "name": "CX-30"
+          "code": "ct125",
+          "name": "CT125",
+          "group": "moto"
         },
         {
-          "code": "cx-5",
-          "name": "CX-5"
+          "code": "pulsar-ns200",
+          "name": "Pulsar NS200",
+          "group": "moto"
         },
         {
-          "code": "bt-50",
-          "name": "BT-50"
+          "code": "pulsar-n160",
+          "name": "Pulsar N160",
+          "group": "moto"
+        },
+        {
+          "code": "pulsar-n125",
+          "name": "Pulsar N125",
+          "group": "moto"
+        },
+        {
+          "code": "dominar",
+          "name": "Dominar",
+          "group": "moto"
+        },
+        {
+          "code": "avenger",
+          "name": "Avenger",
+          "group": "moto"
+        },
+        {
+          "code": "discover",
+          "name": "Discover",
+          "group": "moto"
+        },
+        {
+          "code": "torito",
+          "name": "Torito",
+          "group": "moto"
         }
       ]
     },
     {
-      "code": "toyota",
-      "name": "Toyota",
-      "models": [
-        {
-          "code": "corolla",
-          "name": "Corolla"
-        },
-        {
-          "code": "yaris",
-          "name": "Yaris"
-        },
-        {
-          "code": "fortuner",
-          "name": "Fortuner"
-        },
-        {
-          "code": "hilux",
-          "name": "Hilux"
-        },
-        {
-          "code": "rav4",
-          "name": "RAV4"
-        }
-      ]
-    },
-    {
-      "code": "kia",
-      "name": "Kia",
-      "models": [
-        {
-          "code": "picanto",
-          "name": "Picanto"
-        },
-        {
-          "code": "rio",
-          "name": "Rio"
-        },
-        {
-          "code": "sportage",
-          "name": "Sportage"
-        },
-        {
-          "code": "seltos",
-          "name": "Seltos"
-        },
-        {
-          "code": "carnival",
-          "name": "Carnival"
-        }
-      ]
-    },
-    {
-      "code": "hyundai",
-      "name": "Hyundai",
-      "models": [
-        {
-          "code": "i10",
-          "name": "i10"
-        },
-        {
-          "code": "accent",
-          "name": "Accent"
-        },
-        {
-          "code": "tucson",
-          "name": "Tucson"
-        },
-        {
-          "code": "creta",
-          "name": "Creta"
-        },
-        {
-          "code": "santa-fe",
-          "name": "Santa Fe"
-        }
-      ]
-    },
-    {
-      "code": "nissan",
-      "name": "Nissan",
-      "models": [
-        {
-          "code": "march",
-          "name": "March"
-        },
-        {
-          "code": "versa",
-          "name": "Versa"
-        },
-        {
-          "code": "kicks",
-          "name": "Kicks"
-        },
-        {
-          "code": "frontier",
-          "name": "Frontier"
-        },
-        {
-          "code": "x-trail",
-          "name": "X-Trail"
-        }
-      ]
-    },
-    {
-      "code": "suzuki",
-      "name": "Suzuki",
-      "models": [
-        {
-          "code": "swift",
-          "name": "Swift"
-        },
-        {
-          "code": "vitara",
-          "name": "Vitara"
-        },
-        {
-          "code": "jimny",
-          "name": "Jimny"
-        },
-        {
-          "code": "s-presso",
-          "name": "S-Presso"
-        },
-        {
-          "code": "dzire",
-          "name": "Dzire"
-        }
-      ]
-    },
-    {
-      "code": "volkswagen",
-      "name": "Volkswagen",
-      "models": [
-        {
-          "code": "gol",
-          "name": "Gol"
-        },
-        {
-          "code": "voyage",
-          "name": "Voyage"
-        },
-        {
-          "code": "t-cross",
-          "name": "T-Cross"
-        },
-        {
-          "code": "nivus",
-          "name": "Nivus"
-        },
-        {
-          "code": "amarok",
-          "name": "Amarok"
-        }
-      ]
-    },
-    {
-      "code": "ford",
-      "name": "Ford",
-      "models": [
-        {
-          "code": "fiesta",
-          "name": "Fiesta"
-        },
-        {
-          "code": "escape",
-          "name": "Escape"
-        },
-        {
-          "code": "ranger",
-          "name": "Ranger"
-        },
-        {
-          "code": "explorer",
-          "name": "Explorer"
-        },
-        {
-          "code": "territory",
-          "name": "Territory"
-        }
-      ]
-    },
-    {
-      "code": "honda",
-      "name": "Honda",
-      "models": [
-        {
-          "code": "civic",
-          "name": "Civic"
-        },
-        {
-          "code": "cr-v",
-          "name": "CR-V"
-        },
-        {
-          "code": "hr-v",
-          "name": "HR-V"
-        },
-        {
-          "code": "city",
-          "name": "City"
-        },
-        {
-          "code": "cb",
-          "name": "CB"
-        }
-      ]
-    },
-    {
-      "code": "yamaha",
-      "name": "Yamaha",
-      "models": [
-        {
-          "code": "nmax",
-          "name": "NMAX"
-        },
-        {
-          "code": "fz",
-          "name": "FZ"
-        },
-        {
-          "code": "mt-03",
-          "name": "MT-03"
-        },
-        {
-          "code": "xtz",
-          "name": "XTZ"
-        },
-        {
-          "code": "crypton",
-          "name": "Crypton"
-        }
-      ]
+      "code": "bera",
+      "name": "Bera",
+      "models": []
     },
     {
       "code": "bmw",
       "name": "BMW",
       "models": [
         {
+          "code": "g-310-r",
+          "name": "G 310 R",
+          "group": "moto"
+        },
+        {
+          "code": "g-310-gs",
+          "name": "G 310 GS",
+          "group": "moto"
+        },
+        {
           "code": "serie-1",
-          "name": "Serie 1"
+          "name": "Serie 1",
+          "group": "liviano"
         },
         {
           "code": "serie-3",
-          "name": "Serie 3"
+          "name": "Serie 3",
+          "group": "liviano"
         },
         {
           "code": "x1",
-          "name": "X1"
+          "name": "X1",
+          "group": "liviano"
         },
         {
           "code": "x3",
-          "name": "X3"
+          "name": "X3",
+          "group": "liviano"
         },
         {
           "code": "x5",
-          "name": "X5"
-        }
-      ]
-    },
-    {
-      "code": "mercedes-benz",
-      "name": "Mercedes-Benz",
-      "models": [
-        {
-          "code": "clase-a",
-          "name": "Clase A"
-        },
-        {
-          "code": "clase-c",
-          "name": "Clase C"
-        },
-        {
-          "code": "gla",
-          "name": "GLA"
-        },
-        {
-          "code": "glb",
-          "name": "GLB"
-        },
-        {
-          "code": "clase-e",
-          "name": "Clase E"
-        }
-      ]
-    },
-    {
-      "code": "mitsubishi",
-      "name": "Mitsubishi",
-      "models": [
-        {
-          "code": "l200",
-          "name": "L200"
-        },
-        {
-          "code": "montero-sport",
-          "name": "Montero Sport"
-        },
-        {
-          "code": "asx",
-          "name": "ASX"
-        },
-        {
-          "code": "outlander",
-          "name": "Outlander"
-        },
-        {
-          "code": "xpander",
-          "name": "Xpander"
-        }
-      ]
-    },
-    {
-      "code": "jeep",
-      "name": "Jeep",
-      "models": [
-        {
-          "code": "renegade",
-          "name": "Renegade"
-        },
-        {
-          "code": "compass",
-          "name": "Compass"
-        },
-        {
-          "code": "wrangler",
-          "name": "Wrangler"
-        },
-        {
-          "code": "grand-cherokee",
-          "name": "Grand Cherokee"
-        },
-        {
-          "code": "gladiator",
-          "name": "Gladiator"
-        }
-      ]
-    },
-    {
-      "code": "peugeot",
-      "name": "Peugeot",
-      "models": [
-        {
-          "code": "208",
-          "name": "208"
-        },
-        {
-          "code": "2008",
-          "name": "2008"
-        },
-        {
-          "code": "3008",
-          "name": "3008"
-        },
-        {
-          "code": "landtrek",
-          "name": "Landtrek"
-        },
-        {
-          "code": "partner",
-          "name": "Partner"
-        }
-      ]
-    },
-    {
-      "code": "fiat",
-      "name": "Fiat",
-      "models": [
-        {
-          "code": "argo",
-          "name": "Argo"
-        },
-        {
-          "code": "cronos",
-          "name": "Cronos"
-        },
-        {
-          "code": "pulse",
-          "name": "Pulse"
-        },
-        {
-          "code": "strada",
-          "name": "Strada"
-        },
-        {
-          "code": "mobi",
-          "name": "Mobi"
+          "name": "X5",
+          "group": "liviano"
         }
       ]
     },
@@ -476,23 +177,64 @@
       "models": [
         {
           "code": "dolphin",
-          "name": "Dolphin"
+          "name": "Dolphin",
+          "group": "liviano"
+        },
+        {
+          "code": "yuan-up",
+          "name": "Yuan Up",
+          "group": "liviano"
         },
         {
           "code": "yuan-plus",
-          "name": "Yuan Plus"
+          "name": "Yuan Plus",
+          "group": "liviano"
         },
         {
           "code": "song-plus",
-          "name": "Song Plus"
+          "name": "Song Plus",
+          "group": "liviano"
         },
         {
           "code": "han",
-          "name": "Han"
+          "name": "Han",
+          "group": "liviano"
         },
         {
           "code": "tang",
-          "name": "Tang"
+          "name": "Tang",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "ceronte",
+      "name": "Ceronte",
+      "models": []
+    },
+    {
+      "code": "cfmoto",
+      "name": "CFMOTO",
+      "models": []
+    },
+    {
+      "code": "changan",
+      "name": "Changan",
+      "models": [
+        {
+          "code": "cs35-plus",
+          "name": "CS35 Plus",
+          "group": "liviano"
+        },
+        {
+          "code": "cs55-plus",
+          "name": "CS55 Plus",
+          "group": "liviano"
+        },
+        {
+          "code": "uni-t",
+          "name": "UNI-T",
+          "group": "liviano"
         }
       ]
     },
@@ -502,205 +244,169 @@
       "models": [
         {
           "code": "tiggo-2",
-          "name": "Tiggo 2"
+          "name": "Tiggo 2",
+          "group": "liviano"
         },
         {
           "code": "tiggo-3",
-          "name": "Tiggo 3"
+          "name": "Tiggo 3",
+          "group": "liviano"
         },
         {
           "code": "tiggo-4",
-          "name": "Tiggo 4"
+          "name": "Tiggo 4",
+          "group": "liviano"
         },
         {
           "code": "tiggo-7",
-          "name": "Tiggo 7"
+          "name": "Tiggo 7",
+          "group": "liviano"
         },
         {
           "code": "arrizo-5",
-          "name": "Arrizo 5"
+          "name": "Arrizo 5",
+          "group": "liviano"
         }
       ]
     },
     {
-      "code": "mg",
-      "name": "MG",
+      "code": "chevrolet",
+      "name": "Chevrolet",
       "models": [
         {
-          "code": "3",
-          "name": "3"
+          "code": "spark",
+          "name": "Spark",
+          "group": "liviano"
         },
         {
-          "code": "5",
-          "name": "5"
+          "code": "spark-gt",
+          "name": "Spark GT",
+          "group": "liviano"
         },
         {
-          "code": "zs",
-          "name": "ZS"
+          "code": "aveo",
+          "name": "Aveo",
+          "group": "liviano"
         },
         {
-          "code": "hs",
-          "name": "HS"
+          "code": "sail",
+          "name": "Sail",
+          "group": "liviano"
         },
         {
-          "code": "rx5",
-          "name": "RX5"
-        }
-      ]
-    },
-    {
-      "code": "jac",
-      "name": "JAC",
-      "models": [
-        {
-          "code": "t8",
-          "name": "T8"
+          "code": "optra",
+          "name": "Optra",
+          "group": "liviano"
         },
         {
-          "code": "t6",
-          "name": "T6"
+          "code": "corsa",
+          "name": "Corsa",
+          "group": "liviano"
         },
         {
-          "code": "js4",
-          "name": "JS4"
+          "code": "beat",
+          "name": "Beat",
+          "group": "liviano"
         },
         {
-          "code": "s3",
-          "name": "S3"
+          "code": "onix",
+          "name": "Onix",
+          "group": "liviano"
         },
         {
-          "code": "e10x",
-          "name": "E10X"
-        }
-      ]
-    },
-    {
-      "code": "akt",
-      "name": "AKT",
-      "models": [
-        {
-          "code": "nkd",
-          "name": "NKD"
+          "code": "cruze",
+          "name": "Cruze",
+          "group": "liviano"
         },
         {
-          "code": "ttx",
-          "name": "TTX"
+          "code": "captiva",
+          "name": "Captiva",
+          "group": "liviano"
         },
         {
-          "code": "cr4",
-          "name": "CR4"
+          "code": "tracker",
+          "name": "Tracker",
+          "group": "liviano"
         },
         {
-          "code": "dynamic",
-          "name": "Dynamic"
+          "code": "spin",
+          "name": "Spin",
+          "group": "liviano"
         },
         {
-          "code": "special",
-          "name": "Special"
-        }
-      ]
-    },
-    {
-      "code": "bajaj",
-      "name": "Bajaj",
-      "models": [
-        {
-          "code": "pulsar",
-          "name": "Pulsar"
+          "code": "equinox",
+          "name": "Equinox",
+          "group": "liviano"
         },
         {
-          "code": "dominar",
-          "name": "Dominar"
+          "code": "joy",
+          "name": "Joy",
+          "group": "liviano"
         },
         {
-          "code": "avenger",
-          "name": "Avenger"
+          "code": "groove",
+          "name": "Groove",
+          "group": "liviano"
         },
         {
-          "code": "ct",
-          "name": "CT"
+          "code": "blazer",
+          "name": "Blazer",
+          "group": "liviano"
         },
         {
-          "code": "discover",
-          "name": "Discover"
-        }
-      ]
-    },
-    {
-      "code": "foton",
-      "name": "Foton",
-      "models": [
-        {
-          "code": "tunland",
-          "name": "Tunland"
+          "code": "d-max",
+          "name": "D-Max",
+          "group": "liviano"
         },
         {
-          "code": "tm",
-          "name": "TM"
+          "code": "luv-d-max",
+          "name": "Luv D-Max",
+          "group": "liviano"
         },
         {
-          "code": "view",
-          "name": "View"
+          "code": "n300",
+          "name": "N300",
+          "group": "liviano"
         },
         {
-          "code": "auiark",
-          "name": "Auiark"
+          "code": "nhr",
+          "name": "NHR",
+          "group": "carga"
         },
         {
-          "code": "toano",
-          "name": "Toano"
-        }
-      ]
-    },
-    {
-      "code": "subaru",
-      "name": "Subaru",
-      "models": [
-        {
-          "code": "forester",
-          "name": "Forester"
+          "code": "nkr",
+          "name": "NKR",
+          "group": "carga"
         },
         {
-          "code": "xv",
-          "name": "XV"
+          "code": "npr",
+          "name": "NPR",
+          "group": "carga"
         },
         {
-          "code": "outback",
-          "name": "Outback"
+          "code": "nqr",
+          "name": "NQR",
+          "group": "carga"
         },
         {
-          "code": "impreza",
-          "name": "Impreza"
+          "code": "frr",
+          "name": "FRR",
+          "group": "carga"
         },
         {
-          "code": "wrx",
-          "name": "WRX"
-        }
-      ]
-    },
-    {
-      "code": "audi",
-      "name": "Audi",
-      "models": [
-        {
-          "code": "a3",
-          "name": "A3"
+          "code": "ftr",
+          "name": "FTR",
+          "group": "carga"
         },
         {
-          "code": "a4",
-          "name": "A4"
+          "code": "fvr",
+          "name": "FVR",
+          "group": "carga"
         },
         {
-          "code": "q3",
-          "name": "Q3"
-        },
-        {
-          "code": "q5",
-          "name": "Q5"
-        },
-        {
-          "code": "a1",
-          "name": "A1"
+          "code": "fvz",
+          "name": "FVZ",
+          "group": "carga"
         }
       ]
     },
@@ -710,49 +416,85 @@
       "models": [
         {
           "code": "c3",
-          "name": "C3"
+          "name": "C3",
+          "group": "liviano"
+        },
+        {
+          "code": "c4",
+          "name": "C4",
+          "group": "liviano"
         },
         {
           "code": "c4-cactus",
-          "name": "C4 Cactus"
-        },
-        {
-          "code": "berlingo",
-          "name": "Berlingo"
+          "name": "C4 Cactus",
+          "group": "liviano"
         },
         {
           "code": "c5-aircross",
-          "name": "C5 Aircross"
+          "name": "C5 Aircross",
+          "group": "liviano"
+        },
+        {
+          "code": "berlingo",
+          "name": "Berlingo",
+          "group": "liviano"
         },
         {
           "code": "jumpy",
-          "name": "Jumpy"
+          "name": "Jumpy",
+          "group": "pasajeros"
+        },
+        {
+          "code": "jumper",
+          "name": "Jumper",
+          "group": "pasajeros"
         }
       ]
     },
     {
-      "code": "great-wall",
-      "name": "Great Wall",
+      "code": "daewoo",
+      "name": "Daewoo",
       "models": [
         {
-          "code": "wingle",
-          "name": "Wingle"
+          "code": "matiz",
+          "name": "Matiz",
+          "group": "liviano"
         },
         {
-          "code": "poer",
-          "name": "Poer"
+          "code": "lanos",
+          "name": "Lanos",
+          "group": "liviano"
         },
         {
-          "code": "haval-h6",
-          "name": "Haval H6"
+          "code": "racer",
+          "name": "Racer",
+          "group": "liviano"
         },
         {
-          "code": "ora",
-          "name": "Ora"
+          "code": "cielo",
+          "name": "Cielo",
+          "group": "liviano"
         },
         {
-          "code": "canyon",
-          "name": "Canyon"
+          "code": "novus",
+          "name": "Novus",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "daf",
+      "name": "DAF",
+      "models": [
+        {
+          "code": "cf",
+          "name": "CF",
+          "group": "carga"
+        },
+        {
+          "code": "lf",
+          "name": "LF",
+          "group": "carga"
         }
       ]
     },
@@ -762,51 +504,656 @@
       "models": [
         {
           "code": "glory",
-          "name": "Glory"
+          "name": "Glory",
+          "group": "liviano"
         },
         {
           "code": "rich",
-          "name": "Rich"
+          "name": "Rich",
+          "group": "liviano"
         },
         {
           "code": "c37",
-          "name": "C37"
+          "name": "C37",
+          "group": "liviano"
         },
         {
           "code": "k01",
-          "name": "K01"
+          "name": "K01",
+          "group": "liviano"
         },
         {
           "code": "ix5",
-          "name": "IX5"
+          "name": "IX5",
+          "group": "liviano"
         }
       ]
     },
     {
-      "code": "victory",
-      "name": "Victory",
+      "code": "dongfeng",
+      "name": "Dongfeng",
       "models": [
         {
-          "code": "mr150",
-          "name": "MR150"
+          "code": "rich",
+          "name": "Rich",
+          "group": "liviano"
         },
         {
-          "code": "advance",
-          "name": "Advance"
-        },
-        {
-          "code": "bomber",
-          "name": "Bomber"
-        },
-        {
-          "code": "life",
-          "name": "Life"
-        },
-        {
-          "code": "matrix",
-          "name": "Matrix"
+          "code": "captain",
+          "name": "Captain",
+          "group": "carga"
         }
       ]
+    },
+    {
+      "code": "faw",
+      "name": "FAW",
+      "models": []
+    },
+    {
+      "code": "fiat",
+      "name": "Fiat",
+      "models": [
+        {
+          "code": "uno",
+          "name": "Uno",
+          "group": "liviano"
+        },
+        {
+          "code": "palio",
+          "name": "Palio",
+          "group": "liviano"
+        },
+        {
+          "code": "siena",
+          "name": "Siena",
+          "group": "liviano"
+        },
+        {
+          "code": "mobi",
+          "name": "Mobi",
+          "group": "liviano"
+        },
+        {
+          "code": "argo",
+          "name": "Argo",
+          "group": "liviano"
+        },
+        {
+          "code": "cronos",
+          "name": "Cronos",
+          "group": "liviano"
+        },
+        {
+          "code": "pulse",
+          "name": "Pulse",
+          "group": "liviano"
+        },
+        {
+          "code": "fastback",
+          "name": "Fastback",
+          "group": "liviano"
+        },
+        {
+          "code": "strada",
+          "name": "Strada",
+          "group": "liviano"
+        },
+        {
+          "code": "toro",
+          "name": "Toro",
+          "group": "liviano"
+        },
+        {
+          "code": "fiorino",
+          "name": "Fiorino",
+          "group": "liviano"
+        },
+        {
+          "code": "ducato",
+          "name": "Ducato",
+          "group": "pasajeros"
+        }
+      ]
+    },
+    {
+      "code": "ford",
+      "name": "Ford",
+      "models": [
+        {
+          "code": "fiesta",
+          "name": "Fiesta",
+          "group": "liviano"
+        },
+        {
+          "code": "focus",
+          "name": "Focus",
+          "group": "liviano"
+        },
+        {
+          "code": "escape",
+          "name": "Escape",
+          "group": "liviano"
+        },
+        {
+          "code": "ecosport",
+          "name": "EcoSport",
+          "group": "liviano"
+        },
+        {
+          "code": "explorer",
+          "name": "Explorer",
+          "group": "liviano"
+        },
+        {
+          "code": "edge",
+          "name": "Edge",
+          "group": "liviano"
+        },
+        {
+          "code": "ranger",
+          "name": "Ranger",
+          "group": "liviano"
+        },
+        {
+          "code": "f-150",
+          "name": "F-150",
+          "group": "liviano"
+        },
+        {
+          "code": "territory",
+          "name": "Territory",
+          "group": "liviano"
+        },
+        {
+          "code": "mustang",
+          "name": "Mustang",
+          "group": "liviano"
+        },
+        {
+          "code": "bronco-sport",
+          "name": "Bronco Sport",
+          "group": "liviano"
+        },
+        {
+          "code": "transit",
+          "name": "Transit",
+          "group": "pasajeros"
+        },
+        {
+          "code": "cargo",
+          "name": "Cargo",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "forland",
+      "name": "Forland",
+      "models": []
+    },
+    {
+      "code": "foton",
+      "name": "Foton",
+      "models": [
+        {
+          "code": "bj",
+          "name": "BJ",
+          "group": "liviano"
+        },
+        {
+          "code": "tunland",
+          "name": "Tunland",
+          "group": "liviano"
+        },
+        {
+          "code": "view",
+          "name": "View",
+          "group": "pasajeros"
+        },
+        {
+          "code": "toano",
+          "name": "Toano",
+          "group": "pasajeros"
+        },
+        {
+          "code": "fhr",
+          "name": "FHR",
+          "group": "carga"
+        },
+        {
+          "code": "aumark",
+          "name": "Aumark",
+          "group": "carga"
+        },
+        {
+          "code": "auman",
+          "name": "Auman",
+          "group": "carga"
+        },
+        {
+          "code": "ollin",
+          "name": "Ollin",
+          "group": "carga"
+        },
+        {
+          "code": "tm",
+          "name": "TM",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "fratelli",
+      "name": "Fratelli",
+      "models": []
+    },
+    {
+      "code": "freightliner",
+      "name": "Freightliner",
+      "models": [
+        {
+          "code": "m2-106",
+          "name": "M2 106",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "geely",
+      "name": "Geely",
+      "models": [
+        {
+          "code": "coolray",
+          "name": "Coolray",
+          "group": "liviano"
+        },
+        {
+          "code": "emgrand",
+          "name": "Emgrand",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "great-wall",
+      "name": "Great Wall",
+      "models": [
+        {
+          "code": "wingle",
+          "name": "Wingle",
+          "group": "liviano"
+        },
+        {
+          "code": "poer",
+          "name": "Poer",
+          "group": "liviano"
+        },
+        {
+          "code": "haval-h6",
+          "name": "Haval H6",
+          "group": "liviano"
+        },
+        {
+          "code": "ora",
+          "name": "Ora",
+          "group": "liviano"
+        },
+        {
+          "code": "canyon",
+          "name": "Canyon",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "hero",
+      "name": "Hero",
+      "models": [
+        {
+          "code": "hunk-125-r",
+          "name": "Hunk 125 R",
+          "group": "moto"
+        },
+        {
+          "code": "eco-deluxe",
+          "name": "Eco Deluxe",
+          "group": "moto"
+        },
+        {
+          "code": "xpulse-200",
+          "name": "Xpulse 200",
+          "group": "moto"
+        }
+      ]
+    },
+    {
+      "code": "hino",
+      "name": "Hino",
+      "models": [
+        {
+          "code": "ak",
+          "name": "AK",
+          "group": "pasajeros"
+        },
+        {
+          "code": "300",
+          "name": "300",
+          "group": "carga"
+        },
+        {
+          "code": "500",
+          "name": "500",
+          "group": "carga"
+        },
+        {
+          "code": "700",
+          "name": "700",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "honda",
+      "name": "Honda",
+      "models": [
+        {
+          "code": "xr190l",
+          "name": "XR190L",
+          "group": "moto"
+        },
+        {
+          "code": "xr150l",
+          "name": "XR150L",
+          "group": "moto"
+        },
+        {
+          "code": "xr125l",
+          "name": "XR125L",
+          "group": "moto"
+        },
+        {
+          "code": "nx190",
+          "name": "NX190",
+          "group": "moto"
+        },
+        {
+          "code": "cb-160f",
+          "name": "CB 160F",
+          "group": "moto"
+        },
+        {
+          "code": "cb-125f",
+          "name": "CB 125F",
+          "group": "moto"
+        },
+        {
+          "code": "cb-190r",
+          "name": "CB 190R",
+          "group": "moto"
+        },
+        {
+          "code": "xr-250-tornado",
+          "name": "XR 250 Tornado",
+          "group": "moto"
+        },
+        {
+          "code": "wave-110",
+          "name": "Wave 110",
+          "group": "moto"
+        },
+        {
+          "code": "civic",
+          "name": "Civic",
+          "group": "liviano"
+        },
+        {
+          "code": "cr-v",
+          "name": "CR-V",
+          "group": "liviano"
+        },
+        {
+          "code": "hr-v",
+          "name": "HR-V",
+          "group": "liviano"
+        },
+        {
+          "code": "city",
+          "name": "City",
+          "group": "liviano"
+        },
+        {
+          "code": "fit",
+          "name": "Fit",
+          "group": "liviano"
+        },
+        {
+          "code": "accord",
+          "name": "Accord",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "hyundai",
+      "name": "Hyundai",
+      "models": [
+        {
+          "code": "atos",
+          "name": "Atos",
+          "group": "liviano"
+        },
+        {
+          "code": "i10",
+          "name": "i10",
+          "group": "liviano"
+        },
+        {
+          "code": "grand-i10",
+          "name": "Grand i10",
+          "group": "liviano"
+        },
+        {
+          "code": "i20",
+          "name": "i20",
+          "group": "liviano"
+        },
+        {
+          "code": "getz",
+          "name": "Getz",
+          "group": "liviano"
+        },
+        {
+          "code": "accent",
+          "name": "Accent",
+          "group": "liviano"
+        },
+        {
+          "code": "elantra",
+          "name": "Elantra",
+          "group": "liviano"
+        },
+        {
+          "code": "tucson",
+          "name": "Tucson",
+          "group": "liviano"
+        },
+        {
+          "code": "creta",
+          "name": "Creta",
+          "group": "liviano"
+        },
+        {
+          "code": "santa-fe",
+          "name": "Santa Fe",
+          "group": "liviano"
+        },
+        {
+          "code": "kona",
+          "name": "Kona",
+          "group": "liviano"
+        },
+        {
+          "code": "venue",
+          "name": "Venue",
+          "group": "liviano"
+        },
+        {
+          "code": "h-1",
+          "name": "H-1",
+          "group": "pasajeros"
+        },
+        {
+          "code": "county",
+          "name": "County",
+          "group": "pasajeros"
+        },
+        {
+          "code": "hd65",
+          "name": "HD65",
+          "group": "carga"
+        },
+        {
+          "code": "hd78",
+          "name": "HD78",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "international",
+      "name": "International",
+      "models": [
+        {
+          "code": "4300",
+          "name": "4300",
+          "group": "carga"
+        },
+        {
+          "code": "7400",
+          "name": "7400",
+          "group": "carga"
+        },
+        {
+          "code": "workstar",
+          "name": "WorkStar",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "iveco",
+      "name": "Iveco",
+      "models": [
+        {
+          "code": "daily",
+          "name": "Daily",
+          "group": "carga"
+        },
+        {
+          "code": "tector",
+          "name": "Tector",
+          "group": "carga"
+        },
+        {
+          "code": "eurocargo",
+          "name": "Eurocargo",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "jac",
+      "name": "JAC",
+      "models": [
+        {
+          "code": "t6",
+          "name": "T6",
+          "group": "liviano"
+        },
+        {
+          "code": "t8",
+          "name": "T8",
+          "group": "liviano"
+        },
+        {
+          "code": "js4",
+          "name": "JS4",
+          "group": "liviano"
+        },
+        {
+          "code": "s3",
+          "name": "S3",
+          "group": "liviano"
+        },
+        {
+          "code": "e10x",
+          "name": "E10X",
+          "group": "liviano"
+        },
+        {
+          "code": "sunray",
+          "name": "Sunray",
+          "group": "pasajeros"
+        },
+        {
+          "code": "x200",
+          "name": "X200",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "jeep",
+      "name": "Jeep",
+      "models": [
+        {
+          "code": "renegade",
+          "name": "Renegade",
+          "group": "liviano"
+        },
+        {
+          "code": "compass",
+          "name": "Compass",
+          "group": "liviano"
+        },
+        {
+          "code": "wrangler",
+          "name": "Wrangler",
+          "group": "liviano"
+        },
+        {
+          "code": "grand-cherokee",
+          "name": "Grand Cherokee",
+          "group": "liviano"
+        },
+        {
+          "code": "gladiator",
+          "name": "Gladiator",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "jmc",
+      "name": "JMC",
+      "models": [
+        {
+          "code": "vigus",
+          "name": "Vigus",
+          "group": "liviano"
+        },
+        {
+          "code": "chr",
+          "name": "CHR",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "kameyo",
+      "name": "Kameyo",
+      "models": []
     },
     {
       "code": "kawasaki",
@@ -814,23 +1161,694 @@
       "models": [
         {
           "code": "ninja",
-          "name": "Ninja"
+          "name": "Ninja",
+          "group": "moto"
         },
         {
           "code": "z",
-          "name": "Z"
+          "name": "Z",
+          "group": "moto"
         },
         {
           "code": "versys",
-          "name": "Versys"
+          "name": "Versys",
+          "group": "moto"
         },
         {
           "code": "klx",
-          "name": "KLX"
+          "name": "KLX",
+          "group": "moto"
         },
         {
           "code": "vulcan",
-          "name": "Vulcan"
+          "name": "Vulcan",
+          "group": "moto"
+        }
+      ]
+    },
+    {
+      "code": "kenworth",
+      "name": "Kenworth",
+      "models": [
+        {
+          "code": "t800",
+          "name": "T800",
+          "group": "carga"
+        },
+        {
+          "code": "t370",
+          "name": "T370",
+          "group": "carga"
+        },
+        {
+          "code": "t880",
+          "name": "T880",
+          "group": "carga"
+        },
+        {
+          "code": "t680",
+          "name": "T680",
+          "group": "carga"
+        },
+        {
+          "code": "k370",
+          "name": "K370",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "kia",
+      "name": "Kia",
+      "models": [
+        {
+          "code": "picanto",
+          "name": "Picanto",
+          "group": "liviano"
+        },
+        {
+          "code": "rio",
+          "name": "Rio",
+          "group": "liviano"
+        },
+        {
+          "code": "cerato",
+          "name": "Cerato",
+          "group": "liviano"
+        },
+        {
+          "code": "k3",
+          "name": "K3",
+          "group": "liviano"
+        },
+        {
+          "code": "sportage",
+          "name": "Sportage",
+          "group": "liviano"
+        },
+        {
+          "code": "sorento",
+          "name": "Sorento",
+          "group": "liviano"
+        },
+        {
+          "code": "soul",
+          "name": "Soul",
+          "group": "liviano"
+        },
+        {
+          "code": "stonic",
+          "name": "Stonic",
+          "group": "liviano"
+        },
+        {
+          "code": "seltos",
+          "name": "Seltos",
+          "group": "liviano"
+        },
+        {
+          "code": "sonet",
+          "name": "Sonet",
+          "group": "liviano"
+        },
+        {
+          "code": "carnival",
+          "name": "Carnival",
+          "group": "liviano"
+        },
+        {
+          "code": "carens",
+          "name": "Carens",
+          "group": "liviano"
+        },
+        {
+          "code": "pregio",
+          "name": "Pregio",
+          "group": "pasajeros"
+        },
+        {
+          "code": "k2500",
+          "name": "K2500",
+          "group": "carga"
+        },
+        {
+          "code": "k2700",
+          "name": "K2700",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "ktm",
+      "name": "KTM",
+      "models": [
+        {
+          "code": "duke-200",
+          "name": "Duke 200",
+          "group": "moto"
+        },
+        {
+          "code": "duke-250",
+          "name": "Duke 250",
+          "group": "moto"
+        },
+        {
+          "code": "duke-390",
+          "name": "Duke 390",
+          "group": "moto"
+        },
+        {
+          "code": "rc-200",
+          "name": "RC 200",
+          "group": "moto"
+        },
+        {
+          "code": "adventure-390",
+          "name": "Adventure 390",
+          "group": "moto"
+        }
+      ]
+    },
+    {
+      "code": "kymco",
+      "name": "Kymco",
+      "models": []
+    },
+    {
+      "code": "land-rover",
+      "name": "Land Rover",
+      "models": [
+        {
+          "code": "defender",
+          "name": "Defender",
+          "group": "liviano"
+        },
+        {
+          "code": "discovery",
+          "name": "Discovery",
+          "group": "liviano"
+        },
+        {
+          "code": "discovery-sport",
+          "name": "Discovery Sport",
+          "group": "liviano"
+        },
+        {
+          "code": "range-rover-evoque",
+          "name": "Range Rover Evoque",
+          "group": "liviano"
+        },
+        {
+          "code": "range-rover-sport",
+          "name": "Range Rover Sport",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "mack",
+      "name": "Mack",
+      "models": [
+        {
+          "code": "granite",
+          "name": "Granite",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "mazda",
+      "name": "Mazda",
+      "models": [
+        {
+          "code": "2",
+          "name": "2",
+          "group": "liviano"
+        },
+        {
+          "code": "3",
+          "name": "3",
+          "group": "liviano"
+        },
+        {
+          "code": "6",
+          "name": "6",
+          "group": "liviano"
+        },
+        {
+          "code": "cx-3",
+          "name": "CX-3",
+          "group": "liviano"
+        },
+        {
+          "code": "cx-30",
+          "name": "CX-30",
+          "group": "liviano"
+        },
+        {
+          "code": "cx-5",
+          "name": "CX-5",
+          "group": "liviano"
+        },
+        {
+          "code": "cx-9",
+          "name": "CX-9",
+          "group": "liviano"
+        },
+        {
+          "code": "cx-90",
+          "name": "CX-90",
+          "group": "liviano"
+        },
+        {
+          "code": "bt-50",
+          "name": "BT-50",
+          "group": "liviano"
+        },
+        {
+          "code": "mx-5",
+          "name": "MX-5",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "mercedes-benz",
+      "name": "Mercedes-Benz",
+      "models": [
+        {
+          "code": "clase-a",
+          "name": "Clase A",
+          "group": "liviano"
+        },
+        {
+          "code": "clase-c",
+          "name": "Clase C",
+          "group": "liviano"
+        },
+        {
+          "code": "clase-e",
+          "name": "Clase E",
+          "group": "liviano"
+        },
+        {
+          "code": "gla",
+          "name": "GLA",
+          "group": "liviano"
+        },
+        {
+          "code": "glb",
+          "name": "GLB",
+          "group": "liviano"
+        },
+        {
+          "code": "sprinter",
+          "name": "Sprinter",
+          "group": "pasajeros"
+        },
+        {
+          "code": "of",
+          "name": "OF",
+          "group": "pasajeros"
+        },
+        {
+          "code": "oh",
+          "name": "OH",
+          "group": "pasajeros"
+        },
+        {
+          "code": "atego",
+          "name": "Atego",
+          "group": "carga"
+        },
+        {
+          "code": "axor",
+          "name": "Axor",
+          "group": "carga"
+        },
+        {
+          "code": "actros",
+          "name": "Actros",
+          "group": "carga"
+        },
+        {
+          "code": "lo-915",
+          "name": "LO 915",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "mg",
+      "name": "MG",
+      "models": [
+        {
+          "code": "3",
+          "name": "3",
+          "group": "liviano"
+        },
+        {
+          "code": "5",
+          "name": "5",
+          "group": "liviano"
+        },
+        {
+          "code": "zs",
+          "name": "ZS",
+          "group": "liviano"
+        },
+        {
+          "code": "hs",
+          "name": "HS",
+          "group": "liviano"
+        },
+        {
+          "code": "rx5",
+          "name": "RX5",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "mitsubishi",
+      "name": "Mitsubishi",
+      "models": [
+        {
+          "code": "l200",
+          "name": "L200",
+          "group": "liviano"
+        },
+        {
+          "code": "montero",
+          "name": "Montero",
+          "group": "liviano"
+        },
+        {
+          "code": "montero-sport",
+          "name": "Montero Sport",
+          "group": "liviano"
+        },
+        {
+          "code": "outlander",
+          "name": "Outlander",
+          "group": "liviano"
+        },
+        {
+          "code": "asx",
+          "name": "ASX",
+          "group": "liviano"
+        },
+        {
+          "code": "xpander",
+          "name": "Xpander",
+          "group": "liviano"
+        },
+        {
+          "code": "eclipse-cross",
+          "name": "Eclipse Cross",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "mitsubishi-fuso",
+      "name": "Mitsubishi Fuso",
+      "models": [
+        {
+          "code": "canter",
+          "name": "Canter",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "nissan",
+      "name": "Nissan",
+      "models": [
+        {
+          "code": "march",
+          "name": "March",
+          "group": "liviano"
+        },
+        {
+          "code": "versa",
+          "name": "Versa",
+          "group": "liviano"
+        },
+        {
+          "code": "sentra",
+          "name": "Sentra",
+          "group": "liviano"
+        },
+        {
+          "code": "tiida",
+          "name": "Tiida",
+          "group": "liviano"
+        },
+        {
+          "code": "almera",
+          "name": "Almera",
+          "group": "liviano"
+        },
+        {
+          "code": "kicks",
+          "name": "Kicks",
+          "group": "liviano"
+        },
+        {
+          "code": "qashqai",
+          "name": "Qashqai",
+          "group": "liviano"
+        },
+        {
+          "code": "x-trail",
+          "name": "X-Trail",
+          "group": "liviano"
+        },
+        {
+          "code": "frontier",
+          "name": "Frontier",
+          "group": "liviano"
+        },
+        {
+          "code": "murano",
+          "name": "Murano",
+          "group": "liviano"
+        },
+        {
+          "code": "pathfinder",
+          "name": "Pathfinder",
+          "group": "liviano"
+        },
+        {
+          "code": "urvan",
+          "name": "Urvan",
+          "group": "pasajeros"
+        }
+      ]
+    },
+    {
+      "code": "peugeot",
+      "name": "Peugeot",
+      "models": [
+        {
+          "code": "206",
+          "name": "206",
+          "group": "liviano"
+        },
+        {
+          "code": "207",
+          "name": "207",
+          "group": "liviano"
+        },
+        {
+          "code": "208",
+          "name": "208",
+          "group": "liviano"
+        },
+        {
+          "code": "301",
+          "name": "301",
+          "group": "liviano"
+        },
+        {
+          "code": "2008",
+          "name": "2008",
+          "group": "liviano"
+        },
+        {
+          "code": "3008",
+          "name": "3008",
+          "group": "liviano"
+        },
+        {
+          "code": "partner",
+          "name": "Partner",
+          "group": "liviano"
+        },
+        {
+          "code": "landtrek",
+          "name": "Landtrek",
+          "group": "liviano"
+        },
+        {
+          "code": "expert",
+          "name": "Expert",
+          "group": "pasajeros"
+        },
+        {
+          "code": "boxer",
+          "name": "Boxer",
+          "group": "pasajeros"
+        }
+      ]
+    },
+    {
+      "code": "piaggio",
+      "name": "Piaggio",
+      "models": [
+        {
+          "code": "ape",
+          "name": "Ape",
+          "group": "moto"
+        }
+      ]
+    },
+    {
+      "code": "renault",
+      "name": "Renault",
+      "models": [
+        {
+          "code": "logan",
+          "name": "Logan",
+          "group": "liviano"
+        },
+        {
+          "code": "sandero",
+          "name": "Sandero",
+          "group": "liviano"
+        },
+        {
+          "code": "stepway",
+          "name": "Stepway",
+          "group": "liviano"
+        },
+        {
+          "code": "clio",
+          "name": "Clio",
+          "group": "liviano"
+        },
+        {
+          "code": "symbol",
+          "name": "Symbol",
+          "group": "liviano"
+        },
+        {
+          "code": "twingo",
+          "name": "Twingo",
+          "group": "liviano"
+        },
+        {
+          "code": "megane",
+          "name": "Megane",
+          "group": "liviano"
+        },
+        {
+          "code": "fluence",
+          "name": "Fluence",
+          "group": "liviano"
+        },
+        {
+          "code": "duster",
+          "name": "Duster",
+          "group": "liviano"
+        },
+        {
+          "code": "oroch",
+          "name": "Oroch",
+          "group": "liviano"
+        },
+        {
+          "code": "kwid",
+          "name": "Kwid",
+          "group": "liviano"
+        },
+        {
+          "code": "captur",
+          "name": "Captur",
+          "group": "liviano"
+        },
+        {
+          "code": "koleos",
+          "name": "Koleos",
+          "group": "liviano"
+        },
+        {
+          "code": "kardian",
+          "name": "Kardian",
+          "group": "liviano"
+        },
+        {
+          "code": "arkana",
+          "name": "Arkana",
+          "group": "liviano"
+        },
+        {
+          "code": "master",
+          "name": "Master",
+          "group": "pasajeros"
+        },
+        {
+          "code": "trafic",
+          "name": "Trafic",
+          "group": "pasajeros"
+        }
+      ]
+    },
+    {
+      "code": "royal-enfield",
+      "name": "Royal Enfield",
+      "models": [
+        {
+          "code": "classic-350",
+          "name": "Classic 350",
+          "group": "moto"
+        },
+        {
+          "code": "hunter-350",
+          "name": "Hunter 350",
+          "group": "moto"
+        },
+        {
+          "code": "meteor-350",
+          "name": "Meteor 350",
+          "group": "moto"
+        },
+        {
+          "code": "himalayan",
+          "name": "Himalayan",
+          "group": "moto"
+        },
+        {
+          "code": "interceptor-650",
+          "name": "Interceptor 650",
+          "group": "moto"
+        }
+      ]
+    },
+    {
+      "code": "scania",
+      "name": "Scania",
+      "models": [
+        {
+          "code": "serie-p",
+          "name": "Serie P",
+          "group": "carga"
+        },
+        {
+          "code": "serie-g",
+          "name": "Serie G",
+          "group": "carga"
         }
       ]
     },
@@ -840,23 +1858,462 @@
       "models": [
         {
           "code": "ibiza",
-          "name": "Ibiza"
+          "name": "Ibiza",
+          "group": "liviano"
         },
         {
           "code": "leon",
-          "name": "León"
+          "name": "León",
+          "group": "liviano"
         },
         {
           "code": "arona",
-          "name": "Arona"
+          "name": "Arona",
+          "group": "liviano"
         },
         {
           "code": "ateca",
-          "name": "Ateca"
+          "name": "Ateca",
+          "group": "liviano"
         },
         {
           "code": "tarraco",
-          "name": "Tarraco"
+          "name": "Tarraco",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "shacman",
+      "name": "Shacman",
+      "models": [
+        {
+          "code": "x3000",
+          "name": "X3000",
+          "group": "carga"
+        },
+        {
+          "code": "f3000",
+          "name": "F3000",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "sinotruk",
+      "name": "Sinotruk",
+      "models": [
+        {
+          "code": "howo",
+          "name": "Howo",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "subaru",
+      "name": "Subaru",
+      "models": [
+        {
+          "code": "forester",
+          "name": "Forester",
+          "group": "liviano"
+        },
+        {
+          "code": "xv",
+          "name": "XV",
+          "group": "liviano"
+        },
+        {
+          "code": "outback",
+          "name": "Outback",
+          "group": "liviano"
+        },
+        {
+          "code": "impreza",
+          "name": "Impreza",
+          "group": "liviano"
+        },
+        {
+          "code": "wrx",
+          "name": "WRX",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "suzuki",
+      "name": "Suzuki",
+      "models": [
+        {
+          "code": "gn125",
+          "name": "GN125",
+          "group": "moto"
+        },
+        {
+          "code": "dr150",
+          "name": "DR150",
+          "group": "moto"
+        },
+        {
+          "code": "dr160x",
+          "name": "DR160X",
+          "group": "moto"
+        },
+        {
+          "code": "gixxer",
+          "name": "Gixxer",
+          "group": "moto"
+        },
+        {
+          "code": "ax4",
+          "name": "AX4",
+          "group": "moto"
+        },
+        {
+          "code": "v-strom-250",
+          "name": "V-Strom 250",
+          "group": "moto"
+        },
+        {
+          "code": "swift",
+          "name": "Swift",
+          "group": "liviano"
+        },
+        {
+          "code": "fronx",
+          "name": "Fronx",
+          "group": "liviano"
+        },
+        {
+          "code": "dzire",
+          "name": "Dzire",
+          "group": "liviano"
+        },
+        {
+          "code": "vitara",
+          "name": "Vitara",
+          "group": "liviano"
+        },
+        {
+          "code": "jimny",
+          "name": "Jimny",
+          "group": "liviano"
+        },
+        {
+          "code": "s-presso",
+          "name": "S-Presso",
+          "group": "liviano"
+        },
+        {
+          "code": "alto",
+          "name": "Alto",
+          "group": "liviano"
+        },
+        {
+          "code": "celerio",
+          "name": "Celerio",
+          "group": "liviano"
+        },
+        {
+          "code": "ertiga",
+          "name": "Ertiga",
+          "group": "liviano"
+        },
+        {
+          "code": "s-cross",
+          "name": "S-Cross",
+          "group": "liviano"
+        },
+        {
+          "code": "baleno",
+          "name": "Baleno",
+          "group": "liviano"
+        },
+        {
+          "code": "super-carry",
+          "name": "Super Carry",
+          "group": "carga"
+        }
+      ]
+    },
+    {
+      "code": "sym",
+      "name": "SYM",
+      "models": []
+    },
+    {
+      "code": "tesla",
+      "name": "Tesla",
+      "models": [
+        {
+          "code": "model-y",
+          "name": "Model Y",
+          "group": "liviano"
+        },
+        {
+          "code": "model-3",
+          "name": "Model 3",
+          "group": "liviano"
+        },
+        {
+          "code": "model-s",
+          "name": "Model S",
+          "group": "liviano"
+        },
+        {
+          "code": "model-x",
+          "name": "Model X",
+          "group": "liviano"
+        }
+      ]
+    },
+    {
+      "code": "toyota",
+      "name": "Toyota",
+      "models": [
+        {
+          "code": "corolla",
+          "name": "Corolla",
+          "group": "liviano"
+        },
+        {
+          "code": "corolla-cross",
+          "name": "Corolla Cross",
+          "group": "liviano"
+        },
+        {
+          "code": "yaris",
+          "name": "Yaris",
+          "group": "liviano"
+        },
+        {
+          "code": "etios",
+          "name": "Etios",
+          "group": "liviano"
+        },
+        {
+          "code": "fortuner",
+          "name": "Fortuner",
+          "group": "liviano"
+        },
+        {
+          "code": "hilux",
+          "name": "Hilux",
+          "group": "liviano"
+        },
+        {
+          "code": "land-cruiser-prado",
+          "name": "Land Cruiser Prado",
+          "group": "liviano"
+        },
+        {
+          "code": "land-cruiser",
+          "name": "Land Cruiser",
+          "group": "liviano"
+        },
+        {
+          "code": "rav4",
+          "name": "RAV4",
+          "group": "liviano"
+        },
+        {
+          "code": "4runner",
+          "name": "4Runner",
+          "group": "liviano"
+        },
+        {
+          "code": "prius",
+          "name": "Prius",
+          "group": "liviano"
+        },
+        {
+          "code": "camry",
+          "name": "Camry",
+          "group": "liviano"
+        },
+        {
+          "code": "rush",
+          "name": "Rush",
+          "group": "liviano"
+        },
+        {
+          "code": "hiace",
+          "name": "Hiace",
+          "group": "pasajeros"
+        },
+        {
+          "code": "coaster",
+          "name": "Coaster",
+          "group": "pasajeros"
+        }
+      ]
+    },
+    {
+      "code": "tvs",
+      "name": "TVS",
+      "models": [
+        {
+          "code": "raider-125",
+          "name": "Raider 125",
+          "group": "moto"
+        },
+        {
+          "code": "apache-160",
+          "name": "Apache 160",
+          "group": "moto"
+        },
+        {
+          "code": "apache-rtr-200",
+          "name": "Apache RTR 200",
+          "group": "moto"
+        },
+        {
+          "code": "ntorq-125",
+          "name": "Ntorq 125",
+          "group": "moto"
+        },
+        {
+          "code": "sport-100",
+          "name": "Sport 100",
+          "group": "moto"
+        }
+      ]
+    },
+    {
+      "code": "vaisand",
+      "name": "Vaisand",
+      "models": []
+    },
+    {
+      "code": "vento",
+      "name": "Vento",
+      "models": []
+    },
+    {
+      "code": "victory",
+      "name": "Victory",
+      "models": [
+        {
+          "code": "mr150",
+          "name": "MR150",
+          "group": "moto"
+        },
+        {
+          "code": "advance",
+          "name": "Advance",
+          "group": "moto"
+        },
+        {
+          "code": "bomber",
+          "name": "Bomber",
+          "group": "moto"
+        },
+        {
+          "code": "life",
+          "name": "Life",
+          "group": "moto"
+        },
+        {
+          "code": "matrix",
+          "name": "Matrix",
+          "group": "moto"
+        }
+      ]
+    },
+    {
+      "code": "voge",
+      "name": "Voge",
+      "models": []
+    },
+    {
+      "code": "volkswagen",
+      "name": "Volkswagen",
+      "models": [
+        {
+          "code": "gol",
+          "name": "Gol",
+          "group": "liviano"
+        },
+        {
+          "code": "voyage",
+          "name": "Voyage",
+          "group": "liviano"
+        },
+        {
+          "code": "fox",
+          "name": "Fox",
+          "group": "liviano"
+        },
+        {
+          "code": "polo",
+          "name": "Polo",
+          "group": "liviano"
+        },
+        {
+          "code": "virtus",
+          "name": "Virtus",
+          "group": "liviano"
+        },
+        {
+          "code": "jetta",
+          "name": "Jetta",
+          "group": "liviano"
+        },
+        {
+          "code": "golf",
+          "name": "Golf",
+          "group": "liviano"
+        },
+        {
+          "code": "tiguan",
+          "name": "Tiguan",
+          "group": "liviano"
+        },
+        {
+          "code": "t-cross",
+          "name": "T-Cross",
+          "group": "liviano"
+        },
+        {
+          "code": "nivus",
+          "name": "Nivus",
+          "group": "liviano"
+        },
+        {
+          "code": "taos",
+          "name": "Taos",
+          "group": "liviano"
+        },
+        {
+          "code": "amarok",
+          "name": "Amarok",
+          "group": "liviano"
+        },
+        {
+          "code": "saveiro",
+          "name": "Saveiro",
+          "group": "liviano"
+        },
+        {
+          "code": "crafter",
+          "name": "Crafter",
+          "group": "pasajeros"
+        },
+        {
+          "code": "delivery",
+          "name": "Delivery",
+          "group": "carga"
+        },
+        {
+          "code": "constellation",
+          "name": "Constellation",
+          "group": "carga"
+        },
+        {
+          "code": "worker",
+          "name": "Worker",
+          "group": "carga"
         }
       ]
     },
@@ -866,49 +2323,104 @@
       "models": [
         {
           "code": "xc40",
-          "name": "XC40"
+          "name": "XC40",
+          "group": "liviano"
         },
         {
           "code": "xc60",
-          "name": "XC60"
-        },
-        {
-          "code": "s60",
-          "name": "S60"
+          "name": "XC60",
+          "group": "liviano"
         },
         {
           "code": "xc90",
-          "name": "XC90"
+          "name": "XC90",
+          "group": "liviano"
+        },
+        {
+          "code": "s60",
+          "name": "S60",
+          "group": "liviano"
         },
         {
           "code": "c40",
-          "name": "C40"
+          "name": "C40",
+          "group": "liviano"
+        },
+        {
+          "code": "fm",
+          "name": "FM",
+          "group": "carga"
+        },
+        {
+          "code": "fmx",
+          "name": "FMX",
+          "group": "carga"
         }
       ]
     },
     {
-      "code": "land-rover",
-      "name": "Land Rover",
+      "code": "yamaha",
+      "name": "Yamaha",
       "models": [
         {
-          "code": "defender",
-          "name": "Defender"
+          "code": "nmax-155",
+          "name": "NMAX 155",
+          "group": "moto"
         },
         {
-          "code": "discovery",
-          "name": "Discovery"
+          "code": "xtz150",
+          "name": "XTZ150",
+          "group": "moto"
         },
         {
-          "code": "range-rover-evoque",
-          "name": "Range Rover Evoque"
+          "code": "xtz125",
+          "name": "XTZ125",
+          "group": "moto"
         },
         {
-          "code": "range-rover-sport",
-          "name": "Range Rover Sport"
+          "code": "xtz250",
+          "name": "XTZ250",
+          "group": "moto"
         },
         {
-          "code": "discovery-sport",
-          "name": "Discovery Sport"
+          "code": "crypton-fi",
+          "name": "Crypton FI",
+          "group": "moto"
+        },
+        {
+          "code": "fz15",
+          "name": "FZ15",
+          "group": "moto"
+        },
+        {
+          "code": "fz-2-0",
+          "name": "FZ 2.0",
+          "group": "moto"
+        },
+        {
+          "code": "gdr155",
+          "name": "GDR155",
+          "group": "moto"
+        },
+        {
+          "code": "ybr125",
+          "name": "YBR125",
+          "group": "moto"
+        },
+        {
+          "code": "mt-03",
+          "name": "MT-03",
+          "group": "moto"
+        },
+        {
+          "code": "mt-15",
+          "name": "MT-15",
+          "group": "moto"
+        },
+        {
+          "code": "r15",
+          "name": "R15",
+          "group": "moto"
         }
       ]
     }
