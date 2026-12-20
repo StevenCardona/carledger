@@ -1,6 +1,14 @@
 using System.Text.Json.Serialization;
+using CarLedger.Application;
+using CarLedger.Application.Profile;
+using CarLedger.Application.Shared.Ai;
+using CarLedger.Infrastructure;
+using CarLedger.Infrastructure.Ai;
+using CarLedger.Infrastructure.Files;
 using CarLedger.Database;
 using CarLedger.Database.Seeding;
+using CarLedger.WebApi.Shared.Auth;
+using CarLedger.WebApi.Shared.Security;
 using DotNetEnv;
 using Serilog;
 
@@ -21,6 +29,16 @@ builder.Host.UseSerilog((context, services, loggerConfiguration) =>
 });
 
 builder.Services.AddDatabase(builder.Configuration);
+builder.Configuration.AddJsonFile("prompts.json", optional: false, reloadOnChange: false);
+PromptSettings promptSettings = builder.Configuration.GetSection("Prompts").Get<PromptSettings>()!;
+AiSettings aiSettings = builder.Configuration.GetSection("Ai").Get<AiSettings>()!;
+
+builder.Services.AddApplication(promptSettings);
+builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
+builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
+builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));
+builder.AddApiSecurity();
+builder.Services.AddClerkAuth(builder.Configuration);
 
 builder.Services
     .AddControllers()
@@ -29,7 +47,6 @@ builder.Services
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -40,7 +57,7 @@ builder.Services
 
 WebApplication app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseApiSecurityBeforeAuth();
 
 if (app.Environment.IsDevelopment())
 {
@@ -48,8 +65,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseApiSecurityAfterAuth();
+app.UseMiddleware<CurrentUserMiddleware>();
+
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 await using (AsyncServiceScope seedScope = app.Services.CreateAsyncScope())
 {

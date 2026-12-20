@@ -35,5 +35,11 @@ public class Document : AuditableEntity
 
     public DateTimeOffset UploadedAt { get; set; }
 
-    public bool IsCurrent { get; set; } = true;
+    /// <summary>
+    /// When the user checked the read fields and accepted them. A document without it is only a reading waiting
+    /// for confirmation: it is never current and never shown as history.
+    /// </summary>
+    public DateTimeOffset? ConfirmedAt { get; set; }
+
+    public bool IsCurrent { get; set; }
 }

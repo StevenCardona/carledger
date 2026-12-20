@@ -337,6 +337,10 @@ namespace CarLedger.Database.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("back_file_key");
 
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
