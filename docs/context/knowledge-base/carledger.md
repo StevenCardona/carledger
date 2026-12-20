@@ -149,7 +149,7 @@ La pantalla de alta pide solo lo obligatorio que la foto no haya llenado. El res
 
 ### 4.4 Estados
 
-`draft` (borrador: falta verificar la tarjeta, §5.2; no cuenta en nada) · `active` · `sold` (con fecha y precio de venta opcional) · `inactive` (ya no lo tengo / lo creé por error). Un vehículo vendido o inactivo sale de los totales desde esa fecha y conserva todo su historial. La placa es única entre los vehículos activos de la cuenta.
+`active` (un vehículo solo se crea ya verificado con su tarjeta, §5.2; no hay borradores) · `sold` (con fecha y precio de venta opcional) · `inactive` (ya no lo tengo / lo creé por error). Un vehículo vendido o inactivo sale de los totales desde esa fecha y conserva todo su historial. La placa es única entre los vehículos activos de la cuenta.
 
 ### 4.5 Kilometraje
 
@@ -177,13 +177,13 @@ Cada documento se sube **frente y reverso**, en foto (JPG, PNG, WebP) o PDF de 1
 ### 5.2 Registrar un vehículo: la tarjeta es obligatoria y tiene que coincidir
 
 1. "Agregar vehículo" → la app pide la **foto de la tarjeta** (frente y reverso) y explica por qué ("Así tus cálculos salen con los datos reales de tu vehículo").
-2. La IA lee la tarjeta y **llena el formulario**. El usuario completa lo que la tarjeta no trae (kilometraje, a qué se dedica).
+2. La IA lee la tarjeta y **llena el formulario**. Lo que la IA leyó **queda fijo** (no se puede editar); lo que no pudo leer queda editable. El usuario completa además lo que la tarjeta nunca trae (kilometraje, a qué se dedica). Si la tarjeta es de una clase fuera de v1, la app lo dice en este paso.
 3. **Verificación:** el servidor compara el formulario con la lectura de la tarjeta, campo por campo. Campos que **deben coincidir**: placa, clase, servicio, marca, línea, modelo (año) y, si la tarjeta lo trae legible, cilindraje y combustible. La lista vive en `rules/vehicle-types.json` (§6.2) para poder ajustarla.
 4. **Mientras haya una diferencia, el vehículo no se crea.** La app muestra cada diferencia con amabilidad ("En la tarjeta dice modelo 2019 y tú escribiste 2018") y ofrece dos salidas: **corregir el dato** o **tomar otra foto** (si la IA leyó mal por luz o enfoque). No existe "guardar de todos modos".
 5. **¿Está a tu nombre?** La app pregunta: "¿Este vehículo está a tu nombre?"
    - **Sí** → el propietario que aparece en la tarjeta (nombre y número de documento) debe coincidir con **tu cédula**. La cédula se pide una sola vez (queda en tu perfil) y se compara con cada tarjeta que digas que está a tu nombre.
    - **No** (está a nombre de un familiar, de una empresa o del dueño anterior porque falta el traspaso; muy común) → se registra igual, con la tarjeta verificada, y el vehículo queda marcado "A nombre de otra persona". La app da un consejo amable sobre el traspaso, sin bloquear.
-6. Si la lectura no está disponible (IA caída o lenta), lo escrito y las fotos quedan como **borrador** y el vehículo se termina de crear cuando la lectura funcione. Nunca se pierde lo escrito.
+6. Si la lectura no está disponible (IA caída o lenta), la app lo dice y el usuario vuelve a intentarlo; **no hay borradores**: el vehículo se crea o no se crea. Si la IA no pudo leer alguno de los campos que deben coincidir, el usuario toma otra foto.
 
 **Riesgo conocido:** si la IA lee mal un campo de forma repetida, el usuario quedaría bloqueado. Por eso el spike BC-02 mide la precisión por campo; **solo entran en la lista de "deben coincidir" los campos que la IA lee de forma confiable**, y "tomar otra foto" siempre está a un toque.
 
@@ -409,7 +409,7 @@ Lista única, calculada al leer, ordenada por urgencia: vencimientos legales, ma
 | User | ClerkUserId (único), nombre, correo, días de aviso (5, 10, 15 o 20; por defecto 15), consentimiento (fecha y versión), número de cédula (cifrado, leído de su cédula) |
 | Department, Municipality | Código DANE, nombre (DIVIPOLA) |
 | VehicleMake, VehicleModel | Catálogo de marcas y líneas |
-| Vehicle | Placa, tipo, clase RUNT, servicio, marca/línea (o texto libre), año, municipio de matrícula, fecha de matrícula, combustible, cilindraje, capacidad, ejes, datos opcionales de la tarjeta, ¿a tu nombre?, compra, avalúo, estado (`draft` mientras falta la verificación, luego `active`, `sold`, `inactive`) |
+| Vehicle | Placa, tipo, clase RUNT, servicio, marca/línea (o texto libre), año, municipio de matrícula, fecha de matrícula, combustible, cilindraje, capacidad, ejes, datos opcionales de la tarjeta, ¿a tu nombre?, compra, avalúo, estado (`active`, `sold`, `inactive`) |
 | VehiclePhoto | Vehículo, archivo (cifrado), orden, portada sí/no; máximo 5 por vehículo |
 | VehicleModality | Vehículo, modalidad, datos de la modalidad (empresa, número interno, tarjeta de operación…), desde, hasta |
 | OdometerReading | Vehículo, km, fecha, origen (tanqueo, mantenimiento, manual…), corrección |

@@ -113,7 +113,7 @@ User-visible words follow KB §14; code uses these English names everywhere (ent
 | Cédula | `IdentityCard` |
 | Licencia de conducción ("pase") | `DrivingLicence` |
 | Verificación de la tarjeta | `RegistrationCardVerification` |
-| Borrador de vehículo | `VehicleDraft` |
+| Lectura de tarjeta (pendiente de crear el vehículo) | `CardReading` |
 | Tipo de vehículo | `VehicleType` |
 | A qué se dedica (modalidad) | `Modality` / `VehicleModality` |
 | Servicio (particular / público) | `ServiceType` (`Private`, `Public`) |
