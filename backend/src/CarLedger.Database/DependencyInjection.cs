@@ -1,3 +1,4 @@
+using CarLedger.Database.Shared.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,7 +8,8 @@ namespace CarLedger.Database;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers <see cref="AppDbContext"/> on Neon (pooled connection) with retry for cold starts.
+    /// Registers <see cref="AppDbContext"/> on Neon (pooled connection) with retry for cold starts,
+    /// plus the repositories and the unit of work.
     /// </summary>
     public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {
@@ -22,6 +24,10 @@ public static class DependencyInjection
             });
             options.UseSnakeCaseNamingConvention();
         });
+
+        services.AddScoped(typeof(IReadOnlyRepository<>), typeof(Repository<>));
+        services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
