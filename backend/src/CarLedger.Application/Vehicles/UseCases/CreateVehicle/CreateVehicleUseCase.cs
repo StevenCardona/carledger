@@ -23,8 +23,7 @@ public class CreateVehicleUseCase(
     IReadOnlyRepository<User> users,
     IReadOnlyRepository<Municipality> municipalities,
     IReadOnlyRepository<Vehicle> readVehicles,
-    IReadOnlyRepository<VehicleMake> makes,
-    IReadOnlyRepository<VehicleModel> models,
+    VehicleCatalogLookup catalogLookup,
     IRepository<Document> documents,
     IRepository<Vehicle> vehicles,
     IRepository<OdometerReading> odometerReadings,
@@ -84,7 +83,7 @@ public class CreateVehicleUseCase(
         }
 
         User? user = await users.GetByIdAsync(actorId, cancellationToken);
-        Error? ownerError = CheckOwner(input.IsInMyName, user, card);
+        Error? ownerError = CheckCardOwner.Check(input.IsInMyName, user, card);
         if (ownerError is not null)
         {
             return Fail(ownerError);
@@ -237,21 +236,7 @@ public class CreateVehicleUseCase(
     {
         string brand = cardFields.Brand!;
         string line = cardFields.Line!;
-        string normalizedBrand = TextNormalizer.Normalize(brand);
-        string normalizedLine = TextNormalizer.Normalize(line);
-
-        Guid? makeId = await makes.Query()
-            .Where(make => make.Name.ToUpper() == normalizedBrand)
-            .Select(make => (Guid?)make.Id)
-            .FirstOrDefaultAsync(cancellationToken);
-        Guid? modelId = null;
-        if (makeId is not null)
-        {
-            modelId = await models.Query()
-                .Where(model => model.MakeId == makeId && model.Name.ToUpper() == normalizedLine)
-                .Select(model => (Guid?)model.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-        }
+        CatalogMatch catalogMatch = await catalogLookup.FindAsync(brand, line, cancellationToken);
 
         Vehicle vehicle = new()
         {
@@ -261,8 +246,8 @@ public class CreateVehicleUseCase(
             RuntClass = card.VehicleClass!.Trim(),
             Service = cardFields.Service!.Value,
             Status = VehicleStatus.Active,
-            MakeId = makeId,
-            ModelId = modelId,
+            MakeId = catalogMatch.MakeId,
+            ModelId = catalogMatch.ModelId,
             MakeName = brand,
             LineName = line,
             Year = cardFields.Year!.Value,

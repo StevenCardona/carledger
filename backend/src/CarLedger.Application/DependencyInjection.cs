@@ -18,6 +18,9 @@ using CarLedger.Application.Vehicles.UseCases.DeleteVehiclePhoto;
 using CarLedger.Application.Vehicles.UseCases.GetVehiclePhotoFile;
 using CarLedger.Application.Vehicles.UseCases.SetCoverPhoto;
 using CarLedger.Application.Vehicles.UseCases.GetVehicle;
+using CarLedger.Application.Vehicles.UseCases.GetVehicleDocumentFile;
+using CarLedger.Application.Vehicles.UseCases.ListVehicleDocuments;
+using CarLedger.Application.Vehicles.UseCases.ReplaceRegistrationCard;
 using CarLedger.Application.Vehicles.UseCases.ListVehicles;
 using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
 using CarLedger.Application.Vehicles.UseCases.ReadRegistrationCard;
@@ -41,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<DocumentFilePreparer>();
         services.AddScoped<IdentityCardReader>();
         services.AddScoped<RegistrationCardReader>();
+        services.AddScoped<VehicleCatalogLookup>();
 
         services.AddScoped<GetVehicleTypesUseCase>();
         services.AddScoped<SearchMunicipalitiesUseCase>();
@@ -64,6 +68,9 @@ public static class DependencyInjection
         services.AddScoped<SetCoverPhotoUseCase>();
         services.AddScoped<DeleteVehiclePhotoUseCase>();
         services.AddScoped<GetVehiclePhotoFileUseCase>();
+        services.AddScoped<ReplaceRegistrationCardUseCase>();
+        services.AddScoped<ListVehicleDocumentsUseCase>();
+        services.AddScoped<GetVehicleDocumentFileUseCase>();
 
         return services;
     }

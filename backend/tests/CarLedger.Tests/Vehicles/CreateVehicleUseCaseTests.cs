@@ -321,7 +321,7 @@ public class CreateVehicleUseCaseTests
             Repository<VehicleModality> modalities = new(context);
 
             return new CreateVehicleUseCase(
-                Rules, documents, users, municipalities, vehicles, makes, models,
+                Rules, documents, users, municipalities, vehicles, new VehicleCatalogLookup(makes, models),
                 documents, vehicles, odometerReadings, modalities, new UnitOfWork(context));
         }
     }

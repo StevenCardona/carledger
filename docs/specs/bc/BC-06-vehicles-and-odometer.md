@@ -28,9 +28,9 @@ The user lists and opens their vehicles, edits what is editable (KB §4.6), keep
 
 ## Tasks
 
-- [ ] 1. List, detail, edit purchase and appraisal
-- [ ] 2. Photos: upload, cover, remove, download
-- [ ] 3. New card with verification and history; documents list and download
+- [x] 1. List, detail, edit purchase and appraisal
+- [x] 2. Photos: upload, cover, remove, download
+- [x] 3. New card with verification and history; documents list and download
 - [ ] 4. Modality change
 - [ ] 5. Odometer with no-regression rule and correction
 - [ ] 6. Depreciation rule (unit tests) + value in detail
