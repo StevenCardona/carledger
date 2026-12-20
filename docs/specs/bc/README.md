@@ -5,7 +5,7 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | # | Spec | Status | Outcome |
 | --- | --- | --- | --- |
 | 01 | [Backend foundation](./BC-01-backend-foundation.md) | Done | .NET 10 solution with the PrepWise layout; Neon branch `dev`, Serilog, Swagger, `/health`; read/write repositories + unit of work |
-| 02 | [Document reading spike](./BC-02-document-reading-spike.md) | Draft | `IAiProvider` (LM-Kit, OpenAI, Anthropic); accuracy and time per field on real registration cards, cédulas and licences; provider chosen; must-match field list |
+| 02 | [Document reading spike](./BC-02-document-reading-spike.md) | In progress | `IAiProvider` (LM-Kit, OpenAI, Anthropic); accuracy and time per field on real registration cards, cédulas and licences; provider chosen; must-match field list |
 | 03 | [Domain model & database](./BC-03-domain-model-and-database.md) | Draft | All KB §12 entities, encrypted sensitive columns, first migration, seeds |
 | 04 | [Auth & profile](./BC-04-auth-and-profile.md) | Draft | Clerk JWT, user + "Cliente ocasional" on first call, profile with alert lead days, consent, encrypted file storage, the user's cédula |
 | 05 | [Vehicle registration with verified card](./BC-05-vehicle-registration.md) | Draft | Card → AI reading → form → field-by-field verification, no override; owner vs cédula; drafts; catalogs |
