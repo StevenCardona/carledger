@@ -37,12 +37,12 @@
 
 ## Tasks
 
-- [ ] 1. Scaffold with the folder layout of `coding-guidelines.md` §7, tooling (lint rules that forbid nested ternaries and barrel files where oxlint allows), tokens, shadcn
-- [ ] 2. Clerk + middleware + shell
-- [ ] 3. httpClient + React Query + toasts
-- [ ] 4. Copy helper + messages + key test
-- [ ] 5. Shared formatters and components
-- [ ] 6. Port the legacy pieces listed in Scope
+- [x] 1. Scaffold with the folder layout of `coding-guidelines.md` §7, tooling (lint rules that forbid nested ternaries and barrel files where oxlint allows), tokens, shadcn
+- [x] 2. Clerk + middleware + shell
+- [x] 3. httpClient + React Query + toasts
+- [x] 4. Copy helper + messages + key test
+- [x] 5. Shared formatters and components
+- [x] 6. Port the legacy pieces listed in Scope
 
 ## Acceptance criteria
 
