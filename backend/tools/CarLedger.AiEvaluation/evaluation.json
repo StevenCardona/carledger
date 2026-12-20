@@ -1,0 +1,11 @@
+{
+  "Evaluation": {
+    "RequestTimeoutSeconds": 240,
+    "Runs": [
+      { "Provider": "LmKit", "Model": "qwen3-vl:2b", "GpuLayers": null },
+      { "Provider": "LmKit", "Model": "qwen3-vl:4b", "GpuLayers": 14 },
+      { "Provider": "OpenAi", "Model": "gpt-4o" },
+      { "Provider": "Anthropic", "Model": "claude-sonnet-5-5" }
+    ]
+  }
+}

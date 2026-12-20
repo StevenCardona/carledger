@@ -1,0 +1,30 @@
+{
+  "Documents": [
+    {
+      "Name": "tarjeta-ejemplo",
+      "Operation": "ReadRegistrationCard",
+      "Files": ["tarjeta-frente.jpg", "tarjeta-reverso.jpg"],
+      "Expected": {
+        "plate": "ABC123",
+        "brand": "MARCA",
+        "line": "LINEA 100",
+        "model": "2020",
+        "serialNumber": null,
+        "ownerName": "PEREZ GOMEZ JUAN",
+        "ownerDocumentType": "C.C.",
+        "ownerDocumentNumber": "1000000000"
+      }
+    },
+    {
+      "Name": "cedula-ejemplo",
+      "Operation": "ReadIdentityCard",
+      "Files": ["cedula.pdf"],
+      "Expected": {
+        "documentNumber": "1.000.000.000",
+        "lastNames": "PEREZ GOMEZ",
+        "firstNames": "JUAN",
+        "birthDate": "01-ENE-1990"
+      }
+    }
+  ]
+}
