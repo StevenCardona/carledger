@@ -2,13 +2,13 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/bc-06-vehicles-and-odometer` |
 | Depends on | BC-05 |
 
 ## Goal
 
-The user lists and opens their vehicles, edits what is editable (KB §4.6), keeps up to 5 photos, changes what the vehicle does, sells or removes it, keeps its card history and its odometer, and sees an informative value estimate.
+The user lists and opens their vehicles, edits what is editable (KB §4.6), keeps up to 5 photos, changes what the vehicle does, keeps its card history and its odometer, and sees an informative value estimate.
 
 ## Scope
 
@@ -19,20 +19,19 @@ The user lists and opens their vehicles, edits what is editable (KB §4.6), keep
 - `PATCH /api/vehicles/{id}` only for purchase date, purchase price and appraisal. Card data (KB §4.6) changes only with a new card: `POST /api/vehicles/{id}/card` → read → verify → update; old card kept as history (D-34).
 - Photos (D-33): `POST /api/vehicles/{id}/photos` (JPG, PNG or WebP, up to 5 per vehicle; the first becomes the cover), `PUT /api/vehicles/{id}/photos/{photoId}/cover`, `DELETE /api/vehicles/{id}/photos/{photoId}`, `GET /api/vehicles/{id}/photos/{photoId}` (authenticated file, encrypted at rest through `FileStorage`).
 - `POST /api/vehicles/{id}/modality` (new modality from a date; history kept).
-- `POST /api/vehicles/{id}/sell`, `/inactivate`, `DELETE` (soft) — out of totals from that date.
 - `GET /api/vehicles/{id}/documents` (card history) + authenticated file download.
 - Odometer: `POST /api/vehicles/{id}/odometer` (no regression; explicit correction with reason), `GET` list.
 - `rules/depreciation.json` + schema; value estimate in the detail (purchase price and date required; KB §10).
 - `api-reference.md`.
 
-**Out:** obligations (BC-07), current driver (BC-08), movements (BC-09+), month figures on cards and the vehicle summary (BC-12).
+**Out:** selling, inactivating and removing a vehicle (not needed yet; only `Active` is used), obligations (BC-07), current driver (BC-08), movements (BC-09+), month figures on cards and the vehicle summary (BC-12).
 
 ## Tasks
 
 - [ ] 1. List, detail, edit purchase and appraisal
 - [ ] 2. Photos: upload, cover, remove, download
 - [ ] 3. New card with verification and history; documents list and download
-- [ ] 4. Modality change; sell, inactivate, remove
+- [ ] 4. Modality change
 - [ ] 5. Odometer with no-regression rule and correction
 - [ ] 6. Depreciation rule (unit tests) + value in detail
 - [ ] 7. Tests + api-reference

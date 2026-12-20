@@ -1,7 +1,12 @@
 using CarLedger.Application.Shared.Documents;
+using CarLedger.Application.Shared.Paging;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Application.Vehicles;
 using CarLedger.Application.Vehicles.UseCases.CreateVehicle;
+using CarLedger.Application.Vehicles.UseCases.GetVehicle;
+using CarLedger.Application.Vehicles.UseCases.ListVehicles;
+using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
+using CarLedger.Models.Vehicles;
 using CarLedger.Application.Vehicles.UseCases.ReadRegistrationCard;
 using CarLedger.WebApi.Shared;
 using CarLedger.WebApi.Shared.Security;
@@ -16,7 +21,10 @@ namespace CarLedger.WebApi.Vehicles;
 [Route("api/vehicles")]
 public class VehiclesController(
     ReadRegistrationCardUseCase readRegistrationCard,
-    CreateVehicleUseCase createVehicle) : ApiController
+    CreateVehicleUseCase createVehicle,
+    ListVehiclesUseCase listVehicles,
+    GetVehicleUseCase getVehicle,
+    UpdateVehicleUseCase updateVehicle) : ApiController
 {
     /// <summary>
     /// Two pictures of up to 5 MB plus the form overhead.
@@ -36,6 +44,37 @@ public class VehiclesController(
         ReadRegistrationCardInput input = new(frontFile, backFile);
 
         Result<CardReadingOutput> result = await readRegistrationCard.ExecuteAsync(CurrentUserId, input, cancellationToken);
+
+        return FromResult(result);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> List(
+        [FromQuery] VehicleStatus? status,
+        [FromQuery] VehicleType? type,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        ListVehiclesInput input = new(status, type, page, pageSize);
+
+        PagedOutput<VehicleListItemOutput> output = await listVehicles.ExecuteAsync(CurrentUserId, input, cancellationToken);
+
+        return Ok(output);
+    }
+
+    [HttpGet("{vehicleId:guid}")]
+    public async Task<IActionResult> Get(Guid vehicleId, CancellationToken cancellationToken)
+    {
+        Result<VehicleDetailOutput> result = await getVehicle.ExecuteAsync(CurrentUserId, vehicleId, cancellationToken);
+
+        return FromResult(result);
+    }
+
+    [HttpPatch("{vehicleId:guid}")]
+    public async Task<IActionResult> Update(Guid vehicleId, UpdateVehicleInput input, CancellationToken cancellationToken)
+    {
+        Result<VehicleDetailOutput> result = await updateVehicle.ExecuteAsync(CurrentUserId, vehicleId, input, cancellationToken);
 
         return FromResult(result);
     }

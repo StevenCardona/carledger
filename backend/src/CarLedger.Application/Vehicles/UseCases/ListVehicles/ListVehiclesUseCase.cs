@@ -1,0 +1,70 @@
+using CarLedger.Application.Shared.Paging;
+using CarLedger.Database.Shared.Repositories;
+using CarLedger.Models.Vehicles;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarLedger.Application.Vehicles.UseCases.ListVehicles;
+
+/// <summary>
+/// The user's vehicles, newest first, paged in SQL.
+/// </summary>
+public class ListVehiclesUseCase(
+    IReadOnlyRepository<Vehicle> vehicles,
+    IReadOnlyRepository<OdometerReading> odometerReadings)
+{
+    private const int MaxPageSize = 50;
+
+    public async Task<PagedOutput<VehicleListItemOutput>> ExecuteAsync(Guid actorId, ListVehiclesInput input, CancellationToken cancellationToken)
+    {
+        int page = Math.Max(input.Page, 1);
+        int pageSize = Math.Clamp(input.PageSize, 1, MaxPageSize);
+        VehicleStatus status = input.Status ?? VehicleStatus.Active;
+
+        IQueryable<Vehicle> query = vehicles.Query()
+            .Where(vehicle => vehicle.UserId == actorId)
+            .Where(vehicle => vehicle.Status == status);
+        if (input.Type is not null)
+        {
+            query = query.Where(vehicle => vehicle.Type == input.Type);
+        }
+
+        int total = await query.CountAsync(cancellationToken);
+
+        List<VehicleListItemOutput> items = await query
+            .OrderByDescending(vehicle => vehicle.CreatedAt)
+            .ThenBy(vehicle => vehicle.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(vehicle => new VehicleListItemOutput(
+                vehicle.Id,
+                vehicle.MakeName,
+                vehicle.LineName,
+                vehicle.Year,
+                vehicle.Plate,
+                vehicle.RegistrationMunicipality!.Name,
+                vehicle.Type,
+                vehicle.Service,
+                vehicle.Modalities
+                    .Where(modality => modality.ValidTo == null)
+                    .Select(modality => (Modality?)modality.Modality)
+                    .FirstOrDefault(),
+                odometerReadings.Query()
+                    .Where(reading => reading.VehicleId == vehicle.Id)
+                    .Max(reading => (int?)reading.Km),
+                vehicle.Status,
+                vehicle.IsInUserName,
+                vehicle.Photos
+                    .Where(photo => photo.IsCover)
+                    .Select(photo => (Guid?)photo.Id)
+                    .FirstOrDefault(),
+                vehicle.Photos
+                    .OrderBy(photo => photo.SortOrder)
+                    .Select(photo => photo.Id)
+                    .ToList()))
+            .ToListAsync(cancellationToken);
+
+        PagedOutput<VehicleListItemOutput> output = new(items, page, pageSize, total);
+
+        return output;
+    }
+}

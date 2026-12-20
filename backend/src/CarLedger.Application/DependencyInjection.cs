@@ -13,6 +13,9 @@ using CarLedger.Application.Shared.Documents;
 using CarLedger.Application.Vehicles;
 using CarLedger.Application.Vehicles.Rules;
 using CarLedger.Application.Vehicles.UseCases.CreateVehicle;
+using CarLedger.Application.Vehicles.UseCases.GetVehicle;
+using CarLedger.Application.Vehicles.UseCases.ListVehicles;
+using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
 using CarLedger.Application.Vehicles.UseCases.ReadRegistrationCard;
 using CarLedger.Application.Profile.UseCases.GetOrCreateCurrentUser;
 using CarLedger.Application.Profile.UseCases.GetProfile;
@@ -50,6 +53,9 @@ public static class DependencyInjection
         services.AddScoped<GetIdCardFileUseCase>();
         services.AddScoped<ReadRegistrationCardUseCase>();
         services.AddScoped<CreateVehicleUseCase>();
+        services.AddScoped<ListVehiclesUseCase>();
+        services.AddScoped<GetVehicleUseCase>();
+        services.AddScoped<UpdateVehicleUseCase>();
 
         return services;
     }
