@@ -39,8 +39,8 @@ public class VehiclesController(
         [FromForm] IFormFile? back,
         CancellationToken cancellationToken)
     {
-        UploadedFile? frontFile = await ReadFileAsync(front, cancellationToken);
-        UploadedFile? backFile = await ReadFileAsync(back, cancellationToken);
+        UploadedFile? frontFile = await UploadedFileReader.ReadAsync(front, cancellationToken);
+        UploadedFile? backFile = await UploadedFileReader.ReadAsync(back, cancellationToken);
         ReadRegistrationCardInput input = new(frontFile, backFile);
 
         Result<CardReadingOutput> result = await readRegistrationCard.ExecuteAsync(CurrentUserId, input, cancellationToken);
@@ -89,21 +89,5 @@ public class VehiclesController(
         }
 
         return StatusCode(StatusCodes.Status201Created, result.Value);
-    }
-
-    private static async Task<UploadedFile?> ReadFileAsync(IFormFile? formFile, CancellationToken cancellationToken)
-    {
-        if (formFile is null)
-        {
-            return null;
-        }
-
-        await using Stream stream = formFile.OpenReadStream();
-        using MemoryStream buffer = new();
-        await stream.CopyToAsync(buffer, cancellationToken);
-
-        UploadedFile file = new(buffer.ToArray());
-
-        return file;
     }
 }

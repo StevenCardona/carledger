@@ -13,4 +13,11 @@ public static class VehicleErrors
 
         return error;
     }
+
+    public static Error PhotoNotFound()
+    {
+        Error error = Error.NotFound("vehicle.photo_not_found", "No encontramos esa foto.");
+
+        return error;
+    }
 }

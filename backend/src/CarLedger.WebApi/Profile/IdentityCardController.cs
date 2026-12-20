@@ -35,8 +35,8 @@ public class IdentityCardController(
         [FromForm] IFormFile? back,
         CancellationToken cancellationToken)
     {
-        UploadedFile? frontFile = await ReadFileAsync(front, cancellationToken);
-        UploadedFile? backFile = await ReadFileAsync(back, cancellationToken);
+        UploadedFile? frontFile = await UploadedFileReader.ReadAsync(front, cancellationToken);
+        UploadedFile? backFile = await UploadedFileReader.ReadAsync(back, cancellationToken);
         UploadIdCardInput input = new(frontFile, backFile);
 
         Result<IdCardOutput> result = await uploadIdCard.ExecuteAsync(CurrentUserId, input, cancellationToken);
