@@ -19,7 +19,7 @@ CORS: closed by default; the Next.js rewrites keep one origin.
 | OWASP | Risk | Protection |
 | --- | --- | --- |
 | A01 | Seeing or changing what you should not | Authenticated by default; every query filtered by the account's user id; foreign id → 404; people, workshops and files belong to the account |
-| A02 | Token or data over plain HTTP; sensitive data readable at rest | HTTPS + HSTS outside Development; document files and sensitive columns (document numbers, owner names, birth dates) encrypted by the app with AES-GCM; key only in `.env` / secret store, never in the database `[key rotation: decide in BC-03]` |
+| A02 | Token or data over plain HTTP; sensitive data readable at rest | HTTPS + HSTS outside Development; document files and sensitive columns (document numbers, owner names, birth dates) encrypted by the app with AES-GCM; key only in `.env` / secret store, never in the database ; no key rotation in v1, each value carries a version byte (D-37); back the key up |
 | A03 | Injection | EF Core parameters only; never string SQL |
 | A04 | Abuse of the API and the AI | Rate limits, body limits, image count and size limits, field length limits |
 | A05 | Misconfiguration | Security headers, no `Server` header, no error details, CORS closed |

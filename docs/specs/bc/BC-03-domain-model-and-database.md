@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | Done |
 | Branch | `spec/bc-03-domain-model-and-database` |
 | Depends on | BC-01 |
 
@@ -39,12 +39,31 @@ Every entity of KB §12 exists in code and in the Neon `dev` branch with its EF 
 
 ## Acceptance criteria
 
-- [ ] AC1 — `dotnet ef database update` on the Neon `dev` branch creates every table; table list matches KB §12 (screenshot or `\dt` output in close-out)
-- [ ] AC2 — Seeds: departments and municipalities match `divipola.json`; concepts and maintenance types match the KB; running seeds twice adds nothing
-- [ ] AC3 — A test inserts a person with a document number and reads the raw column: it is not the plain value; reading through EF returns the plain value
-- [ ] AC4 — Unique indexes reject a second active vehicle with the same plate in one account (test)
-- [ ] AC5 — Build 0 warnings, tests green
+- [x] AC1 — `dotnet ef database update` on the Neon `dev` branch creates every table; table list matches KB §12 (screenshot or `\dt` output in close-out)
+- [x] AC2 — Seeds: departments and municipalities match `divipola.json`; concepts and maintenance types match the KB; running seeds twice adds nothing
+- [x] AC3 — A test inserts a person with a document number and reads the raw column: it is not the plain value; reading through EF returns the plain value
+- [x] AC4 — Unique indexes reject a second active vehicle with the same plate in one account (test)
+- [x] AC5 — Build 0 warnings, tests green
 
 ## Follow-ups
 
+- Key rotation (the version byte of each stored value is ready for it) — D-37.
+- Catalog lines of older vehicles, vans, trucks and buses come from market knowledge, not a published list: review them with real users. Makes without lines (Bera, Vento, Ceronte, Fratelli, SYM, Kymco, Voge, CFMOTO, Vaisand, Kameyo, Forland, FAW) stay as free text until their lines are known.
+- A real-Postgres test project (Testcontainers) would turn AC3 and AC4 into repeatable tests; there is no Docker on the dev machine today.
+
 ## Close-out
+
+Done 2026-12-20.
+
+- **AC1** — `InitialSchema` applied to Neon `dev` (direct endpoint): 26 tables. Every KB §12 entity is there, plus the catalogs of expense categories/concepts and maintenance types, and the items of a maintenance record. Six partial unique indexes exist (active plate, person document, one current document, workshop name, plan item, generic client).
+- **AC2** — After the API started on `dev`: 33 departments, 1122 municipalities, 69 makes, 404 lines, 8 expense categories, 23 concepts, 20 maintenance types. A second start changed nothing; a test runs the seed twice on an in-memory database.
+- **AC3** — Checked against Neon `dev` with a throw-away script (not versioned, deleted rows afterwards): the raw `document_number` column was 52 characters and did not contain the number; reading through EF returned it in clear. `DataProtectorTests` and `ModelTests` cover the encryption and that all seven sensitive columns use it.
+- **AC4** — Same script: a second `Active` vehicle with the same plate in one account was rejected by `ix_vehicles_user_id_plate` (23505); a `Draft` with that plate was accepted. This is not a repeatable test because there is no Postgres in the test project.
+- **AC5** — `dotnet build` 0 warnings, `dotnet test` 37 passed, `dotnet list package --vulnerable` clean.
+
+Decisions made here:
+- **Encrypted columns:** User.IdentityDocumentNumber, Vehicle.OwnerName and OwnerDocumentNumber, Person.DocumentNumber and LicenceNumber, Document.ReadFieldsJson and DifferencesJson. A person's document is unique per account through a keyed hash (D-37).
+- **Active plate:** unique only while `status = 'Active'` (KB §4.4), so a draft or a sold vehicle never blocks a plate.
+- **Catalogs** are not auditable (no soft delete); KB §12 now says so. The `group` of each vehicle line (moto, liviano, pasajeros, carga) was added to the catalog to filter the autocomplete.
+- **Odometer readings and fixed-quota entries** derive from `AppendOnlyEntity` (`CreatedAt` only).
+- `dotnet ef` needs `ConnectionStrings__DatabaseMigrations` exported in the shell; `DesignTimeDbContextFactory` reads it (see `backend/README.md`).

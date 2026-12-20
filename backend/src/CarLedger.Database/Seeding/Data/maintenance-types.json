@@ -1,0 +1,25 @@
+{
+  "source": "KB §8.1",
+  "types": [
+    { "code": "oil_and_filter", "name": "Cambio de aceite y filtro" },
+    { "code": "air_filter", "name": "Filtro de aire" },
+    { "code": "fuel_filter", "name": "Filtro de combustible" },
+    { "code": "brakes", "name": "Frenos" },
+    { "code": "tyres", "name": "Llantas" },
+    { "code": "tyre_rotation", "name": "Rotación de llantas" },
+    { "code": "alignment_and_balancing", "name": "Alineación y balanceo" },
+    { "code": "battery", "name": "Batería" },
+    { "code": "timing_belt", "name": "Correa de distribución" },
+    { "code": "drive_kit", "name": "Kit de arrastre (moto)" },
+    { "code": "spark_plugs", "name": "Bujías" },
+    { "code": "coolant", "name": "Refrigerante" },
+    { "code": "clutch", "name": "Embrague" },
+    { "code": "suspension", "name": "Suspensión" },
+    { "code": "engine_tuning", "name": "Sincronización" },
+    { "code": "air_conditioning", "name": "Aire acondicionado" },
+    { "code": "electrical_system", "name": "Sistema eléctrico" },
+    { "code": "bodywork_and_paint", "name": "Latonería y pintura" },
+    { "code": "general_check", "name": "Revisión general" },
+    { "code": "other", "name": "Otro", "requiresDescription": true }
+  ]
+}

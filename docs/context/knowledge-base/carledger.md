@@ -427,7 +427,7 @@ Lista única, calculada al leer, ordenada por urgencia: vencimientos legales, ma
 | DriverAssignment | Vehículo, persona, rol, desde, hasta |
 | Attachment | Entidad dueña, archivo, tipo (recibos y facturas) |
 
-Las reglas legales **no** son tablas: son los JSON de §6.2. Todas las entidades con `CreatedAt`, `UpdatedAt` y soft delete, salvo las lecturas de kilometraje y las entradas de cuotas fijas (solo se agregan; una corrección es otra entrada).
+Las reglas legales **no** son tablas: son los JSON de §6.2. Todas las entidades con `CreatedAt`, `UpdatedAt` y soft delete, salvo los catálogos (lugares, marcas y líneas, conceptos de gasto, tipos de mantenimiento: datos de referencia cargados desde archivos) y las lecturas de kilometraje y las entradas de cuotas fijas (solo se agregan; una corrección es otra entrada).
 
 ## 13. IA
 

@@ -29,7 +29,7 @@ backend/
   CarLedger.slnx  Directory.Build.props  .editorconfig  README.md
   src/
     CarLedger.Models          Entities + enums
-    CarLedger.Database        AppDbContext, EF configurations, repositories + unit of work, migrations, seeders (DIVIPOLA, catalog, maintenance types)
+    CarLedger.Database        AppDbContext, EF configurations, repositories + unit of work, migrations, seeders (DIVIPOLA, vehicle catalog, expense concepts, maintenance types), `DataProtector` (column encryption)
     CarLedger.Infrastructure  AI providers, file storage
     CarLedger.Application     Use cases + pure domain rules (legal resolution, calculations, projections)
     CarLedger.WebApi          Controllers, Shared/Security, Program.cs, appsettings.json, prompts.json, rules/*.json
