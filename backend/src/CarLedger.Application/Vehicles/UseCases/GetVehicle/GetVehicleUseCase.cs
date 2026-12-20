@@ -26,9 +26,7 @@ public class GetVehicleUseCase(
             .Where(modality => modality.VehicleId == vehicleId && modality.ValidTo == null)
             .FirstOrDefaultAsync(cancellationToken);
 
-        int? currentKm = await odometerReadings.Query()
-            .Where(reading => reading.VehicleId == vehicleId)
-            .MaxAsync(reading => (int?)reading.Km, cancellationToken);
+        int? currentKm = await OdometerQueries.LastKmAsync(odometerReadings, vehicleId, cancellationToken);
 
         VehicleDetailOutput output = VehicleDetailMapper.From(vehicle, currentModality, currentKm);
 

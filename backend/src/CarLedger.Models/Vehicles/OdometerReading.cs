@@ -19,4 +19,9 @@ public class OdometerReading : AppendOnlyEntity
     public OdometerSource Source { get; set; }
 
     public bool IsCorrection { get; set; }
+
+    /// <summary>
+    /// Why a correction was made (for example "cambié el tablero"); required when <see cref="IsCorrection"/> is true.
+    /// </summary>
+    public string? Reason { get; set; }
 }

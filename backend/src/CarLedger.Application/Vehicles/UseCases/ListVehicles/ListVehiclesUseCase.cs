@@ -50,7 +50,10 @@ public class ListVehiclesUseCase(
                     .FirstOrDefault(),
                 odometerReadings.Query()
                     .Where(reading => reading.VehicleId == vehicle.Id)
-                    .Max(reading => (int?)reading.Km),
+                    .OrderByDescending(reading => reading.ReadingDate)
+                    .ThenByDescending(reading => reading.CreatedAt)
+                    .Select(reading => (int?)reading.Km)
+                    .FirstOrDefault(),
                 vehicle.Status,
                 vehicle.IsInUserName,
                 vehicle.Photos
