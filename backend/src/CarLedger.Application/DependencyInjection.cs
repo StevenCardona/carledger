@@ -13,6 +13,7 @@ using CarLedger.Application.Shared.Documents;
 using CarLedger.Application.Vehicles;
 using CarLedger.Application.Vehicles.Rules;
 using CarLedger.Application.Vehicles.UseCases.AddVehiclePhoto;
+using CarLedger.Application.Vehicles.UseCases.ChangeModality;
 using CarLedger.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.Application.Vehicles.UseCases.DeleteVehiclePhoto;
 using CarLedger.Application.Vehicles.UseCases.GetVehiclePhotoFile;
@@ -64,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<ListVehiclesUseCase>();
         services.AddScoped<GetVehicleUseCase>();
         services.AddScoped<UpdateVehicleUseCase>();
+        services.AddScoped<ChangeModalityUseCase>();
         services.AddScoped<AddVehiclePhotoUseCase>();
         services.AddScoped<SetCoverPhotoUseCase>();
         services.AddScoped<DeleteVehiclePhotoUseCase>();

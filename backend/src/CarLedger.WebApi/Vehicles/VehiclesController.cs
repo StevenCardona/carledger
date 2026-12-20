@@ -2,6 +2,7 @@ using CarLedger.Application.Shared.Documents;
 using CarLedger.Application.Shared.Paging;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Application.Vehicles;
+using CarLedger.Application.Vehicles.UseCases.ChangeModality;
 using CarLedger.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.Application.Vehicles.UseCases.GetVehicle;
 using CarLedger.Application.Vehicles.UseCases.ListVehicles;
@@ -24,7 +25,8 @@ public class VehiclesController(
     CreateVehicleUseCase createVehicle,
     ListVehiclesUseCase listVehicles,
     GetVehicleUseCase getVehicle,
-    UpdateVehicleUseCase updateVehicle) : ApiController
+    UpdateVehicleUseCase updateVehicle,
+    ChangeModalityUseCase changeModality) : ApiController
 {
     /// <summary>
     /// Two pictures of up to 5 MB plus the form overhead.
@@ -75,6 +77,14 @@ public class VehiclesController(
     public async Task<IActionResult> Update(Guid vehicleId, UpdateVehicleInput input, CancellationToken cancellationToken)
     {
         Result<VehicleDetailOutput> result = await updateVehicle.ExecuteAsync(CurrentUserId, vehicleId, input, cancellationToken);
+
+        return FromResult(result);
+    }
+
+    [HttpPost("{vehicleId:guid}/modality")]
+    public async Task<IActionResult> ChangeModality(Guid vehicleId, ChangeModalityInput input, CancellationToken cancellationToken)
+    {
+        Result<VehicleDetailOutput> result = await changeModality.ExecuteAsync(CurrentUserId, vehicleId, input, cancellationToken);
 
         return FromResult(result);
     }
