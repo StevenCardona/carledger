@@ -6,7 +6,7 @@
 | --- | --- |
 | Backend | ASP.NET Core (.NET 10) · PostgreSQL on Neon · Clerk (identity) · AI via LM-Kit (local), OpenAI or Anthropic |
 | Frontend | Next.js · TypeScript · Tailwind · shadcn/ui · responsive web |
-| Status | Scope reset on 2026-12-19; documentation done — next: [BC-01](docs/specs/bc/BC-01-backend-foundation.md) |
+| Status | BC-01 backend foundation done (pending merge); next: [BC-02](docs/specs/bc/BC-02-document-reading-spike.md) |
 
 The first build (October 2026, `web-services/` and `web-ui/`) was removed on 2026-12-19; it stays in git history at commit `6d64548`. Only its seed data was kept (`backend/src/CarLedger.Database/Seeding/Data/`).
 

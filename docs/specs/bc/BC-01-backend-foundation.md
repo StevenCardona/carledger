@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Ready |
+| Status | Done |
 | Branch | `spec/bc-01-backend-foundation` |
 | Depends on | — |
 
@@ -29,7 +29,7 @@
 ## Decisions
 
 - Copy PrepWise's shape, with the stricter readability rules of `coding-guidelines.md` (multi-line controllers, glossary names, one type per file).
-- Same Neon project, **new branch `rebuild`** (decision D-23). The user creates it in the Neon console and puts its connection strings in `.env` (pooled for the app, direct for migrations). On `rebuild` only, the legacy schema `core` and its `__EFMigrationsHistory` are dropped, so BC-03 starts from an empty database. The old branch stays untouched as a backup and is no longer used.
+- Same Neon project, working branch **`dev`** (decision D-23), already created by the user in the Neon console; its connection strings go in `.env` (pooled for the app, direct for migrations). On `dev` only, the legacy schema `core` and its `__EFMigrationsHistory` are dropped, so BC-03 starts from an empty database. The old `production` branch is untouched and unused; it is deleted at deployment (BC-14) and `dev` becomes production.
 - Legacy sources to port, from git history (`git show 6d64548:<path>`):
   - `web-services/src/CarLedger.WebServices.Domain/Ports/IReadOnlyRepository.cs`, `IRepository.cs`, `IUnitOfWork.cs`
   - `web-services/src/CarLedger.WebServices.Persistence/Repositories/Repository.cs`, `UnitOfWork/UnitOfWork.cs`
@@ -39,23 +39,33 @@
 
 ## Tasks
 
-- [ ] 1. Solution, projects, references, `Directory.Build.props`, `.editorconfig`.
-- [ ] 2. Packages: Npgsql EF, EFCore.NamingConventions, EF Design, Serilog.AspNetCore, DotNetEnv, Swashbuckle.AspNetCore, HealthChecks.NpgSql, xunit, EF InMemory.
-- [ ] 3. `Program.cs` (env, Serilog, DbContext, ProblemDetails, Swagger, health), `appsettings.json`, `launchSettings.json`, `.env.example`.
-- [ ] 4. `Shared/Results` (`Result`, `Error`) + `ApiController`; one smoke test.
-- [ ] 5. Base entities, repositories and unit of work ported from the legacy; tests with a test-only entity (add, update, soft delete on `Remove`, one save).
-- [ ] 6. On the `rebuild` branch: list what exists, show it to the user, then drop the legacy schema `core` and the old migrations history.
-- [ ] 7. `backend/README.md`; root README status.
+- [x] 1. Solution, projects, references, `Directory.Build.props`, `.editorconfig`.
+- [x] 2. Packages: Npgsql EF, EFCore.NamingConventions, EF Design, Serilog.AspNetCore, DotNetEnv, Swashbuckle.AspNetCore, HealthChecks.NpgSql, xunit, EF InMemory.
+- [x] 3. `Program.cs` (env, Serilog, DbContext, ProblemDetails, Swagger, health), `appsettings.json`, `launchSettings.json`, `.env.example`.
+- [x] 4. `Shared/Results` (`Result`, `Error`) + `ApiController`; one smoke test.
+- [x] 5. Base entities, repositories and unit of work ported from the legacy; tests with a test-only entity (add, update, soft delete on `Remove`, one save).
+- [x] 6. On the Neon branch (`dev`): list what exists, show it to the user, then drop the legacy schema `core` and the old migrations history.
+- [x] 7. `backend/README.md`; root README status.
 
 ## Acceptance criteria
 
-- [ ] AC1 — `dotnet build backend/CarLedger.slnx` → 0 warnings; `dotnet test` green.
-- [ ] AC2 — `dotnet run` opens Swagger at `/swagger`.
-- [ ] AC3 — `GET /health` → `Healthy` against Neon.
-- [ ] AC4 — `dotnet list backend/CarLedger.slnx package --vulnerable --include-transitive` → none.
-- [ ] AC5 — Repository tests: `Remove` on an auditable entity sets `DeletedAt` and the query filter hides it; nothing is written until `SaveChangesAsync`.
-- [ ] AC6 — `/health` runs against the `rebuild` branch, which has no legacy tables; the old branch is unchanged.
+- [x] AC1 — `dotnet build backend/CarLedger.slnx` → 0 warnings; `dotnet test` green.
+- [x] AC2 — `dotnet run` opens Swagger at `/swagger`.
+- [x] AC3 — `GET /health` → `Healthy` against Neon.
+- [x] AC4 — `dotnet list backend/CarLedger.slnx package --vulnerable --include-transitive` → none.
+- [x] AC5 — Repository tests: `Remove` on an auditable entity sets `DeletedAt` and the query filter hides it; nothing is written until `SaveChangesAsync`.
+- [x] AC6 — `/health` runs against the Neon branch `dev`, which has no legacy tables; `production` is unchanged.
 
 ## Follow-ups
 
+- Neon branches: `dev` is the working database and stays named `dev`; the old `production` (legacy schema, unused) is deleted at deployment and `dev` is promoted (BC-14, D-23).
+- The first `/health` after start answers `Unhealthy` (Neon waking up, name resolution) and the next ones `Healthy`. If it bothers the deployment, tune the health check timeout there.
+
 ## Close-out
+
+- AC1: `dotnet build` 0 warnings, `dotnet test` 12 passed. AC4: `dotnet list ... --vulnerable --include-transitive` → none in the six projects.
+- AC2: Swagger answers 200 at `/swagger`. AC3: `/health` → `Healthy` against Neon (from the second call, see Follow-ups).
+- AC5: `RepositoryTests` — nothing is written before `SaveChangesAsync`; `Remove` sets `DeletedAt` and the query filter hides the row; plain entities are deleted for real.
+- AC6: on `dev` the schema `core` (33 tables, test data: 4 users, 4 vehicles) was dropped with the user's OK; the database is empty and `/health` is `Healthy`. `production` still has its 33 tables.
+- Data access (task 5): the read repository exposes `Query()` (untracked `IQueryable`) so use cases filter, project and page in SQL; agreed with the user.
+- Packages pinned to net10 versions (11.x target net11 and pull a vulnerable `System.Text.Json`).
