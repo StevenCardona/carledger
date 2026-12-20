@@ -62,7 +62,7 @@ check("AC2 a changed year → 400 vehicle.card_mismatch listing year with both v
 const changedPlate = await create(main.jwt, { ...form, plate: String(fields.plate).replace(/[0-9]/, "O") });
 check("a plate with a 0 changed to O is a difference", changedPlate.status === 400 && changedPlate.body.fields?.some((difference) => difference.field === "plate"), `status ${changedPlate.status}`);
 
-const wrongType = await create(main.jwt, { ...form, type: "Motorcycle" });
+const wrongType = await create(main.jwt, { ...form, type: "Bus" });
 check("a type that does not match the card class → 400", wrongType.status === 400 && wrongType.body.code === "vehicle.type_not_allowed", `status ${wrongType.status} ${wrongType.body.code ?? ""}`);
 
 // --- AC3: in my name ---
