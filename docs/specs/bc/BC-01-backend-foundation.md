@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Ready |
+| Status | In progress |
 | Branch | `spec/bc-01-backend-foundation` |
 | Depends on | — |
 
