@@ -5,7 +5,7 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | # | Spec | Status | Outcome |
 | --- | --- | --- | --- |
 | 00 | [UX wireframes](./FE-00-ux-wireframes.md) | Done | Every KB §16 screen and dialog as responsive HTML in `docs/design/wireframes/`, aligned with KB and specs; approved 2026-12-20 |
-| 01 | [Frontend foundation](./FE-01-frontend-foundation.md) | Draft | `web/` with the PrepWise layout, Clerk in Spanish, httpClient, copy in `messages/es.json`, ⓘ help tip (hover, focus, tap), page header, app shell |
+| 01 | [Frontend foundation](./FE-01-frontend-foundation.md) | In progress | `web/` with the PrepWise layout, Clerk in Spanish, httpClient, copy in `messages/es.json`, ⓘ help tip (hover, focus, tap), page header, app shell |
 | 02 | [Onboarding & profile](./FE-02-onboarding-and-profile.md) | Draft | Sign up → onboarding (name, alert lead days, consent) → first vehicle; profile with lead days and the user's cédula |
 | 03 | [Vehicles: list & add with verified card](./FE-03-vehicles-list-and-add.md) | Draft | Vehicle cards with photos; card photo → prefilled form → differences one by one until it matches; drafts |
 | 04 | [Vehicle detail & hoja de vida](./FE-04-vehicle-detail.md) | Draft | Tabs, summary, history, photos, "⋯" actions (edit what is editable, km, new card, sell or remove), value tooltip |
