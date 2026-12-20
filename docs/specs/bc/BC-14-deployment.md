@@ -29,7 +29,7 @@ To refine with the user before it starts.
 
 ## Acceptance criteria
 
-- [ ] AC1 — A new user signs up in production, registers a vehicle with a real card and sees its papers
+- [ ] AC1 — A new user signs up in production, registers a vehicle with a real card and sees its documents
 - [ ] AC2 — A legal rule change goes to production by the documented steps, without a migration
 - [ ] AC3 — No secret in the repo or in logs; restore from a backup tested once
 

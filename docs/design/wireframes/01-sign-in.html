@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Entrar</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  .auth-layout { display: flex; min-height: 100vh; }
+  .auth-aside {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-3);
+    padding: var(--space-4); background: linear-gradient(160deg, #eff6ff, var(--color-surface-page));
+  }
+  .auth-form-side { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-3); background: var(--color-surface-card); }
+  .auth-card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: var(--space-2); }
+  .auth-tabs { display: flex; border: 1px solid var(--color-border-default); border-radius: var(--radius-control); overflow: hidden; }
+  .auth-tabs a { flex: 1; text-align: center; padding: 10px; text-decoration: none; color: var(--color-text-secondary); font-weight: 600; }
+  .auth-tabs a.is-active { background: var(--color-brand-primary-bg); color: var(--color-brand-primary); }
+  .auth-wordmark { width: 260px; height: auto; }
+  .auth-mobile-logo { display: none; width: 56px; height: 56px; object-fit: contain; }
+  .divider { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--text-caption-size); }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border-default); }
+  @media (max-width: 860px) {
+    .auth-aside { display: none; }
+    .auth-mobile-logo { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="auth-layout">
+  <aside class="auth-aside">
+    <img class="auth-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger">
+    <h1 class="text-h1" style="max-width: 18ch;">Sabe cuánto te cuesta y cuánto te deja cada vehículo</h1>
+    <p class="text-body text-secondary" style="max-width: 46ch;">Gastos, combustible, mantenimientos, documentos y conductores en un solo lugar, sin complicarte.</p>
+    <div class="metric-grid" style="max-width: 520px;">
+      <div class="metric-card" style="box-shadow:var(--shadow-card); border-color:transparent;">
+        <div class="metric-head"><span class="metric-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/></svg></span><span class="metric-label">Gastaste en junio</span></div>
+        <div class="metric-value">$482.750</div>
+      </div>
+      <div class="metric-card" style="box-shadow:var(--shadow-card); border-color:transparent;">
+        <div class="metric-head"><span class="metric-icon icon-money"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 7-8"/><path d="M14 8h5v5"/></svg></span><span class="metric-label">Te dejó en junio</span></div>
+        <div class="metric-value text-success">+$1.250.000</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <img class="auth-mobile-logo" src="../assets/logo-mark.png" alt="CarLedger">
+      <div class="auth-tabs">
+        <a class="is-active" href="01-sign-in.html">Iniciar sesión</a>
+        <a href="01-sign-in.html">Crear cuenta</a>
+      </div>
+      <h2 class="text-h2">Bienvenido a CarLedger</h2>
+      <p class="text-secondary">Ingresa tus datos para administrar tus vehículos.</p>
+
+      <div class="field">
+        <label class="field-label" for="email">Correo electrónico</label>
+        <div class="input-shell">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <input id="email" type="email" value="steven@correo.com">
+        </div>
+      </div>
+
+      <div class="field">
+        <div style="display:flex; justify-content:space-between;">
+          <label class="field-label" for="password">Contraseña</label>
+          <a class="btn btn-text btn-sm" style="min-height:auto;" href="#">¿Olvidaste tu contraseña?</a>
+        </div>
+        <div class="input-shell">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <input id="password" type="password" value="••••••••">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+      </div>
+
+      <a class="btn btn-primary btn-block" href="02-onboarding.html">Iniciar sesión en CarLedger →</a>
+
+      <div class="divider">O continúa con</div>
+      <button class="btn btn-secondary btn-block" type="button">
+        <span class="avatar" style="width:20px;height:20px;font-size:11px;background:var(--color-surface-page);">G</span>
+        Continuar con Google
+      </button>
+
+      <p class="text-caption" style="text-align:center;">¿No tienes cuenta? <a href="#" style="color:var(--color-brand-primary); font-weight:600;">Crear cuenta</a></p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

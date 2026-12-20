@@ -14,7 +14,8 @@ The app is checked with the people it is for: at least five owners or drivers (s
 
 **In:**
 
-- Usability sessions: sign up, add a vehicle with the card, set a fixed quota, record fuel and a maintenance, find what is due.
+- "Borrar mi cuenta" in the profile with its confirmation dialog (wireframe 09, BC-13 endpoint).
+- Usability sessions: sign up, add a vehicle with the card, set a fixed quota, record fuel and a maintenance, find what is pending, understand a word through its ⓘ help.
 - Accessibility review (contrast, text sizes, touch targets, keyboard, screen-reader labels).
 - Copy review against KB §14 and the glossary; tone with real users.
 - Performance on a low-end Android phone.

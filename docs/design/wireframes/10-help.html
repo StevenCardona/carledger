@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Ayuda</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  .faq-q { display: flex; align-items: center; gap: 12px; text-align: left; }
+  .faq-q .list-row-icon { flex-shrink: 0; }
+  .accordion-item .accordion-body { padding-left: 52px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <a class="brand" href="03-home.html" aria-label="CarLedger, ir a Inicio"><img class="brand-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger"></a>
+    <nav>
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Mis vehículos</a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes <span class="badge-count" aria-label="6 vencidos o por vencer">6</span></a>
+      <a class="nav-link" href="07a-people.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 15c3 0 6 2 6 5"/></svg>Conductores</a>
+      <a class="nav-link is-active" href="10-help.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17h.01"/></svg>Ayuda</a>
+    </nav>
+    <div class="nav-footer">
+      <a class="nav-link nav-user" href="09-profile.html"><span class="avatar">SC</span><span class="nav-user-name">Steven Cardona</span><svg class="icon icon-sm nav-user-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-danger-outline btn-sm btn-block" href="01-sign-in.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar"><strong>Ayuda</strong><span></span></header>
+
+    <main class="app-content">
+      <h1 class="sr-only">Ayuda</h1>
+
+      <div class="with-rail">
+        <section class="card">
+          <div class="card-header"><span class="card-title">Preguntas frecuentes</span></div>
+          <details class="accordion-item" open>
+            <summary><span class="faq-q"><span class="list-row-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>¿Por qué piden la foto de la tarjeta de propiedad?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Así los datos del vehículo salen tal como están en la tarjeta, y los documentos y gastos se calculan con datos reales. Tú revisas todo antes de guardar.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>¿Puedo registrar un vehículo que no está a mi nombre?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Sí. Puedes administrar vehículos de otra persona. Se registran igual, con la tarjeta verificada, y te damos un consejo sobre el traspaso sin bloquearte.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>¿Puedo tener vehículos matriculados en ciudades distintas?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Sí. Cada vehículo guarda su ciudad de matrícula, que se ve debajo de la placa, y sus documentos se calculan con esa ciudad.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon icon-people"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>¿Cómo registro lo que me debe un conductor?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">En la cuota fija del conductor, marca "No se pagó" o "Pagó una parte" el día que pase. Lo normal no se registra: solo lo que sale distinto.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon icon-people"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>¿Qué hago si el carro está en el taller y no se cobra?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Marca esos días como excepción. Se ven rayados en las entregas y no cuentan como deuda.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon icon-people"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M16 11l2 2 4-4"/></svg></span>¿Qué pasa si cambio de conductor?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Se termina su cuota y se crea una nueva para quien entra. Lo que deba el anterior sigue a la vista hasta que lo pague o lo perdones.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></span>¿Cómo sé cuándo vence cada documento?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Lo ves en Pendientes y en la pestaña Documentos de cada vehículo. Sale como "Por vencer" con los días de anticipación que elegiste en tu perfil (5, 10, 15 o 20).</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>¿De dónde salen los valores de los documentos?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">De lo que pagaste la última vez. Si no tenemos el dato, te lo decimos: nunca inventamos una tarifa.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></span>¿Para qué es el ícono ⓘ?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Pon el mouse encima o tócalo y te explicamos esa palabra en pocas palabras. Lo encuentras junto a todo lo que pueda confundir.</p>
+          </details>
+          <details class="accordion-item">
+            <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>¿Quién ve las fotos de mis documentos?</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p class="accordion-body">Solo tú. Las fotos de tarjetas, cédulas y licencias se guardan cifradas.</p>
+          </details>
+        </section>
+
+        <aside class="rail">
+          <section class="card">
+            <div class="card-header"><span class="card-title">¿Qué es cada documento?</span></div>
+            <details class="accordion-item" open>
+              <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>SOAT</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <p class="accordion-body">Seguro obligatorio para todo vehículo. Dura 12 meses desde que lo compras.</p>
+            </details>
+            <details class="accordion-item">
+              <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Técnico-mecánica</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <p class="accordion-body">Revisión del estado del vehículo y sus gases. La primera es a los 5 años de matriculado para carros particulares (matriculados desde mayo de 2023) y a los 2 años para motos y servicio público; después, cada año.</p>
+            </details>
+            <details class="accordion-item">
+              <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M12 3l9 5H3z"/></svg></span>Impuesto vehicular</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <p class="accordion-body">Se paga cada año al departamento donde está matriculado el vehículo (en Bogotá, al Distrito). Es un porcentaje del avalúo. Los vehículos de servicio público no lo pagan.</p>
+            </details>
+            <details class="accordion-item">
+              <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Pólizas de responsabilidad civil</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <p class="accordion-body">Seguros que deben tener los vehículos de servicio público de pasajeros (taxis, busetas, buses). Se renuevan cada año.</p>
+            </details>
+            <details class="accordion-item">
+              <summary><span class="faq-q"><span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2M14 10h4M14 13h3"/></svg></span>Tarjeta de propiedad</span><svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <p class="accordion-body">El documento del vehículo (también se llama licencia de tránsito). Con su foto lo registras; si algo cambia, como el color, sube la nueva.</p>
+            </details>
+            <p class="text-caption" style="margin-top: var(--space-2);">Cada vehículo ve en su pestaña Documentos solo los que le aplican según su tipo, su servicio y su ciudad.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <nav class="app-bottom-nav">
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Vehículos</a>
+      <a class="nav-fab" href="11-dialogs.html" aria-label="Agregar"><svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg></a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes</a>
+      <a class="nav-link" href="09-profile.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Perfil</a>
+    </nav>
+  </div>
+</div>
+</body>
+</html>

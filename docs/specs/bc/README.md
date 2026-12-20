@@ -7,15 +7,15 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 01 | [Backend foundation](./BC-01-backend-foundation.md) | Ready | .NET 10 solution with the PrepWise layout; Neon `rebuild` branch, Serilog, Swagger, `/health`; read/write repositories + unit of work |
 | 02 | [Document reading spike](./BC-02-document-reading-spike.md) | Draft | `IAiProvider` (LM-Kit, OpenAI, Anthropic); accuracy and time per field on real registration cards, cédulas and licences; provider chosen; must-match field list |
 | 03 | [Domain model & database](./BC-03-domain-model-and-database.md) | Draft | All KB §12 entities, encrypted sensitive columns, first migration, seeds |
-| 04 | [Auth & profile](./BC-04-auth-and-profile.md) | Draft | Clerk JWT, user + "Cliente ocasional" on first call, profile, consent, encrypted file storage, the user's cédula |
+| 04 | [Auth & profile](./BC-04-auth-and-profile.md) | Draft | Clerk JWT, user + "Cliente ocasional" on first call, profile with alert lead days, consent, encrypted file storage, the user's cédula |
 | 05 | [Vehicle registration with verified card](./BC-05-vehicle-registration.md) | Draft | Card → AI reading → form → field-by-field verification, no override; owner vs cédula; drafts; catalogs |
-| 06 | [Vehicles: manage & odometer](./BC-06-vehicles-and-odometer.md) | Draft | List, detail, edit, modality history, sell/remove, card history, odometer, informative value |
-| 07 | [Legal rules & obligations](./BC-07-legal-rules-and-obligations.md) | Draft | JSON rules for 4 cities, resolver with fixtures, papers per vehicle, payments, legal monthly cost, pico y placa, help texts |
+| 06 | [Vehicles: manage & odometer](./BC-06-vehicles-and-odometer.md) | Draft | List, detail, edit what is editable, photos, modality history, sell/remove, card history, odometer, informative value |
+| 07 | [Legal rules & obligations](./BC-07-legal-rules-and-obligations.md) | Draft | JSON rules for 4 cities, resolver with fixtures, documents per vehicle, payments, legal monthly cost, pico y placa, help texts |
 | 08 | [People & assignments](./BC-08-people-and-assignments.md) | Draft | Drivers and helpers, optional ID card or licence with AI, assignments with history, licence checks |
 | 09 | [Fuel logs & expenses](./BC-09-fuel-and-expenses.md) | Draft | Fuel and expenses, km per gallon, cost per km, receipts, vehicle history paged in SQL |
-| 10 | [Incomes & fixed quotas](./BC-10-incomes-and-fixed-quotas.md) | Draft | One-off incomes; fixed quotas in and out with exceptions and balances; monthly result by use |
+| 10 | [Incomes & fixed quotas](./BC-10-incomes-and-fixed-quotas.md) | Draft | One-off incomes; fixed quotas in and out with exceptions and balances; monthly result by use; quota figures per person |
 | 11 | [Maintenance](./BC-11-maintenance.md) | Draft | Records, workshops, plan, "te quedan X km (fecha)", workshop comparison |
-| 12 | [Dashboard, "lo que viene" & tips](./BC-12-dashboard-and-upcoming.md) | Draft | Month totals, who owes / what you owe, ordered upcoming list, one tip at a time |
+| 12 | [Dashboard, vehicle figures & pendientes](./BC-12-dashboard-and-upcoming.md) | Draft | Focused dashboard endpoints, vehicle card figures and summary, Pendientes (overdue and soon by default), one tip at a time |
 | 13 | [Security baseline, account deletion & docs](./BC-13-security-baseline-and-docs.md) | Draft | OWASP tests, account deletion with anonymisation, api-reference matches the code |
 | 14 | [Deployment](./BC-14-deployment.md) | Draft | Production: hosting, Neon branch, Clerk, storage, AI, rules update procedure |
 

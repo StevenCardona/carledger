@@ -149,3 +149,23 @@ npm audit
 ```
 
 Ports: rag-portal uses 5146/5173 and PrepWise 5246/3000, so all three can run at once.
+
+---
+
+## 10. Skills and MCP servers
+
+Installed skills live in `.claude/skills/` (versions pinned in `skills-lock.json`); MCP servers in `.mcp.json`. Use them **without being asked** when the task matches. Repo rules (§1, §7, `coding-guidelines.md`) always win over a skill's generic advice.
+
+| When the task involves… | Use |
+| --- | --- |
+| Clerk setup, sign-in/up UI, middleware, JWT/claims, webhooks, user sync | skills `clerk`, `clerk-nextjs-patterns`, `clerk-backend-api`; MCP `clerk` |
+| Neon: schema design, branches, connection strings, SQL checks | skill `neon-postgres`; MCP `neon` (dev branch only — never run writes against production without the user's OK) |
+| ASP.NET Core endpoints, controllers, API shape | skill `dotnet-webapi` |
+| EF Core queries, slow queries, N+1, migrations review | skill `optimizing-ef-core-queries` |
+| Writing or reviewing .NET tests | skill `test-authoring` |
+| shadcn/ui components, theming, adding components | skill `shadcn`; MCP `shadcn` |
+| React/Next.js components, performance, composition | skills `vercel-react-best-practices`, `vercel-composition-patterns` |
+| UI review against accessibility / UX guidelines | skill `web-design-guidelines` |
+| Up-to-date docs of any library (.NET, Next.js, TanStack Query, Vitest…) | MCP `context7` |
+
+MCP servers authenticate with OAuth the first time (`/mcp`); never put tokens in `.mcp.json`. New skills or servers need the user's OK (§1).

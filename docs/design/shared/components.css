@@ -1,0 +1,1227 @@
+/* CarLedger component library (static HTML/CSS only — presentation mockups).
+   Shared by docs/design/design-system/ and docs/design/wireframes/.
+   Every wireframe screen is built ONLY from these classes, so changing a
+   component here updates every screen that uses it. No hex values below:
+   everything reads from tokens.css. */
+
+/* ---------- Reset & base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-family-sans);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  color: var(--color-text-primary);
+  background: var(--color-surface-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul, ol, dl, figure { margin: 0; }
+
+a { color: inherit; }
+
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+img { max-width: 100%; display: block; }
+
+ul { list-style: none; padding: 0; }
+
+/* Visible, consistent keyboard focus everywhere — accessibility requirement (KB §14). */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-control);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Type scale ---------- */
+
+.text-h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-line); font-weight: 700; }
+.text-h2 { font-size: var(--text-h2-size); line-height: var(--text-h2-line); font-weight: 700; }
+.text-h3 { font-size: var(--text-h3-size); line-height: var(--text-h3-line); font-weight: 600; }
+.text-body { font-size: var(--text-body-size); line-height: var(--text-body-line); font-weight: 400; }
+.text-caption { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 400; color: var(--color-text-secondary); }
+.text-number { font-size: var(--text-number-size); line-height: var(--text-number-line); font-weight: 700; font-variant-numeric: tabular-nums; }
+.text-secondary { color: var(--color-text-secondary); }
+.text-success { color: #15803d; } /* darker than the token so text passes 4.5:1 */
+.text-warning { color: var(--color-warning); }
+.text-error { color: #b91c1c; }
+.text-info { color: var(--color-info); }
+
+/* ---------- Icons ---------- */
+/* Inline SVGs use currentColor so they inherit text color (DESIGN.md §6.5). */
+.icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.icon-sm { width: 16px; height: 16px; }
+.icon-lg { width: 28px; height: 28px; }
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tap-target-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-button-size);
+  line-height: var(--text-button-line);
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+/* A little lift and shadow on the primary action instead of a flat fill —
+   it should feel tappable, not printed on. */
+.btn-primary { background: var(--color-brand-primary); color: #fff; box-shadow: var(--shadow-button); }
+.btn-primary:hover { background: var(--color-brand-primary-hover); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(37, 99, 235, 0.18), 0 10px 22px rgba(37, 99, 235, 0.32); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-secondary { background: var(--color-surface-card); color: var(--color-brand-primary); border-color: var(--color-brand-primary); }
+.btn-secondary:hover { background: var(--color-brand-primary-bg); }
+
+.btn-text { background: none; color: var(--color-brand-primary); padding: 0 var(--space-1); min-height: auto; }
+
+.btn-danger-text { background: none; color: var(--color-error); padding: 0 var(--space-1); min-height: auto; }
+
+.btn-disabled, .btn[disabled] { background: #e2e8f0; color: #94a3b8; border-color: transparent; cursor: not-allowed; }
+
+.btn-block { width: 100%; }
+.btn-sm { min-height: 36px; padding: 0 var(--space-2); font-size: var(--text-caption-size); }
+.btn-icon-only { width: var(--tap-target-min); height: var(--tap-target-min); padding: 0; border-radius: var(--radius-control); background: var(--color-surface-card); border: 1px solid var(--color-border-default); color: var(--color-text-secondary); }
+
+/* ---------- Form fields ---------- */
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: var(--text-caption-size); font-weight: 600; color: var(--color-text-primary); }
+.field-hint { font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+.field-error { font-size: var(--text-caption-size); color: var(--color-error); }
+
+.input-shell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-target-min);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-card);
+}
+.input-shell:focus-within { border-color: var(--color-brand-primary); box-shadow: var(--focus-ring); }
+.input-shell.has-error { border-color: var(--color-error); }
+.input-shell .icon { color: var(--color-text-secondary); }
+
+.input-shell input,
+.input-shell select {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.input-amount { font-size: var(--text-number-size); font-weight: 700; }
+
+.switch { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); }
+.switch-track {
+  width: 44px; height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-default);
+  position: relative;
+  flex-shrink: 0;
+}
+.switch-track::after {
+  content: "";
+  position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+.switch-track.is-on { background: var(--color-brand-primary); }
+.switch-track.is-on::after { left: 21px; }
+
+/* Two fields side by side in a form (e.g. marca/línea, año/ciudad). Has its
+   own breakpoint so it always collapses on narrow screens — never pair this
+   with an inline style="grid-template-columns:...", which would out-rank the
+   media query below and leave the fields squeezed on mobile. */
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+@media (max-width: 560px) {
+  .form-row-2 { grid-template-columns: 1fr; }
+}
+
+/* Three fields side by side (e.g. marca/línea/año) — only where the wizard
+   content column is wide enough; collapses in two steps so it never
+   squeezes three selects into a sliver on a laptop-width split layout. */
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-2); }
+@media (max-width: 760px) {
+  .form-row-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .form-row-3 { grid-template-columns: 1fr; }
+}
+
+.chip-group { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-card);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.chip:hover { border-color: var(--color-brand-primary); color: var(--color-brand-primary); }
+.chip.is-selected { background: var(--color-brand-primary); border-color: var(--color-brand-primary); color: #fff; }
+.chip.is-selected:hover { color: #fff; }
+
+/* ---------- Badges / status pills ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-success { background: var(--color-success-bg); color: #15803d; }
+.badge-warning { background: var(--color-warning-bg); color: #92400e; }
+.badge-error { background: var(--color-error-bg); color: #b91c1c; }
+.badge-info { background: var(--color-info-bg); color: #1d4ed8; }
+.badge-neutral { background: var(--color-surface-page); color: var(--color-text-secondary); border: 1px solid var(--color-border-default); }
+.badge .icon { width: 13px; height: 13px; }
+
+/* ---------- Cards ---------- */
+
+.card {
+  background: var(--color-surface-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3);
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-2); }
+.card-title { font-size: var(--text-h3-size); line-height: var(--text-h3-line); font-weight: 600; }
+
+.card-grid { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+/* ---------- Hero banner (page greeting, e.g. Home) ---------- */
+/* The one place a gradient fills a whole surface, not just an accent —
+   reserved for the top-of-page greeting so it reads as a single deliberate
+   moment, not a pattern repeated everywhere. */
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--gradient-brand);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.hero-banner .hero-title { font-size: var(--text-h2-size); line-height: var(--text-h2-line); font-weight: 700; }
+.hero-banner .hero-subtitle { color: rgba(255, 255, 255, 0.85); margin-top: 4px; }
+.hero-banner .btn-primary { background: #fff; color: var(--color-brand-primary); box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18); }
+.hero-banner .btn-primary:hover { background: #fff; color: var(--color-brand-primary-hover); }
+
+/* Deliberately compact: padding and photo height smaller than a generic
+   .card, so a grid of these reads as a scannable list, not a stack of
+   oversized tiles. */
+.vehicle-card { padding: var(--space-2); display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.vehicle-card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+/* Flat variant for a vehicle card embedded inside another card (e.g. Home's
+   "Mis vehículos" preview) — a bordered outline instead of its own shadow,
+   so it doesn't double up with the parent card's shadow; hover still lifts. */
+.vehicle-card-flat { box-shadow: none; border: 1px solid var(--color-border-default); text-decoration: none; color: inherit; }
+.vehicle-card .vehicle-photo {
+  height: 120px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-secondary);
+  position: relative;
+  overflow: hidden;
+}
+.vehicle-card .photo-carousel { height: 120px; border-radius: 10px; }
+.vehicle-card-body { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; }
+.vehicle-card-body .plate { align-self: flex-start; }
+.vehicle-card-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.vehicle-card-title .text-h3 { font-size: 1.05rem; }
+.vehicle-card-title .vehicle-year { color: var(--color-text-secondary); font-weight: 600; }
+.vehicle-card .vehicle-stats { display: flex; gap: var(--space-3); }
+.vehicle-card .vehicle-stat { display: flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: var(--text-caption-size); }
+.vehicle-card .vehicle-financials { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--color-border-default); padding-top: 10px; }
+.vehicle-card .vehicle-financials strong { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.vehicle-card .vehicle-financials > div:last-child { text-align: right; }
+
+/* ---------- Photo carousel (pure CSS — radio inputs + sibling selectors,
+   no JavaScript) ---------- */
+/* Used for a vehicle's photos: 0 photos shows .photo-empty instead; 1 photo
+   needs no arrows/dots (just render a single .carousel-slide, no radios). */
+
+.photo-carousel { position: relative; overflow: hidden; }
+/* Unscoped on purpose: in a standalone .photo-carousel the radio is its own
+   child; in a .photo-gallery (main photo + thumbnails, below) the radio
+   lives one level up, as a sibling of both. Either way it must stay hidden
+   without being display:none (which would break :checked). */
+.carousel-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+
+.photo-carousel .carousel-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.25s ease;
+}
+.photo-carousel .carousel-slide {
+  flex: 0 0 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+  color: var(--color-text-secondary);
+}
+
+/* nth-of-type counts siblings within THIS carousel only, so the same rules
+   work for every carousel on the page regardless of how many others exist. */
+.photo-carousel .carousel-radio:nth-of-type(1):checked ~ .carousel-track { transform: translateX(0%); }
+.photo-carousel .carousel-radio:nth-of-type(2):checked ~ .carousel-track { transform: translateX(-100%); }
+.photo-carousel .carousel-radio:nth-of-type(3):checked ~ .carousel-track { transform: translateX(-200%); }
+.photo-carousel .carousel-radio:nth-of-type(4):checked ~ .carousel-track { transform: translateX(-300%); }
+.photo-carousel .carousel-radio:nth-of-type(5):checked ~ .carousel-track { transform: translateX(-400%); }
+
+.photo-carousel .carousel-arrow {
+  display: none;
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(15, 23, 42, 0.55);
+  color: #fff;
+  align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.photo-carousel .carousel-arrow.is-prev { left: 8px; }
+.photo-carousel .carousel-arrow.is-next { right: 8px; }
+.photo-carousel .carousel-radio:nth-of-type(1):checked ~ .carousel-arrows .for-slide-1,
+.photo-carousel .carousel-radio:nth-of-type(2):checked ~ .carousel-arrows .for-slide-2,
+.photo-carousel .carousel-radio:nth-of-type(3):checked ~ .carousel-arrows .for-slide-3,
+.photo-carousel .carousel-radio:nth-of-type(4):checked ~ .carousel-arrows .for-slide-4,
+.photo-carousel .carousel-radio:nth-of-type(5):checked ~ .carousel-arrows .for-slide-5 { display: flex; }
+
+.photo-carousel .carousel-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 1; }
+.photo-carousel .carousel-dots label { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); cursor: pointer; }
+.photo-carousel .carousel-radio:nth-of-type(1):checked ~ .carousel-dots label:nth-child(1),
+.photo-carousel .carousel-radio:nth-of-type(2):checked ~ .carousel-dots label:nth-child(2),
+.photo-carousel .carousel-radio:nth-of-type(3):checked ~ .carousel-dots label:nth-child(3),
+.photo-carousel .carousel-radio:nth-of-type(4):checked ~ .carousel-dots label:nth-child(4),
+.photo-carousel .carousel-radio:nth-of-type(5):checked ~ .carousel-dots label:nth-child(5) { background: #fff; }
+
+.photo-carousel .carousel-count {
+  position: absolute; top: 8px; left: 8px; z-index: 1;
+  background: rgba(15, 23, 42, 0.55); color: #fff;
+  font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: var(--radius-pill);
+}
+
+/* Floating action on top of a photo (e.g. "Editar fotos") — solid white so
+   it stays legible over any image, with its own shadow since it has no card
+   behind it. */
+.photo-action-overlay {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  background: #fff; color: var(--color-text-primary);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  border: none;
+}
+.photo-action-overlay:hover { background: #fff; }
+
+/* Gallery = radios + a cropped .photo-carousel frame + an uncropped
+   thumbnail strip, all as DIRECT children of .photo-gallery. The radios live
+   here rather than inside .photo-carousel so the strip is never clipped by
+   the frame's own overflow:hidden. */
+.photo-gallery { display: flex; flex-direction: column; gap: var(--space-2); }
+.photo-gallery .photo-carousel.main-photo { height: 320px; border-radius: var(--radius-card); }
+@media (max-width: 640px) { .photo-gallery .photo-carousel.main-photo { height: 220px; } }
+
+.thumbnail-strip { display: flex; gap: var(--space-2); overflow-x: auto; padding-top: 2px; }
+.thumbnail-strip .thumb {
+  width: 76px; height: 56px; flex-shrink: 0;
+  border-radius: 8px; overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-secondary);
+}
+.photo-gallery .carousel-radio:nth-of-type(1):checked ~ .photo-carousel .carousel-track { transform: translateX(0%); }
+.photo-gallery .carousel-radio:nth-of-type(2):checked ~ .photo-carousel .carousel-track { transform: translateX(-100%); }
+.photo-gallery .carousel-radio:nth-of-type(3):checked ~ .photo-carousel .carousel-track { transform: translateX(-200%); }
+.photo-gallery .carousel-radio:nth-of-type(4):checked ~ .photo-carousel .carousel-track { transform: translateX(-300%); }
+.photo-gallery .carousel-radio:nth-of-type(5):checked ~ .photo-carousel .carousel-track { transform: translateX(-400%); }
+.photo-gallery .carousel-radio:nth-of-type(1):checked ~ .photo-carousel .carousel-arrows .for-slide-1,
+.photo-gallery .carousel-radio:nth-of-type(2):checked ~ .photo-carousel .carousel-arrows .for-slide-2,
+.photo-gallery .carousel-radio:nth-of-type(3):checked ~ .photo-carousel .carousel-arrows .for-slide-3,
+.photo-gallery .carousel-radio:nth-of-type(4):checked ~ .photo-carousel .carousel-arrows .for-slide-4,
+.photo-gallery .carousel-radio:nth-of-type(5):checked ~ .photo-carousel .carousel-arrows .for-slide-5 { display: flex; }
+.photo-gallery .carousel-radio:nth-of-type(1):checked ~ .thumbnail-strip .thumb:nth-child(1),
+.photo-gallery .carousel-radio:nth-of-type(2):checked ~ .thumbnail-strip .thumb:nth-child(2),
+.photo-gallery .carousel-radio:nth-of-type(3):checked ~ .thumbnail-strip .thumb:nth-child(3),
+.photo-gallery .carousel-radio:nth-of-type(4):checked ~ .thumbnail-strip .thumb:nth-child(4),
+.photo-gallery .carousel-radio:nth-of-type(5):checked ~ .thumbnail-strip .thumb:nth-child(5) { border-color: var(--color-brand-primary); }
+
+/* No photos yet — empty state inside the same frame, invites instead of scolding. */
+.photo-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--color-surface-page);
+  border: 1px dashed var(--color-border-default);
+  border-radius: 10px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+.photo-empty .icon { color: var(--color-border-default); }
+
+/* ---------- Photo management grid (vehicle detail → Editar fotos) ---------- */
+
+.photo-manage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-2); }
+.photo-manage-item { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #e2e8f0, #f8fafc); display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
+.photo-manage-item .remove-btn {
+  position: absolute; top: 6px; right: 6px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(15, 23, 42, 0.65); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer;
+}
+
+.reminder-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--color-border-default); }
+.reminder-row:first-of-type { border-top: none; padding-top: 0; }
+/* Colored icon badge by default (brand tint), not gray-on-gray. Deliberately
+   unscoped (single-class specificity) so a category class (.icon-fuel…,
+   defined at the END of this file) always wins, wherever the badge is used. */
+.reminder-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-brand-primary-bg);
+  color: var(--color-brand-primary);
+  flex-shrink: 0;
+}
+.reminder-row .reminder-body { flex: 1; min-width: 0; }
+.reminder-row .reminder-title { font-weight: 600; }
+
+/* ---------- Avatar ---------- */
+
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-brand-primary-bg); color: var(--color-brand-primary);
+  font-weight: 700; flex-shrink: 0;
+}
+.avatar-lg { width: 72px; height: 72px; font-size: var(--text-h2-size); }
+
+/* ---------- Transaction / list rows ---------- */
+
+.list-row {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border-default);
+}
+.list-row:first-child { border-top: none; padding-top: 0; }
+.list-row-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--color-brand-primary-bg); color: var(--color-brand-primary);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.list-row-main { flex: 1; min-width: 0; }
+.list-row-amount { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Money always carries color AND sign/word (KB §14): out in red, in green. */
+.list-row-amount.is-expense { color: #b91c1c; }
+.list-row-amount.is-income { color: #15803d; }
+
+/* ---------- Alerts / banners ---------- */
+
+.alert { display: flex; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-control); }
+.alert .icon { margin-top: 2px; }
+.alert-info { background: var(--color-info-bg); color: #1e3a8a; }
+.alert-success { background: var(--color-success-bg); color: #14532d; }
+.alert-warning { background: var(--color-warning-bg); color: #78350f; border-left: 4px solid var(--color-warning); }
+.alert-error { background: var(--color-error-bg); color: #7f1d1d; }
+
+/* ---------- Tabs ---------- */
+
+.tabs { display: flex; gap: var(--space-3); border-bottom: 1px solid var(--color-border-default); overflow-x: auto; }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: var(--space-2) 2px;
+  min-height: var(--tap-target-min);
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.tab:hover { color: var(--color-brand-primary); }
+.tab.is-active { color: var(--color-brand-primary); border-bottom-color: var(--color-brand-primary); }
+.tab .count { font-size: var(--text-caption-size); color: inherit; opacity: 0.75; }
+
+/* ---------- Accordion (native <details>) ---------- */
+
+.accordion-item { border-top: 1px solid var(--color-border-default); }
+.accordion-item:first-child { border-top: none; }
+.accordion-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-2) 0;
+  font-weight: 600;
+  min-height: var(--tap-target-min);
+}
+.accordion-item summary::-webkit-details-marker { display: none; }
+.accordion-item summary .chevron { transition: transform 0.15s ease; color: var(--color-text-secondary); }
+.accordion-item[open] summary .chevron { transform: rotate(180deg); }
+.accordion-item .accordion-body { padding: 0 0 var(--space-2); color: var(--color-text-secondary); }
+
+/* ---------- Step label ("Paso 1 de 2") ---------- */
+
+.stepper-label { font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+
+/* ---------- Wizard steps (add-vehicle flow header) ----------
+   One shared header for every step of a multi-step flow inside the app
+   shell — numbered circles + connecting line, so every step "page" reads
+   as part of the same flow instead of an unrelated standalone screen. */
+.wizard-steps { display: flex; align-items: flex-start; gap: 0; }
+.wizard-step { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; flex: 1; min-width: 0; }
+.wizard-step .dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: var(--text-caption-size);
+  background: var(--color-surface-card);
+  border: 2px solid var(--color-border-default);
+  color: var(--color-text-secondary);
+  z-index: 1;
+}
+.wizard-step .label { font-size: var(--text-caption-size); font-weight: 600; color: var(--color-text-secondary); text-align: center; }
+.wizard-step::before {
+  content: "";
+  position: absolute; top: 17px; left: -50%; width: 100%; height: 2px;
+  background: var(--color-border-default); z-index: 0;
+}
+.wizard-step:first-child::before { display: none; }
+.wizard-step.is-done .dot { background: var(--color-success); border-color: var(--color-success); color: #fff; }
+.wizard-step.is-done .label { color: var(--color-text-primary); }
+.wizard-step.is-done::before { background: var(--color-success); }
+.wizard-step.is-current .dot { background: var(--color-brand-primary); border-color: var(--color-brand-primary); color: #fff; box-shadow: 0 0 0 4px var(--color-brand-primary-bg); }
+.wizard-step.is-current .label { color: var(--color-brand-primary); }
+@media (max-width: 640px) {
+  .wizard-step .label { display: none; }
+}
+
+/* Shared two-column working area for every step: the step's own content on
+   the left, a live summary of the vehicle being added on the right — same
+   split on every step, instead of each screen inventing its own layout. */
+.wizard-split { display: grid; grid-template-columns: 1.7fr 1fr; gap: var(--space-3); align-items: start; }
+@media (max-width: 900px) { .wizard-split { grid-template-columns: 1fr; } }
+.wizard-summary { position: sticky; top: var(--space-3); display: flex; flex-direction: column; gap: 10px; }
+.wizard-summary .summary-row { display: flex; justify-content: space-between; gap: var(--space-2); padding: 8px 0; border-top: 1px solid var(--color-border-default); font-size: var(--text-caption-size); }
+.wizard-summary .summary-row:first-child { border-top: none; padding-top: 0; }
+.wizard-summary .summary-row dt { color: var(--color-text-secondary); }
+.wizard-summary .summary-row dd { margin: 0; font-weight: 600; text-align: right; }
+
+/* ---------- Progress bar (maintenance projection) ---------- */
+
+.progress-track { height: 8px; border-radius: var(--radius-pill); background: var(--color-border-default); overflow: hidden; }
+.progress-fill { height: 100%; background: var(--color-brand-primary); border-radius: var(--radius-pill); }
+
+/* ---------- Capture tile (document photo upload) ---------- */
+
+.capture-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 140px;
+  border: 2px dashed var(--color-border-default);
+  border-radius: var(--radius-card);
+  color: var(--color-text-secondary);
+  text-align: center;
+  text-decoration: none;
+  padding: var(--space-2);
+}
+.capture-tile .icon { color: var(--color-brand-primary); }
+.capture-tile.is-filled { border-style: solid; border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-text-primary); }
+.capture-tile.is-filled .icon { color: var(--color-success); }
+
+/* Dropzone variant — reads unambiguously as "drag a file here, or click",
+   not just a card. Uses a bigger dashed frame, an upload-cloud icon and an
+   explicit secondary action so it never looks like a disabled button. */
+.capture-tile.is-dropzone {
+  min-height: 220px;
+  background: var(--color-surface-page);
+  border-color: var(--color-border-default);
+  gap: 10px;
+}
+.capture-tile.is-dropzone:hover { border-color: var(--color-brand-primary); background: var(--color-brand-primary-bg); }
+.capture-tile.is-dropzone .icon-lg { color: var(--color-brand-primary); }
+.capture-tile.is-dropzone .dropzone-or { font-size: 12px; color: var(--color-text-secondary); }
+.capture-tile.is-dropzone.is-filled { border-style: solid; border-color: var(--color-success); background: var(--color-success-bg); }
+.capture-tile.is-dropzone.is-filled .icon-lg { color: var(--color-success); }
+
+/* ---------- Charts (static mock, no library) ---------- */
+
+.donut-chart {
+  width: 150px; height: 150px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.donut-chart .donut-hole {
+  width: 100px; height: 100px; text-align: center; line-height: 1.2; border-radius: 50%; background: var(--color-surface-card);
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+}
+
+.legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: var(--text-caption-size); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* Two-part bar (tenerlo vs. usarlo): 2px surface gap between parts,
+   always with a legend that carries the amount and the percent. */
+.split-bar { display: flex; gap: 2px; height: 14px; border-radius: var(--radius-pill); overflow: hidden; }
+.split-bar > span { display: block; height: 100%; }
+.split-legend { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-2); }
+.split-legend > div { display: flex; gap: 8px; align-items: flex-start; }
+.split-legend .legend-dot { margin-top: 5px; }
+.split-legend strong { display: block; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.split-legend .text-caption { display: block; }
+
+/* ---------- Skeleton (loading state) ---------- */
+
+@keyframes cl-shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+.skeleton {
+  background: linear-gradient(90deg, var(--color-border-default) 25%, #f1f5f9 37%, var(--color-border-default) 63%);
+  background-size: 400px 100%;
+  animation: cl-shimmer 1.4s ease infinite;
+  border-radius: 8px;
+}
+.skeleton-text { height: 14px; margin-bottom: 8px; }
+.skeleton-title { height: 20px; width: 60%; margin-bottom: 12px; }
+.skeleton-card { height: 96px; border-radius: var(--radius-card); }
+
+/* ---------- Empty state ---------- */
+
+.empty-state { text-align: center; padding: var(--space-4) var(--space-2); color: var(--color-text-secondary); }
+.empty-state .icon-lg { margin: 0 auto var(--space-2); color: var(--color-border-default); }
+.empty-state .empty-title { color: var(--color-text-primary); font-weight: 600; margin-bottom: 4px; }
+
+/* ---------- Dialog / modal (native <dialog>) ---------- */
+
+dialog.modal {
+  border: none;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-modal);
+  padding: 0;
+  width: min(480px, calc(100vw - 32px));
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+}
+dialog.modal::backdrop { background: rgba(15, 23, 42, 0.45); }
+dialog.modal[open] { display: block; }
+.modal-sheet { width: min(480px, calc(100vw - 32px)); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-3) 0; }
+.modal-body { padding: var(--space-2) var(--space-3) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.modal-footer { display: flex; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+
+/* Mobile bottom-sheet variant of the same <dialog> */
+@media (max-width: 640px) {
+  dialog.modal.is-sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    border-radius: 20px 20px 0 0;
+  }
+  dialog.modal.is-sheet::before {
+    content: "";
+    display: block;
+    width: 40px; height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-default);
+    margin: 10px auto 0;
+  }
+}
+
+/* ---------- App shell: desktop sidebar + mobile bottom bar ---------- */
+/* This is how every wireframe screen is framed. Resize the window to see
+   the sidebar (wide viewports: laptop, desktop, landscape tablet) turn into
+   the bottom bar (narrow viewports: phone, portrait tablet) — the same
+   responsive web app, per KB §19 (no native app). */
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.app-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--gradient-sidebar);
+  color: var(--color-sidebar-text);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-2);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+/* The wordmark (assets/logo-wordmark.png, cropped to the logo) on a white
+   rounded plate that hugs it, same shape as the active nav item: its dark
+   "Car" stays readable on the dark sidebar. */
+.app-sidebar .brand {
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: var(--radius-control);
+  padding: 8px 12px; margin-bottom: var(--space-3);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.app-sidebar .brand .brand-wordmark { width: 176px; height: auto; }
+/* The logo mark alone (top bar on phones). */
+.brand-logo { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
+.brand-wordmark { height: 44px; width: auto; display: block; }
+.app-sidebar nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.app-sidebar .nav-link {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  color: var(--color-sidebar-text);
+  font-weight: 500;
+  min-height: var(--tap-target-min);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.app-sidebar .nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.app-sidebar .nav-link.is-active {
+  background: var(--color-brand-primary);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+}
+.app-sidebar .nav-link.is-active:hover { background: var(--color-brand-primary); }
+.app-sidebar .nav-link .badge-count {
+  margin-left: auto;
+  background: var(--color-error);
+  color: #fff;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  min-width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 6px;
+}
+.app-sidebar .nav-footer { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #1e293b; padding-top: var(--space-2); }
+.app-sidebar .nav-footer .nav-link { color: var(--color-sidebar-text-muted); }
+.app-sidebar .nav-footer .nav-link.is-active { color: #fff; }
+/* Who is signed in: a bordered button with avatar + name and a chevron, so it reads as a link to the profile. */
+.app-sidebar .nav-user { border: 1px solid rgba(255, 255, 255, 0.22); color: #f1f5f9; padding: 8px 10px; }
+.app-sidebar .nav-user:hover { border-color: rgba(255, 255, 255, 0.45); }
+.app-sidebar .nav-user .avatar { width: 32px; height: 32px; font-size: 12px; flex-shrink: 0; }
+.app-sidebar .nav-user-name { flex: 1; min-width: 0; color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-sidebar .nav-user-chevron { color: #cbd5e1; flex-shrink: 0; }
+.app-sidebar .nav-footer .nav-user.is-active { border-color: transparent; }
+
+.app-main { flex: 1; min-width: 0; }
+.app-topbar {
+  display: none;
+  align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-card);
+  border-bottom: 1px solid var(--color-border-default);
+}
+/* Centered, not left-pinned: on a normal laptop/desktop width this fills the
+   available space next to the sidebar (no cap kicks in below 1600px); only on
+   a very wide monitor does a margin appear, and then it is equal on both
+   sides instead of only on the right. */
+.app-content { box-sizing: border-box; width: 100%; max-width: 1600px; margin-inline: auto; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+
+.app-bottom-nav {
+  display: none;
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: var(--color-surface-card);
+  border-top: 1px solid var(--color-border-default);
+  padding: 6px var(--space-2);
+  justify-content: space-between;
+  align-items: center;
+  z-index: 20;
+}
+.app-bottom-nav .nav-link {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 11px;
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  justify-content: center;
+}
+.app-bottom-nav .nav-link.is-active { color: var(--color-brand-primary); }
+.app-bottom-nav .nav-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--color-brand-primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: -24px;
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+}
+
+/* Breakpoint: below 900px the sidebar becomes the mobile bottom bar.
+   This single rule is what makes every wireframe screen "responsive for
+   real" instead of two separate mobile/desktop files. */
+@media (max-width: 900px) {
+  .app-sidebar { display: none; }
+  .app-topbar { display: flex; }
+  .app-bottom-nav { display: flex; }
+  .app-content { padding: var(--space-2); padding-bottom: calc(var(--space-6) + 56px); }
+  .card-grid { grid-template-columns: 1fr; }
+}
+
+/* Tablet: keep the sidebar but let content reflow to fewer columns. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .app-sidebar { width: 220px; }
+}
+
+/* Large / external screen: let the cap grow a little further instead of
+   leaving a bigger and bigger unused strip on each side. */
+@media (min-width: 1900px) {
+  .app-content { max-width: 1800px; }
+}
+
+/* ---------- Page layout: main column + right rail ----------
+   The default way to use a wide screen: the primary content on the left,
+   short context (totals, tips, key facts) in a rail on the right, instead
+   of one long centered column with empty gray margins. */
+.with-rail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-3); align-items: start; }
+.with-rail > .rail { display: flex; flex-direction: column; gap: var(--space-3); position: sticky; top: var(--space-3); }
+@media (max-width: 1180px) {
+  .with-rail { grid-template-columns: 1fr; }
+  .with-rail > .rail { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+}
+
+/* ---------- Page title row ---------- */
+.page-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.page-title-row .push-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* ---------- License plate ----------
+   Reads as a real plate at a glance (yellow, black frame, city line), so
+   the plate is recognizable before it is read. */
+.plate {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--color-plate-bg); color: var(--color-plate-text);
+  border: 2px solid var(--color-plate-text); border-radius: 6px;
+  padding: 2px 10px 1px; line-height: 1.05;
+  box-shadow: inset 0 0 0 2px var(--color-plate-bg), inset 0 0 0 3px rgba(17, 24, 39, 0.35);
+  flex-shrink: 0; white-space: nowrap;
+}
+.plate .plate-number { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.08em; }
+.plate .plate-city { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.plate.is-public { background: var(--color-plate-public-bg); box-shadow: inset 0 0 0 2px var(--color-plate-public-bg), inset 0 0 0 3px rgba(17, 24, 39, 0.35); }
+.plate-sm { padding: 1px 7px 0; border-width: 1.5px; border-radius: 5px; }
+.plate-sm .plate-number { font-size: 0.85rem; }
+.plate-sm .plate-city { font-size: 7.5px; letter-spacing: 0.1em; }
+
+/* ---------- Vehicle fact sheet (icon + label + value grid) ---------- */
+.meta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px var(--space-3); }
+.meta-item { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.meta-item .meta-icon {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-surface-page); color: var(--color-text-secondary);
+}
+.meta-item > div { min-width: 0; }
+.meta-item .meta-label { display: block; font-size: 12px; color: var(--color-text-secondary); }
+.meta-item .meta-value { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1100px) { .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Thumbnail for a vehicle inside a list row ---------- */
+.vehicle-thumb {
+  width: 64px; height: 46px; border-radius: 8px; flex-shrink: 0;
+  background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Metric card (mini dashboard) ----------
+   One number per card, with an icon that says what it is (pump = km por galón,
+   gauge = costo por km) and an optional sparkline — readable from a step back. */
+.metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.metric-grid.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .metric-grid.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.metric-card {
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  padding: var(--space-2);
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.card .metric-card { box-shadow: none; }
+.metric-grid.is-4 .metric-card { box-shadow: var(--shadow-card); border-color: transparent; }
+.metric-head { display: flex; align-items: center; gap: 10px; }
+.metric-icon {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-brand-primary-bg); color: var(--color-brand-primary);
+}
+.metric-label { font-size: var(--text-caption-size); color: var(--color-text-secondary); font-weight: 600; }
+.metric-value { font-size: 1.6rem; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.metric-unit { font-size: var(--text-caption-size); font-weight: 600; color: var(--color-text-secondary); margin-left: 4px; }
+.metric-foot { font-size: var(--text-caption-size); color: var(--color-text-secondary); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 480px) {
+  .metric-grid, .metric-grid.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric-card { padding: 12px; }
+  .metric-value { font-size: 1.2rem; }
+  .metric-foot .spark { display: none; }
+}
+
+/* Sparkline: last bar full strength, the rest faded — trend without an axis. */
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 28px; width: 84px; flex-shrink: 0; }
+.spark span { flex: 1; background: currentColor; opacity: 0.3; border-radius: 2px 2px 0 0; }
+.spark span:last-child { opacity: 1; }
+
+/* ---------- Column chart (grouped bars, static) ---------- */
+.column-chart {
+  display: flex; align-items: flex-end; gap: var(--space-2);
+  height: 200px; padding-top: 8px;
+  background: repeating-linear-gradient(to top, var(--color-border-default) 0 1px, transparent 1px 50px);
+}
+.column-chart .col-group { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.column-chart .col-bars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.column-chart .col-bar { position: relative; width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; cursor: default; }
+.column-chart .col-bar.is-income { background: var(--color-brand-secondary); }
+.column-chart .col-bar.is-expense { background: var(--color-brand-primary); }
+.column-chart .col-label { font-size: 12px; color: var(--color-text-secondary); }
+.column-chart .col-group.is-current .col-label { color: var(--color-text-primary); font-weight: 700; }
+/* Hover value — CSS only, hit area is the whole bar. */
+.column-chart .col-bar:hover::after {
+  content: attr(data-value);
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--color-text-primary); color: #fff;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  padding: 4px 8px; border-radius: 6px; z-index: 3;
+}
+.chart-legend { display: flex; gap: var(--space-2); flex-wrap: wrap; font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* ---------- Ranking bars (horizontal) ---------- */
+.rank-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 150px; align-items: center; gap: var(--space-2); padding: 12px 0; border-top: 1px solid var(--color-border-default); text-decoration: none; color: inherit; }
+.rank-row:first-of-type { border-top: none; padding-top: 0; }
+.rank-row:hover .rank-name { color: var(--color-brand-primary); }
+.rank-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rank-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-track { height: 10px; border-radius: var(--radius-pill); background: var(--color-surface-page); overflow: hidden; }
+.rank-fill { height: 100%; border-radius: var(--radius-pill); }
+.rank-fill.is-gain { background: var(--color-success); }
+.rank-fill.is-loss { background: var(--color-error); }
+.rank-value { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .rank-row { grid-template-columns: minmax(0, 1fr) auto; } .rank-track { display: none; } }
+
+/* ---------- Progress fill states ---------- */
+.progress-fill.is-success { background: var(--color-success); }
+.progress-fill.is-warning { background: var(--color-warning); }
+.progress-fill.is-error { background: var(--color-error); }
+
+/* ---------- Status card (documentos, pendientes) ----------
+   One card per obligation: icon + name, how urgent (badge, always color AND
+   word), when, which vehicle (plate with city), and the one action that
+   resolves it. Actions are always outline buttons with an icon, so a grid
+   of cards stays calm and every card looks the same. */
+.status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--space-2); }
+.status-card {
+  position: relative;
+  background: var(--color-surface-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+  padding: var(--space-2);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.status-card-head { display: flex; align-items: center; gap: 8px; }
+.status-card .status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.status-card .status-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* One calm look for every card: same icon background (the icon shape tells the kind)
+   and the same ink for "cuándo"; only the badge carries the urgency color. */
+.status-card .status-name .reminder-icon { width: 36px; height: 36px; background: var(--color-brand-primary-bg); color: var(--color-brand-primary); }
+.status-card .status-title { font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+.status-card .status-when { font-size: 1rem; font-weight: 600; }
+.status-card .status-vehicle { display: flex; align-items: center; gap: 8px; }
+.status-actions { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.status-actions .btn { flex: 1; }
+
+/* ---------- Tabs without JS (radio + label) ----------
+   Radios sit right before .tabs and .tab-panels inside a .tab-set; the Nth
+   radio shows the Nth panel and highlights the Nth label. No page reload,
+   no scroll jump, works with click, touch and keyboard. */
+.tab-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.tab-set > .tabs > .tab { cursor: pointer; }
+.tab-set > .tab-panels > .tab-panel { display: none; }
+.tab-set > .tab-radio:nth-of-type(1):checked ~ .tab-panels > .tab-panel:nth-of-type(1),
+.tab-set > .tab-radio:nth-of-type(2):checked ~ .tab-panels > .tab-panel:nth-of-type(2),
+.tab-set > .tab-radio:nth-of-type(3):checked ~ .tab-panels > .tab-panel:nth-of-type(3),
+.tab-set > .tab-radio:nth-of-type(4):checked ~ .tab-panels > .tab-panel:nth-of-type(4),
+.tab-set > .tab-radio:nth-of-type(5):checked ~ .tab-panels > .tab-panel:nth-of-type(5) { display: block; }
+.tab-set > .tab-radio:nth-of-type(1):checked ~ .tabs > .tab:nth-of-type(1),
+.tab-set > .tab-radio:nth-of-type(2):checked ~ .tabs > .tab:nth-of-type(2),
+.tab-set > .tab-radio:nth-of-type(3):checked ~ .tabs > .tab:nth-of-type(3),
+.tab-set > .tab-radio:nth-of-type(4):checked ~ .tabs > .tab:nth-of-type(4),
+.tab-set > .tab-radio:nth-of-type(5):checked ~ .tabs > .tab:nth-of-type(5) { color: var(--color-brand-primary); border-bottom-color: var(--color-brand-primary); }
+.tab-set > .tab-radio:nth-of-type(1):focus-visible ~ .tabs > .tab:nth-of-type(1),
+.tab-set > .tab-radio:nth-of-type(2):focus-visible ~ .tabs > .tab:nth-of-type(2),
+.tab-set > .tab-radio:nth-of-type(3):focus-visible ~ .tabs > .tab:nth-of-type(3),
+.tab-set > .tab-radio:nth-of-type(4):focus-visible ~ .tabs > .tab:nth-of-type(4),
+.tab-set > .tab-radio:nth-of-type(5):focus-visible ~ .tabs > .tab:nth-of-type(5) { box-shadow: var(--focus-ring); border-radius: var(--radius-control); }
+.tab-set > .tab-panels { padding-top: var(--space-3); }
+
+/* ---------- Modal without JS (:target) ----------
+   A link to #id opens it, a link to "#!" closes it. Used for quick tasks
+   that belong to the current screen (photos, a new expense, the privacy
+   policy), so the user never loses where they were. */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: none; align-items: center; justify-content: center;
+  padding: var(--space-2);
+  background: rgba(15, 23, 42, 0.5);
+}
+.modal-overlay:target { display: flex; }
+.modal-panel {
+  background: var(--color-surface-card); color: var(--color-text-primary);
+  border-radius: var(--radius-card); box-shadow: var(--shadow-modal);
+  width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+}
+.modal-panel.is-wide { width: min(780px, 100%); }
+.modal-close {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.modal-close:hover { background: var(--color-surface-page); color: var(--color-text-primary); }
+@media (max-width: 640px) {
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal-panel, .modal-panel.is-wide { width: 100%; border-radius: 20px 20px 0 0; max-height: 92vh; }
+}
+
+/* Cover picker inside the photos modal (radio, no JS). */
+.cover-pick { position: absolute; left: 6px; bottom: 6px; }
+.cover-pick input { position: absolute; opacity: 0; }
+.cover-pick span {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255, 255, 255, 0.92); color: var(--color-text-secondary);
+  font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-pill); cursor: pointer;
+}
+.cover-pick span::after { content: "Usar de portada"; }
+.cover-pick input:checked + span { background: var(--color-brand-primary); color: #fff; }
+.cover-pick input:checked + span::after { content: "Portada"; }
+.cover-pick input:focus-visible + span { box-shadow: var(--focus-ring); }
+
+/* ---------- Wizard actions (bottom of every step) ----------
+   Back/cancel on the left, forward actions on the right — the same place
+   on every step, inside the content, not floating at the top of the page. */
+.wizard-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap;
+  margin-top: var(--space-3); padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-default);
+}
+.wizard-actions .actions-right { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ---------- Filters without JS (radio + label) ----------
+   Each radio sits right before its label. Filter tiles = big status
+   filters with a count (Vencidos 1 · Por vencer 5…); chips = secondary
+   filters. The page hides cards with :has() on its own container. */
+.filter-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.filter-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+@media (max-width: 760px) { .filter-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Three toggles (Pendientes: Vencido, Por vencer, Al día) stay on one row, also on phones. */
+.filter-tiles.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.filter-tile {
+  display: flex; align-items: center; gap: 12px; cursor: pointer;
+  padding: var(--space-2); border-radius: var(--radius-card);
+  background: var(--color-surface-card); box-shadow: var(--shadow-card);
+  border: 2px solid transparent;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.filter-tile:hover { border-color: var(--color-border-default); }
+.filter-tile .filter-count { display: block; font-size: 1.6rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.filter-tile .filter-name { display: block; font-size: var(--text-caption-size); font-weight: 600; color: var(--color-text-secondary); }
+.filter-radio:checked + .filter-tile { border-color: var(--color-brand-primary); background: var(--color-brand-primary-bg); }
+.filter-radio:checked + .chip { background: var(--color-brand-primary); border-color: var(--color-brand-primary); color: #fff; }
+.filter-radio:focus-visible + .filter-tile,
+.filter-radio:focus-visible + .chip { box-shadow: var(--focus-ring); }
+label.chip { cursor: pointer; }
+
+/* ---------- Day strip (daily cuota: who paid which day) ----------
+   One pill per day: paid / not paid / does not apply — color AND letter
+   AND a tooltip-free legend under it, never color alone. */
+.day-strip { display: flex; gap: 6px; }
+.day-strip .day {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: var(--color-surface-page); color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+}
+.day-strip .day.is-paid { background: var(--color-success-bg); color: #15803d; border-color: transparent; }
+.day-strip .day.is-missed { background: var(--color-error-bg); color: #b91c1c; border-color: transparent; }
+.day-strip .day.is-today { box-shadow: 0 0 0 2px var(--color-brand-primary); }
+.day-strip .day.is-off { background: repeating-linear-gradient(135deg, var(--color-surface-page) 0 5px, var(--color-border-default) 5px 6px); color: var(--color-text-secondary); }
+
+/* Legend for the day pills (card header). */
+.day-legend { display: flex; gap: var(--space-2); flex-wrap: wrap; font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+.day-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.day-legend .day { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--color-border-default); background: var(--color-surface-page); }
+.day-legend .day.is-paid { background: var(--color-success-bg); border-color: #15803d; }
+.day-legend .day.is-missed { background: var(--color-error-bg); border-color: #b91c1c; }
+.day-legend .day.is-off { background: repeating-linear-gradient(135deg, var(--color-surface-page) 0 3px, var(--color-border-default) 3px 4px); }
+
+/* One week of deliveries: dates | day pills | total. */
+.week-row { display: grid; grid-template-columns: minmax(120px, 180px) auto 1fr; align-items: center; gap: var(--space-2); padding: 12px 0; border-top: 1px solid var(--color-border-default); }
+.week-row:first-of-type { border-top: none; }
+.week-row.is-current { background: var(--color-brand-primary-bg); margin: 0 calc(-1 * var(--space-2)); padding: 12px var(--space-2); border-radius: var(--radius-control); border-top: none; }
+.week-label { font-weight: 600; }
+.week-total { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.week-total strong { font-size: 1.1rem; }
+@media (max-width: 560px) {
+  .week-row { grid-template-columns: 1fr auto; }
+  .week-row .day-strip { grid-column: 1 / -1; grid-row: 2; }
+  .day-strip .day { width: 32px; height: 32px; }
+}
+
+/* Month heading inside a long list (historial). */
+.list-group-title {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: var(--space-2) 0 6px; margin-top: var(--space-1);
+  font-size: var(--text-caption-size); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-default);
+}
+.list-group-title:first-child { margin-top: 0; padding-top: 0; }
+.list-group-title + .list-row { border-top: none; }
+
+/* ---------- Danger outline button (Cerrar sesión) ----------
+   The same component in the sidebar and in Perfil: red outline, so leaving
+   the account is always easy to find and never mistaken for a normal link. */
+.btn-danger-outline { background: transparent; color: var(--color-error); border-color: var(--color-error); }
+.btn-danger-outline:hover { background: rgba(239, 68, 68, 0.12); }
+.app-sidebar .btn-danger-outline { color: #f87171; border-color: #f87171; margin-top: 6px; }
+
+/* ---------- Labeled facts (vehicle card) ----------
+   Label on the left, value on the right — never a run-on sentence. */
+.fact-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: var(--text-caption-size); }
+.fact-list dt { color: var(--color-text-secondary); }
+.fact-list dd { margin: 0; font-weight: 600; color: var(--color-text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Tag on top of a photo (Verificado, SOAT · 12 días…) ---------- */
+.photo-tag { position: absolute; top: 8px; right: 8px; z-index: 2; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); }
+/* Plate over the photo, bottom-left: who the vehicle is, at a glance. */
+.photo-plate { position: absolute; left: 8px; bottom: 8px; z-index: 2; line-height: 0; }
+.photo-plate .plate { box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25); }
+.photo-empty { position: relative; }
+
+/* ---------- Compact notices under a page title ----------
+   Pending things that need the user ("Carlos te debe…") as small tappable alerts. */
+.notice-row { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.alert.alert-compact { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: var(--text-caption-size); font-weight: 600; text-decoration: none; border-left: none; }
+.alert.alert-compact .icon { margin-top: 0; }
+
+/* Compact list of reminders (Inicio "Pendientes"). */
+.is-compact .reminder-row { padding: 10px 0; gap: 12px; }
+.is-compact .reminder-row:first-of-type { padding-top: 0; }
+.is-compact .reminder-icon { width: 32px; height: 32px; border-radius: 9px; }
+
+/* Heading row above a group of cards (title left, main action right). */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2); }
+
+/* ---------- Page header (same on every list page) ----------
+   Title (.text-h2) + one-line subtitle on the left, main action on the right.
+   Mis vehículos, Pendientes and Conductores use exactly this. */
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.page-header .text-secondary { margin-top: 4px; }
+
+/* ---------- Help tip (ⓘ) ----------
+   Next to any word that may confuse (KB §16.1). The explanation shows on
+   hover, on keyboard focus and on tap (a tap focuses the button), and hides
+   when the pointer or focus leaves. 1–2 plain sentences, never legal advice.
+   The visible circle is small, the touch area is 44px. */
+.help-tip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 2px; }
+.help-tip-btn {
+  position: relative; width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%;
+  background: transparent; color: var(--color-text-secondary); cursor: help;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.help-tip-btn::before { content: ""; position: absolute; inset: -12px; }
+.help-tip-btn .icon { width: 18px; height: 18px; }
+.help-tip-btn:hover, .help-tip-btn:focus-visible { color: var(--color-brand-primary); }
+.help-tip-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.help-tip-text {
+  position: absolute; z-index: 40; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 260px; padding: 10px 12px; border-radius: 10px;
+  background: var(--color-sidebar-bg); color: #fff; box-shadow: var(--shadow-modal);
+  font-size: var(--text-caption-size); font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; letter-spacing: 0;
+  opacity: 0; visibility: hidden; transition: opacity 0.12s ease; pointer-events: none;
+}
+.help-tip-text::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--color-sidebar-bg); }
+.help-tip:hover .help-tip-text, .help-tip:focus-within .help-tip-text { opacity: 1; visibility: visible; }
+/* Near the right edge of a card, open to the left so it never gets cut. */
+.help-tip.is-end .help-tip-text { left: auto; right: -8px; transform: none; }
+.help-tip.is-end .help-tip-text::after { left: auto; right: 12px; }
+
+/* ---------- "⋯" menu (native <details>) ----------
+   Secondary and destructive actions of a page (KB §14: destructive actions
+   live here, each with a confirmation). */
+.more-menu { position: relative; }
+.more-menu > summary { list-style: none; cursor: pointer; }
+.more-menu > summary::-webkit-details-marker { display: none; }
+.more-menu-list {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 250px;
+  display: flex; flex-direction: column; padding: 6px;
+  background: var(--color-surface-card); border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control); box-shadow: var(--shadow-modal);
+}
+.more-menu-list a {
+  display: flex; align-items: center; gap: 10px; min-height: var(--tap-target-min); padding: 0 12px;
+  border-radius: 8px; color: var(--color-text-primary); text-decoration: none; font-weight: 500;
+}
+.more-menu-list a:hover { background: var(--color-surface-page); }
+.more-menu-list .is-danger { color: var(--color-error); }
+.more-menu-list hr { border: none; border-top: 1px solid var(--color-border-default); margin: 6px 0; }
+
+/* ---------- Locked field (data that only a new card can change) ---------- */
+.input-shell.is-locked { background: var(--color-surface-page); color: var(--color-text-secondary); }
+.locked-group { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); border: 1px dashed var(--color-border-default); border-radius: var(--radius-control); }
+
+/* ---------- Icon badge categories ----------
+   Last in the file on purpose: one class (.icon-fuel…) recolors any badge
+   (.reminder-icon, .list-row-icon, .metric-icon) without
+   specificity fights. One fixed color per kind of movement — never
+   decorative, always the same meaning across the app. */
+.icon-fuel { background: var(--color-warning-bg); color: #92400e; }
+.icon-maintenance { background: var(--color-brand-secondary-bg); color: #047857; }
+.icon-legal { background: var(--color-info-bg); color: #1d4ed8; }
+.icon-money { background: var(--color-success-bg); color: #15803d; }
+.icon-people { background: var(--color-brand-primary-bg); color: var(--color-brand-primary); }
+.icon-alert { background: var(--color-error-bg); color: #b91c1c; }
+
+/* On narrow screens the top bar already has the back button. */
+@media (max-width: 900px) { .page-title-row .back-btn { display: none; } }

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Agregar vehículo · Foto de la tarjeta</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  .capture-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .capture-row .capture-tile.is-dropzone { min-height: 280px; }
+  @media (max-width: 560px) { .capture-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <a class="brand" href="03-home.html" aria-label="CarLedger, ir a Inicio"><img class="brand-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger"></a>
+    <nav>
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link is-active" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Mis vehículos</a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes <span class="badge-count" aria-label="6 vencidos o por vencer">6</span></a>
+      <a class="nav-link" href="07a-people.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 15c3 0 6 2 6 5"/></svg>Conductores</a>
+      <a class="nav-link" href="10-help.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17h.01"/></svg>Ayuda</a>
+    </nav>
+    <div class="nav-footer">
+      <a class="nav-link nav-user" href="09-profile.html"><span class="avatar">SC</span><span class="nav-user-name">Steven Cardona</span><svg class="icon icon-sm nav-user-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-danger-outline btn-sm btn-block" href="01-sign-in.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar"><a href="04-vehicles.html" class="btn btn-icon-only" aria-label="Cancelar"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></a><strong>Agregar vehículo</strong><span></span></header>
+
+    <main class="app-content">
+      <nav class="wizard-steps">
+        <div class="wizard-step is-current"><span class="dot">1</span><span class="label">Foto de la tarjeta</span></div>
+        <div class="wizard-step"><span class="dot">2</span><span class="label">Datos del vehículo</span></div>
+        <div class="wizard-step"><span class="dot">3</span><span class="label">Confirmar</span></div>
+      </nav>
+
+      <div class="card">
+          <h1 class="text-h2">Necesitamos la foto de tu tarjeta de propiedad</h1>
+          <p class="text-secondary">Así tus cálculos salen con los datos reales de tu vehículo.</p>
+
+          <div class="capture-row" style="margin-top: var(--space-3);">
+            <a href="#" class="capture-tile is-dropzone is-filled">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              <strong class="text-body">Foto del frente</strong>
+              <span class="badge badge-success"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Lista</span>
+            </a>
+            <a href="#" class="capture-tile is-dropzone">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              <strong class="text-body">Foto del reverso</strong>
+              <span class="dropzone-or">Arrastra una foto aquí</span>
+              <span class="btn btn-secondary btn-sm" style="pointer-events:none;">Tomar o subir foto</span>
+            </a>
+          </div>
+
+          <div class="alert alert-info" style="margin-top: var(--space-3);">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
+            <span class="text-caption">Consejo: busca buena luz y evita reflejos para que la lectura salga bien a la primera.</span>
+          </div>
+
+          <div class="wizard-actions">
+            <a class="btn btn-secondary" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Cancelar</a>
+            <div class="actions-right">
+              <a class="btn btn-primary" href="05b-vehicle-new-form.html">Continuar →</a>
+            </div>
+          </div>
+      </div>
+    </main>
+
+    <nav class="app-bottom-nav">
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link is-active" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Vehículos</a>
+      <a class="nav-fab" href="11-dialogs.html" aria-label="Agregar"><svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg></a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes</a>
+      <a class="nav-link" href="09-profile.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Perfil</a>
+    </nav>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Conductores y ayudantes</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  .person-row { display: grid; grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, 1fr) 220px; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-top: 1px solid var(--color-border-default); text-decoration: none; color: inherit; }
+  .person-row:first-child { border-top: none; }
+  .person-row:hover { background: var(--color-surface-page); }
+  .person-row .avatar { width: 52px; height: 52px; }
+  .person-vehicle { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .person-status { justify-self: end; }
+  @media (max-width: 900px) {
+    .person-row { grid-template-columns: 52px minmax(0, 1fr); }
+    .person-vehicle, .person-status { grid-column: 2; justify-self: start; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <a class="brand" href="03-home.html" aria-label="CarLedger, ir a Inicio"><img class="brand-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger"></a>
+    <nav>
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Mis vehículos</a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes <span class="badge-count" aria-label="6 vencidos o por vencer">6</span></a>
+      <a class="nav-link is-active" href="07a-people.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 15c3 0 6 2 6 5"/></svg>Conductores</a>
+      <a class="nav-link" href="10-help.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17h.01"/></svg>Ayuda</a>
+    </nav>
+    <div class="nav-footer">
+      <a class="nav-link nav-user" href="09-profile.html"><span class="avatar">SC</span><span class="nav-user-name">Steven Cardona</span><svg class="icon icon-sm nav-user-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-danger-outline btn-sm btn-block" href="01-sign-in.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar"><strong>Conductores y ayudantes</strong><a class="btn btn-icon-only" href="#persona" aria-label="Agregar persona"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a></header>
+
+    <main class="app-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-h2">Conductores y ayudantes <span class="text-secondary" style="font-weight:500;">(3)</span></h1>
+          <p class="text-secondary">Quién maneja cada vehículo, cómo va con su cuota y si tiene el pase al día.</p>
+        </div>
+        <a class="btn btn-primary" href="#persona"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg>Agregar persona</a>
+      </div>
+
+      <div class="card" style="padding:0;">
+        <a class="person-row" href="07b-people-detail.html">
+          <span class="avatar">CR</span>
+          <div class="person-main">
+            <strong>Carlos Ramírez</strong>
+            <div class="text-caption">Conductor · <span class="text-success">Activo</span> · cuota $90.000 diaria</div>
+          </div>
+          <div class="person-vehicle">
+            <span class="vehicle-thumb"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg></span>
+            <div><strong class="text-body">Toyota Corolla</strong><span class="plate plate-sm" style="display:flex; width:max-content;"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span></div>
+          </div>
+          <span class="badge badge-success person-status">Te debe $180.000</span>
+        </a>
+        <a class="person-row" href="07b-people-detail.html">
+          <span class="avatar">JM</span>
+          <div class="person-main">
+            <strong>Jorge Medina</strong>
+            <div class="text-caption">Conductor · <span class="text-success">Activo</span> · cuota $120.000 diaria</div>
+          </div>
+          <div class="person-vehicle">
+            <span class="vehicle-thumb"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><path d="M10 6.5V4h4v2.5"/></svg></span>
+            <div><strong class="text-body">Renault Logan</strong><span class="plate plate-sm is-public" style="display:flex; width:max-content;"><span class="plate-number">TAX-908</span><span class="plate-city">Medellín</span></span></div>
+          </div>
+          <span class="badge badge-neutral person-status">Taxi en el taller</span>
+        </a>
+        <a class="person-row" href="07b-people-detail.html">
+          <span class="avatar">JP</span>
+          <div class="person-main">
+            <strong>Jhon Pérez</strong>
+            <div class="text-caption">Ayudante · pago por viaje</div>
+          </div>
+          <div class="person-vehicle">
+            <span class="vehicle-thumb"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="8" width="13" height="8" rx="1"/><path d="M15 11h4l3 3v2h-7z"/></svg></span>
+            <div><strong class="text-body">Chevrolet NHR</strong><span class="plate plate-sm" style="display:flex; width:max-content;"><span class="plate-number">TLM-302</span><span class="plate-city">Cali</span></span></div>
+          </div>
+          <span class="badge badge-warning person-status">Licencia vence en 20 días</span>
+        </a>
+        <a class="person-row" href="07b-people-detail.html">
+          <span class="avatar" style="background:var(--color-surface-page); color:var(--color-text-secondary);"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>
+          <div class="person-main">
+            <strong>Cliente ocasional</strong> <span class="help-tip"><button type="button" class="help-tip-btn" aria-label="Ayuda: Cliente ocasional"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button><span class="help-tip-text" role="tooltip">Para cuando no vale la pena registrar a alguien: el alquiler de un día, un préstamo, un viaje suelto. No se puede borrar.</span></span>
+            <div class="text-caption">Para alquileres o viajes puntuales, sin registrar a la persona</div>
+          </div>
+          <div class="person-vehicle"><span class="text-caption">Cualquier vehículo</span></div>
+          <span class="person-status"></span>
+        </a>
+      </div>
+    </main>
+
+    <div class="modal-overlay" id="persona" role="dialog" aria-modal="true" aria-labelledby="persona-title">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <span class="text-h3" id="persona-title">Agregar persona</span>
+          <a class="modal-close" href="#!" aria-label="Cerrar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <div style="flex:1;"><strong>¿Tienes su cédula o su licencia?</strong><p class="text-caption" style="margin-top:4px;">Tómale foto (frente y reverso) y llenamos los datos por ti. Es opcional.</p></div>
+            <a class="btn btn-secondary btn-sm" href="#persona">Tomar foto</a>
+          </div>
+          <div class="field"><label class="field-label" for="persona-nombre">Nombre completo</label><div class="input-shell"><input id="persona-nombre" placeholder="Como sale en su documento"></div></div>
+          <div class="field">
+            <span class="field-label">¿Qué hace?</span>
+            <div class="chip-group"><span class="chip is-selected">Conductor</span><span class="chip">Ayudante</span></div>
+          </div>
+          <div class="field"><label class="field-label" for="persona-tel">Teléfono</label><div class="input-shell"><input id="persona-tel" inputmode="tel" placeholder="Opcional"></div></div>
+          <a class="btn btn-text" href="#persona" style="align-self:flex-start;">Agregar detalles (documento, licencia y vencimientos, nota) ⌄</a>
+        </div>
+        <div class="modal-footer">
+          <a class="btn btn-secondary" href="#!">Cancelar</a>
+          <a class="btn btn-primary" href="#!">Guardar persona</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="app-bottom-nav">
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Vehículos</a>
+      <a class="nav-fab" href="11-dialogs.html" aria-label="Agregar"><svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg></a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes</a>
+      <a class="nav-link" href="09-profile.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Perfil</a>
+    </nav>
+  </div>
+</div>
+</body>
+</html>

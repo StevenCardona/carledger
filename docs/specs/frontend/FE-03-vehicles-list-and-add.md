@@ -14,8 +14,8 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 
 **In:**
 
-- `/vehicles`: cards with name + plate, type, what it does; drafts shown as "Por terminar"; empty state that invites.
-- `/vehicles/new`: card capture (front + back, camera or file, PDF allowed) → reading state → form (type, service, what it does, plate, make/model with search, year, city, km, "¿está a tu nombre?", optional details folded) → confirm.
+- `/vehicles` (wireframe 04): page header with subtitle, filter chips by type, cards with cover photo (carousel when there are several), plate with city, name + year, service, what it does, driver (from FE-06) and km; drafts shown as "Por terminar"; empty state that invites. The month figures and the alert tag on each card arrive with FE-09 (BC-12).
+- `/vehicles/new` (wireframes 05a–05e): card capture (front + back, camera or file, PDF allowed) → reading state → form (type, service, what it does, plate, make/model with search, year, city, km, "¿está a tu nombre?", optional details folded; ⓘ help on service, city and what it does) → confirm.
 - Mismatch screen: each field with "En la tarjeta dice … / tú escribiste …", buttons "Usar lo de la tarjeta", "Corregir", "Tomar otra foto"; never "save anyway".
 - Owner mismatch and "not in my name" tip; cédula missing → upload inline (FE-02 component).
 - AI unavailable → "Guardamos tu borrador, te avisamos cuando podamos leerla".
@@ -34,7 +34,7 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 - [ ] AC1 — With a real card on a phone the vehicle is created in under 2 minutes (timed in the close-out)
 - [ ] AC2 — Changing the year shows the difference and blocks creation until fixed
 - [ ] AC3 — Draft flow works with the AI provider stopped
-- [ ] AC4 — Checked at 360 px and desktop; FE-00 states respected
+- [ ] AC4 — Checked at 360 px and desktop; matches its FE-00 wireframes; loading, empty and error states designed here
 
 ## Follow-ups
 

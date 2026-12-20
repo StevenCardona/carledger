@@ -1,0 +1,39 @@
+# FE-02 — Onboarding & profile
+
+| Field | Value |
+| --- | --- |
+| Status | Draft |
+| Branch | `spec/fe-02-onboarding-and-profile` |
+| Depends on | FE-01 |
+
+## Goal
+
+A new user signs up, says their name, chooses how many days ahead they want to see what is about to expire, accepts the data policy and is taken to add their first vehicle; in their profile they can change those days and upload their cédula. There is no first-time guide (D-30).
+
+## Scope
+
+**In:**
+
+- `/onboarding` (wireframe 02): name, alert lead days (5, 10, 15 or 20; 15 preselected; ⓘ help), consent with the text in `messages/es.json` (no city, D-28); the button stays disabled until consent; guard sends incomplete profiles here; on success → `/vehicles/new`.
+- `/profile` (wireframe 09): name, email (read-only), alert lead days (D-31), cédula (front + back, camera on mobile) with reading result, confirm, and history; policy link; sign out. No other preferences: help and tips are always on, nothing is sent by email.
+- Copy with the KB §14 tone; ⓘ help where a word may confuse.
+
+**Out:** "Borrar mi cuenta" (FE-10, needs BC-13).
+
+## Tasks
+
+- [ ] 1. Onboarding page + guard
+- [ ] 2. Profile: name and alert lead days
+- [ ] 3. Cédula upload component (reused by FE-03 and FE-06)
+- [ ] 4. Tests for form logic
+
+## Acceptance criteria
+
+- [ ] AC1 — New Clerk user → onboarding → add-vehicle page, in the browser against the API; the chosen lead days are returned by `GET /api/profile`
+- [ ] AC2 — Changing the lead days in the profile is saved without reload
+- [ ] AC3 — Uploading a cédula from a phone camera shows name and number read; confirming saves it
+- [ ] AC4 — Checked at 360 px and desktop; matches wireframes 02 and 09
+
+## Follow-ups
+
+## Close-out
