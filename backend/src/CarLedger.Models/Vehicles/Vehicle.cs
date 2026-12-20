@@ -5,8 +5,7 @@ using CarLedger.Models.Shared;
 namespace CarLedger.Models.Vehicles;
 
 /// <summary>
-/// A vehicle of the account. It only becomes <see cref="VehicleStatus.Active"/> when its registration card was
-/// read and the data matches it (KB §5.2). The card data changes only with a new verified card (KB §4.6).
+/// A vehicle of the account. It is only created when its registration card was read and the data matches it (KB §5.2). The card data changes only with a new verified card (KB §4.6).
 /// </summary>
 public class Vehicle : AuditableEntity
 {
@@ -25,7 +24,7 @@ public class Vehicle : AuditableEntity
 
     public ServiceType Service { get; set; }
 
-    public VehicleStatus Status { get; set; } = VehicleStatus.Draft;
+    public VehicleStatus Status { get; set; } = VehicleStatus.Active;
 
     /// <summary>
     /// Catalog make and line when found; <see cref="MakeName"/> and <see cref="LineName"/> always hold the text.

@@ -10,7 +10,7 @@ internal class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
     public void Configure(EntityTypeBuilder<Vehicle> builder)
     {
         builder.ToTable("vehicles");
-        // One active vehicle per plate in an account; drafts and sold vehicles do not block a plate (KB §4.4).
+        // One active vehicle per plate in an account; sold or inactive vehicles do not block a plate (KB §4.4).
         builder.HasIndex(vehicle => new { vehicle.UserId, vehicle.Plate })
             .IsUnique()
             .HasFilter("status = 'Active' AND deleted_at IS NULL");

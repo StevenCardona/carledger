@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using CarLedger.Models.Catalog;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,9 +51,21 @@ internal class DivipolaSeeder
             }
 
             municipality!.Name = municipalitySeed.Name;
+            municipality.NormalizedName = NormalizeName(municipalitySeed.Name);
             municipality.Department = departments[municipalitySeed.DepartmentCode];
         }
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string NormalizeName(string name)
+    {
+        string decomposed = name.Normalize(NormalizationForm.FormD);
+        char[] letters = decomposed
+            .Where(character => CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
+            .ToArray();
+        string normalized = new string(letters).ToUpperInvariant();
+
+        return normalized;
     }
 }

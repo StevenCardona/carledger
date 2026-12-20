@@ -57,6 +57,10 @@ public abstract class ApiController : ControllerBase
             Detail = error.Detail
         };
         problem.Extensions["code"] = error.Code;
+        if (error.Fields is not null)
+        {
+            problem.Extensions["fields"] = error.Fields;
+        }
 
         return new ObjectResult(problem)
         {
