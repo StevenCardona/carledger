@@ -439,10 +439,11 @@ Igual que PrepWise: `appsettings.json` → `Ai:Provider` = `LmKit` (local, GPU, 
 
 | Operación | Entrada | Salida |
 | --- | --- | --- |
-| `ReadRegistrationCard` | Frente y reverso (imagen o PDF) | Campos de §5.4 con confianza por campo |
-| `ReadIdentityCard` | Frente y reverso (imagen o PDF) | Campos de §5.4 con confianza por campo |
-| `ReadDrivingLicence` | Frente y reverso (imagen o PDF) | Campos de §5.4 con confianza por campo |
+| `ReadRegistrationCard` | Frente y reverso (imagen o PDF) | Campos de §5.4, tal como están impresos (vacío si el documento no los muestra) |
+| `ReadIdentityCard` | Frente y reverso (imagen o PDF) | Campos de §5.4, tal como están impresos (vacío si el documento no los muestra) |
+| `ReadDrivingLicence` | Frente y reverso (imagen o PDF) | Campos de §5.4, tal como están impresos (vacío si el documento no los muestra) |
 
+- La IA no reporta "confianza" por campo: la autoconfianza de un modelo pequeño no es fiable. Qué campos se pueden exigir lo decide la precisión medida por campo (BC-02, D-36); el usuario siempre confirma o corrige.
 - La salida es JSON validado contra un esquema; la **comparación** con lo que escribió el usuario (y la de propietario contra cédula) la hace el servidor con reglas simples (sin tildes, mayúsculas ni espacios de más), no la IA. La IA nunca decide si un vehículo se crea.
 - Con `OpenAi` o `Anthropic` la imagen sale del servidor hacia el proveedor; la pantalla de captura lo informa.
 - Los prompts viven en `prompts.json` (versionado, recarga en caliente). Las reglas de negocio y los cálculos **nunca** los decide la IA.
