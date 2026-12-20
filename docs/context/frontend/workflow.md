@@ -12,6 +12,7 @@ Read [`overview.md`](overview.md) → [`architecture.md`](architecture.md) → [
 
 ```bash
 cd web
+cp .env.example .env.local   # Clerk keys of the same instance as the API (root .env: Clerk__PublishableKey, Clerk__SecretKey)
 npm install
 npm run dev     # http://localhost:3001 — rewrites /api to http://localhost:5346 (API must be running)
 ```
