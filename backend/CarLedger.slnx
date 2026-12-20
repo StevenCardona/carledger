@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CarLedger.Application/CarLedger.Application.csproj" />
+    <Project Path="src/CarLedger.Database/CarLedger.Database.csproj" />
+    <Project Path="src/CarLedger.Infrastructure/CarLedger.Infrastructure.csproj" />
+    <Project Path="src/CarLedger.Models/CarLedger.Models.csproj" />
+    <Project Path="src/CarLedger.WebApi/CarLedger.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CarLedger.Tests/CarLedger.Tests.csproj" />
+  </Folder>
+</Solution>

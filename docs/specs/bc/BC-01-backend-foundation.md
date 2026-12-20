@@ -39,10 +39,10 @@
 
 ## Tasks
 
-- [ ] 1. Solution, projects, references, `Directory.Build.props`, `.editorconfig`.
-- [ ] 2. Packages: Npgsql EF, EFCore.NamingConventions, EF Design, Serilog.AspNetCore, DotNetEnv, Swashbuckle.AspNetCore, HealthChecks.NpgSql, xunit, EF InMemory.
-- [ ] 3. `Program.cs` (env, Serilog, DbContext, ProblemDetails, Swagger, health), `appsettings.json`, `launchSettings.json`, `.env.example`.
-- [ ] 4. `Shared/Results` (`Result`, `Error`) + `ApiController`; one smoke test.
+- [x] 1. Solution, projects, references, `Directory.Build.props`, `.editorconfig`.
+- [x] 2. Packages: Npgsql EF, EFCore.NamingConventions, EF Design, Serilog.AspNetCore, DotNetEnv, Swashbuckle.AspNetCore, HealthChecks.NpgSql, xunit, EF InMemory.
+- [x] 3. `Program.cs` (env, Serilog, DbContext, ProblemDetails, Swagger, health), `appsettings.json`, `launchSettings.json`, `.env.example`.
+- [x] 4. `Shared/Results` (`Result`, `Error`) + `ApiController`; one smoke test.
 - [ ] 5. Base entities, repositories and unit of work ported from the legacy; tests with a test-only entity (add, update, soft delete on `Remove`, one save).
 - [ ] 6. On the `rebuild` branch: list what exists, show it to the user, then drop the legacy schema `core` and the old migrations history.
 - [ ] 7. `backend/README.md`; root README status.
