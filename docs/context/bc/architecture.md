@@ -113,7 +113,7 @@ All formulas of KB §10 live as pure functions in `Application/<Context>/Rules/`
 | `ConnectionStrings:Database` | `.env` | Neon connection string |
 | `Encryption:Key` | `.env` | Key for document files and sensitive columns (AES-GCM) |
 | `Clerk` | `appsettings.json` (+ `.env`) | `Authority` (issuer), `AuthorizedParties` (allowed frontend origins) |
-| `Ai` | `appsettings.json` (+ `.env` for `Ai__ApiKey`) | `Provider`, `Model`, `RequestTimeoutSeconds`, `JsonRetries`, `MaxOutputTokens` |
+| `Ai` | `appsettings.json` (+ `.env` for `Ai__ApiKey`) | `Provider`, `Model`, `GpuLayers` (LM-Kit only), `RequestTimeoutSeconds`, `JsonRetries`, `MaxOutputTokens`. The evaluation harness reads one key per provider (`Ai__OpenAi__ApiKey`, `Ai__Anthropic__ApiKey`) |
 | `Security`, `RateLimits`, `Cors`, `Uploads` | `appsettings.json` | Same meaning as in PrepWise; `Uploads` = image size and count limits |
 | Prompts | `prompts.json` | `Version` + one prompt per AI operation, hot reload |
 | Legal rules | `rules/*.json` | See above |

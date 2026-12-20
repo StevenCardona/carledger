@@ -36,6 +36,10 @@ Stop the running API before `dotnet build` (it locks the output).
 - Write: inject `IRepository<T>` (`Add`, `Update`, `Remove`) and call `IUnitOfWork.SaveChangesAsync` once at the end. `Remove` soft-deletes an `AuditableEntity` (`DeletedAt`); soft-deleted rows are hidden from every query.
 - `CreatedAt` / `UpdatedAt` are set on save.
 
+## AI evaluation harness
+
+`dotnet run --project backend/tools/CarLedger.AiEvaluation` runs the documents of `docs/documents/` (gitignored: personal data) through each provider of `evaluation.json` and prints accuracy per field and time as markdown. Put the pictures and an `expected.json` there (format: `tools/CarLedger.AiEvaluation/expected.example.json`). Options: `--only <Provider>`, `--show-values` (prints wrong values: personal data), `--list-models` (local models that read pictures). Cloud providers need `Ai__OpenAi__ApiKey` / `Ai__Anthropic__ApiKey` in `.env`; without one, that run is skipped. The first local run downloads the model.
+
 ## Package versions
 
 Pinned to the net10 releases (Npgsql 10.x, EF Core 10.0.15, Serilog 10.0.0, Swashbuckle 10.3.x): the 11.x packages target net11 and pull a vulnerable `System.Text.Json`. Revisit when the project moves to .NET 11.

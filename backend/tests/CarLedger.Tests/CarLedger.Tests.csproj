@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CarLedger.Application\CarLedger.Application.csproj" />
+    <ProjectReference Include="..\..\src\CarLedger.Infrastructure\CarLedger.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\CarLedger.Database\CarLedger.Database.csproj" />
     <ProjectReference Include="..\..\src\CarLedger.Models\CarLedger.Models.csproj" />
     <ProjectReference Include="..\..\src\CarLedger.WebApi\CarLedger.WebApi.csproj" />
