@@ -29,7 +29,7 @@ backend/
   CarLedger.slnx  Directory.Build.props  .editorconfig  README.md
   src/
     CarLedger.Models          Entities + enums
-    CarLedger.Database        AppDbContext, EF configurations, repositories + unit of work, migrations, seeders (DIVIPOLA, catalog, maintenance types)
+    CarLedger.Database        AppDbContext, EF configurations, repositories + unit of work, migrations, seeders (DIVIPOLA, vehicle catalog, expense concepts, maintenance types), `DataProtector` (column encryption)
     CarLedger.Infrastructure  AI providers, file storage
     CarLedger.Application     Use cases + pure domain rules (legal resolution, calculations, projections)
     CarLedger.WebApi          Controllers, Shared/Security, Program.cs, appsettings.json, prompts.json, rules/*.json
@@ -41,7 +41,7 @@ backend/
 
 ```text
 WebApi ──► Application ──► Database ──────► Models
-                      └──► Infrastructure ─► Models
+                      └──► Infrastructure ─► Database (only for DataProtector) ─► Models
 ```
 
 Each layer only uses the layers below it. WebApi references Database and Infrastructure only to register them in `Program.cs`. Application reaches the database only through the repositories and the unit of work of `CarLedger.Database` (see *Use case shape*).
@@ -100,7 +100,7 @@ Registration cards, ID cards (cédulas) and driving licences (front + back, imag
 
 ## Vehicle verification
 
-Creating a vehicle = upload card → AI reading → form → `VerifyRegistrationCard` rule (pure function, unit-tested): normalised comparison of the must-match fields from `rules/vehicle-types.json`, plus owner vs the user's cédula when "in my name". Any mismatch → `Error.Validation` with `code` `vehicle.card_mismatch` and the list of fields; no override. Reading unavailable → vehicle stays `draft`.
+Creating a vehicle = upload card → AI reading → form → `VerifyRegistrationCard` rule (pure function, unit-tested): normalised comparison of the must-match fields from `rules/vehicle-types.json`, plus owner vs the user's cédula when "in my name". Any mismatch → `Error.Validation` with `code` `vehicle.card_mismatch` and the list of fields; no override. There are no drafts: the reading is a stored, unconfirmed card (`Document` without `ConfirmedAt`) that the create call references; if the AI is unavailable the user retries the upload.
 
 ## Calculations
 
@@ -113,7 +113,7 @@ All formulas of KB §10 live as pure functions in `Application/<Context>/Rules/`
 | `ConnectionStrings:Database` | `.env` | Neon connection string |
 | `Encryption:Key` | `.env` | Key for document files and sensitive columns (AES-GCM) |
 | `Clerk` | `appsettings.json` (+ `.env`) | `Authority` (issuer), `AuthorizedParties` (allowed frontend origins) |
-| `Ai` | `appsettings.json` (+ `.env` for `Ai__ApiKey`) | `Provider`, `Model`, `RequestTimeoutSeconds`, `JsonRetries`, `MaxOutputTokens` |
+| `Ai` | `appsettings.json` (+ `.env` for `Ai__ApiKey`) | `Provider`, `Model`, `GpuLayers` (LM-Kit only), `RequestTimeoutSeconds`, `JsonRetries`, `MaxOutputTokens`. The evaluation harness reads one key per provider (`Ai__OpenAi__ApiKey`, `Ai__Anthropic__ApiKey`) |
 | `Security`, `RateLimits`, `Cors`, `Uploads` | `appsettings.json` | Same meaning as in PrepWise; `Uploads` = image size and count limits |
 | Prompts | `prompts.json` | `Version` + one prompt per AI operation, hot reload |
 | Legal rules | `rules/*.json` | See above |

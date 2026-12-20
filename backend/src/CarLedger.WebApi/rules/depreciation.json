@@ -1,0 +1,6 @@
+{
+  "source": "KB §10, normativa §17 (Estatuto Tributario art. 137: 10 % anual máximo para equipo de transporte terrestre)",
+  "method": "StraightLine",
+  "annualRatePercent": 10,
+  "residualPercent": 0
+}

@@ -8,7 +8,7 @@ Same baseline as PrepWise and rag-portal (OWASP Top 10 + OWASP LLM Top 10), with
 | --- | --- |
 | `WebApi/Shared/Security/ApiSecurity.cs` | Everything wired in one place, in pipeline order: exception handler, status pages, HSTS + HTTPS (outside Development), headers, CORS, authentication, authorization, rate limiter. Kestrel: 1 MB body by default, no `Server` header |
 | `WebApi/Shared/Security/SecurityHeaders.cs` | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, CSP `default-src 'none'; frame-ancestors 'none'` (not on `/swagger`) |
-| `WebApi/Shared/Security/RequestBodyLimits.cs` | Larger body only for image uploads (`Uploads` limits + multipart overhead) |
+| Body limits | Kestrel: 1 MB for every request; an upload action raises its own limit with `[RequestSizeLimit]` (the ID card: 12 MB for two pictures). Each file is checked again by size and content in `DocumentFilePreparer` |
 | `WebApi/Shared/Security/RateLimiting.cs` | Policies below; 429 ProblemDetails `request.rate_limited` with `Retry-After` |
 | `WebApi/Shared/Auth/ClerkAuth.cs` | `JwtBearer` against Clerk's JWKS: issuer, lifetime and `azp` (authorized parties) checked; fallback policy (authenticated by default); 401/403 without redirects; current user id resolved from `sub` |
 
@@ -19,7 +19,7 @@ CORS: closed by default; the Next.js rewrites keep one origin.
 | OWASP | Risk | Protection |
 | --- | --- | --- |
 | A01 | Seeing or changing what you should not | Authenticated by default; every query filtered by the account's user id; foreign id → 404; people, workshops and files belong to the account |
-| A02 | Token or data over plain HTTP; sensitive data readable at rest | HTTPS + HSTS outside Development; document files and sensitive columns (document numbers, owner names, birth dates) encrypted by the app with AES-GCM; key only in `.env` / secret store, never in the database `[key rotation: decide in BC-03]` |
+| A02 | Token or data over plain HTTP; sensitive data readable at rest | HTTPS + HSTS outside Development; document files and sensitive columns (document numbers, owner names, birth dates) encrypted by the app with AES-GCM; key only in `.env` / secret store, never in the database ; no key rotation in v1, each value carries a version byte (D-37); back the key up |
 | A03 | Injection | EF Core parameters only; never string SQL |
 | A04 | Abuse of the API and the AI | Rate limits, body limits, image count and size limits, field length limits |
 | A05 | Misconfiguration | Security headers, no `Server` header, no error details, CORS closed |

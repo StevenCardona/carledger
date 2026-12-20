@@ -1,0 +1,89 @@
+using System.Text.Json.Serialization;
+using CarLedger.Application;
+using CarLedger.Application.Profile;
+using CarLedger.Application.Shared.Ai;
+using CarLedger.Application.Vehicles.Rules;
+using CarLedger.Infrastructure;
+using CarLedger.Infrastructure.Ai;
+using CarLedger.Infrastructure.Files;
+using CarLedger.Database;
+using CarLedger.Database.Seeding;
+using CarLedger.WebApi.Shared.Auth;
+using CarLedger.WebApi.Shared.Security;
+using DotNetEnv;
+using Serilog;
+
+// The repo-root .env holds the local secrets; TraversePath finds it from backend/src/CarLedger.WebApi.
+Env.TraversePath().Load();
+
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddEnvironmentVariables();
+
+string logFilePath = Path.Combine(builder.Environment.ContentRootPath, "..", "..", "..", "logs", "carledger-.log");
+
+builder.Host.UseSerilog((context, services, loggerConfiguration) =>
+{
+    loggerConfiguration
+        .ReadFrom.Configuration(context.Configuration)
+        .WriteTo.Console()
+        .WriteTo.File(logFilePath, rollingInterval: RollingInterval.Day);
+});
+
+builder.Services.AddDatabase(builder.Configuration);
+builder.Configuration.AddJsonFile("prompts.json", optional: false, reloadOnChange: false);
+PromptSettings promptSettings = builder.Configuration.GetSection("Prompts").Get<PromptSettings>()!;
+AiSettings aiSettings = builder.Configuration.GetSection("Ai").Get<AiSettings>()!;
+
+string vehicleRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "vehicle-types.json");
+VehicleRules vehicleRules = VehicleRulesLoader.Load(vehicleRulesPath);
+
+string depreciationRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "depreciation.json");
+DepreciationRules depreciationRules = DepreciationRulesLoader.Load(depreciationRulesPath);
+
+builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules);
+builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
+builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
+builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));
+builder.AddApiSecurity();
+builder.Services.AddClerkAuth(builder.Configuration);
+
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+string connectionString = builder.Configuration.GetConnectionString("Database")!;
+builder.Services
+    .AddHealthChecks()
+    .AddNpgSql(connectionString);
+
+WebApplication app = builder.Build();
+
+app.UseApiSecurityBeforeAuth();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseApiSecurityAfterAuth();
+app.UseMiddleware<CurrentUserMiddleware>();
+
+app.MapControllers();
+app.MapHealthChecks("/health").AllowAnonymous();
+
+await using (AsyncServiceScope seedScope = app.Services.CreateAsyncScope())
+{
+    DatabaseSeeder seeder = seedScope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+    await seeder.SeedAsync(CancellationToken.None);
+}
+
+app.Run();

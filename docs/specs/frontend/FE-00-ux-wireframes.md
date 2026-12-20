@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress |
+| Status | Done |
 | Branch | `spec/fe-00-ux-wireframes` |
 | Depends on | — (can start right after BC-01) |
 
@@ -14,7 +14,7 @@ Every screen of KB §16 drawn before any frontend code, at mobile and desktop wi
 
 **In:**
 
-- The screens of KB §16, including the mandatory registration-card flow (capture → reading → form → differences one by one → verified, or draft), the user's cédula and "¿está a tu nombre?", optional ID card or licence for drivers, fixed quotas with one-tap exceptions, ⓘ help across the app and one tip at a time (KB §16.1).
+- The screens of KB §16, including the mandatory registration-card flow (capture → reading → form → differences one by one → verified), the user's cédula and "¿está a tu nombre?", optional ID card or licence for drivers, fixed quotas with one-tap exceptions, ⓘ help across the app and one tip at a time (KB §16.1).
 - The dialogs the specs need: fuel, expense, income, maintenance, quota exception, document payment, new fixed quota, update km, assign driver, sell or remove, edit vehicle data, vehicle photos, add person, delete account, data policy.
 - Navigation: mobile bottom bar and desktop sidebar.
 - The copy for each screen, following the KB tone and glossary.
@@ -34,16 +34,16 @@ Every screen of KB §16 drawn before any frontend code, at mobile and desktop wi
 
 - [x] 1. One HTML file per KB §16 screen, plus the add-vehicle steps and the dialogs
 - [x] 2. Review with the user and align KB, specs and wireframes (sidebar, help tips, Pendientes, profile, help page, vehicle edit and photos, documents)
-- [ ] 3. User approval
+- [x] 3. User approval
 
 ## Acceptance criteria
 
 - [x] AC1 — One wireframe per KB §16 screen, mobile and desktop (responsive HTML; index lists 16 screens and 6 modals, plus 11 dialogs)
-- [ ] AC2 — Approved by the user, with notes from older users if they were shown
+- [x] AC2 — Approved by the user (2026-12-20); no notes from older users yet — FE-10 tests with real users
 
 ## Follow-ups
 
 
 ## Close-out
 
-Screens checked in Edge at 1440 px (Inicio, detalle del vehículo with the "⋯" menu and an ⓘ open, Pendientes, Perfil). Waiting for the user's approval (AC2).
+Screens checked in Edge at 1440 px (Inicio, detalle del vehículo with the "⋯" menu and an ⓘ open, Pendientes, Perfil). Approved by the user on 2026-12-20.

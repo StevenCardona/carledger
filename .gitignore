@@ -35,3 +35,6 @@ next-env.d.ts
 Thumbs.db
 .idea/
 *.pem
+
+# Personal documents used by the BC-02 spike (registration cards, ID cards): never commit
+docs/documents/

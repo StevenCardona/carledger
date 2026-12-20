@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CarLedger.Application\CarLedger.Application.csproj" />
+    <ProjectReference Include="..\..\src\CarLedger.Infrastructure\CarLedger.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotNetEnv" Version="3.2.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\CarLedger.WebApi\prompts.json" Link="prompts.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="evaluation.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
