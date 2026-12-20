@@ -15,7 +15,7 @@ CarLedger runs in production: API, web, database, identity, file storage and AI,
 **In:**
 
 - Hosting for the API and the web `[provider to decide with the user, as in rag-portal / PrepWise]`.
-- Neon production branch (from `rebuild`), migrations on deploy.
+- Neon: delete the old legacy `production` branch and promote `dev` to production (D-23), then migrations on deploy; later work uses new branches off production.
 - Clerk production instance (domain, Spanish localization, allowed origins).
 - Private object storage for documents; encryption key in the provider's secret store.
 - AI provider for production from BC-02 (cloud likely; LM-Kit needs a GPU).

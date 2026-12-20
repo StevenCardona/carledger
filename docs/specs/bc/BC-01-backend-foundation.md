@@ -29,7 +29,7 @@
 ## Decisions
 
 - Copy PrepWise's shape, with the stricter readability rules of `coding-guidelines.md` (multi-line controllers, glossary names, one type per file).
-- Same Neon project, **new branch `rebuild`** (decision D-23). The user creates it in the Neon console and puts its connection strings in `.env` (pooled for the app, direct for migrations). On `rebuild` only, the legacy schema `core` and its `__EFMigrationsHistory` are dropped, so BC-03 starts from an empty database. The old branch stays untouched as a backup and is no longer used.
+- Same Neon project, working branch **`dev`** (decision D-23), already created by the user in the Neon console; its connection strings go in `.env` (pooled for the app, direct for migrations). On `dev` only, the legacy schema `core` and its `__EFMigrationsHistory` are dropped, so BC-03 starts from an empty database. The old `production` branch is untouched and unused; it is deleted at deployment (BC-14) and `dev` becomes production.
 - Legacy sources to port, from git history (`git show 6d64548:<path>`):
   - `web-services/src/CarLedger.WebServices.Domain/Ports/IReadOnlyRepository.cs`, `IRepository.cs`, `IUnitOfWork.cs`
   - `web-services/src/CarLedger.WebServices.Persistence/Repositories/Repository.cs`, `UnitOfWork/UnitOfWork.cs`
@@ -54,11 +54,11 @@
 - [x] AC3 — `GET /health` → `Healthy` against Neon.
 - [x] AC4 — `dotnet list backend/CarLedger.slnx package --vulnerable --include-transitive` → none.
 - [x] AC5 — Repository tests: `Remove` on an auditable entity sets `DeletedAt` and the query filter hides it; nothing is written until `SaveChangesAsync`.
-- [x] AC6 — `/health` runs against the Neon branch (`dev`, the "rebuild" branch of D-23), which has no legacy tables; the old branch is unchanged.
+- [x] AC6 — `/health` runs against the Neon branch `dev`, which has no legacy tables; `production` is unchanged.
 
 ## Follow-ups
 
-- The Neon branch D-23 calls `rebuild` is named `dev` in the console (child of `production`, which keeps the legacy schema as a backup). BC-03 and BC-14 still say `rebuild`; fix the wording when each starts. BC-14: `production` already exists and holds the legacy schema, so decide then whether to reuse or recreate it.
+- Neon branches: `dev` is the working database and stays named `dev`; the old `production` (legacy schema, unused) is deleted at deployment and `dev` is promoted (BC-14, D-23).
 - The first `/health` after start answers `Unhealthy` (Neon waking up, name resolution) and the next ones `Healthy`. If it bothers the deployment, tune the health check timeout there.
 
 ## Close-out
