@@ -35,8 +35,8 @@ public class IdentityCardController(
         [FromForm] IFormFile? back,
         CancellationToken cancellationToken)
     {
-        UploadedFile? frontFile = await ReadFileAsync(front, cancellationToken);
-        UploadedFile? backFile = await ReadFileAsync(back, cancellationToken);
+        UploadedFile? frontFile = await UploadedFileReader.ReadAsync(front, cancellationToken);
+        UploadedFile? backFile = await UploadedFileReader.ReadAsync(back, cancellationToken);
         UploadIdCardInput input = new(frontFile, backFile);
 
         Result<IdCardOutput> result = await uploadIdCard.ExecuteAsync(CurrentUserId, input, cancellationToken);
@@ -63,7 +63,7 @@ public class IdentityCardController(
     [HttpGet("{documentId:guid}/front")]
     public async Task<IActionResult> GetFront(Guid documentId, CancellationToken cancellationToken)
     {
-        IActionResult response = await GetFileAsync(documentId, IdCardSide.Front, cancellationToken);
+        IActionResult response = await GetFileAsync(documentId, DocumentSide.Front, cancellationToken);
 
         return response;
     }
@@ -71,12 +71,12 @@ public class IdentityCardController(
     [HttpGet("{documentId:guid}/back")]
     public async Task<IActionResult> GetBack(Guid documentId, CancellationToken cancellationToken)
     {
-        IActionResult response = await GetFileAsync(documentId, IdCardSide.Back, cancellationToken);
+        IActionResult response = await GetFileAsync(documentId, DocumentSide.Back, cancellationToken);
 
         return response;
     }
 
-    private async Task<IActionResult> GetFileAsync(Guid documentId, IdCardSide side, CancellationToken cancellationToken)
+    private async Task<IActionResult> GetFileAsync(Guid documentId, DocumentSide side, CancellationToken cancellationToken)
     {
         Result<DocumentFileOutput> result = await getIdCardFile.ExecuteAsync(CurrentUserId, documentId, side, cancellationToken);
         if (result.Error is not null)

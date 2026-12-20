@@ -2,7 +2,7 @@
 
 The contract between `backend/` and `web/`. The frontend never calls an endpoint or reads a field that is not here. Each BC spec adds its endpoints when it is done; every route, field and error code here must exist in the code and nothing else.
 
-**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05).
+**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05), managing vehicles, photos, cards, modality and odometer (BC-06).
 
 ---
 
@@ -50,6 +50,18 @@ Error-code catalog (each spec adds its own):
 | `vehicle.municipality_not_found` | 400 | Registration municipality missing or unknown |
 | `vehicle.in_my_name_required` | 400 | `isInMyName` missing |
 | `vehicle.plate_taken` | 409 | The user already has an active vehicle with that plate |
+| `vehicle.not_found` | 404 | The vehicle does not exist or is not the user's (every vehicle route) |
+| `vehicle.photo_not_found` | 404 | The photo does not exist in that vehicle |
+| `vehicle.photo_limit` | 400 | The vehicle already has 5 photos |
+| `vehicle.invalid_photo` | 400 | Not a JPG / PNG / WebP of up to 5 MB (checked by content) |
+| `vehicle.card_field_locked` | 400 | `PATCH` carried a card field (plate, year…); those change only with a new card |
+| `vehicle.invalid_purchase_date` | 400 | Purchase date in the future |
+| `vehicle.invalid_amount` | 400 | Purchase price or appraisal negative or too large |
+| `vehicle.invalid_modality_date` | 400 | The change date is in the future or before the current modality's |
+| `odometer.regression` | 400 | The reading is lower than the last one and is not a correction |
+| `odometer.reason_required` | 400 | A correction without its reason |
+| `odometer.reason_too_long` | 400 | Reason over 300 characters |
+| `odometer.invalid_date` | 400 | Reading date in the future |
 | `catalog.make_not_found` | 404 | Unknown make id |
 | `ai.unavailable` | 503 | The AI provider did not answer (no connection, no credit, timeout): the user can retry or type the data |
 | `ai.invalid_response` | 400 | The AI answered something unusable (empty or wrong shape) after retries: ask for a clearer picture |
@@ -138,3 +150,43 @@ There are no drafts: two calls, and the vehicle exists only after the second one
 | `purchaseDate`, `purchasePrice`, `taxAppraisal` | Optional |
 
 Errors: `vehicle.card_mismatch` and `vehicle.card_unreadable` (with `fields`), `vehicle.owner_mismatch`, `vehicle.id_card_required`, `vehicle.type_not_allowed`, `vehicle.modality_not_allowed`, `vehicle.invalid_year`, `vehicle.invalid_km`, `vehicle.municipality_not_found`, `vehicle.in_my_name_required`, `vehicle.plate_taken` (409), `document.not_found` (404). Nothing is created when any of them is returned. The error body is `{ status, title, detail, code, fields? }`.
+
+### Manage vehicles (BC-06)
+
+Every route needs a token; a vehicle or photo of another user is a `404`. Only `Active` vehicles exist for now (selling or removing a vehicle is not built).
+
+`VehicleListItem`: `{ id, makeName, lineName, year, plate, municipalityName, type, service, modality, currentKm, status, isInUserName, coverPhotoId, photoIds }`.
+
+`VehicleDetail`: the same plus `modalityDetails`, `vehicleClass`, `fuel`, `displacementCc`, `color`, `bodyType`, `capacity`, `axles`, `engineNumber`, `vin`, `serialNumber`, `chassisNumber`, `transitLicenceNumber`, `transitAuthority`, `registrationDate`, `purchaseDate`, `purchasePrice`, `taxAppraisal` and `estimatedValue`. The card owner is never returned. `currentKm` is the last reading (not the highest). `estimatedValue` is informative only (straight line from `rules/depreciation.json`, today 10 % a year) and `null` without purchase price and date.
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| GET | `/api/vehicles?status=&type=&page=&pageSize=` | — | Paged `VehicleListItem`s, newest first (`status` defaults to `Active`; page size up to 50) |
+| GET | `/api/vehicles/{id}` | — | `VehicleDetail` |
+| PATCH | `/api/vehicles/{id}` | `{ purchaseDate, purchasePrice, taxAppraisal }` — a field left out stays as it is | `VehicleDetail`. Any other field → `vehicle.card_field_locked` |
+| POST | `/api/vehicles/{id}/modality` | `{ modality, modalityDetails, validFrom }` — `validFrom` optional (today) | `VehicleDetail`; the previous modality stays in the history |
+
+**New card** (card data changes only with a new card, D-34): read it with `POST /api/vehicles/card-readings`, then `POST /api/vehicles/{id}/card` with `{ cardReadingId, plate, vehicleClass, service, brand, line, year, displacementCc, fuel, type?, modality?, modalityDetails?, registrationMunicipalityId?, isInMyName }` → `VehicleDetail`. It is verified like the first card (`vehicle.card_mismatch`, `vehicle.card_unreadable`, `vehicle.owner_mismatch`, `vehicle.id_card_required`, `vehicle.plate_taken`, `vehicle.invalid_year`, `vehicle.type_not_allowed`, `vehicle.in_my_name_required`). What the card shows wins; the rest keeps its value. `type` is needed only when the current one no longer fits the card; `modality` when the current one no longer fits the type and service (it starts today). `isInMyName` is required again.
+
+| Method | Route | Answer |
+| --- | --- | --- |
+| GET | `/api/vehicles/{id}/documents` | `[{ documentId, uploadedAt, isCurrent }]`, every confirmed card, newest first |
+| GET | `/api/vehicles/{id}/documents/{documentId}/front` and `/back` | The picture (`Cache-Control: private, no-store`); `404` when none |
+
+**Photos** (up to 5, one is the cover; encrypted, owner-only):
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/vehicles/{id}/photos` | `multipart/form-data`: `file` (JPG, PNG or WebP, up to 5 MB) | `201 { photoId, isCover }`; the first photo is the cover |
+| PUT | `/api/vehicles/{id}/photos/{photoId}/cover` | — | `204` |
+| DELETE | `/api/vehicles/{id}/photos/{photoId}` | — | `204`; removing the cover makes the next photo the cover |
+| GET | `/api/vehicles/{id}/photos/{photoId}` | — | The picture (`Cache-Control: private, no-store`) |
+
+**Odometer** — readings are only added, never edited:
+
+`OdometerReading`: `{ id, km, readingDate, source, isCorrection, reason }` (`source`: `Initial`, `Manual`…).
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/vehicles/{id}/odometer` | `{ km, readingDate?, isCorrection, reason? }` (`readingDate` defaults to today; `km` 0 – 3 000 000) | `201 OdometerReading`. Lower than the last reading → `odometer.regression`, unless `isCorrection` is `true` with a `reason` (the dashboard was changed): saved and flagged |
+| GET | `/api/vehicles/{id}/odometer?page=&pageSize=` | — | Paged `OdometerReading`s, newest first |

@@ -14,7 +14,7 @@ public class GetIdCardFileUseCase(IReadOnlyRepository<Document> documents, FileS
     public async Task<Result<DocumentFileOutput>> ExecuteAsync(
         Guid actorId,
         Guid documentId,
-        IdCardSide side,
+        DocumentSide side,
         CancellationToken cancellationToken)
     {
         Document? document = await documents.GetByIdAsync(documentId, cancellationToken);
@@ -27,7 +27,7 @@ public class GetIdCardFileUseCase(IReadOnlyRepository<Document> documents, FileS
             return NotFound();
         }
 
-        string? fileKey = side == IdCardSide.Front ? document!.FrontFileKey : document!.BackFileKey;
+        string? fileKey = side == DocumentSide.Front ? document!.FrontFileKey : document!.BackFileKey;
         if (fileKey is null)
         {
             return NotFound();

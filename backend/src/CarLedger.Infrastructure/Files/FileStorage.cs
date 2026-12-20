@@ -50,6 +50,16 @@ public class FileStorage
         return content;
     }
 
+    /// <summary>
+    /// Removes a stored file. Nothing happens when it does not exist.
+    /// </summary>
+    public void Delete(string fileKey)
+    {
+        string filePath = GetFilePath(fileKey);
+
+        File.Delete(filePath);
+    }
+
     private string GetFilePath(string fileKey)
     {
         bool isValidKey = fileKey.Length == 32 && fileKey.All(char.IsAsciiHexDigitLower);

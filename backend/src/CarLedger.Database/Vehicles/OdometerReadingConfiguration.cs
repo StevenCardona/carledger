@@ -10,6 +10,7 @@ internal class OdometerReadingConfiguration : IEntityTypeConfiguration<OdometerR
     {
         builder.ToTable("odometer_readings");
         builder.HasIndex(reading => new { reading.VehicleId, reading.ReadingDate });
+        builder.Property(reading => reading.Reason).HasMaxLength(300);
         builder.HasOne(reading => reading.Vehicle).WithMany().HasForeignKey(reading => reading.VehicleId);
     }
 }

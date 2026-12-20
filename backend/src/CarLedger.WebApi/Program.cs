@@ -37,7 +37,10 @@ AiSettings aiSettings = builder.Configuration.GetSection("Ai").Get<AiSettings>()
 string vehicleRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "vehicle-types.json");
 VehicleRules vehicleRules = VehicleRulesLoader.Load(vehicleRulesPath);
 
-builder.Services.AddApplication(promptSettings, vehicleRules);
+string depreciationRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "depreciation.json");
+DepreciationRules depreciationRules = DepreciationRulesLoader.Load(depreciationRulesPath);
+
+builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules);
 builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
 builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
 builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));

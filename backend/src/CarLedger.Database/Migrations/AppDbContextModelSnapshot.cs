@@ -1276,6 +1276,11 @@ namespace CarLedger.Database.Migrations
                         .HasColumnType("date")
                         .HasColumnName("reading_date");
 
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("text")
