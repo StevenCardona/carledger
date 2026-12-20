@@ -84,7 +84,7 @@ Rules: one spec at a time; extra ideas go to the spec's *Follow-ups* or [`docs/c
 
 ```text
 WebApi ──► Application ──► Database ──────► Models
-                      └──► Infrastructure ─► Models
+                      └──► Infrastructure ─► Database (only for DataProtector) ─► Models
 ```
 
 - Same folder pattern in every project: `<Context>/…` + `Shared/…`. Contexts: `Profile`, `Catalog`, `Vehicles`, `Legal`, `Movements`, `Maintenance`, `People`, `Dashboard`.

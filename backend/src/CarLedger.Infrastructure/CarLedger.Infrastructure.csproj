@@ -1,7 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- PDFtoImage runs on Windows and Linux, the only systems this API is deployed to. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\CarLedger.Models\CarLedger.Models.csproj" />
+    <ProjectReference Include="..\CarLedger.Database\CarLedger.Database.csproj" />
   </ItemGroup>
 
   <ItemGroup>

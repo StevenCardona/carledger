@@ -43,10 +43,16 @@ Stop the running API before `dotnet build` (it locks the output).
 - Migrations run on Neon's direct endpoint. Export `ConnectionStrings__DatabaseMigrations` from `.env` in the shell first, then:
   `dotnet ef migrations add <Name> -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi` and `dotnet ef database update -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi`. Neon may answer "Host desconocido" the first time while it wakes up: repeat.
 
+## Authentication and files
+
+- Every route needs a Clerk session token unless it is `[AllowAnonymous]` (`/health`). `Clerk__Authority` (the instance's Frontend API URL) goes in `.env`; the allowed frontend origins are `Clerk:AuthorizedParties` in `appsettings.json`. The first request of a user creates the `User` and its "Cliente ocasional" person.
+- Uploaded files are encrypted by `FileStorage` and kept under `data/files/` (gitignored) with random names. Accepted: JPG, PNG, WebP and 1–2 page PDFs up to 5 MB, recognised by their content.
+- `node backend/scripts/check-auth.mjs` (API running) checks authentication, the profile endpoints and the cédula flow against the Clerk development instance. It creates and deletes its own test users in Clerk; the cédula checks need two cédula PDFs in `docs/documents/`.
+
 ## AI evaluation harness
 
 `dotnet run --project backend/tools/CarLedger.AiEvaluation` runs the documents of `docs/documents/` (gitignored: personal data) through each provider of `evaluation.json` and prints accuracy per field and time as markdown. Put the pictures and an `expected.json` there (format: `tools/CarLedger.AiEvaluation/expected.example.json`). Options: `--only <Provider>`, `--show-values` (prints wrong values: personal data), `--list-models` (local models that read pictures). Cloud providers need `Ai__OpenAi__ApiKey` / `Ai__Anthropic__ApiKey` in `.env`; without one, that run is skipped. The first local run downloads the model.
 
 ## Package versions
 
-Pinned to the net10 releases (Npgsql 10.x, EF Core 10.0.15, Serilog 10.0.0, Swashbuckle 10.3.x): the 11.x packages target net11 and pull a vulnerable `System.Text.Json`. Revisit when the project moves to .NET 11.
+Pinned to the net10 releases (Npgsql 10.x, EF Core 10.0.15, Serilog 10.0.0, Swashbuckle 10.3.x): the 11.x packages target net11 and pull a vulnerable `System.Text.Json`. `Microsoft.Bcl.Cryptography` is pinned to 10.0.16 because the version that JwtBearer brings (10.0.2) has a known vulnerability. Revisit when the project moves to .NET 11.

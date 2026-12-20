@@ -1,4 +1,11 @@
+using CarLedger.Application.Profile;
 using CarLedger.Application.Profile.UseCases.AcceptConsent;
+using CarLedger.Application.Profile.UseCases.ConfirmIdCard;
+using CarLedger.Application.Profile.UseCases.GetIdCard;
+using CarLedger.Application.Profile.UseCases.GetIdCardFile;
+using CarLedger.Application.Profile.UseCases.UploadIdCard;
+using CarLedger.Application.Shared.Ai;
+using CarLedger.Application.Shared.Documents;
 using CarLedger.Application.Profile.UseCases.GetOrCreateCurrentUser;
 using CarLedger.Application.Profile.UseCases.GetProfile;
 using CarLedger.Application.Profile.UseCases.UpdateProfile;
@@ -11,12 +18,21 @@ public static class DependencyInjection
     /// <summary>
     /// Registers the use cases. Each one is a concrete class injected straight into its controller.
     /// </summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings)
     {
+        services.AddSingleton(promptSettings);
+        services.AddSingleton<AiJson>();
+        services.AddScoped<DocumentFilePreparer>();
+        services.AddScoped<IdentityCardReader>();
+
         services.AddScoped<GetOrCreateCurrentUserUseCase>();
         services.AddScoped<GetProfileUseCase>();
         services.AddScoped<UpdateProfileUseCase>();
         services.AddScoped<AcceptConsentUseCase>();
+        services.AddScoped<UploadIdCardUseCase>();
+        services.AddScoped<ConfirmIdCardUseCase>();
+        services.AddScoped<GetIdCardUseCase>();
+        services.AddScoped<GetIdCardFileUseCase>();
 
         return services;
     }

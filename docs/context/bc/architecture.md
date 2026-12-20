@@ -41,7 +41,7 @@ backend/
 
 ```text
 WebApi ──► Application ──► Database ──────► Models
-                      └──► Infrastructure ─► Models
+                      └──► Infrastructure ─► Database (only for DataProtector) ─► Models
 ```
 
 Each layer only uses the layers below it. WebApi references Database and Infrastructure only to register them in `Program.cs`. Application reaches the database only through the repositories and the unit of work of `CarLedger.Database` (see *Use case shape*).

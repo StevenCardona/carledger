@@ -45,6 +45,26 @@ public class DataProtector
     public string Protect(string plainText)
     {
         byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+        byte[] payload = ProtectBytes(plainBytes);
+        string stored = Convert.ToBase64String(payload);
+
+        return stored;
+    }
+
+    public string Unprotect(string stored)
+    {
+        byte[] payload = Convert.FromBase64String(stored);
+        byte[] plainBytes = UnprotectBytes(payload);
+        string plainText = Encoding.UTF8.GetString(plainBytes);
+
+        return plainText;
+    }
+
+    /// <summary>
+    /// Encrypts a file. The result is: version (1 byte) | nonce (12) | tag (16) | ciphertext.
+    /// </summary>
+    public byte[] ProtectBytes(byte[] plainBytes)
+    {
         byte[] nonce = RandomNumberGenerator.GetBytes(NonceSize);
         byte[] cipherBytes = new byte[plainBytes.Length];
         byte[] tag = new byte[TagSize];
@@ -58,15 +78,11 @@ public class DataProtector
         tag.CopyTo(payload, 1 + NonceSize);
         cipherBytes.CopyTo(payload, 1 + NonceSize + TagSize);
 
-        string stored = Convert.ToBase64String(payload);
-
-        return stored;
+        return payload;
     }
 
-    public string Unprotect(string stored)
+    public byte[] UnprotectBytes(byte[] payload)
     {
-        byte[] payload = Convert.FromBase64String(stored);
-
         bool isTooShort = payload.Length < 1 + NonceSize + TagSize;
         if (isTooShort || payload[0] != CurrentVersion)
         {
@@ -81,9 +97,7 @@ public class DataProtector
         using AesGcm aes = new(encryptionKey, TagSize);
         aes.Decrypt(nonce, cipherBytes, tag, plainBytes);
 
-        string plainText = Encoding.UTF8.GetString(plainBytes);
-
-        return plainText;
+        return plainBytes;
     }
 
     /// <summary>

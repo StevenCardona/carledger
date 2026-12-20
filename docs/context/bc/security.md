@@ -8,7 +8,7 @@ Same baseline as PrepWise and rag-portal (OWASP Top 10 + OWASP LLM Top 10), with
 | --- | --- |
 | `WebApi/Shared/Security/ApiSecurity.cs` | Everything wired in one place, in pipeline order: exception handler, status pages, HSTS + HTTPS (outside Development), headers, CORS, authentication, authorization, rate limiter. Kestrel: 1 MB body by default, no `Server` header |
 | `WebApi/Shared/Security/SecurityHeaders.cs` | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, CSP `default-src 'none'; frame-ancestors 'none'` (not on `/swagger`) |
-| `WebApi/Shared/Security/RequestBodyLimits.cs` | Larger body only for image uploads (`Uploads` limits + multipart overhead) |
+| Body limits | Kestrel: 1 MB for every request; an upload action raises its own limit with `[RequestSizeLimit]` (the ID card: 12 MB for two pictures). Each file is checked again by size and content in `DocumentFilePreparer` |
 | `WebApi/Shared/Security/RateLimiting.cs` | Policies below; 429 ProblemDetails `request.rate_limited` with `Retry-After` |
 | `WebApi/Shared/Auth/ClerkAuth.cs` | `JwtBearer` against Clerk's JWKS: issuer, lifetime and `azp` (authorized parties) checked; fallback policy (authenticated by default); 401/403 without redirects; current user id resolved from `sub` |
 

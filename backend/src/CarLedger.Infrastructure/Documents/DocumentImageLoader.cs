@@ -1,4 +1,3 @@
-using System.Runtime.Versioning;
 using CarLedger.Infrastructure.Ai;
 using PDFtoImage;
 using SkiaSharp;
@@ -9,8 +8,6 @@ namespace CarLedger.Infrastructure.Documents;
 /// Turns an uploaded document (photo or PDF) into the images the AI reads. A PDF page becomes one PNG;
 /// the first <see cref="MaxPdfPages"/> pages are used (a card or ID has a front and a back).
 /// </summary>
-[SupportedOSPlatform("windows")]
-[SupportedOSPlatform("linux")]
 public static class DocumentImageLoader
 {
     public const int MaxPdfPages = 2;
