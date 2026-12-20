@@ -1,0 +1,69 @@
+{
+  "app": {
+    "name": "CarLedger",
+    "tagline": "Tu vehículo, en buenas manos",
+    "goHome": "CarLedger, ir a Inicio"
+  },
+  "nav": {
+    "home": "Inicio",
+    "vehicles": "Mis vehículos",
+    "vehiclesShort": "Vehículos",
+    "upcoming": "Pendientes",
+    "people": "Conductores",
+    "help": "Ayuda",
+    "profile": "Perfil",
+    "signOut": "Cerrar sesión",
+    "mainMenu": "Menú principal"
+  },
+  "common": {
+    "loading": "Cargando…",
+    "retry": "Intentar de nuevo",
+    "moreActions": "Más acciones",
+    "helpTip": "¿Qué es esto?"
+  },
+  "states": {
+    "errorTitle": "Algo salió mal",
+    "errorDescription": "No pudimos cargar esta información. Revisa tu conexión e inténtalo de nuevo.",
+    "comingSoonTitle": "Muy pronto",
+    "comingSoonDescription": "Estamos preparando esta sección para ti."
+  },
+  "errors": {
+    "unreachable": "No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.",
+    "unexpected": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "rateLimited": "Vas muy rápido. Espera {seconds} segundos y vuelve a intentarlo."
+  },
+  "pages": {
+    "home": {
+      "title": "Inicio",
+      "subtitle": "Cómo van tus vehículos este mes"
+    },
+    "vehicles": {
+      "title": "Mis vehículos",
+      "subtitle": "Todos tus vehículos en un solo lugar"
+    },
+    "upcoming": {
+      "title": "Pendientes",
+      "subtitle": "Lo vencido y lo que está por vencer"
+    },
+    "people": {
+      "title": "Conductores",
+      "subtitle": "Quién maneja o ayuda en cada vehículo"
+    },
+    "help": {
+      "title": "Ayuda",
+      "subtitle": "Preguntas frecuentes y qué es cada documento"
+    },
+    "profile": {
+      "title": "Perfil",
+      "subtitle": "Tus datos, tu cédula y tus avisos"
+    }
+  },
+  "auth": {
+    "signInTitle": "Qué bueno verte de nuevo",
+    "signInSubtitle": "Entra para seguir al día con tus vehículos",
+    "signUpTitle": "Tus vehículos, en un solo lugar",
+    "signUpSubtitle": "Crea tu cuenta y mira cuánto te cuesta y te deja cada uno",
+    "asideTitle": "Sabe cuánto te cuesta y cuánto te deja cada vehículo",
+    "asideDescription": "Gastos, combustible, mantenimientos, documentos y conductores en un solo lugar, sin complicarte."
+  }
+}

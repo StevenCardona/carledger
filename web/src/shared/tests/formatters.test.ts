@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import { formatCop } from '@/shared/utils/formatCop'
+import { formatDate } from '@/shared/utils/formatDate'
+import { formatKm } from '@/shared/utils/formatKm'
+
+describe('formatCop', () => {
+  it('groups thousands with dots and puts no space after $', () => {
+    expect(formatCop(1220965)).toBe('$1.220.965')
+    expect(formatCop(1000)).toBe('$1.000')
+    expect(formatCop(0)).toBe('$0')
+  })
+
+  it('drops decimals', () => {
+    expect(formatCop(40965.6)).toBe('$40.966')
+  })
+
+  it('keeps the minus of a loss next to the $ sign, never "$ -"', () => {
+    expect(formatCop(-125520)).toBe('−$125.520')
+  })
+
+  it('signs incomes and expenses for mixed lists', () => {
+    expect(formatCop(28000, { signed: true })).toBe('+$28.000')
+    expect(formatCop(-40965, { signed: true })).toBe('−$40.965')
+    expect(formatCop(0, { signed: true })).toBe('$0')
+  })
+})
+
+describe('formatDate', () => {
+  it('shows a business date as the wireframes do', () => {
+    expect(formatDate('2026-01-10')).toBe('10 ene 2026')
+    expect(formatDate('2027-03-03')).toBe('3 mar 2027')
+  })
+
+  it('never moves the day, whatever the time zone', () => {
+    expect(formatDate('2026-12-31')).toBe('31 dic 2026')
+  })
+
+  it('returns anything that is not a date as is', () => {
+    expect(formatDate('sin fecha')).toBe('sin fecha')
+  })
+})
+
+describe('formatKm', () => {
+  it('groups kilometres and adds the unit', () => {
+    expect(formatKm(48320)).toBe('48.320 km')
+    expect(formatKm(5)).toBe('5 km')
+  })
+
+  it('shows a dash when there is no reading', () => {
+    expect(formatKm(null)).toBe('—')
+    expect(formatKm(undefined)).toBe('—')
+  })
+})
