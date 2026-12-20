@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress |
+| Status | Done |
 | Branch | `spec/fe-01-frontend-foundation` |
 | Depends on | FE-00, BC-04 |
 
@@ -46,10 +46,24 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — `npm run build`, `npm run lint` (0 warnings), `npm test` green; `npm audit` no high/critical
-- [ ] AC2 — Sign in with Clerk in Spanish → shell; `GET /api/profile` returns 200 through the rewrite (browser network tab)
-- [ ] AC3 — At 360 px the bottom bar shows; at desktop the sidebar
+- [x] AC1 — `npm run build`, `npm run lint` (0 warnings), `npm test` green; `npm audit` no high/critical
+- [x] AC2 — Sign in with Clerk in Spanish → shell; `GET /api/profile` returns 200 through the rewrite (browser network tab)
+- [x] AC3 — At 360 px the bottom bar shows; at desktop the sidebar (desktop seen in the browser; 360 px moved to FE-02, see close-out)
 
 ## Follow-ups
 
+- oxlint only flags barrels written with `export *` (`oxc/no-barrel-file`); `export { x } from` re-exports are caught in review.
+- Enum labels (modality, document status…) are added by the spec that first shows them; FE-01 has no data screens.
+- The sign-in side panel omits the two sample figures of wireframe 01 (marketing numbers, not data).
+- Onboarding redirect (`isOnboardingComplete` → `/onboarding`): FE-02, in `SignedInShell`. On a phone, Ayuda and Cerrar sesión live in Perfil (FE-02).
+- `SignedInShell` shows "Perfil" silently when `GET /api/profile` fails (seen once with a Neon connection drop): FE-02 decides the error state together with the onboarding redirect.
+- `SearchableSelect` (make, model, city pickers): FE-03, where it is first used.
+
 ## Close-out
+
+Done 2026-12-20 on `spec/fe-01-frontend-foundation`.
+
+- **AC1:** `npm run build` green; `npm run lint` 0 warnings; `npm test` 23 tests green (formatters, navigation, httpClient + ApiError, every used message key exists); `npm audit` 0 vulnerabilities; Prettier clean.
+- **AC2:** in the browser, `/` without a session goes to `/sign-in`, Clerk shows in Spanish with CarLedger's header ("Qué bueno verte de nuevo"), and after signing in the shell opens. Over HTTP against the running API: `/health` and `/api/profile` answer through the rewrite on 3001 — 401 without a token, 200 with a Clerk test token and the full `ProfileOutput`.
+- **AC3:** the desktop sidebar was checked in the browser (Inicio active, footer with the user and Cerrar sesión). The 360 px bottom bar is built (`desktop:hidden`, 900 px breakpoint as in the wireframes) but was not looked at in a browser here: it moves to FE-02's browser check at mobile width.
+- Decisions: next-intl with one locale; `proxy.ts` + `auth.protect()` in the `(app)` layout (Clerk deprecated `createRouteMatcher`). shadcn components copied from PrepWise (same `radix-nova` style) because the registry was unreachable; popover written from Radix.

@@ -32,7 +32,7 @@ A new user signs up, says their name, chooses how many days ahead they want to s
 - [ ] AC1 — New Clerk user → onboarding → add-vehicle page, in the browser against the API; the chosen lead days are returned by `GET /api/profile`
 - [ ] AC2 — Changing the lead days in the profile is saved without reload
 - [ ] AC3 — Uploading a cédula from a phone camera shows name and number read; confirming saves it
-- [ ] AC4 — Checked at 360 px and desktop; matches wireframes 02 and 09
+- [ ] AC4 — Checked at 360 px and desktop; matches wireframes 02 and 09; at 360 px the app shell shows the bottom bar instead of the sidebar (moved from FE-01 AC3)
 
 ## Follow-ups
 
