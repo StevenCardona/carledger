@@ -25,4 +25,14 @@ See KB §17 and [`../future/README.md`](../future/README.md).
 
 ## Known limits
 
-None measured yet. BC-02 (document reading spike) adds the first rows: provider, model, accuracy per field and time per document type.
+Measured in BC-02 (2026-12-20) on a very small set: 1 registration card (motorbike, front + back photos) and 2 cédulas (PDF, a 2022 one and an old format). No driving licence yet.
+
+| Provider · model | Document | Fields correct | Seconds per document |
+| --- | --- | --- | --- |
+| LM-Kit · qwen3-vl:2b (1.4 GB, all on the 4 GB GPU) | Registration card | 21/21 | 7 |
+| LM-Kit · qwen3-vl:2b | Cédula | 8/8 | 3 |
+| LM-Kit · qwen3-vl:4b (14 layers on GPU, rest on CPU) | Registration card | 21/21 | 68 |
+| LM-Kit · qwen3-vl:4b | Cédula | 8/8 | 18 |
+| OpenAI · gpt-4o, Anthropic · claude-sonnet-5-5 | — | not measured: the accounts have no credit (the connection works) | — |
+
+100 % on three documents is a first signal, not a guarantee: more cards (cars, taxis, trucks, bad light), driving licences and credit for the cloud providers are needed to confirm it (BC-02 follow-ups). Re-run: `dotnet run --project backend/tools/CarLedger.AiEvaluation`.
