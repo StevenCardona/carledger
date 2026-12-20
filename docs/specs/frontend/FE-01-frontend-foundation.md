@@ -18,8 +18,8 @@
 - Clerk (`@clerk/nextjs`) with the Spanish localization and appearance ported from the legacy (below); middleware protecting everything but sign-in/up.
 - `shared/api/httpClient.ts` (axios, Bearer token from Clerk, every error → `ApiError` with `code`; 401 → sign out), React Query provider, sonner toasts.
 - Copy in `messages/es.json` and the helper chosen in this spec (tiny `t()` or next-intl with one locale); Vitest test that every key used exists.
-- Shared: `formatCop`, `formatDate`, labels, `limits.ts`, `HelpTip` (ⓘ with a plain-Spanish explanation, KB §16.1), empty-state component, page states (loading, error).
-- App shell with the menu of KB §16 and placeholder pages.
+- Shared: `formatCop`, `formatDate`, labels, `limits.ts`, `HelpTip` (ⓘ with a plain-Spanish explanation that opens on hover, keyboard focus and tap, 44 px touch area; KB §16.1, DESIGN §6.9), `PageHeader` (title + subtitle, the same on every list page), empty-state component, page states (loading, error). "⋯" menus use the shadcn dropdown.
+- App shell with the menu of KB §16 (Inicio, Mis vehículos, Pendientes, Conductores, Ayuda; footer with the user's avatar and name linking to Perfil, and Cerrar sesión), the wordmark on a plate that hugs it (`docs/design/assets/logo-wordmark.png`), and placeholder pages.
 - Port from the legacy `web-ui/`, removed in `chore/legacy-cleanup` (D-25) and read from git history (`git show 6d64548:<path>`), adapted to `coding-guidelines.md`:
   - `web-ui/lib/clerk/localization.ts` and `appearance.ts` (rewrite the copy: it mentions fleets, out of scope)
   - `web-ui/shared/lib/format-cop.ts` and `format-es-co.ts` → `formatCop`, `formatDate`, `formatKm`

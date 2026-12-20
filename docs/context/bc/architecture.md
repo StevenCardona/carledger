@@ -52,14 +52,14 @@ Each layer only uses the layers below it. WebApi references Database and Infrast
 
 | Context | Owns |
 | --- | --- |
-| `Profile` | Current user (created on first request from the Clerk token), onboarding, consent |
+| `Profile` | Current user (created on first request from the Clerk token), onboarding, alert lead days, consent |
 | `Catalog` | Departments/municipalities (DIVIPOLA), vehicle classes, makes and models, expense concepts, maintenance types |
-| `Vehicles` | Vehicles, odometer readings, registration-card reading |
+| `Vehicles` | Vehicles, photos, odometer readings, registration-card reading |
 | `Legal` | Legal rules (loaded from JSON), obligations per vehicle, legal monthly cost, pico y placa |
 | `Movements` | Fuel logs, expenses, incomes |
 | `Maintenance` | Records, workshops, plan items, projections, workshop comparison |
 | `People` | Drivers and helpers, assignments, licences |
-| `Dashboard` | Monthly summaries, "lo que viene" |
+| `Dashboard` | Read-only figures that need several contexts: dashboard, vehicle figures and summary, upcoming ("Pendientes"), tips |
 
 ```text
 CarLedger.Application/

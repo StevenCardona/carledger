@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Wireframes</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  body { padding: 0 0 var(--space-6); background: var(--color-surface-page); }
+  .wf-hero {
+    background: var(--gradient-sidebar);
+    color: #fff;
+    padding: var(--space-4) var(--space-3);
+    margin-bottom: var(--space-4);
+    position: relative; overflow: hidden;
+  }
+  .wf-hero::after { content: ""; position: absolute; top: -70px; right: 6%; width: 260px; height: 260px; border-radius: 50%; background: var(--gradient-brand); opacity: 0.35; filter: blur(8px); }
+  .wf-hero-inner { max-width: 1040px; margin: 0 auto; position: relative; }
+  .wf-hero .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-2); }
+  .wf-hero .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; }
+  .wf-hero h1 { font-size: 2rem; font-weight: 700; }
+  .wf-hero p { color: rgba(255,255,255,0.8); max-width: 68ch; margin-top: 8px; }
+  .wf-hero-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--space-2); }
+  .wf-hero-chips span { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-pill); padding: 6px 14px; font-size: var(--text-caption-size); font-weight: 600; }
+
+  .wf-main { max-width: 1040px; margin: 0 auto; padding: 0 var(--space-3); }
+  .wf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3); }
+  .wf-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; transition: box-shadow 0.15s ease, transform 0.15s ease; }
+  .wf-card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+  .wf-card .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--color-brand-primary-bg); color: var(--color-brand-primary);
+    font-weight: 700; font-size: var(--text-caption-size);
+  }
+  .wf-group { margin: var(--space-4) 0 0; }
+  .wf-group:first-child { margin-top: 0; }
+  .wf-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-2); }
+  .wf-group-head .icon-circle { width: 32px; height: 32px; border-radius: 9px; background: var(--color-brand-secondary-bg); color: #047857; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <div class="wf-hero">
+    <div class="wf-hero-inner">
+      <div class="brand-row">
+        <img class="brand-logo" src="../assets/logo-mark.png" alt="">
+        <strong>CarLedger</strong>
+      </div>
+      <h1>Wireframes</h1>
+      <p>Maquetas estáticas en HTML y CSS, solo para presentación: ver cómo se vería cada pantalla, pasar de una a otra y revisar modales. Sin lógica, sin llamadas a la API. Construidas con los mismos componentes de <a href="../design-system/index.html" style="color:#fff; text-decoration-color:rgba(255,255,255,0.5);">el design system</a>.</p>
+      <div class="wf-hero-chips">
+        <span>16 pantallas y 6 modales</span>
+        <span>Responsive real — redimensiona la ventana</span>
+        <span>Sin JavaScript</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wf-main">
+  <div class="wf-group">
+    <div class="wf-group-head"><span class="icon-circle"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><h2 class="text-h3" style="margin:0;">Acceso y bienvenida</h2></div>
+    <div class="wf-grid">
+      <a class="card wf-card" href="01-sign-in.html"><span class="num">01</span><strong>Entrar / Crear cuenta</strong><span class="text-caption">/sign-in, /sign-up</span></a>
+      <a class="card wf-card" href="02-onboarding.html"><span class="num">02</span><strong>Bienvenida</strong><span class="text-caption">/onboarding · el botón se activa al aceptar los datos</span></a>
+      <a class="card wf-card" href="02-onboarding.html#politica"><span class="num">02</span><strong>Modal: política de datos</strong><span class="text-caption">Ley 1581 de 2012</span></a>
+    </div>
+  </div>
+
+  <div class="wf-group">
+    <div class="wf-group-head"><span class="icon-circle"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><h2 class="text-h3" style="margin:0;">Inicio y vehículos</h2></div>
+    <div class="wf-grid">
+      <a class="card wf-card" href="03-home.html"><span class="num">03</span><strong>Inicio</strong><span class="text-caption">/</span></a>
+      <a class="card wf-card" href="04-vehicles.html"><span class="num">04</span><strong>Mis vehículos</strong><span class="text-caption">/vehicles</span></a>
+    </div>
+  </div>
+
+  <div class="wf-group">
+    <div class="wf-group-head"><span class="icon-circle"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h2 class="text-h3" style="margin:0;">Agregar vehículo (tarjeta obligatoria y verificada)</h2></div>
+    <div class="wf-grid">
+      <a class="card wf-card" href="05a-vehicle-new-capture.html"><span class="num">05a</span><strong>Foto de la tarjeta</strong><span class="text-caption">Paso 1</span></a>
+      <a class="card wf-card" href="05b-vehicle-new-form.html"><span class="num">05b</span><strong>Formulario leído por IA</strong><span class="text-caption">Paso 2</span></a>
+      <a class="card wf-card" href="05c-vehicle-new-differences.html"><span class="num">05c</span><strong>Diferencia encontrada</strong><span class="text-caption">Bloquea hasta corregir</span></a>
+      <a class="card wf-card" href="05d-vehicle-new-ownership.html"><span class="num">05d</span><strong>¿Está a tu nombre?</strong><span class="text-caption">Paso 3</span></a>
+      <a class="card wf-card" href="05e-vehicle-new-draft.html"><span class="num">05e</span><strong>IA no disponible (borrador)</strong><span class="text-caption">Nada se pierde</span></a>
+    </div>
+  </div>
+
+  <div class="wf-group">
+    <div class="wf-group-head"><span class="icon-circle"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg></span><h2 class="text-h3" style="margin:0;">Detalle del vehículo</h2></div>
+    <div class="wf-grid">
+      <a class="card wf-card" href="06-vehicle-detail.html"><span class="num">06</span><strong>Detalle del vehículo</strong><span class="text-caption">/vehicles/[id] · pestañas Resumen, Historial, Cuotas, Mantenimiento y Documentos en la misma página · menú "⋯"</span></a>
+      <a class="card wf-card" href="06-vehicle-detail.html#editar"><span class="num">06</span><strong>Modal: editar datos</strong><span class="text-caption">Lo que se puede cambiar y lo que solo cambia con tarjeta nueva</span></a>
+      <a class="card wf-card" href="06-vehicle-detail.html#fotos"><span class="num">06</span><strong>Modal: fotos del vehículo</strong><span class="text-caption">Subir, quitar y elegir portada</span></a>
+      <a class="card wf-card" href="06-vehicle-detail.html#gasto"><span class="num">06</span><strong>Modal: agregar gasto</strong><span class="text-caption">Sin salir del vehículo</span></a>
+    </div>
+  </div>
+
+  <div class="wf-group">
+    <div class="wf-group-head"><span class="icon-circle"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 15c3 0 6 2 6 5"/></svg></span><h2 class="text-h3" style="margin:0;">Personas, pendientes, perfil y ayuda</h2></div>
+    <div class="wf-grid">
+      <a class="card wf-card" href="07a-people.html"><span class="num">07a</span><strong>Conductores y ayudantes</strong><span class="text-caption">/people</span></a>
+      <a class="card wf-card" href="07a-people.html#persona"><span class="num">07a</span><strong>Modal: agregar persona</strong><span class="text-caption">Con cédula o licencia opcional</span></a>
+      <a class="card wf-card" href="07b-people-detail.html"><span class="num">07b</span><strong>Detalle de persona</strong><span class="text-caption">/people/[id]</span></a>
+      <a class="card wf-card" href="08-upcoming.html"><span class="num">08</span><strong>Pendientes</strong><span class="text-caption">/upcoming · por defecto lo vencido y por vencer</span></a>
+      <a class="card wf-card" href="09-profile.html"><span class="num">09</span><strong>Perfil</strong><span class="text-caption">/profile · días de aviso</span></a>
+      <a class="card wf-card" href="09-profile.html#borrar"><span class="num">09</span><strong>Modal: borrar mi cuenta</strong><span class="text-caption">Con confirmación</span></a>
+      <a class="card wf-card" href="10-help.html"><span class="num">10</span><strong>Ayuda</strong><span class="text-caption">/help</span></a>
+    </div>
+  </div>
+
+  <div class="wf-group">
+    <div class="wf-group-head"><span class="icon-circle"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><h2 class="text-h3" style="margin:0;">Diálogos rápidos</h2></div>
+    <div class="wf-grid">
+      <a class="card wf-card" href="11-dialogs.html"><span class="num">11</span><strong>Tanqueo, gasto, ingreso, mantenimiento, excepción de cuota, pago de documento, cuota fija, kilometraje, asignar conductor, vender o quitar</strong><span class="text-caption">Modales desde Inicio, el detalle del vehículo y Pendientes</span></a>
+    </div>
+  </div>
+  </div>
+</body>
+</html>

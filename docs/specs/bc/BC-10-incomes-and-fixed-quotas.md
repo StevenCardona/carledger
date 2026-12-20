@@ -20,12 +20,13 @@ The user records one-off incomes and configures fixed quotas — what they are p
 - Exceptions: `POST /api/fixed-quotas/{id}/entries` (not paid, partial, not applicable, payment of debt, write-off) for a date or period.
 - Rules (pure, unit-tested): expected quotas for a period, paid amount, balance, "quota N of M".
 - `GET /api/vehicles/{id}/fixed-quotas` with balances; `GET /api/fixed-quotas/{id}/periods?from=&to=` (period-by-period history).
-- Result by use for a month (KB §10: Ganancia / Pérdida / Costo neto) in the vehicle summary.
+- Result by use for a month (KB §10: Ganancia / Pérdida / Costo neto) as a pure rule; BC-12 shows it on cards, the vehicle summary and the dashboard.
+- Quota figures of a person (D-35): `GET /api/people/{id}/summary?month=` — delivered this month (amount and number of quotas), days met of the days due, owes today (amount and which days), delivered this year — and the "Entregas" history (week by week and events: paid, not paid, not charged, payment of debt, write-off) through `GET /api/fixed-quotas/{id}/periods`. `GET /api/people` items gain the current quota and balance.
 - Suggested quota per modality (KB §7.3) in the vehicle-types catalog.
 - History includes incomes and quota exceptions.
 - `api-reference.md`.
 
-**Out:** dashboard totals (BC-12).
+**Out:** dashboard totals and vehicle figures (BC-12).
 
 ## Tasks
 

@@ -14,12 +14,13 @@ The user registers drivers and helpers (optionally from a photo of their cédula
 
 **In:**
 
-- `POST/PUT /api/people` (full name required; document, phone, usual role, licence number, categories and due dates, note), `GET /api/people?query=&status=` (paged), `GET /api/people/{id}` (with assignment history).
+- `POST/PUT /api/people` (full name required; document, phone, usual role, licence number, categories and due dates, note), `GET /api/people?query=&status=` (paged; each item with usual role, status, current vehicles and licence status), `GET /api/people/{id}` (with assignment history: vehicle, role, from, to).
 - `POST /api/people/{id}/document` (ID card **or** licence, front + back) → `ReadIdentityCard` / `ReadDrivingLicence` → read fields + differences with the typed data (no blocking); history kept; authenticated download.
 - `POST /api/people/{id}/inactivate` and `/activate` (inactivating ends assignments; from BC-10 it also ends the person's fixed quotas, keeping their debt visible).
 - "Cliente ocasional": listed, cannot be edited, inactivated or deleted (409 `person.generic_locked`).
 - Assignments: `POST /api/vehicles/{id}/assignments` (person, role, from), `POST /api/assignments/{id}/end` (to), `GET /api/vehicles/{id}/assignments` (current + history). Warning (not blocking) if a person is current driver of two vehicles.
-- Licence obligations: due date alert data and category check against the vehicle's type and service (`vehicle-types.json`).
+- Current driver(s) with role added to `GET /api/vehicles` items and `GET /api/vehicles/{id}`.
+- Licence obligations: due date alert data (Por vencer within the user's alert lead days, KB §11) and category check against the vehicle's type and service (`vehicle-types.json`).
 - `api-reference.md`.
 
 ## Tasks

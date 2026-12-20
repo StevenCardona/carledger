@@ -32,7 +32,7 @@ Una cuenta = un usuario (el dueño o quien administra). Todos los datos se filtr
 | Un papá con un carro particular, quieto buena parte del tiempo | Cuánto cuesta solo tenerlo; no pagar multas por vencimientos |
 | Alguien con 2 camionetas, una en plataforma | Comparar costos entre vehículos y talleres; cuánto deja la de plataforma |
 | Un suegro con 3 taxis | La cuota diaria de cada conductor, qué días no pagó, gastos, cuánto le queda |
-| Una señora con 2 busetas de ruta escolar | Pagos mensuales de los colegios, papeles del servicio especial, conductores con licencia C2 |
+| Una señora con 2 busetas de ruta escolar | Pagos mensuales de los colegios, documentos del servicio especial, conductores con licencia C2 |
 | Un pequeño negocio de alquiler de carros | Alquileres por días por vehículo, ocupación, costo de cada carro |
 | Un jefe de logística con 5 volquetas | Conductores y ayudantes por vehículo, historial, licencias al día, costo por km, fletes |
 
@@ -71,7 +71,7 @@ Modelos de negocio que la app debe soportar (cómo se registran: §7.3):
 1. **Simple primero.** Máximo **3 campos obligatorios** por formulario de registro; el resto, opcional y plegado en "Agregar detalles". Valores por defecto inteligentes (fecha = hoy, kilometraje = último conocido, conductor = el asignado).
 2. **La tarjeta manda.** Un vehículo solo se crea si sus datos coinciden con la foto de su tarjeta de propiedad, que es obligatoria (§5). La IA llena el formulario para que coincidir sea fácil.
 3. **Lo normal no se registra; solo la excepción.** Si un conductor paga una cuota diaria fija o tú pagas un rodamiento mensual, la app lo da por pagado; solo se anota lo que salió distinto (§7.3).
-4. **La app enseña.** Primera vez guiada, ayudas en cada pantalla y en cada papel, consejos útiles; nadie debería necesitar que le expliquen (§16.1).
+4. **La app enseña.** Un ícono ⓘ junto a todo lo que pueda confundir, en toda la app, consejos útiles y una página de Ayuda; nadie debería necesitar que le expliquen (§16.1).
 5. **El servidor decide.** Cálculos, reglas legales y alertas viven en el backend; el frontend solo muestra.
 6. **La normativa son datos.** Tarifas, periodicidades, requisitos y tasas de depreciación son reglas versionadas con fuente y vigencia (§6.2). Cambiar una regla no exige cambiar código ni base de datos, y **nunca reescribe el pasado** (§6.4).
 7. **Estimado se dice estimado.** Todo valor que no venga de un registro del usuario lleva la etiqueta "Estimado" y su fuente. Lo que registra el usuario siempre gana sobre lo estimado.
@@ -143,7 +143,7 @@ Notas:
 | Fecha y precio de compra | No, necesarios para la depreciación | Usuario |
 | Avalúo (base del impuesto) | No | Usuario (sale en el recibo del impuesto) |
 | Datos de la modalidad (§4.2) | No | Usuario |
-| Foto del vehículo | No | Usuario |
+| Fotos del vehículo (hasta 5, una de portada) | No | Usuario; se guardan cifradas y solo las ve el dueño |
 
 La pantalla de alta pide solo lo obligatorio que la foto no haya llenado. El resto se completa después. La tarjeta "Completa tu ficha" sugiere los datos que faltan y que mejoran los cálculos (vencimiento del SOAT, precio y fecha de compra, avalúo).
 
@@ -154,6 +154,13 @@ La pantalla de alta pide solo lo obligatorio que la foto no haya llenado. El res
 ### 4.5 Kilometraje
 
 El kilometraje sale de lecturas: tanqueos, mantenimientos, gastos con km, ingresos con km y actualizaciones manuales ("¿Cuántos km tiene hoy?"). **No regresión:** una lectura menor que la última conocida se rechaza, salvo una corrección explícita (cambio de tablero) que queda registrada.
+
+### 4.6 Qué se puede cambiar después
+
+- **Datos de la tarjeta** (placa, tipo y clase, servicio, marca, línea, modelo, ciudad de matrícula, combustible, cilindraje, color, carrocería, capacidad, ejes, VIN, números de motor, chasis y licencia de tránsito, fecha de matrícula, propietario y "¿a tu nombre?"): **solo cambian con una tarjeta nueva**, que se lee y se verifica igual que al crear (§5.2). La anterior queda en el historial.
+- **Se editan cuando quieras:** a qué se dedica y sus datos (con fecha desde; la anterior queda en la historia, §4.2), fecha y precio de compra, avalúo y fotos.
+- **Kilometraje:** solo con una lectura nueva (§4.5), nunca editando una anterior.
+- **Vender o quitar** (§4.4): desde el menú "⋯" del vehículo, con confirmación.
 
 ## 5. Documentos con foto
 
@@ -202,7 +209,7 @@ Cada documento se sube **frente y reverso**, en foto (JPG, PNG, WebP) o PDF de 1
 
 ### 6.1 Obligaciones
 
-Una **obligación** es algo legal que el vehículo (o el conductor) debe tener al día, con costo, vencimiento o ambos. Cuáles aplican lo decide el motor de reglas según tipo, servicio, modalidad, ciudad de matrícula, combustible, cilindraje y antigüedad.
+Una **obligación** es algo legal que el vehículo (o el conductor) debe tener al día, con costo, vencimiento o ambos. En pantalla se llama **documento** (pestaña Documentos del vehículo). Cuáles aplican lo decide el motor de reglas según tipo, servicio, modalidad, ciudad de matrícula, combustible, cilindraje y antigüedad.
 
 | Obligación | Aplica a | Costo | Vencimiento |
 | --- | --- | --- | --- |
@@ -278,7 +285,7 @@ El **mantenimiento** se registra con su propio formulario (§8) y también cuent
 
 | Categoría | Conceptos |
 | --- | --- |
-| Papeles e impuestos | SOAT, Técnico-mecánica, Impuesto vehicular, Impuesto de circulación y tránsito, Semaforización, Pólizas de responsabilidad civil, Tarjeta de operación, Licencia de conducción, Otro trámite |
+| Documentos e impuestos | SOAT, Técnico-mecánica, Impuesto vehicular, Impuesto de circulación y tránsito, Semaforización, Pólizas de responsabilidad civil, Tarjeta de operación, Licencia de conducción, Otro trámite |
 | Combustible | Solo por tanqueo (nunca como gasto) |
 | Mantenimiento | Solo por registro de mantenimiento |
 | Seguros | Seguro todo riesgo u otro voluntario |
@@ -307,7 +314,7 @@ Muchos ingresos y gastos son **fijos y se repiten**: la entrega diaria del taxis
 | Total o número de cuotas | No | Alquiler con opción de compra: 300 cuotas; crédito: 48 cuotas |
 
 - **Cada cuota se da por pagada** en su fecha sin que el usuario haga nada.
-- El usuario **solo registra la excepción**, en un toque desde la cuota o desde "Lo que viene":
+- El usuario **solo registra la excepción**, en un toque desde la cuota o desde Pendientes:
   - **No se pagó** → queda **debiendo** esa cuota (te deben o debes).
   - **Se pagó una parte** → monto; la diferencia queda debiendo.
   - **No aplica** (descanso, vehículo en el taller, festivo, mes sin ruta) → no se debe nada ese periodo.
@@ -362,7 +369,7 @@ Muchos ingresos y gastos son **fijos y se repiten**: la entrega diaria del taxis
 - Un vehículo puede tener varias asignaciones vigentes (taxi con relevo; volqueta con conductor y ayudante). Una persona puede estar en varios vehículos; se advierte (no se bloquea) si es conductor vigente en dos a la vez.
 - **Quitar de un vehículo** cierra la asignación (fecha hasta = hoy). **Inhabilitar** a una persona la pasa a Inactiva y cierra sus asignaciones (sus cuotas fijas se terminan; su deuda queda visible). **Nunca se borra**: el historial de quién manejó qué y cuándo se conserva.
 - Tanqueos, gastos e ingresos pueden indicar el conductor (por defecto el conductor principal vigente).
-- **Alertas:** licencia por vencer (30 días) o vencida; categoría que no corresponde al tipo y servicio del vehículo asignado (advertencia, p. ej. B1 en una buseta escolar).
+- **Alertas:** licencia por vencer (con los días de aviso del usuario, §11) o vencida; categoría que no corresponde al tipo y servicio del vehículo asignado (advertencia, p. ej. B1 en una buseta escolar).
 - Los conductores **no** entran a la app en v1.
 
 ## 10. Cálculos (los hace el servidor)
@@ -386,24 +393,30 @@ Muchos ingresos y gastos son **fijos y se repiten**: la entrega diaria del taxis
 
 Fechas de negocio en `America/Bogota`. Dinero en COP sin decimales en pantalla.
 
-## 11. Lo que viene (alertas)
+## 11. Pendientes (alertas)
 
-Lista única, calculada al leer, ordenada por urgencia: vencimientos legales, mantenimientos por fecha o km, licencias de conductores, fin de vida útil, cuotas atrasadas. Urgencia: **Vencido** (rojo), **Por vencer** (ámbar: ≤ 30 días o ≤ 500 km `[por confirmar umbrales]`), **Al día** (verde); siempre con texto, nunca solo color. Desde cada alerta se registra el pago, el mantenimiento o la excepción de la cuota en un toque. Notificaciones fuera de la app (correo, WhatsApp, push): futuro.
+Lista única, calculada al leer, ordenada por urgencia: vencimientos legales, mantenimientos por fecha o km, licencias de conductores, fin de vida útil, cuotas atrasadas. Urgencia: **Vencido** (rojo), **Por vencer** (ámbar), **Al día** (verde); siempre con texto, nunca solo color.
+
+- **Por vencer** = vence dentro de los **días de aviso** que el usuario elige en la bienvenida y cambia en su perfil: **5, 10, 15 o 20 días** (por defecto 15). Si es por kilometraje, le faltan 500 km o menos `[por confirmar umbral de km]`.
+- Los días de aviso **solo sirven para marcar Por vencer**. No se envían correos, WhatsApp ni push: notificaciones fuera de la app son futuro (§17).
+- La pantalla Pendientes muestra **por defecto solo Vencido y Por vencer**, lo que falta gestionar; Al día se ve solo si el usuario lo elige. El número junto a "Pendientes" en el menú es Vencido + Por vencer.
+- Desde cada alerta se registra el pago, el mantenimiento o la excepción de la cuota en un toque.
 
 ## 12. Entidades
 
 | Entidad | Campos clave |
 | --- | --- |
-| User | ClerkUserId (único), nombre, correo, ciudad, consentimiento (fecha y versión), número de cédula (cifrado, leído de su cédula) |
+| User | ClerkUserId (único), nombre, correo, días de aviso (5, 10, 15 o 20; por defecto 15), consentimiento (fecha y versión), número de cédula (cifrado, leído de su cédula) |
 | Department, Municipality | Código DANE, nombre (DIVIPOLA) |
 | VehicleMake, VehicleModel | Catálogo de marcas y líneas |
 | Vehicle | Placa, tipo, clase RUNT, servicio, marca/línea (o texto libre), año, municipio de matrícula, fecha de matrícula, combustible, cilindraje, capacidad, ejes, datos opcionales de la tarjeta, ¿a tu nombre?, compra, avalúo, estado (`draft` mientras falta la verificación, luego `active`, `sold`, `inactive`) |
+| VehiclePhoto | Vehículo, archivo (cifrado), orden, portada sí/no; máximo 5 por vehículo |
 | VehicleModality | Vehículo, modalidad, datos de la modalidad (empresa, número interno, tarjeta de operación…), desde, hasta |
 | OdometerReading | Vehículo, km, fecha, origen (tanqueo, mantenimiento, manual…), corrección |
 | Obligation | Vehículo (o persona, para licencias), tipo, último pago, próximo vencimiento, `ruleId` con que se calculó |
 | Document | Dueño (vehículo, persona o el usuario), tipo (tarjeta de propiedad, cédula, licencia), archivo frente, archivo reverso (cifrados), campos leídos (cifrados), diferencias encontradas, fecha de carga, vigente sí/no. Nunca se borra: uno nuevo deja al anterior como historial |
 | FuelLog | Vehículo, fecha, km, monto, cantidad y unidad, tanque lleno, estación, conductor |
-| Expense | Vehículo, concepto (→ categoría), monto, fecha, km, proveedor, conductor, adjunto, `ruleId` si es un papel |
+| Expense | Vehículo, concepto (→ categoría), monto, fecha, km, proveedor, conductor, adjunto, `ruleId` si es un documento legal |
 | Income | Vehículo, tipo (producido, viaje o flete, alquiler, otro), monto, fecha, desde–hasta, conductor o cliente, km, nota |
 | FixedQuota | Vehículo, dirección (te pagan / pagas), persona o contraparte, concepto (si pagas), monto, periodicidad, días que aplica, desde, hasta, total de cuotas, estado |
 | FixedQuotaEntry | Cuota fija, fecha, tipo (no se pagó, pago parcial, no aplica, abono, perdón), monto, nota |
@@ -440,7 +453,7 @@ Igual que PrepWise: `appsettings.json` → `Ai:Provider` = `LmKit` (local, GPU, 
 **Tono: cercano, alegre y colombiano, de tú.** Queremos que usar CarLedger se sienta como hablar con un amigo que sabe de carros, no como llenar un formulario del banco. La referencia de actitud es cómo las apps financieras nuevas en Colombia le hablan a la gente del común (sin copiar textos ni marca de ninguna).
 
 - Frases cortas, palabras de todos los días, cero tecnicismos ni siglas sin explicar ("revisión técnico-mecánica", no "RTM").
-- Celebrar lo que se logra: "¡Listo! Tu Spark ya está en CarLedger 🚗", "Vas al día con los papeles. Así da gusto."
+- Celebrar lo que se logra: "¡Listo! Tu Spark ya está en CarLedger 🚗", "Vas al día con los documentos. Así da gusto."
 - Los estados vacíos invitan, no regañan: "Todavía no hay tanqueos. Cuando eches gasolina, anótala aquí y te decimos cuánto rinde."
 - Los errores son nuestros y dicen qué hacer: "No pudimos leer bien la tarjeta. Prueba con más luz y sin reflejos."
 - Emojis con medida: como mucho uno por mensaje, nunca en montos, errores de dinero ni avisos legales.
@@ -457,8 +470,8 @@ Igual que PrepWise: `appsettings.json` → `Ai:Provider` = `LmKit` (local, GPU, 
 | Cuota fija | Acuerdo recurrente, suscripción |
 | Te debe / Te deben / Debes | Cartera, saldo pendiente, cuentas por pagar |
 | Pase o licencia | Licencia de conducción (en textos cortos) |
-| Papeles | Documentación legal, obligaciones |
-| Lo que viene | Vencimientos y obligaciones, recordatorios |
+| Documentos (SOAT, técnico-mecánica, impuesto…, y también tarjeta, cédula y licencia) | Papeles, documentación legal, obligaciones |
+| Pendientes | Lo que viene, vencimientos, recordatorios, notificaciones |
 | A qué se dedica | Modalidad (en pantalla) |
 | Quitar vehículo | Eliminar vehículo |
 
@@ -492,27 +505,26 @@ Avisos suaves (no bloquean, "Guardar de todos modos"): precio por galón fuera d
 | Pantalla | Ruta |
 | --- | --- |
 | Entrar / Crear cuenta (Clerk) | `/sign-in`, `/sign-up` |
-| Bienvenida (nombre, ciudad, consentimiento) | `/onboarding` |
-| Inicio: resumen del mes de todos los vehículos, lo que viene, quién te debe, mis vehículos | `/` |
+| Bienvenida (nombre, días de aviso y consentimiento; sin ciudad: la ciudad va en cada vehículo, que pueden estar matriculados en ciudades distintas) | `/onboarding` |
+| Inicio: resumen del mes de todos los vehículos, pendientes, quién te debe, cuál vehículo te deja más, un consejo | `/` |
 | Mis vehículos | `/vehicles` |
 | Agregar vehículo (foto de la tarjeta → formulario → verificación) | `/vehicles/new` |
-| Detalle: Resumen · Historial · Cuotas (si tiene) · Mantenimiento · Papeles (incluye tarjeta y su historial) | `/vehicles/[id]` |
+| Detalle: Resumen · Historial · Cuotas (si tiene) · Mantenimiento · Documentos (incluye la tarjeta y su historial); menú "⋯" con editar datos, kilometraje, fotos, tarjeta nueva, vender o quitar | `/vehicles/[id]` |
 | Conductores y ayudantes (con cédula o licencia opcional) | `/people` y `/people/[id]` |
-| Lo que viene | `/upcoming` |
-| Perfil (incluye tu cédula) | `/profile` |
-| Ayuda: preguntas frecuentes y "¿qué es cada papel?" | `/help` |
+| Pendientes (por defecto lo vencido y lo por vencer) | `/upcoming` |
+| Perfil: tu cédula, días de aviso, política de datos, borrar la cuenta | `/profile` |
+| Ayuda: preguntas frecuentes y "¿qué es cada documento?" (sin buscador) | `/help` |
 
-Menú: Inicio, Mis vehículos, Lo que viene, Conductores, Ayuda. Registrar tanqueo, gasto, ingreso, excepción de cuota y mantenimiento son diálogos desde el detalle del vehículo y desde Inicio. Wireframes con todos los estados: spec FE-00.
+Menú: Inicio, Mis vehículos, Pendientes, Conductores, Ayuda; al pie, el nombre del usuario (lleva al Perfil) y Cerrar sesión. Registrar tanqueo, gasto, ingreso, excepción de cuota y mantenimiento son diálogos desde el detalle del vehículo y desde Inicio; pago de un documento, cuota fija, kilometraje, asignar conductor y vender o quitar se abren desde la tarjeta o el menú "⋯" que los necesita. Wireframes: [`docs/design/wireframes/`](../../design/wireframes/index.html) (spec FE-00).
 
-### 16.1 Ayuda y guía
+### 16.1 Ayuda
 
-La app acompaña, sobre todo la primera vez:
+La app acompaña siempre; no hay recorrido guiado de primera vez ni opción para apagar las ayudas:
 
-- **Primera vez guiada:** después de la bienvenida, un recorrido corto (3–4 pasos, se puede saltar y repetir desde Ayuda) que lleva a agregar el primer vehículo con la foto de la tarjeta.
-- **Ayuda en contexto:** un ícono ⓘ junto a cada término que pueda confundir (técnico-mecánica, rodamiento, tarjeta de operación, cuota fija, km por galón…) con una explicación de 1–2 frases en lenguaje sencillo. Los textos de cada papel salen de la normativa (qué es, cada cuánto, qué pasa si no lo tienes).
+- **Ayuda en contexto, en toda la app:** un ícono ⓘ junto a cada término o dato que pueda confundir (técnico-mecánica, rodamiento, tarjeta de operación, cuota fija, km por galón, a qué se dedica, te deben, días de aviso…), en métricas, formularios, documentos y cuotas. Al pasar el mouse, al llegar con el teclado o al tocarlo en el celular muestra 1–2 frases en lenguaje sencillo. Los textos de cada documento salen de la normativa (qué es, cada cuánto, qué pasa si no lo tienes).
 - **Consejos útiles** en el momento justo, uno a la vez y fáciles de cerrar: "Tu SOAT vence en 12 días; si lo renuevas antes, no te quedas sin cubrimiento", "Con dos tanqueos de tanque lleno te decimos cuánto rinde tu carro", "Este carro sigue a nombre de otra persona; hacer el traspaso te evita problemas con multas e impuestos".
 - **Estados vacíos que enseñan** qué va en cada lugar y con un botón para hacerlo.
-- **Página de Ayuda** con preguntas frecuentes en lenguaje sencillo y un "¿qué es cada papel?" por tipo de vehículo.
+- **Página de Ayuda** con preguntas frecuentes en lenguaje sencillo y "¿qué es cada documento?", sin buscador. Cada vehículo ve en su pestaña Documentos solo los que le aplican.
 - Ningún consejo es un consejo legal: los textos dicen qué exige la norma y de dónde sale, sin opinar sobre el caso de la persona.
 
 ## 17. Fuera de alcance v1
@@ -521,7 +533,7 @@ Vehículos de §4.1 "Fuera de v1"; roles y varios usuarios por cuenta; acceso de
 
 ## 18. Preguntas abiertas
 
-1. **Umbrales:** alertas a 30 días o 500 km; comparación de talleres desde 15 % (§8.3, §11). Propuesta: dejarlos así y ajustar con usuarios reales.
+1. **Umbrales:** Por vencer a 500 km para los mantenimientos por kilometraje (los días los elige cada usuario, §11); comparación de talleres desde 15 % (§8.3). Propuesta: dejarlos así y ajustar con usuarios reales.
 2. **Avalúo del impuesto:** lo escribe el usuario (sale en su recibo) o se importa la tabla oficial del Ministerio cada año (normativa §4). Propuesta: que lo escriba el usuario en v1.
 3. **Valor residual de la depreciación:** 0 % por defecto (configurable en `depreciation.json`).
 

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Agregar vehículo · Revisemos unos datos</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .choice-card { border: 1px solid var(--color-border-default); border-radius: var(--radius-card); padding: var(--space-3); display: flex; flex-direction: column; gap: 8px; text-align: center; align-items: center; }
+  .choice-card .value { font-size: var(--text-h3-size); font-weight: 700; }
+  .choice-card.is-current .value { text-decoration: line-through; color: var(--color-text-secondary); font-weight:400; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <a class="brand" href="03-home.html" aria-label="CarLedger, ir a Inicio"><img class="brand-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger"></a>
+    <nav>
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link is-active" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Mis vehículos</a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes <span class="badge-count" aria-label="6 vencidos o por vencer">6</span></a>
+      <a class="nav-link" href="07a-people.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 15c3 0 6 2 6 5"/></svg>Conductores</a>
+      <a class="nav-link" href="10-help.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17h.01"/></svg>Ayuda</a>
+    </nav>
+    <div class="nav-footer">
+      <a class="nav-link nav-user" href="09-profile.html"><span class="avatar">SC</span><span class="nav-user-name">Steven Cardona</span><svg class="icon icon-sm nav-user-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-danger-outline btn-sm btn-block" href="01-sign-in.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar"><a href="05b-vehicle-new-form.html" class="btn btn-icon-only" aria-label="Volver"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a><strong>Agregar vehículo</strong><span></span></header>
+
+    <main class="app-content">
+      <nav class="wizard-steps">
+        <div class="wizard-step is-done"><span class="dot"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M5 13l4 4 10-10"/></svg></span><span class="label">Foto de la tarjeta</span></div>
+        <div class="wizard-step is-current"><span class="dot">2</span><span class="label">Datos del vehículo</span></div>
+        <div class="wizard-step"><span class="dot">3</span><span class="label">Confirmar</span></div>
+      </nav>
+
+      <div class="wizard-split">
+        <div class="card">
+          <h1 class="text-h2">Revisemos unos datos</h1>
+
+          <div class="alert alert-warning" style="margin-top: var(--space-2);">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg>
+            <div>
+              <strong>Encontramos una diferencia</strong>
+              <p class="text-body" style="margin-top:4px;">En la tarjeta dice modelo 2019 y tú escribiste 2018. ¿Cuál es el correcto?</p>
+            </div>
+          </div>
+
+          <div class="choice-row" style="margin-top: var(--space-3);">
+            <div class="choice-card is-current">
+              <span class="text-caption">Lo que escribiste</span>
+              <span class="value">2018</span>
+              <button class="btn btn-secondary btn-sm">Corregir mi dato</button>
+            </div>
+            <div class="choice-card">
+              <span class="text-caption">Lo que dice la tarjeta</span>
+              <span class="value">2019</span>
+              <a class="btn btn-primary btn-sm" href="05d-vehicle-new-ownership.html">Usar este dato</a>
+            </div>
+          </div>
+
+          <div class="wizard-actions">
+            <a class="btn btn-secondary" href="05b-vehicle-new-form.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Atrás</a>
+            <div class="actions-right">
+              <a href="05a-vehicle-new-capture.html" class="btn btn-secondary">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                Tomar otra foto
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card wizard-summary">
+          <span class="text-caption">Vista previa</span>
+          <div class="vehicle-photo" style="height:120px;"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg></div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:4px;"><span class="text-h3">Toyota Corolla</span><span class="plate plate-sm"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span></div>
+          <p class="text-caption" style="margin-top: var(--space-2);">Mientras haya una diferencia, el vehículo no se crea. No te preocupes, no perdemos lo que ya escribiste.</p>
+        </aside>
+      </div>
+    </main>
+
+    <nav class="app-bottom-nav">
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link is-active" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Vehículos</a>
+      <a class="nav-fab" href="11-dialogs.html" aria-label="Agregar"><svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg></a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes</a>
+      <a class="nav-link" href="09-profile.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Perfil</a>
+    </nav>
+  </div>
+</div>
+</body>
+</html>

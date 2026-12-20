@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Diálogos rápidos</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  body { padding: var(--space-4) var(--space-2); }
+  .dlg-header { max-width: 1100px; margin: 0 auto var(--space-4); }
+  .dlg-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--space-4); }
+  .dlg-frame { position: relative; min-height: 420px; border-radius: var(--radius-card); overflow: hidden; background: linear-gradient(180deg, #e2e8f0, #f1f5f9); display: flex; align-items: flex-end; justify-content: center; padding: var(--space-2); }
+  .dlg-frame-label { position: absolute; top: 10px; left: 14px; font-weight: 700; color: var(--color-text-secondary); font-size: var(--text-caption-size); }
+  .dlg-frame dialog.modal { position: static; margin: 0 0 var(--space-2); box-shadow: var(--shadow-modal); }
+  .dlg-frame dialog.modal.is-sheet { border-radius: 20px 20px 0 0; width: 100%; max-width: 360px; margin: auto 0 0; }
+  .back-link { display: inline-block; margin-bottom: var(--space-2); color: var(--color-brand-primary); text-decoration: none; }
+</style>
+</head>
+<body>
+  <div class="dlg-header">
+    <a class="back-link" href="index.html">← Volver al índice</a>
+    <h1 class="text-h1">Diálogos rápidos</h1>
+    <p class="text-secondary" style="max-width: 68ch;">Los de registrar algo se abren con el "+" central (móvil) o desde el botón de acción rápida en Inicio y en el detalle del vehículo (escritorio). Los demás se abren desde la tarjeta o el menú "⋯" que los necesita (Documentos, Cuotas, Quién lo maneja, Pendientes). Pocos campos obligatorios; "Agregar detalles" guarda el resto plegado. Mostrados aquí con <code>&lt;dialog open&gt;</code>, sin JavaScript.</p>
+  </div>
+
+  <div class="dlg-grid">
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Tanqueo</span>
+      <dialog class="modal is-sheet" open>
+        <div class="modal-header"><span class="text-h3">Registrar tanqueo</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="chip is-selected" style="align-self:flex-start;">Toyota Corolla · ABC-123</span>
+          <div class="field"><label class="field-label">¿Cuánto pagaste?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+          <div class="field"><label class="field-label">¿Cuánto echaste?</label><div class="input-shell"><input placeholder="0" inputmode="numeric"><span class="chip is-selected">Galones</span></div></div>
+          <div class="field"><label class="field-label">Kilometraje</label><div class="input-shell"><input value="48.320"></div></div>
+          <label class="switch"><span class="switch-track is-on"></span>¿Llenaste el tanque?</label><span class="help-tip"><button type="button" class="help-tip-btn" aria-label="Ayuda: Tanque lleno"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button><span class="help-tip-text" role="tooltip">Con dos tanqueos seguidos de tanque lleno calculamos cuántos km anda con un galón.</span></span>
+          <a class="btn btn-text" href="#">Agregar detalles (fecha, estación, foto, conductor) ⌄</a>
+        </div>
+        <div class="modal-footer" style="width:100%;"><button class="btn btn-primary btn-block">Guardar tanqueo</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Gasto</span>
+      <dialog class="modal is-sheet" open>
+        <div class="modal-header"><span class="text-h3">Registrar gasto</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="chip is-selected" style="align-self:flex-start;">Chevrolet NHR · TLM-302</span>
+          <div class="field">
+            <label class="field-label">¿Qué fue?</label>
+            <div class="input-shell"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg><input placeholder="Elige o escribe un concepto"></div>
+            <div class="chip-group"><span class="chip">Peajes</span><span class="chip">Parqueadero</span><span class="chip">Multas</span></div>
+          </div>
+          <div class="field"><label class="field-label">¿Cuánto fue?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+          <a class="btn btn-text" href="#">Agregar detalles (fecha, kilometraje, proveedor, nota, foto, conductor) ⌄</a>
+        </div>
+        <div class="modal-footer" style="width:100%;"><button class="btn btn-primary btn-block">Guardar gasto</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Ingreso</span>
+      <dialog class="modal" open>
+        <div class="modal-header"><span class="text-h3">Registrar ingreso</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="chip is-selected" style="align-self:flex-start;">Toyota Corolla · ABC-123</span>
+          <div class="field"><label class="field-label">¿Cuánto te entró?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+          <div class="field">
+            <label class="field-label">¿De qué fue?</label>
+            <div class="chip-group">
+              <span class="chip is-selected">Producido del día</span>
+              <span class="chip">Viaje o flete</span>
+              <span class="chip">Alquiler por días</span>
+              <span class="chip">Préstamo ocasional</span>
+              <span class="chip">Otro</span>
+            </div>
+          </div>
+          <a class="btn btn-text" href="#">Agregar detalles (fecha, conductor o cliente, kilometraje, nota) ⌄</a>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-primary">Guardar ingreso</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Mantenimiento</span>
+      <dialog class="modal" open>
+        <div class="modal-header"><span class="text-h3">Registrar mantenimiento</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="chip is-selected" style="align-self:flex-start;">Toyota Corolla · ABC-123</span>
+          <div class="field">
+            <label class="field-label">¿Qué se le hizo?</label>
+            <div class="chip-group">
+              <span class="chip is-selected">Cambio de aceite</span>
+              <span class="chip is-selected">Filtro de aire</span>
+              <span class="chip">Frenos</span>
+              <span class="chip">Llantas</span>
+              <span class="chip">Otro</span>
+            </div>
+          </div>
+          <div class="field"><label class="field-label">¿Cuánto costó?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+          <div class="field"><label class="field-label">Kilometraje</label><div class="input-shell"><input value="48.320"></div></div>
+          <div class="field">
+            <label class="field-label">¿Fue por una falla?</label>
+            <div class="chip-group"><span class="chip is-selected">Preventivo</span><span class="chip">Correctivo</span></div>
+          </div>
+          <a class="btn btn-text" href="#">Agregar detalles (fecha, taller, repuestos y mano de obra, tiempo en el taller, nota o factura) ⌄</a>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-primary">Guardar mantenimiento</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Excepción de cuota</span>
+      <dialog class="modal is-sheet" open style="max-width:360px;">
+        <div class="modal-header"><span class="text-h3">Carlos · cuota de hoy</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="text-caption">Entrega diaria · $90.000 <span class="help-tip"><button type="button" class="help-tip-btn" aria-label="Ayuda: Excepciones"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button><span class="help-tip-text" role="tooltip">No aplica: ese día no se cobra (descanso, taller). Abono: paga algo de lo que debía. Perdonar: la deuda sale del saldo.</span></span></span>
+          <div class="chip-group">
+            <span class="chip" style="flex:1; justify-content:center;">No se pagó</span>
+            <span class="chip is-selected" style="flex:1; justify-content:center;">Pagó una parte</span>
+          </div>
+          <div class="field"><label class="field-label">¿Cuánto pagó?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+          <div class="chip-group">
+            <span class="chip" style="flex:1; justify-content:center;">No aplica</span>
+            <span class="chip" style="flex:1; justify-content:center;">Abono</span>
+            <span class="chip" style="flex:1; justify-content:center;">Perdonar</span>
+          </div>
+        </div>
+        <div class="modal-footer" style="width:100%;"><button class="btn btn-primary btn-block">Guardar</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Pago de un documento (desde Documentos o Pendientes)</span>
+      <dialog class="modal" open>
+        <div class="modal-header"><span class="text-h3">Registrar pago del SOAT</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="chip is-selected" style="align-self:flex-start;">Toyota Corolla · ABC-123</span>
+          <div class="field"><label class="field-label">¿Cuánto pagaste?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+          <div class="field"><label class="field-label">¿Cuándo?</label><div class="input-shell"><input value="Hoy, 13 jun"></div></div>
+          <div class="field"><label class="field-label">¿Hasta cuándo es válido? <span class="help-tip"><button type="button" class="help-tip-btn" aria-label="Ayuda: Vigencia"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button><span class="help-tip-text" role="tooltip">Si no lo sabes, lo calculamos con la regla del documento. Lo que escribas tú siempre gana.</span></span></label><div class="input-shell"><input value="13 jun 2027"></div></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-primary">Guardar pago</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Nueva cuota fija (desde Cuotas)</span>
+      <dialog class="modal" open>
+        <div class="modal-header"><span class="text-h3">Nueva cuota fija</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="chip is-selected" style="align-self:flex-start;">Toyota Corolla · ABC-123</span>
+          <div class="chip-group"><span class="chip is-selected" style="flex:1; justify-content:center;">Te pagan</span><span class="chip" style="flex:1; justify-content:center;">Pagas</span></div>
+          <div class="field"><label class="field-label">¿Quién te paga?</label><div class="input-shell"><input value="Carlos Ramírez"></div></div>
+          <div class="field"><label class="field-label">¿Cuánto?</label><div class="input-shell"><span>$</span><input class="input-amount" value="90.000"></div></div>
+          <div class="field">
+            <label class="field-label">¿Cada cuánto?</label>
+            <div class="chip-group"><span class="chip is-selected">Diario</span><span class="chip">Semanal</span><span class="chip">Quincenal</span><span class="chip">Mensual</span></div>
+          </div>
+          <div class="field">
+            <label class="field-label">Días que paga</label>
+            <div class="chip-group"><span class="chip is-selected">L</span><span class="chip is-selected">M</span><span class="chip is-selected">M</span><span class="chip is-selected">J</span><span class="chip is-selected">V</span><span class="chip is-selected">S</span><span class="chip">D</span></div>
+          </div>
+          <a class="btn btn-text" href="#">Agregar detalles (desde y hasta, número de cuotas, no cobrar el día de pico y placa) ⌄</a>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-primary">Guardar cuota</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Actualizar kilometraje (menú "⋯")</span>
+      <dialog class="modal is-sheet" open>
+        <div class="modal-header"><span class="text-h3">¿Cuántos km tiene hoy?</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <span class="chip is-selected" style="align-self:flex-start;">Toyota Corolla · ABC-123</span>
+          <div class="field">
+            <label class="field-label">Kilometraje</label>
+            <div class="input-shell has-error"><input value="47.900" inputmode="numeric"><span class="text-caption">km</span></div>
+            <span class="field-error">El kilometraje no puede ser menor a 48.320 km, el último que registraste.</span>
+          </div>
+          <a class="btn btn-text" href="#">¿Le cambiaron el tablero? Corregir el kilometraje</a>
+        </div>
+        <div class="modal-footer" style="width:100%;"><button class="btn btn-primary btn-block">Guardar</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Asignar conductor (Quién lo maneja)</span>
+      <dialog class="modal" open>
+        <div class="modal-header"><span class="text-h3">¿Quién maneja el Corolla?</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <div class="field"><label class="field-label">Persona</label><div class="input-shell"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input value="Jorge Medina"></div></div>
+          <div class="field">
+            <label class="field-label">¿Qué hace en este vehículo?</label>
+            <div class="chip-group"><span class="chip is-selected">Conductor principal</span><span class="chip">Conductor de relevo</span><span class="chip">Ayudante</span></div>
+          </div>
+          <div class="field"><label class="field-label">Desde</label><div class="input-shell"><input value="Hoy, 13 jun"></div></div>
+          <div class="alert alert-warning"><span class="text-caption">Jorge ya es conductor principal del Renault Logan. Puedes asignarlo igual.</span></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-primary">Asignar</button></div>
+      </dialog>
+    </div>
+
+    <div class="dlg-frame">
+      <span class="dlg-frame-label">Vender o quitar (menú "⋯")</span>
+      <dialog class="modal" open>
+        <div class="modal-header"><span class="text-h3">¿Qué pasó con el Corolla?</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="modal-body">
+          <div class="chip-group"><span class="chip is-selected" style="flex:1; justify-content:center;">Lo vendí</span><span class="chip" style="flex:1; justify-content:center;">Ya no lo tengo o lo creé por error</span></div>
+          <div class="form-row-2">
+            <div class="field"><label class="field-label">¿Cuándo?</label><div class="input-shell"><input value="Hoy, 13 jun"></div></div>
+            <div class="field"><label class="field-label">¿En cuánto? <span class="text-caption">(opcional)</span></label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+          </div>
+          <p class="text-caption">Deja de contar en tus totales desde esa fecha. Su historial no se borra.</p>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary">Cancelar</button><button class="btn btn-danger-outline">Quitar de mis vehículos</button></div>
+      </dialog>
+    </div>
+
+  </div>
+</body>
+</html>

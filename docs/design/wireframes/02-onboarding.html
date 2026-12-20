@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Bienvenida</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  .onb-layout { display: flex; min-height: 100vh; }
+  .onb-aside {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-4);
+    padding: var(--space-6) var(--space-4);
+    background: linear-gradient(160deg, var(--color-brand-primary-bg), var(--color-surface-page));
+  }
+  .onb-aside h2 { font-size: 1.75rem; line-height: 1.25; font-weight: 700; max-width: 22ch; }
+  .benefit-list { display: flex; flex-direction: column; gap: var(--space-3); max-width: 460px; }
+  .benefit { display: flex; gap: var(--space-2); align-items: flex-start; }
+  .benefit .reminder-icon { width: 48px; height: 48px; border-radius: 14px; }
+  .benefit strong { display: block; font-size: 1.05rem; }
+  .onb-form-side { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-6) var(--space-4); background: var(--color-surface-card); }
+  .onb-form { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: var(--space-3); }
+  .consent { display: flex; gap: 12px; align-items: flex-start; padding: var(--space-2); border: 1px solid var(--color-border-default); border-radius: var(--radius-control); cursor: pointer; }
+  .consent input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--color-brand-primary); }
+  .consent-hint { display: none; }
+  /* The button stays disabled until consent is checked — pure CSS with :has(). */
+  .onb-form:has(#consent:not(:checked)) .btn-continue { background: #e2e8f0; color: #94a3b8; box-shadow: none; pointer-events: none; }
+  .onb-form:has(#consent:not(:checked)) .consent-hint { display: block; }
+  .onb-form:has(#consent:checked) .consent { border-color: var(--color-success); background: var(--color-success-bg); }
+  .policy-body h3 { font-size: 1rem; margin-top: var(--space-2); }
+  .policy-body p { color: var(--color-text-secondary); margin-top: 4px; }
+  @media (max-width: 900px) { .onb-aside { display: none; } }
+</style>
+</head>
+<body>
+<div class="onb-layout">
+  <aside class="onb-aside">
+    <img class="brand-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger" style="width:240px; height:auto; align-self:flex-start;">
+    <h2>Esto es lo que vas a poder hacer con tus vehículos</h2>
+    <div class="benefit-list">
+      <div class="benefit">
+        <span class="reminder-icon icon-legal"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+        <div><strong>Registrarlos con una foto</strong><span class="text-secondary">Le tomas foto a la tarjeta de propiedad y nosotros llenamos los datos por ti.</span></div>
+      </div>
+      <div class="benefit">
+        <span class="reminder-icon icon-fuel"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+        <div><strong>Ver con tiempo lo que está por vencer</strong><span class="text-secondary">SOAT, técnico-mecánica, impuesto y mantenimientos: sin multas por olvido.</span></div>
+      </div>
+      <div class="benefit">
+        <span class="reminder-icon icon-money"><svg class="icon" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 7-8"/><path d="M14 8h5v5"/></svg></span>
+        <div><strong>Saber si cada vehículo te deja o te cuesta</strong><span class="text-secondary">Gastos, combustible, ingresos y lo que te deben, en un solo lugar.</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="onb-form-side">
+    <div class="onb-form">
+      <div>
+        <span class="stepper-label">Paso 1 de 2 · Tus datos</span>
+        <h1 class="text-h1" style="margin-top:6px;">¡Hola! Cuéntanos de ti</h1>
+        <p class="text-secondary" style="margin-top:8px;">Después agregas tu primer vehículo, en unos 2 minutos.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="name">¿Cómo te llamas?</label>
+        <div class="input-shell"><input id="name" value="Steven Cardona"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Tu correo</span>
+        <div class="input-shell" style="background:var(--color-surface-page);">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <input value="steven@correo.com" readonly aria-readonly="true">
+        </div>
+        <span class="field-hint">Es el de tu cuenta.</span>
+      </div>
+
+      <div class="field">
+        <span class="field-label">¿Con cuánto tiempo te avisamos lo que vence? <span class="help-tip"><button type="button" class="help-tip-btn" aria-label="Ayuda: Con cuánto tiempo"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button><span class="help-tip-text" role="tooltip">Desde esos días antes de que algo venza (SOAT, técnico-mecánica, licencias, mantenimientos por fecha) lo verás como Por vencer en Pendientes. No enviamos correos.</span></span></span>
+        <div class="chip-group" role="radiogroup" aria-label="Días de anticipación"><span class="chip">5 días</span><span class="chip">10 días</span><span class="chip is-selected">15 días</span><span class="chip">20 días</span></div>
+        <span class="field-hint">Lo cambias cuando quieras en tu perfil.</span>
+      </div>
+
+      <div class="alert alert-info">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
+        <span class="text-caption">Puedes registrar vehículos tuyos o que administras para otra persona o una empresa. La ciudad se pide en cada vehículo, porque de ella dependen sus documentos.</span>
+      </div>
+
+      <label class="consent" for="consent">
+        <input type="checkbox" id="consent">
+        <span class="text-body">Acepto el tratamiento de mis datos personales según la Ley 1581 de 2012. <a href="#politica" style="color:var(--color-brand-primary); font-weight:600;">Leer la política</a></span>
+      </label>
+
+      <div>
+        <a class="btn btn-primary btn-block btn-continue" href="05a-vehicle-new-capture.html">Continuar →</a>
+        <p class="text-caption consent-hint" style="text-align:center; margin-top:8px;">Para continuar, acepta el tratamiento de tus datos.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="politica" role="dialog" aria-modal="true" aria-labelledby="politica-title">
+  <div class="modal-panel is-wide">
+    <div class="modal-header">
+      <span class="text-h3" id="politica-title">Política de tratamiento de datos</span>
+      <a class="modal-close" href="#!" aria-label="Cerrar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    </div>
+    <div class="modal-body policy-body">
+      <p class="text-caption">Texto de ejemplo para el wireframe. El texto final vive en <code>messages/es.json</code>.</p>
+      <h3>Qué datos guardamos</h3>
+      <p>Tu nombre, tu correo, la foto de tu cédula si la subes, y los datos de tus vehículos, conductores y movimientos.</p>
+      <h3>Para qué los usamos</h3>
+      <p>Para calcular lo que te cuesta y te deja cada vehículo, mostrarte lo que vence y verificar los documentos que subes.</p>
+      <h3>Datos de otras personas</h3>
+      <p>Si registras conductores o vehículos a nombre de otra persona, declaras que tienes su autorización.</p>
+      <h3>Tus derechos</h3>
+      <p>Puedes consultar, corregir o borrar tus datos cuando quieras desde tu perfil.</p>
+    </div>
+    <div class="modal-footer">
+      <a class="btn btn-primary" href="#!">Entendido</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
