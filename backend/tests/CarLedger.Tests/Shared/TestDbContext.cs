@@ -1,4 +1,5 @@
 using CarLedger.Database;
+using CarLedger.Database.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarLedger.Tests.Shared;
@@ -6,7 +7,7 @@ namespace CarLedger.Tests.Shared;
 /// <summary>
 /// <see cref="AppDbContext"/> plus the test-only entities, on an in-memory database.
 /// </summary>
-public class TestDbContext(DbContextOptions<AppDbContext> options) : AppDbContext(options)
+public class TestDbContext(DbContextOptions<AppDbContext> options, DataProtector protector) : AppDbContext(options, protector)
 {
     public DbSet<TestEntity> TestEntities { get; set; } = null!;
 
@@ -18,6 +19,8 @@ public class TestDbContext(DbContextOptions<AppDbContext> options) : AppDbContex
             .UseInMemoryDatabase(databaseName)
             .Options;
 
-        return new TestDbContext(options);
+        DataProtector protector = TestKeys.CreateProtector();
+
+        return new TestDbContext(options, protector);
     }
 }
