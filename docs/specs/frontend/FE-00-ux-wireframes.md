@@ -14,7 +14,7 @@ Every screen of KB §16 drawn before any frontend code, at mobile and desktop wi
 
 **In:**
 
-- The screens of KB §16, including the mandatory registration-card flow (capture → reading → form → differences one by one → verified, or draft), the user's cédula and "¿está a tu nombre?", optional ID card or licence for drivers, fixed quotas with one-tap exceptions, ⓘ help across the app and one tip at a time (KB §16.1).
+- The screens of KB §16, including the mandatory registration-card flow (capture → reading → form → differences one by one → verified), the user's cédula and "¿está a tu nombre?", optional ID card or licence for drivers, fixed quotas with one-tap exceptions, ⓘ help across the app and one tip at a time (KB §16.1).
 - The dialogs the specs need: fuel, expense, income, maintenance, quota exception, document payment, new fixed quota, update km, assign driver, sell or remove, edit vehicle data, vehicle photos, add person, delete account, data policy.
 - Navigation: mobile bottom bar and desktop sidebar.
 - The copy for each screen, following the KB tone and glossary.

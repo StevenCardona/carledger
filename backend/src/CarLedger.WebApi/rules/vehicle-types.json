@@ -1,0 +1,86 @@
+{
+  "source": "KB §4.1, §4.2, §5.2",
+  "mustMatch": {
+    "mustBeRead": ["plate", "vehicleClass", "service", "brand", "line", "year"],
+    "whenRead": ["displacementCc", "fuel"]
+  },
+  "unsupportedClasses": [
+    "TRACTOCAMION", "REMOLQUE", "SEMIREMOLQUE", "MAQUINARIA", "TRACTOR", "CUATRIMOTO", "MOTOTRICICLO",
+    "CICLOMOTOR", "CHIVA", "MIXTO", "TRICIMOTO"
+  ],
+  "types": [
+    { "code": "Motorcycle", "name": "Moto", "group": "Moto", "classes": ["MOTOCICLETA"], "services": ["Private"] },
+    { "code": "MotorTricycle", "name": "Motocarro", "group": "Moto", "classes": ["MOTOCARRO"], "services": ["Private", "Public"] },
+    { "code": "Car", "name": "Carro", "group": "Liviano", "classes": ["AUTOMOVIL"], "services": ["Private"] },
+    { "code": "Pickup", "name": "Camioneta o campero", "group": "Liviano", "classes": ["CAMIONETA", "CAMPERO"], "services": ["Private", "Public"] },
+    { "code": "Taxi", "name": "Taxi", "group": "Liviano", "classes": ["AUTOMOVIL"], "services": ["Public"] },
+    { "code": "Van", "name": "Van o microbús", "group": "Pasajeros", "classes": ["MICROBUS"], "services": ["Private", "Public"] },
+    { "code": "Minibus", "name": "Buseta", "group": "Pasajeros", "classes": ["BUSETA"], "services": ["Private", "Public"] },
+    { "code": "Bus", "name": "Bus", "group": "Pasajeros", "classes": ["BUS"], "services": ["Private", "Public"] },
+    { "code": "Truck", "name": "Camión pequeño o mediano", "group": "Carga", "classes": ["CAMION"], "services": ["Private", "Public"] },
+    { "code": "DoubleAxleTruck", "name": "Camión doble troque", "group": "Carga", "classes": ["CAMION"], "services": ["Private", "Public"] },
+    { "code": "DumpTruck", "name": "Volqueta", "group": "Carga", "classes": ["VOLQUETA"], "services": ["Private", "Public"] }
+  ],
+  "modalities": [
+    {
+      "code": "PersonalUse", "name": "Uso personal o familiar", "service": "Private",
+      "types": ["Motorcycle", "MotorTricycle", "Car", "Pickup", "Van", "Minibus", "Bus", "Truck", "DoubleAxleTruck", "DumpTruck"],
+      "extraData": []
+    },
+    {
+      "code": "RideHailing", "name": "Plataforma de transporte", "service": "Private",
+      "types": ["Motorcycle", "Car", "Pickup"],
+      "extraData": ["platforms"]
+    },
+    {
+      "code": "Delivery", "name": "Domicilios o reparto", "service": "Private",
+      "types": ["Motorcycle", "MotorTricycle", "Car", "Pickup"],
+      "extraData": ["platforms"]
+    },
+    {
+      "code": "SelfDriveRental", "name": "Alquiler sin conductor", "service": "Private",
+      "types": ["Motorcycle", "Car", "Pickup", "Van"],
+      "extraData": []
+    },
+    {
+      "code": "OwnCargo", "name": "Carga propia", "service": "Private",
+      "types": ["MotorTricycle", "Pickup", "Truck", "DoubleAxleTruck", "DumpTruck"],
+      "extraData": []
+    },
+    {
+      "code": "Taxi", "name": "Taxi", "service": "Public",
+      "types": ["Taxi"],
+      "extraData": ["company", "internalNumber", "operationCardNumber"]
+    },
+    {
+      "code": "UrbanCollective", "name": "Colectivo urbano", "service": "Public",
+      "types": ["Van", "Minibus", "Bus"],
+      "extraData": ["company", "route", "internalNumber", "operationCardNumber"]
+    },
+    {
+      "code": "Intercity", "name": "Intermunicipal", "service": "Public",
+      "types": ["Van", "Minibus", "Bus"],
+      "extraData": ["company", "operationCardNumber"]
+    },
+    {
+      "code": "SpecialSchool", "name": "Especial: escolar", "service": "Public",
+      "types": ["Van", "Minibus", "Bus"],
+      "extraData": ["company", "operationCardNumber", "clients"]
+    },
+    {
+      "code": "SpecialCorporate", "name": "Especial: empresarial", "service": "Public",
+      "types": ["Van", "Minibus", "Bus"],
+      "extraData": ["company", "operationCardNumber", "clients"]
+    },
+    {
+      "code": "SpecialTourism", "name": "Especial: turismo", "service": "Public",
+      "types": ["Van", "Minibus", "Bus"],
+      "extraData": ["company", "operationCardNumber"]
+    },
+    {
+      "code": "PublicCargo", "name": "Carga", "service": "Public",
+      "types": ["Pickup", "Truck", "DoubleAxleTruck", "DumpTruck"],
+      "extraData": ["company"]
+    }
+  ]
+}

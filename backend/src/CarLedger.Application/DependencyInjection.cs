@@ -1,3 +1,7 @@
+using CarLedger.Application.Catalog.UseCases.GetVehicleTypes;
+using CarLedger.Application.Catalog.UseCases.SearchMakeModels;
+using CarLedger.Application.Catalog.UseCases.SearchMakes;
+using CarLedger.Application.Catalog.UseCases.SearchMunicipalities;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Profile.UseCases.AcceptConsent;
 using CarLedger.Application.Profile.UseCases.ConfirmIdCard;
@@ -6,6 +10,10 @@ using CarLedger.Application.Profile.UseCases.GetIdCardFile;
 using CarLedger.Application.Profile.UseCases.UploadIdCard;
 using CarLedger.Application.Shared.Ai;
 using CarLedger.Application.Shared.Documents;
+using CarLedger.Application.Vehicles;
+using CarLedger.Application.Vehicles.Rules;
+using CarLedger.Application.Vehicles.UseCases.CreateVehicle;
+using CarLedger.Application.Vehicles.UseCases.ReadRegistrationCard;
 using CarLedger.Application.Profile.UseCases.GetOrCreateCurrentUser;
 using CarLedger.Application.Profile.UseCases.GetProfile;
 using CarLedger.Application.Profile.UseCases.UpdateProfile;
@@ -18,12 +26,19 @@ public static class DependencyInjection
     /// <summary>
     /// Registers the use cases. Each one is a concrete class injected straight into its controller.
     /// </summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings)
+    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings, VehicleRules vehicleRules)
     {
         services.AddSingleton(promptSettings);
+        services.AddSingleton(vehicleRules);
         services.AddSingleton<AiJson>();
         services.AddScoped<DocumentFilePreparer>();
         services.AddScoped<IdentityCardReader>();
+        services.AddScoped<RegistrationCardReader>();
+
+        services.AddScoped<GetVehicleTypesUseCase>();
+        services.AddScoped<SearchMunicipalitiesUseCase>();
+        services.AddScoped<SearchMakesUseCase>();
+        services.AddScoped<SearchMakeModelsUseCase>();
 
         services.AddScoped<GetOrCreateCurrentUserUseCase>();
         services.AddScoped<GetProfileUseCase>();
@@ -33,6 +48,8 @@ public static class DependencyInjection
         services.AddScoped<ConfirmIdCardUseCase>();
         services.AddScoped<GetIdCardUseCase>();
         services.AddScoped<GetIdCardFileUseCase>();
+        services.AddScoped<ReadRegistrationCardUseCase>();
+        services.AddScoped<CreateVehicleUseCase>();
 
         return services;
     }

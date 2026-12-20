@@ -8,17 +8,17 @@
 
 ## Goal
 
-The user sees their vehicles and adds a new one from the photo of its registration card: the form comes prefilled, differences are shown one by one in friendly words until everything matches, and the vehicle is created — or left as a draft to finish later.
+The user sees their vehicles and adds a new one from the photo of its registration card: the form comes prefilled, differences are shown one by one in friendly words until everything matches, and the vehicle is created. There are no drafts (D-38).
 
 ## Scope
 
 **In:**
 
-- `/vehicles` (wireframe 04): page header with subtitle, filter chips by type, cards with cover photo (carousel when there are several), plate with city, name + year, service, what it does, driver (from FE-06) and km; drafts shown as "Por terminar"; empty state that invites. The month figures and the alert tag on each card arrive with FE-09 (BC-12).
-- `/vehicles/new` (wireframes 05a–05e): card capture (front + back, camera or file, PDF allowed) → reading state → form (type, service, what it does, plate, make/model with search, year, city, km, "¿está a tu nombre?", optional details folded; ⓘ help on service, city and what it does) → confirm.
+- `/vehicles` (wireframe 04): page header with subtitle, filter chips by type, cards with cover photo (carousel when there are several), plate with city, name + year, service, what it does, driver (from FE-06) and km; empty state that invites. The month figures and the alert tag on each card arrive with FE-09 (BC-12).
+- `/vehicles/new` (wireframes 05a–05e): card capture (front + back, camera or file, PDF allowed) → reading state → form (what the AI read is locked, the rest is editable: type, service, what it does, plate, make/model with search, year, city, km, "¿está a tu nombre?", optional details folded; ⓘ help on service, city and what it does) → confirm.
 - Mismatch screen: each field with "En la tarjeta dice … / tú escribiste …", buttons "Usar lo de la tarjeta", "Corregir", "Tomar otra foto"; never "save anyway".
 - Owner mismatch and "not in my name" tip; cédula missing → upload inline (FE-02 component).
-- AI unavailable → "Guardamos tu borrador, te avisamos cuando podamos leerla".
+- AI unavailable → "No pudimos leer la tarjeta ahora. Inténtalo de nuevo en un rato" with a retry button; a field the AI could not read among the must-match ones → "Toma otra foto".
 - Celebration on success ("¡Listo! Tu Spark ya está en CarLedger").
 
 ## Tasks
@@ -26,14 +26,13 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 - [ ] 1. List page
 - [ ] 2. Capture + reading + form
 - [ ] 3. Mismatch and owner flows
-- [ ] 4. Drafts
-- [ ] 5. Tests for mapping and form logic
+- [ ] 4. Tests for mapping and form logic
 
 ## Acceptance criteria
 
 - [ ] AC1 — With a real card on a phone the vehicle is created in under 2 minutes (timed in the close-out)
 - [ ] AC2 — Changing the year shows the difference and blocks creation until fixed
-- [ ] AC3 — Draft flow works with the AI provider stopped
+- [ ] AC3 — With the AI provider stopped the app explains it and the retry works once it is back
 - [ ] AC4 — Checked at 360 px and desktop; matches its FE-00 wireframes; loading, empty and error states designed here
 
 ## Follow-ups

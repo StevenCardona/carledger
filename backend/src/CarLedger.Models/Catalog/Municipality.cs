@@ -11,6 +11,11 @@ public class Municipality : Entity
 
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>
+    /// <see cref="Name"/> without accents and in upper case, so a search for "bogota" finds "Bogotá".
+    /// </summary>
+    public string NormalizedName { get; set; } = string.Empty;
+
     public Guid DepartmentId { get; set; }
 
     public Department? Department { get; set; }

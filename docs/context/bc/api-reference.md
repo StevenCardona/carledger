@@ -2,7 +2,7 @@
 
 The contract between `backend/` and `web/`. The frontend never calls an endpoint or reads a field that is not here. Each BC spec adds its endpoints when it is done; every route, field and error code here must exist in the code and nothing else.
 
-**Status:** `/health` (BC-01) and the profile endpoints (BC-04).
+**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05).
 
 ---
 
@@ -38,6 +38,19 @@ Error-code catalog (each spec adds its own):
 | `document.number_required` | 400 | Confirming a cédula without its number |
 | `document.not_found` | 404 | The document or file does not exist or is not the user's |
 | `document.already_confirmed` | 409 | The cédula reading was already confirmed |
+| `vehicle.type_not_supported` | 400 | The card is of a class outside v1 (tractor-trailer, machinery, quad bike…) |
+| `vehicle.card_unreadable` | 400 | The AI could not read must-match fields; `fields` lists them; ask for another photo |
+| `vehicle.card_mismatch` | 400 | The form differs from the card; `fields` = `[{ field, cardValue, formValue }]` |
+| `vehicle.owner_mismatch` | 400 | "In my name" but the card owner is not the user (by document number) |
+| `vehicle.id_card_required` | 400 | "In my name" but the user has no confirmed cédula |
+| `vehicle.type_not_allowed` | 400 | The chosen type does not correspond to the card class and service |
+| `vehicle.modality_not_allowed` | 400 | The modality is not allowed for the type and service |
+| `vehicle.invalid_year` | 400 | The card's model year is not plausible; retake the photo |
+| `vehicle.invalid_km` | 400 | Kilometres missing or out of range (0 – 3 000 000) |
+| `vehicle.municipality_not_found` | 400 | Registration municipality missing or unknown |
+| `vehicle.in_my_name_required` | 400 | `isInMyName` missing |
+| `vehicle.plate_taken` | 409 | The user already has an active vehicle with that plate |
+| `catalog.make_not_found` | 404 | Unknown make id |
 | `ai.unavailable` | 503 | The AI provider did not answer (no connection, no credit, timeout): the user can retry or type the data |
 | `ai.invalid_response` | 400 | The AI answered something unusable (empty or wrong shape) after retries: ask for a clearer picture |
 
@@ -72,3 +85,56 @@ Upload → the AI reads it → the user checks the fields → confirm. Nothing i
 | GET | `/api/profile/id-card` | — | `{ current: IdCardOutput \| null, history: [{ documentId, uploadedAt, isCurrent }] }`, history = every confirmed one, newest first |
 | GET | `/api/profile/id-card/{documentId}/front` | — | The picture (`Cache-Control: private, no-store`) |
 | GET | `/api/profile/id-card/{documentId}/back` | — | The picture; `404` when none was uploaded |
+
+### Catalogs (BC-05)
+
+All need a token. Lists are short and not paged.
+
+| Method | Route | Answer |
+| --- | --- | --- |
+| GET | `/api/catalog/vehicle-types` | `{ types: [{ code, name, group, classes, services }], modalities: [{ code, name, service, types, extraData }] }`. Show the modalities whose `service` is the card's and whose `types` include the chosen type; `extraData` names the optional fields to ask (`platforms`, `company`, `route`, `internalNumber`, `operationCardNumber`, `clients`) |
+| GET | `/api/catalog/municipalities?query=` | up to 20 `{ id, name, departmentName }`, ignoring accents and capitals |
+| GET | `/api/catalog/makes?query=` | up to 20 `{ id, name }` |
+| GET | `/api/catalog/makes/{makeId}/models?query=&group=` | up to 50 `{ id, name, group }`; `group` is `Moto`, `Liviano`, `Pasajeros` or `Carga` (optional) |
+
+### Create a vehicle (BC-05)
+
+There are no drafts: two calls, and the vehicle exists only after the second one succeeds.
+
+**1. Read the card** — `POST /api/vehicles/card-readings`, `multipart/form-data` with `front` (required) and `back` (optional; a PDF with both sides goes in `front`). Rate limit `ai`. Answer:
+
+```json
+{
+  "readingId": "…",
+  "fields": { "plate": "ABC123", "vehicleClass": "AUTOMOVIL", "service": "Private", "brand": "…", "line": "…", "year": 2019,
+              "displacementCc": 1197, "fuel": "Gasoline", "color": null, "bodyType": null, "capacity": null, "engineNumber": null,
+              "vin": null, "serialNumber": null, "chassisNumber": null, "transitLicenceNumber": null, "transitAuthority": null,
+              "registrationDate": null },
+  "typeOptions": [{ "code": "Car", "name": "Carro" }],
+  "suggestedMunicipalityId": "…", "suggestedMunicipalityName": "…",
+  "unreadFields": []
+}
+```
+
+- A field with a value is **locked** in the form; a `null` field is editable. The owner on the card is never returned.
+- `typeOptions` has one entry (lock it) or two (a truck: pick one). `suggestedMunicipalityId` is only a suggestion by name; the user confirms the city.
+- `unreadFields` lists must-match fields the AI could not read (`plate`, `vehicleClass`, `service`, `brand`, `line`, `year`). If it is not empty the vehicle cannot be created: ask for another photo.
+- Errors: `document.invalid_file`, `vehicle.type_not_supported`, `ai.unavailable` (503: offer to try again).
+
+**2. Create** — `POST /api/vehicles` with JSON → `201` `{ id, plate, makeName, lineName, year, type, isInUserName }`.
+
+| Field | Notes |
+| --- | --- |
+| `cardReadingId` | The `readingId` of step 1 (single use; another user's → 404) |
+| `plate`, `vehicleClass`, `service`, `brand`, `line`, `year` | As in `fields`. They must equal the card (accents, capitals and spaces ignored; a plate keeps 0 and O apart) |
+| `displacementCc`, `fuel` | Must equal the card when the card shows them |
+| `color`, `bodyType`, `capacity`, `engineNumber`, `vin`, `serialNumber`, `chassisNumber`, `transitLicenceNumber`, `transitAuthority`, `registrationDate` | What the card shows wins; otherwise the value sent is used |
+| `axles` | Optional, never on the card |
+| `type` | One of `typeOptions` |
+| `modality`, `modalityDetails` | From the catalog; `modality` defaults to `PersonalUse` for private service. `modalityDetails`: `{ platforms, company, internalNumber, operationCardNumber, route, clients }`, only what the modality asks for is kept |
+| `registrationMunicipalityId` | Required |
+| `km` | Required, today's odometer; it becomes the first reading |
+| `isInMyName` | Required. `true` → the card owner's document number must equal the user's cédula; `false` → created and flagged |
+| `purchaseDate`, `purchasePrice`, `taxAppraisal` | Optional |
+
+Errors: `vehicle.card_mismatch` and `vehicle.card_unreadable` (with `fields`), `vehicle.owner_mismatch`, `vehicle.id_card_required`, `vehicle.type_not_allowed`, `vehicle.modality_not_allowed`, `vehicle.invalid_year`, `vehicle.invalid_km`, `vehicle.municipality_not_found`, `vehicle.in_my_name_required`, `vehicle.plate_taken` (409), `document.not_found` (404). Nothing is created when any of them is returned. The error body is `{ status, title, detail, code, fields? }`.

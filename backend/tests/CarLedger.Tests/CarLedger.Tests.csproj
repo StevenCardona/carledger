@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\src\CarLedger.WebApi\CarLedger.WebApi.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\src\CarLedger.WebApi\rules\vehicle-types.json" Link="rules\vehicle-types.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

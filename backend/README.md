@@ -47,7 +47,8 @@ Stop the running API before `dotnet build` (it locks the output).
 
 - Every route needs a Clerk session token unless it is `[AllowAnonymous]` (`/health`). `Clerk__Authority` (the instance's Frontend API URL) goes in `.env`; the allowed frontend origins are `Clerk:AuthorizedParties` in `appsettings.json`. The first request of a user creates the `User` and its "Cliente ocasional" person.
 - Uploaded files are encrypted by `FileStorage` and kept under `data/files/` (gitignored) with random names. Accepted: JPG, PNG, WebP and 1–2 page PDFs up to 5 MB, recognised by their content.
-- `node backend/scripts/check-auth.mjs` (API running) checks authentication, the profile endpoints and the cédula flow against the Clerk development instance. It creates and deletes its own test users in Clerk; the cédula checks need two cédula PDFs in `docs/documents/`.
+- `node backend/scripts/check-auth.mjs` (API running) checks authentication, the profile endpoints and the cédula flow; `node backend/scripts/check-vehicles.mjs` checks the catalogs and vehicle creation with a real card (`front.jpeg` and `back.jpeg` in `docs/documents/`). Both create and delete their own test users in the Clerk development instance. The vehicles and documents they create stay in the database: clear them by hand on the `dev` branch when needed.
+- `rules/vehicle-types.json` (WebApi) holds the vehicle types, their RUNT classes and the modalities; it is loaded and checked at startup.
 
 ## AI evaluation harness
 

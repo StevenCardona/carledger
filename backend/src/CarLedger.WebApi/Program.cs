@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using CarLedger.Application;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Shared.Ai;
+using CarLedger.Application.Vehicles.Rules;
 using CarLedger.Infrastructure;
 using CarLedger.Infrastructure.Ai;
 using CarLedger.Infrastructure.Files;
@@ -33,7 +34,10 @@ builder.Configuration.AddJsonFile("prompts.json", optional: false, reloadOnChang
 PromptSettings promptSettings = builder.Configuration.GetSection("Prompts").Get<PromptSettings>()!;
 AiSettings aiSettings = builder.Configuration.GetSection("Ai").Get<AiSettings>()!;
 
-builder.Services.AddApplication(promptSettings);
+string vehicleRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "vehicle-types.json");
+VehicleRules vehicleRules = VehicleRulesLoader.Load(vehicleRulesPath);
+
+builder.Services.AddApplication(promptSettings, vehicleRules);
 builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
 builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
 builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));

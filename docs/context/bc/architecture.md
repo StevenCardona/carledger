@@ -100,7 +100,7 @@ Registration cards, ID cards (cédulas) and driving licences (front + back, imag
 
 ## Vehicle verification
 
-Creating a vehicle = upload card → AI reading → form → `VerifyRegistrationCard` rule (pure function, unit-tested): normalised comparison of the must-match fields from `rules/vehicle-types.json`, plus owner vs the user's cédula when "in my name". Any mismatch → `Error.Validation` with `code` `vehicle.card_mismatch` and the list of fields; no override. Reading unavailable → vehicle stays `draft`.
+Creating a vehicle = upload card → AI reading → form → `VerifyRegistrationCard` rule (pure function, unit-tested): normalised comparison of the must-match fields from `rules/vehicle-types.json`, plus owner vs the user's cédula when "in my name". Any mismatch → `Error.Validation` with `code` `vehicle.card_mismatch` and the list of fields; no override. There are no drafts: the reading is a stored, unconfirmed card (`Document` without `ConfirmedAt`) that the create call references; if the AI is unavailable the user retries the upload.
 
 ## Calculations
 
