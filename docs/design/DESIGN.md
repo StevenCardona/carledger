@@ -422,7 +422,6 @@ packages/ui/                 # or apps/web + apps/mobile shared package
 | Visual design board | [`docs/design/design-system.png`](design-system.png) |
 | Living design system (HTML/CSS) | [`docs/design/design-system/index.html`](design-system/index.html) |
 | Screen mockups (static HTML/CSS, for review and screenshots) | [`docs/design/wireframes/`](wireframes/) |
-| UI mockup image-generation prompts (historical: written before the wireframes; when they differ, the wireframes win) | [`docs/design/prompts/`](prompts/) |
 | Product (domain truth) | [`docs/context/knowledge-base/carledger.md`](../context/knowledge-base/carledger.md) |
 | This specification | [`docs/design/DESIGN.md`](DESIGN.md) |
 

@@ -43,7 +43,6 @@ Every screen of KB §16 drawn before any frontend code, at mobile and desktop wi
 
 ## Follow-ups
 
-- `docs/design/prompts/` were written before the wireframes and still describe old flows (city in onboarding, guided tour, email reminders): delete them or keep them as history — the user decides.
 
 ## Close-out
 
