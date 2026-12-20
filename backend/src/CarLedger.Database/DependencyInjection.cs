@@ -1,4 +1,5 @@
 using CarLedger.Database.Shared.Repositories;
+using CarLedger.Database.Seeding;
 using CarLedger.Database.Shared.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -34,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(IReadOnlyRepository<>), typeof(Repository<>));
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<DatabaseSeeder>();
 
         return services;
     }

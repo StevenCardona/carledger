@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using CarLedger.Database;
+using CarLedger.Database.Seeding;
 using DotNetEnv;
 using Serilog;
 
@@ -49,5 +50,11 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 app.MapHealthChecks("/health");
+
+await using (AsyncServiceScope seedScope = app.Services.CreateAsyncScope())
+{
+    DatabaseSeeder seeder = seedScope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+    await seeder.SeedAsync(CancellationToken.None);
+}
 
 app.Run();

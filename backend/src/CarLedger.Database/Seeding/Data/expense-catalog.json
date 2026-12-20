@@ -1,0 +1,76 @@
+{
+  "source": "KB §7.2",
+  "categories": [
+    {
+      "code": "documents_and_taxes",
+      "name": "Documentos e impuestos",
+      "concepts": [
+        { "code": "soat", "name": "SOAT" },
+        { "code": "technical_inspection", "name": "Técnico-mecánica" },
+        { "code": "vehicle_tax", "name": "Impuesto vehicular" },
+        { "code": "circulation_tax", "name": "Impuesto de circulación y tránsito" },
+        { "code": "traffic_lights", "name": "Semaforización" },
+        { "code": "liability_policies", "name": "Pólizas de responsabilidad civil" },
+        { "code": "operation_card", "name": "Tarjeta de operación" },
+        { "code": "driving_licence", "name": "Licencia de conducción" },
+        { "code": "other_procedure", "name": "Otro trámite" }
+      ]
+    },
+    {
+      "code": "fuel",
+      "name": "Combustible",
+      "concepts": [
+        { "code": "fuel", "name": "Combustible", "isUserSelectable": false }
+      ]
+    },
+    {
+      "code": "maintenance",
+      "name": "Mantenimiento",
+      "concepts": [
+        { "code": "maintenance", "name": "Mantenimiento", "isUserSelectable": false }
+      ]
+    },
+    {
+      "code": "insurance",
+      "name": "Seguros",
+      "concepts": [
+        { "code": "voluntary_insurance", "name": "Seguro todo riesgo u otro voluntario" }
+      ]
+    },
+    {
+      "code": "operation",
+      "name": "Operación",
+      "concepts": [
+        { "code": "tolls", "name": "Peajes" },
+        { "code": "parking", "name": "Parqueadero" },
+        { "code": "washing", "name": "Lavado" },
+        { "code": "affiliation_fee", "name": "Administración o rodamiento (empresa afiliadora)" },
+        { "code": "gps", "name": "GPS" },
+        { "code": "platform_commission", "name": "Comisión de plataforma" },
+        { "code": "driver_payment", "name": "Pago al conductor" },
+        { "code": "accessories", "name": "Accesorios" }
+      ]
+    },
+    {
+      "code": "financing",
+      "name": "Financiación",
+      "concepts": [
+        { "code": "loan_or_leasing_instalment", "name": "Cuota del crédito o leasing" }
+      ]
+    },
+    {
+      "code": "fines",
+      "name": "Multas",
+      "concepts": [
+        { "code": "traffic_fine", "name": "Comparendo" }
+      ]
+    },
+    {
+      "code": "other",
+      "name": "Otros",
+      "concepts": [
+        { "code": "other_expense", "name": "Otro gasto", "requiresDescription": true }
+      ]
+    }
+  ]
+}

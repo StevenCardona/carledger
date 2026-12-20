@@ -23,8 +23,8 @@ Stop the running API before `dotnet build` (it locks the output).
 
 | Project | Holds |
 | --- | --- |
-| `CarLedger.Models` | Entities and enums (`Entity`, `AuditableEntity` so far) |
-| `CarLedger.Database` | `AppDbContext`, repositories and unit of work, migrations, seed data |
+| `CarLedger.Models` | Entities and enums, one folder per context |
+| `CarLedger.Database` | `AppDbContext`, one EF configuration per entity, repositories and unit of work, `DataProtector`, migrations, seeders |
 | `CarLedger.Infrastructure` | AI providers and file storage (empty until BC-02 / BC-04) |
 | `CarLedger.Application` | Use cases, rules, `Result` / `Error` |
 | `CarLedger.WebApi` | `Program.cs`, controllers, `ApiController` |
@@ -35,6 +35,13 @@ Stop the running API before `dotnet build` (it locks the output).
 - Read: inject `IReadOnlyRepository<T>`. `Query()` is an untracked `IQueryable`: filter, sort, project to an output and page in the use case, then materialize (`ToListAsync`). All of it runs in SQL. `GetByIdAsync` returns a tracked entity for updates.
 - Write: inject `IRepository<T>` (`Add`, `Update`, `Remove`) and call `IUnitOfWork.SaveChangesAsync` once at the end. `Remove` soft-deletes an `AuditableEntity` (`DeletedAt`); soft-deleted rows are hidden from every query.
 - `CreatedAt` / `UpdatedAt` are set on save.
+
+## Database
+
+- Sensitive columns (document numbers, owner names, read fields) are marked `IsEncrypted()` in their configuration and stored as AES-GCM text; the key is `Encryption__Key` in `.env` (generate it with the command in `.env.example` and back it up: without it that data cannot be read).
+- Catalogs (departments, municipalities, vehicle makes and lines, expense concepts, maintenance types) are loaded from `Seeding/Data/*.json` at API startup; running it again changes nothing.
+- Migrations run on Neon's direct endpoint. Export `ConnectionStrings__DatabaseMigrations` from `.env` in the shell first, then:
+  `dotnet ef migrations add <Name> -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi` and `dotnet ef database update -p backend/src/CarLedger.Database -s backend/src/CarLedger.WebApi`. Neon may answer "Host desconocido" the first time while it wakes up: repeat.
 
 ## AI evaluation harness
 
