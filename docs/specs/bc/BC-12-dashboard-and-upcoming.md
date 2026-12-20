@@ -1,4 +1,4 @@
-# BC-12 — Dashboard, "lo que viene" & tips
+# BC-12 — Dashboard, vehicle figures & pendientes
 
 | Field | Value |
 | --- | --- |
@@ -8,34 +8,46 @@
 
 ## Goal
 
-One call gives the home screen: the month for all vehicles and per vehicle (what came in, what went out, what is left, who owes you, what you owe), and one ordered list of everything that is due; the server also decides which single tip to show.
+Inicio, the vehicle cards, the vehicle summary and "Pendientes" get their numbers from a few focused endpoints (D-35): what came in, what went out, what is left, who owes you and what you owe — in total and per vehicle —; one ordered list of everything due, showing only Vencido and Por vencer by default (D-32); and the one tip to show.
 
 ## Scope
 
 **In:**
 
-- `GET /api/dashboard?month=` — totals and per vehicle: income received, expenses, lo que te queda, result by use, ownership cost vs usage cost (KB §10), te deben / debes; comparison with the previous month in pesos only when complete.
-- `GET /api/upcoming` — obligations, maintenance by date or km, driver licences, end of useful life, overdue quotas; ordered by urgency (Vencido, Por vencer, Al día; thresholds 30 days / 500 km in `appsettings.json`).
+- `GET /api/dashboard/summary?month=` — for all active vehicles: income received, expenses, lo que te queda and result by use (KB §10), te deben / debes with the main debtor, comparison with the previous month in pesos only when it is complete, result per vehicle (ranking), expenses by category. Feeds the Inicio greeting, metric cards, "¿Cuál vehículo te deja más?" and "¿En qué se fue la plata?".
+- `GET /api/dashboard/trend?months=6&vehicleId=` — income and expenses per month. Feeds the Inicio chart and sparklines; with `vehicleId`, the chart of the vehicle Resumen.
+- `GET /api/dashboard/quota-week` — this week's incoming daily quotas per person and day: paid, not paid, not charged, still to come ("Entregas de esta semana").
+- `GET /api/dashboard/forecast` — what the user has to pay in the next 30 days (obligations with the last paid amount or the estimate, outgoing quotas) and the total ("Vas a necesitar").
+- Vehicle figures: `GET /api/vehicles?month=` items gain `figures` (month expenses, result word and amount, km per gallon, most urgent pending item for the tag on the photo); `GET /api/vehicles/{id}/summary?month=` (month spend and result with the previous month, km per gallon, cost per km, ownership vs usage cost per month, expenses by category, pending items of the vehicle).
+- `GET /api/upcoming?status=&kind=&vehicleId=` — obligations, maintenance by date or km, driver licences, end of useful life, overdue quotas; ordered by urgency (Vencido, Por vencer, Al día). `status` defaults to `overdue,soon`; the response carries the counts per status and kind (filters and the menu badge = Vencido + Por vencer). Por vencer uses the user's `AlertLeadDays` (KB §11) and `Upcoming:SoonKm` (500) from `appsettings.json`.
 - `GET /api/tips` — at most one tip, chosen by simple server rules (KB §16.1 examples: SOAT soon, needs a second full tank, vehicle not in your name, quota overdue), dismissable (`POST /api/tips/{key}/dismiss`).
-- All aggregation in SQL; per-vehicle numbers reuse the rules of BC-09/10/11.
+- All aggregation in SQL; per-vehicle numbers reuse the rules of BC-07, BC-09, BC-10 and BC-11.
 - `api-reference.md`.
 
-**Out:** notifications outside the app.
+**Out:** notifications outside the app (KB §17); quota figures of a person (BC-10).
+
+## Decisions
+
+- Several small endpoints instead of one dashboard call (D-35): each card group loads and caches on its own, and changing the month reloads only `summary` (and the vehicle figures).
+- Forecast window: 30 days, in `appsettings.json` (`Dashboard:ForecastDays`).
 
 ## Tasks
 
-- [ ] 1. Dashboard query + tests
-- [ ] 2. Upcoming list + tests
-- [ ] 3. Tips rules + dismiss
-- [ ] 4. api-reference
+- [ ] 1. Dashboard summary and trend + tests
+- [ ] 2. Quota week and forecast
+- [ ] 3. Vehicle figures in the list and vehicle summary
+- [ ] 4. Upcoming list with default status, counts and the user's lead days + tests
+- [ ] 5. Tips rules + dismiss
+- [ ] 6. api-reference
 
 ## Acceptance criteria
 
-- [ ] AC1 — Seeded account (moto personal, taxi with quota, buseta escolar) returns the expected totals (fixture test)
-- [ ] AC2 — Upcoming orders a past-due SOAT before a maintenance in 400 km
-- [ ] AC3 — A dismissed tip does not come back
-- [ ] AC4 — Response time < 500 ms with 30 vehicles and 2 years of data (local measurement)
-- [ ] AC5 — Build 0 warnings, tests green, api-reference updated
+- [ ] AC1 — Seeded account (moto personal, taxi with quota, buseta escolar) returns the expected totals in `summary`, `trend` and the vehicle figures (fixture test)
+- [ ] AC2 — Upcoming orders a past-due SOAT before a maintenance in 400 km; without `status` it returns no Al día item, with `status=ok` it does; the counts match the items (test)
+- [ ] AC3 — A SOAT due in 12 days is Por vencer for a user with 15 alert lead days and Al día for one with 10 (test)
+- [ ] AC4 — A dismissed tip does not come back
+- [ ] AC5 — Each endpoint answers in < 500 ms with 30 vehicles and 2 years of data (local measurement)
+- [ ] AC6 — Build 0 warnings, tests green, api-reference updated
 
 ## Follow-ups
 

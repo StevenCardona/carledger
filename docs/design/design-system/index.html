@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Design System</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  /* Layout for this style-guide page only (not part of the app shell). */
+  body { background: var(--color-surface-page); }
+
+  .ds-topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface-card);
+    border-bottom: 1px solid var(--color-border-default);
+  }
+  .logo-showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+  .logo-tile { margin: 0; background: var(--color-surface-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
+  .logo-stage { height: 150px; display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-3); background: var(--color-surface-page); }
+  .logo-stage.is-dark { background: var(--gradient-sidebar); }
+  .logo-tile figcaption { padding: var(--space-2); font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+  .ds-topbar .brand-title { font-weight: 700; }
+  .ds-topbar .brand-sub { font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+  .ds-dark-toggle { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+
+  /* Hero intro — the page's own "first impression," same gradient language
+     used once on Home, so the style guide practices what it documents. */
+  .ds-hero {
+    position: relative; overflow: hidden;
+    background: var(--gradient-sidebar);
+    color: #fff;
+    padding: var(--space-4) var(--space-3);
+  }
+  .ds-hero::after {
+    content: ""; position: absolute; top: -80px; right: 8%;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: var(--gradient-brand); opacity: 0.35; filter: blur(10px);
+  }
+  .ds-hero-inner { max-width: 1320px; margin: 0 auto; position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+  .ds-hero h1 { font-size: 2rem; line-height: 1.2; font-weight: 700; max-width: 26ch; }
+  .ds-hero p { color: rgba(255,255,255,0.78); margin-top: 8px; max-width: 52ch; }
+  .ds-hero-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--space-2); }
+  .ds-hero-chips span { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-pill); padding: 6px 14px; font-size: var(--text-caption-size); font-weight: 600; }
+  /* Fixed light card, independent of the page's own dark-mode toggle below —
+     like a real hero banner, it always frames a white app card. */
+  .ds-hero-preview { background: #fff; color: #0f172a; border-radius: var(--radius-card); padding: var(--space-2); display: flex; flex-direction: column; gap: 10px; min-width: 260px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+  .ds-hero-preview .text-caption { color: #475569; }
+
+  .ds-layout { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-3); max-width: 1320px; margin: 0 auto; }
+  .ds-nav { position: sticky; top: 76px; width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ds-nav a { padding: 8px 10px; border-radius: var(--radius-control); text-decoration: none; color: var(--color-text-secondary); font-size: var(--text-caption-size); font-weight: 600; border-left: 3px solid transparent; transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease; }
+  .ds-nav a:hover { background: var(--color-brand-primary-bg); color: var(--color-brand-primary); }
+
+  .ds-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+  .ds-section { scroll-margin-top: 90px; padding-left: var(--space-2); border-left: 3px solid transparent; transition: border-color 0.3s ease; }
+  /* Pure CSS "you are here": the :target pseudo-class matches the section
+     whose id is in the URL hash after clicking a nav link — no JS involved. */
+  .ds-section:target { border-left-color: var(--color-brand-primary); }
+  .ds-section > p.lede { color: var(--color-text-secondary); max-width: 68ch; margin-top: 6px; }
+  .ds-section-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--color-brand-primary); font-size: var(--text-caption-size); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .ds-section-eyebrow .icon-circle-sm { width: 26px; height: 26px; border-radius: 8px; background: var(--color-brand-primary-bg); display: flex; align-items: center; justify-content: center; }
+
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+  .swatch { border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--color-border-default); background: var(--color-surface-card); }
+  .swatch-color { height: 64px; }
+  .swatch-meta { padding: 10px 12px; }
+  .swatch-meta .token { font-size: var(--text-caption-size); font-weight: 700; display: block; }
+  .swatch-meta .hex { font-size: var(--text-caption-size); color: var(--color-text-secondary); font-family: ui-monospace, Menlo, monospace; }
+  .swatch-meta .role { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; display: block; }
+
+  .type-row { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--color-border-default); }
+  .type-row:first-child { border-top: none; }
+  .type-row .type-meta { width: 180px; flex-shrink: 0; font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+
+  .demo-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-2); }
+
+  .spacing-demo { display: flex; align-items: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+  .spacing-demo .block { background: var(--color-brand-primary); border-radius: 4px; }
+  .spacing-demo .block-label { font-size: 12px; color: var(--color-text-secondary); text-align: center; margin-top: 4px; }
+
+  .radius-demo, .shadow-demo { display: flex; gap: var(--space-3); margin-top: var(--space-2); flex-wrap: wrap; }
+  .radius-demo .box, .shadow-demo .box { width: 96px; height: 96px; background: var(--color-surface-card); border: 1px solid var(--color-border-default); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--color-text-secondary); text-align: center; }
+
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+  .icon-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--space-2); border: 1px solid var(--color-border-default); border-radius: var(--radius-control); background: var(--color-surface-card); font-size: 12px; color: var(--color-text-secondary); }
+
+  .sidebar-frame { width: 260px; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-card); }
+  .sidebar-frame .app-sidebar { position: static; height: auto; }
+  .bottombar-frame { width: 360px; max-width: 100%; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-card); position: relative; height: 72px; border: 1px solid var(--color-border-default); }
+  .bottombar-frame .app-bottom-nav { position: static; display: flex; }
+
+  .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-2); }
+  .do-dont .col { padding: var(--space-2); border-radius: var(--radius-control); }
+  .do-dont .do { background: var(--color-success-bg); }
+  .do-dont .dont { background: var(--color-error-bg); }
+  .do-dont h4 { margin-bottom: 6px; }
+  .do-dont ul { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-caption-size); }
+
+  .modal-demo-frame { position: relative; min-height: 360px; background: var(--color-surface-page); border: 1px dashed var(--color-border-default); border-radius: var(--radius-card); padding: var(--space-3); }
+
+  .check-list { display: flex; flex-direction: column; gap: 10px; margin-top: var(--space-2); }
+  .check-list li { display: flex; align-items: flex-start; gap: 10px; }
+  .check-list li::before {
+    content: ""; flex-shrink: 0; margin-top: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--color-success-bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4 10-10'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: center; background-size: 11px;
+  }
+
+  @media (max-width: 960px) {
+    .ds-layout { flex-direction: column; }
+    .ds-nav { position: static; width: 100%; flex-direction: row; overflow-x: auto; }
+    .sidebar-frame { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="ds-topbar">
+  <img class="brand-logo" src="../assets/logo-mark.png" alt="">
+  <div>
+    <div class="brand-title">CarLedger — Design System</div>
+    <div class="brand-sub">Fuente: docs/design/DESIGN.md · tablero docs/design/design-system.png</div>
+  </div>
+  <label class="ds-dark-toggle">
+    <input type="checkbox" id="cl-dark-mode">
+    Modo oscuro (vista previa, solo CSS)
+  </label>
+</header>
+
+<section class="ds-hero">
+  <div class="ds-hero-inner">
+    <div>
+      <h1>Un sistema, no una colección de pantallas sueltas</h1>
+      <p>Tokens, componentes y patrones reutilizables para que CarLedger se sienta tan cercano y fácil como Nequi — nunca como una hoja de cálculo. Cada pantalla de <code style="background:rgba(255,255,255,0.15); padding:2px 6px; border-radius:4px;">wireframes/</code> se construye solo con lo de aquí.</p>
+      <div class="ds-hero-chips">
+        <span>6 colores con propósito</span>
+        <span>Componentes reutilizables</span>
+        <span>Accesible primero</span>
+        <span>Responsive real</span>
+      </div>
+    </div>
+    <div class="ds-hero-preview">
+      <div class="demo-row" style="margin:0;">
+        <button class="btn btn-primary btn-sm">Guardar tanqueo</button>
+        <span class="badge badge-success"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Al día</span>
+      </div>
+      <div class="reminder-row" style="border-top:none; padding:0;">
+        <span class="reminder-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/></svg></span>
+        <div class="reminder-body"><div class="reminder-title">SOAT</div><span class="text-caption">Por vencer · 12 días</span></div>
+        <span class="badge badge-warning">12 días</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ds-layout">
+  <nav class="ds-nav" aria-label="Secciones del design system">
+    <a href="#brand">Marca</a>
+    <a href="#color">Color</a>
+    <a href="#typography">Tipografía</a>
+    <a href="#spacing">Espaciado y forma</a>
+    <a href="#buttons">Botones</a>
+    <a href="#fields">Campos y controles</a>
+    <a href="#help">Ayuda ⓘ y menú ⋯</a>
+    <a href="#badges">Chips e insignias</a>
+    <a href="#cards">Tarjetas</a>
+    <a href="#hero">Banner de bienvenida</a>
+    <a href="#plate">Placa y ficha</a>
+    <a href="#metrics">Métricas</a>
+    <a href="#status">Tarjetas de estado</a>
+    <a href="#filters">Filtros</a>
+    <a href="#wizard">Asistente por pasos</a>
+    <a href="#layout">Columna y riel</a>
+    <a href="#photos">Fotos y galería</a>
+    <a href="#avatars">Avatares</a>
+    <a href="#navigation">Navegación</a>
+    <a href="#tabs">Tabs y acordeón</a>
+    <a href="#lists">Listas y tablas</a>
+    <a href="#charts">Gráficos</a>
+    <a href="#alerts">Alertas</a>
+    <a href="#modals">Diálogos</a>
+    <a href="#states">Carga y vacíos</a>
+    <a href="#icons">Íconos</a>
+    <a href="#a11y">Accesibilidad</a>
+  </nav>
+
+  <main class="ds-content">
+
+    <section class="ds-section" id="brand">
+      <h1 class="text-h1">Marca</h1>
+      <p class="lede">CarLedger: tu vehículo, en buenas manos. Controla gastos, mantenimientos, combustible y rentabilidad; recibe recordatorios y lleva un historial verificable, todo en un solo lugar.</p>
+      <div class="logo-showcase">
+        <figure class="logo-tile">
+          <div class="logo-stage"><img src="../assets/logo-wordmark.png" alt="CarLedger" style="width: 100%; max-width: 320px;"></div>
+          <figcaption><strong>Logo con texto</strong> · <code>assets/logo-wordmark.png</code><br>Sobre fondos claros: entrar, bienvenida, documentos.</figcaption>
+        </figure>
+        <figure class="logo-tile">
+          <div class="logo-stage is-dark"><img src="../assets/logo-mark.png" alt="" style="width: 40px;"><strong style="color:#fff; font-size: 1.1rem;">CarLedger</strong></div>
+          <figcaption><strong>Logo solo + nombre en texto</strong> · <code>assets/logo-mark.png</code><br>Barra lateral oscura y barra superior en celular (el "Car" del logo con texto no se lee sobre oscuro).</figcaption>
+        </figure>
+        <figure class="logo-tile">
+          <div class="logo-stage"><img src="../assets/logo-mark.png" alt="" style="width: 72px;"><img src="../assets/logo-mark.png" alt="" style="width: 36px;"><img src="../assets/logo-mark.png" alt="" style="width: 18px;"></div>
+          <figcaption><strong>Ícono de la app</strong> · <code>assets/favicon.ico</code><br>Pestaña del navegador y acceso directo.</figcaption>
+        </figure>
+      </div>
+      <div class="do-dont">
+        <div class="col do">
+          <h4 class="text-body">Sí</h4>
+          <ul>
+            <li>Reutilizar estos tokens y componentes en toda pantalla nueva.</li>
+            <li>Un botón primario por vista o modal.</li>
+            <li>Urgencia y ganancia/pérdida siempre con palabra, no solo color.</li>
+          </ul>
+        </div>
+        <div class="col dont">
+          <h4 class="text-body">No</h4>
+          <ul>
+            <li>Inventar una segunda paleta o tipografía.</li>
+            <li>Mezclar botones llenos y de contorno en el mismo nivel.</li>
+            <li>Crear una tarjeta "de una sola vez" que no sea vehículo, métrica, estado o recordatorio.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="color">
+      <h2 class="text-h2">Color</h2>
+      <p class="lede">Tema claro por defecto. El interruptor "Modo oscuro" arriba cambia estas variables en toda la página (CSS puro, con <code>:has()</code>, sin JavaScript).</p>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Marca</h3>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-brand-primary)"></div><div class="swatch-meta"><span class="token">color.brand.primary</span><span class="hex">#2563EB</span><span class="role">Acciones, enlaces, foco, nav activa</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-brand-secondary)"></div><div class="swatch-meta"><span class="token">color.brand.secondary</span><span class="hex">#10B981</span><span class="role">Acentos complementarios</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-brand-primary-bg)"></div><div class="swatch-meta"><span class="token">color.brand.primary-bg</span><span class="role">Tinte — insignias de ícono, superficies seleccionadas</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-brand-secondary-bg)"></div><div class="swatch-meta"><span class="token">color.brand.secondary-bg</span><span class="role">Tinte verde — misma familia que mantenimiento</span></div></div>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Degradados (uso puntual)</h3>
+      <p class="lede">Solo en dos lugares deliberados: el banner de bienvenida (<code>--gradient-brand</code>) y la barra lateral oscura (<code>--gradient-sidebar</code>). No se usan como fondo de tarjetas comunes.</p>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:var(--gradient-brand)"></div><div class="swatch-meta"><span class="token">gradient.brand</span><span class="role">Hero banner (Inicio)</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--gradient-sidebar)"></div><div class="swatch-meta"><span class="token">gradient.sidebar</span><span class="role">Barra lateral de escritorio</span></div></div>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Neutros</h3>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-text-primary)"></div><div class="swatch-meta"><span class="token">color.text.primary</span><span class="hex">#0F172A</span><span class="role">Títulos y texto principal</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-text-secondary)"></div><div class="swatch-meta"><span class="token">color.text.secondary</span><span class="hex">#475569</span><span class="role">Texto de apoyo, placeholders</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-border-default)"></div><div class="swatch-meta"><span class="token">color.border.default</span><span class="hex">#E2E8F0</span><span class="role">Bordes y divisores</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-surface-page); border-bottom:1px solid #e2e8f0"></div><div class="swatch-meta"><span class="token">color.surface.page</span><span class="hex">#F8FAFC</span><span class="role">Fondo de página</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-surface-card); border-bottom:1px solid #e2e8f0"></div><div class="swatch-meta"><span class="token">color.surface.card</span><span class="hex">#FFFFFF</span><span class="role">Tarjetas y superficies</span></div></div>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Semánticos</h3>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-success)"></div><div class="swatch-meta"><span class="token">color.semantic.success</span><span class="hex">#22C55E</span><span class="role">Éxito, ganancia, al día, verificado</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-warning)"></div><div class="swatch-meta"><span class="token">color.semantic.warning</span><span class="hex">#F59E0B</span><span class="role">Por vencer, pendiente</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-error)"></div><div class="swatch-meta"><span class="token">color.semantic.error</span><span class="hex">#EF4444</span><span class="role">Vencido, pérdida, errores</span></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-info)"></div><div class="swatch-meta"><span class="token">color.semantic.info</span><span class="hex">#3B82F6</span><span class="role">Informativo, vehículo verificado</span></div></div>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Barra lateral (escritorio)</h3>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:var(--color-sidebar-bg)"></div><div class="swatch-meta"><span class="token">sidebar.bg</span><span class="hex">#0F172A</span><span class="role">Siempre oscura, en ambos temas</span></div></div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="typography">
+      <h2 class="text-h2">Tipografía</h2>
+      <p class="lede">Familia Inter en toda la app. Tamaño / interlineado en píxeles, tal como está impreso en el tablero.</p>
+      <div style="margin-top: var(--space-2);">
+        <div class="type-row"><span class="type-meta">H1 · 32/40 · bold</span><span class="text-h1">Sabe cuánto te cuesta</span></div>
+        <div class="type-row"><span class="type-meta">H2 · 24/32 · bold</span><span class="text-h2">Mis vehículos</span></div>
+        <div class="type-row"><span class="type-meta">H3 · 20/28 · semibold</span><span class="text-h3">Pendientes</span></div>
+        <div class="type-row"><span class="type-meta">Body · 16/24 · regular</span><span class="text-body">Tu SOAT vence en 12 días; si lo renuevas antes, no te quedas sin cubrimiento.</span></div>
+        <div class="type-row"><span class="type-meta">Caption · 14/20 · regular</span><span class="text-caption">48.320 km · 12,5 km/galón</span></div>
+        <div class="type-row"><span class="type-meta">Number · 28/36 · bold</span><span class="text-number">$482.750</span></div>
+        <div class="type-row"><span class="type-meta">Button · 16/24 · semibold</span><button class="btn btn-primary">Guardar</button></div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="spacing">
+      <h2 class="text-h2">Espaciado, radios y elevación</h2>
+      <p class="lede">Unidad de espaciado de 8px. Radios suaves y modernos; sombra baja, nunca pesada.</p>
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Espaciado (múltiplos de 8)</h3>
+      <div class="spacing-demo">
+        <div><div class="block" style="width:8px;height:8px;"></div><div class="block-label">8</div></div>
+        <div><div class="block" style="width:16px;height:16px;"></div><div class="block-label">16</div></div>
+        <div><div class="block" style="width:24px;height:24px;"></div><div class="block-label">24</div></div>
+        <div><div class="block" style="width:32px;height:32px;"></div><div class="block-label">32</div></div>
+        <div><div class="block" style="width:48px;height:48px;"></div><div class="block-label">48</div></div>
+      </div>
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Radios</h3>
+      <div class="radius-demo">
+        <div class="box" style="border-radius:var(--radius-control);">Control<br>10–12px</div>
+        <div class="box" style="border-radius:var(--radius-card);">Tarjeta<br>12–16px</div>
+        <div class="box" style="border-radius:var(--radius-pill);">Pill<br>completo</div>
+      </div>
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Elevación</h3>
+      <div class="shadow-demo">
+        <div class="box" style="box-shadow:var(--shadow-card); border:none;">Tarjeta</div>
+        <div class="box" style="box-shadow:var(--shadow-modal); border:none;">Modal</div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="buttons">
+      <h2 class="text-h2">Botones</h2>
+      <p class="lede">Un botón primario por vista o modal. Etiqueta en estilo Button (16/24), semibold.</p>
+      <div class="demo-row">
+        <button class="btn btn-primary">Continuar →</button>
+        <button class="btn btn-secondary">Cancelar</button>
+        <button class="btn btn-text">Omitir por ahora</button>
+        <button class="btn btn-disabled" disabled>No disponible</button>
+        <button class="btn btn-danger-text">Quitar vehículo</button>
+      </div>
+      <div class="demo-row">
+        <button class="btn btn-primary"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg>Agregar gasto</button>
+        <button class="btn btn-secondary"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Registrar pago</button>
+        <a class="btn btn-danger-outline" href="#buttons"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</a>
+        <span class="text-caption">Con ícono a la izquierda: se entiende antes de leer. <code>.btn-danger-outline</code> es solo para salir: el mismo en la barra lateral y en Perfil.</span>
+      </div>
+      <div class="demo-row">
+        <button class="btn btn-primary btn-sm">Guardar</button>
+        <button class="btn btn-icon-only" aria-label="Más opciones">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="ds-section" id="fields">
+      <h2 class="text-h2">Campos y controles</h2>
+      <div class="card-grid" style="margin-top: var(--space-2);">
+        <div class="field">
+          <label class="field-label" for="ds-amount">¿Cuánto fue?</label>
+          <div class="input-shell"><span class="icon" aria-hidden="true">$</span><input id="ds-amount" class="input-amount" placeholder="0" inputmode="numeric"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ds-vehicle">Vehículo</label>
+          <div class="input-shell">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg>
+            <select id="ds-vehicle"><option>Toyota Corolla · ABC-123</option><option>Yamaha MT-03 · KTM-45F</option></select>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ds-date">Fecha</label>
+          <div class="input-shell">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <input id="ds-date" placeholder="Selecciona una fecha">
+          </div>
+        </div>
+        <div class="field has-error-demo">
+          <label class="field-label" for="ds-plate">Placa</label>
+          <div class="input-shell has-error"><input id="ds-plate" value="ABC12"></div>
+          <span class="field-error">Revisa la placa. Ejemplo: ABC123.</span>
+        </div>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Switch</h3>
+      <label class="switch"><span class="switch-track is-on" aria-hidden="true"></span> Activar recordatorios</label>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Chips (filtro simple)</h3>
+      <div class="chip-group">
+        <span class="chip is-selected">Todos</span>
+        <span class="chip">Carro</span>
+        <span class="chip">Moto</span>
+        <span class="chip">Camión</span>
+      </div>
+    </section>
+
+    <section class="ds-section" id="help">
+      <h2 class="text-h2">Ayuda ⓘ y menú ⋯</h2>
+      <p class="lede">El ícono ⓘ va junto a cada palabra que pueda confundir (técnico-mecánica, cuota fija, km por galón, a qué se dedica…). La explicación sale al pasar el mouse, al llegar con el teclado o al tocarlo en el celular: 1 o 2 frases sencillas, nunca un consejo legal. Las acciones secundarias y las que borran algo van en el menú "⋯", cada una con su confirmación.</p>
+      <div class="card" style="display:flex; gap: var(--space-4); align-items:flex-start; flex-wrap:wrap; padding-top: var(--space-6);">
+        <span class="text-body">Km por galón <span class="help-tip"><button type="button" class="help-tip-btn" aria-label="Ayuda: Km por galón"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button><span class="help-tip-text" role="tooltip">Cuántos km anda con un galón. Sale de dos tanqueos seguidos con el tanque lleno.</span></span></span>
+        <span class="field-label">¿A qué se dedica? <span class="help-tip"><button type="button" class="help-tip-btn" aria-label="Ayuda: A qué se dedica"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button><span class="help-tip-text" role="tooltip">Lo eliges tú. Con eso sabemos qué documentos le aplican y qué ingresos sugerirte.</span></span></span>
+        <details class="more-menu" open style="margin-left:auto; min-height:260px;">
+          <summary class="btn btn-icon-only" aria-label="Más acciones"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></summary>
+          <div class="more-menu-list">
+            <a href="#help">Editar datos</a>
+            <a href="#help">Actualizar kilometraje</a>
+            <hr>
+            <a class="is-danger" href="#help">Vender o quitar vehículo</a>
+          </div>
+        </details>
+      </div>
+      <p class="text-caption" style="margin-top: var(--space-2);"><code>.help-tip</code> (<code>.is-end</code> cerca del borde derecho) · <code>.more-menu</code> · <code>.page-header</code> (título + subtítulo igual en Mis vehículos, Pendientes y Conductores) · <code>.input-shell.is-locked</code> (dato que solo cambia con una tarjeta nueva).</p>
+    </section>
+
+    <section class="ds-section" id="badges">
+      <h2 class="text-h2">Chips de estado e insignias</h2>
+      <div class="demo-row">
+        <span class="badge badge-success"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Identidad verificada</span>
+        <span class="badge badge-info"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Vehículo verificado</span>
+        <span class="badge badge-warning"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Pendiente</span>
+        <span class="badge badge-error">Vencido</span>
+        <span class="badge badge-neutral">Por terminar</span>
+      </div>
+    </section>
+
+    <section class="ds-section" id="cards">
+      <h2 class="text-h2">Tarjetas</h2>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Resumen de vehículo</h3>
+      <p class="lede">Siempre en este orden: foto (con el estado más urgente arriba a la derecha y la placa con su ciudad abajo a la izquierda), nombre y modelo, ficha con etiqueta (servicio, a qué se dedica, conductor), kilometraje y km por galón con ícono, y la plata del mes. Sin contador de fotos: las flechas bastan.</p>
+      <div style="max-width: 340px;">
+          <div class="card vehicle-card">
+            <div class="photo-carousel">
+              <input type="radio" name="ds-gal-corolla" id="ds-corolla-p1" class="carousel-radio" checked>
+              <input type="radio" name="ds-gal-corolla" id="ds-corolla-p2" class="carousel-radio">
+              <input type="radio" name="ds-gal-corolla" id="ds-corolla-p3" class="carousel-radio">
+              <div class="carousel-track">
+                <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg></div>
+                <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/><circle cx="9" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/></svg></div>
+                <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+              </div>
+              <div class="carousel-arrows">
+                <label class="carousel-arrow is-prev for-slide-1" for="ds-corolla-p3" aria-label="Foto anterior">‹</label>
+                <label class="carousel-arrow is-next for-slide-1" for="ds-corolla-p2" aria-label="Foto siguiente">›</label>
+                <label class="carousel-arrow is-prev for-slide-2" for="ds-corolla-p1" aria-label="Foto anterior">‹</label>
+                <label class="carousel-arrow is-next for-slide-2" for="ds-corolla-p3" aria-label="Foto siguiente">›</label>
+                <label class="carousel-arrow is-prev for-slide-3" for="ds-corolla-p2" aria-label="Foto anterior">‹</label>
+                <label class="carousel-arrow is-next for-slide-3" for="ds-corolla-p1" aria-label="Foto siguiente">›</label>
+              </div>
+              <div class="carousel-dots">
+                <label for="ds-corolla-p1" aria-label="Foto 1"></label>
+                <label for="ds-corolla-p2" aria-label="Foto 2"></label>
+                <label for="ds-corolla-p3" aria-label="Foto 3"></label>
+              </div>
+              <span class="badge badge-info photo-tag"><svg class="icon" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Verificado</span><span class="photo-plate"><span class="plate plate-sm"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span></span>
+            </div>
+            <a class="vehicle-card-body" href="../wireframes/06-vehicle-detail.html">
+              <div class="vehicle-card-title"><span class="text-h3">Toyota Corolla</span><span class="vehicle-year">2020</span></div>
+              <dl class="fact-list"><dt>Servicio</dt><dd>Particular</dd><dt>Uso</dt><dd>Plataforma de transporte</dd><dt>Conductor</dt><dd>Carlos Ramírez</dd></dl>
+              <div class="vehicle-stats">
+                <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 13l4-4"/></svg>48.320 km</span>
+                <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>12,5 km/galón</span>
+              </div>
+              <div class="vehicle-financials">
+                <div><span class="text-caption">Gasto del mes</span><strong>$482.750</strong></div>
+                <div><span class="text-caption">Ganancia</span><strong class="text-success">+$1.250.000</strong></div>
+              </div>
+            </a>
+          </div>
+      </div>
+      <p class="lede" style="margin-top: var(--space-2);">Para un número suelto (gasto, ganancia, deuda) se usa siempre la <a href="#metrics">tarjeta de métrica</a>: un solo componente, sin bordes de color.</p>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Insignias de ícono por categoría</h3>
+      <p class="lede">Un color fijo por tipo de movimiento — no decorativo, siempre el mismo significado en toda la app. Reemplazan el gris plano en <code>.reminder-icon</code> y <code>.list-row-icon</code>.</p>
+      <div class="demo-row">
+        <span class="reminder-icon icon-fuel" style="border:none;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4z"/></svg></span>
+        <span class="text-caption">.icon-fuel — combustible</span>
+        <span class="reminder-icon icon-maintenance" style="border:none;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4z"/></svg></span>
+        <span class="text-caption">.icon-maintenance — taller</span>
+        <span class="reminder-icon icon-legal" style="border:none;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/></svg></span>
+        <span class="text-caption">.icon-legal — documentos</span>
+        <span class="reminder-icon icon-money" style="border:none;"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/></svg></span>
+        <span class="text-caption">.icon-money — ingresos/saldos</span>
+        <span class="reminder-icon icon-people" style="border:none;"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/></svg></span>
+        <span class="text-caption">.icon-people — conductores</span>
+        <span class="reminder-icon icon-alert" style="border:none;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg></span>
+        <span class="text-caption">.icon-alert — vencido</span>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Pendientes</h3>
+      <div class="card" style="max-width: 420px;">
+        <div class="card-header"><span class="card-title">Pendientes</span><a class="btn btn-text" href="#">Ver todo →</a></div>
+        <div class="reminder-row">
+          <span class="reminder-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/></svg></span>
+          <div class="reminder-body"><div class="reminder-title">SOAT</div><span class="text-caption">Toyota Corolla · ABC-123</span></div>
+          <span class="badge badge-warning">Por vencer · 12 días</span>
+        </div>
+        <div class="reminder-row">
+          <span class="reminder-icon icon-maintenance"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4z"/></svg></span>
+          <div class="reminder-body"><div class="reminder-title">Cambio de aceite</div><span class="text-caption">Te quedan 300 km</span></div>
+          <span class="badge badge-success">Al día</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="hero">
+      <h2 class="text-h2">Banner de bienvenida</h2>
+      <p class="lede">Un solo lugar con fondo degradado completo: la cabecera de Inicio. No se repite como fondo de tarjetas normales — así conserva su peso como "momento" de la pantalla.</p>
+      <div class="hero-banner" style="max-width: 640px;">
+        <div>
+          <div class="hero-title">Hola, Steven</div>
+          <div class="hero-subtitle">En junio vas ganando $767.250 con tus 3 vehículos activos.</div>
+        </div>
+        <button class="btn btn-primary">Registrar algo</button>
+      </div>
+    </section>
+
+    <section class="ds-section" id="plate">
+      <h2 class="text-h2">Placa y ficha del vehículo</h2>
+      <p class="lede">La placa se ve como una placa real — amarilla para servicio particular, blanca para servicio público — así se reconoce antes de leerla. Debajo del número va siempre la ciudad de matrícula, también en la placa pequeña de las listas. La ficha muestra los datos clave con ícono, etiqueta y valor, en 4 columnas (2 en pantallas angostas).</p>
+      <div class="demo-row">
+        <span class="plate"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span>
+        <span class="plate is-public"><span class="plate-number">TAX-908</span><span class="plate-city">Medellín</span></span>
+        <span class="plate plate-sm"><span class="plate-number">KTM-45F</span><span class="plate-city">Bogotá D.C.</span></span>
+        <span class="text-caption"><code>.plate</code> · <code>.plate.is-public</code> · <code>.plate-sm</code> (listas)</span>
+      </div>
+      <div class="card" style="margin-top: var(--space-3);">
+        <div class="page-title-row">
+          <button class="btn btn-icon-only" aria-label="Volver"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span class="text-h1">Toyota Corolla</span>
+          <span class="plate"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span>
+          <button class="btn btn-icon-only" aria-label="Editar"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+          <div class="push-right"><span class="badge badge-info"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Verificado</span></div>
+        </div>
+        <div class="meta-grid" style="margin-top: var(--space-3);">
+          <div class="meta-item"><span class="meta-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><div><span class="meta-label">Modelo</span><span class="meta-value">2020</span></div></div>
+          <div class="meta-item"><span class="meta-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 13l4-4"/></svg></span><div><span class="meta-label">Kilometraje</span><span class="meta-value">48.320 km</span></div></div>
+          <div class="meta-item"><span class="meta-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span><div><span class="meta-label">Conductor</span><span class="meta-value">Carlos Ramírez</span></div></div>
+          <div class="meta-item"><span class="meta-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><span class="meta-label">Color</span><span class="meta-value">Gris plata</span></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: var(--space-2); max-width: 520px;">
+        <span class="text-caption">Vehículo dentro de una lista: miniatura + nombre + placa</span>
+        <div class="list-row" style="margin-top: 8px;">
+          <span class="vehicle-thumb"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg></span>
+          <div class="list-row-main"><div style="display:flex; gap:8px; align-items:center;"><strong>Toyota Corolla</strong><span class="plate plate-sm"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span></div><span class="text-caption">Conductor principal</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="metrics">
+      <h2 class="text-h2">Métricas (mini tablero)</h2>
+      <p class="lede">Un número por tarjeta, grande, con un ícono que dice qué es (bomba de gasolina = km por galón, tacómetro = costo por km) y, si ayuda, una mini tendencia. La comparación con el mes anterior va en pesos y en palabras ("$627.250 menos que en mayo"), nunca en porcentaje ni solo con flechas, y solo si el mes anterior está completo.</p>
+      <div class="metric-grid is-4">
+        <div class="metric-card">
+          <div class="metric-head"><span class="metric-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/></svg></span><span class="metric-label">Gastaste</span></div>
+          <div class="metric-value">$482.750</div>
+          <div class="metric-foot"><span class="text-success">$627.250 menos</span><span class="spark" style="color:var(--color-brand-primary);" aria-hidden="true"><span style="height:70%"></span><span style="height:90%"></span><span style="height:60%"></span><span style="height:80%"></span><span style="height:100%"></span><span style="height:75%"></span></span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-head"><span class="metric-icon icon-money"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 7-8"/><path d="M14 8h5v5"/></svg></span><span class="metric-label">Te dejó (ganancia)</span></div>
+          <div class="metric-value text-success">+$1.250.000</div>
+          <div class="metric-foot"><span class="text-success">$710.000 más</span><span class="spark" style="color:var(--color-success);" aria-hidden="true"><span style="height:50%"></span><span style="height:60%"></span><span style="height:55%"></span><span style="height:70%"></span><span style="height:80%"></span><span style="height:100%"></span></span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-head"><span class="metric-icon icon-fuel"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span><span class="metric-label">Km por galón</span></div>
+          <div class="metric-value">12,5<span class="metric-unit">km por galón</span></div>
+          <div class="metric-foot"><span>Últimos 5 tanqueos</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-head"><span class="metric-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1"/></svg></span><span class="metric-label">Costo por km</span></div>
+          <div class="metric-value">$385<span class="metric-unit">por km</span></div>
+          <div class="metric-foot"><span>Combustible, arreglos y documentos</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="status">
+      <h2 class="text-h2">Tarjetas de estado</h2>
+      <p class="lede">Una tarjeta por obligación (documentos, mantenimiento, licencias, cobros): ícono y nombre en la misma línea (el ícono cambia según el tipo, pero el fondo es el mismo en todas), cuándo vence en el mismo tono para todas, junto a la insignia, que es la única con color de urgencia (siempre color y palabra), el vehículo con su placa y la única acción que lo resuelve. Las acciones son siempre botones con borde y con ícono, nunca uno relleno y otro no. Se usan en Documentos, Pendientes y en el detalle de cada conductor.</p>
+      <div class="status-grid">
+        <section class="status-card is-overdue">
+          <div class="status-card-head"><div class="status-name"><span class="reminder-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="status-title">Técnico-mecánica</span></div></div>
+          <div class="status-row"><div class="status-when">Venció hace 3 días</div><span class="badge badge-error">Vencido</span></div>
+          <div class="status-vehicle"><span class="plate plate-sm is-public"><span class="plate-number">TAX-908</span><span class="plate-city">Medellín</span></span><span class="text-caption">Renault Logan</span></div>
+          <div class="status-actions"><button class="btn btn-secondary btn-sm"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Ya la hice</button></div>
+        </section>
+        <section class="status-card is-soon">
+          <div class="status-card-head"><div class="status-name"><span class="reminder-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span class="status-title">SOAT</span></div></div>
+          <div class="status-row"><div class="status-when">En 12 días</div><span class="badge badge-warning">Por vencer</span></div>
+          <div class="status-vehicle"><span class="plate plate-sm"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span><span class="text-caption">Toyota Corolla · 15 jul</span></div>
+          <div class="status-actions"><button class="btn btn-secondary btn-sm"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Registrar pago</button></div>
+        </section>
+        <section class="status-card is-ok">
+          <div class="status-card-head"><div class="status-name"><span class="reminder-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M12 3l9 5H3z"/></svg></span><span class="status-title">Impuesto vehicular</span></div></div>
+          <div class="status-row"><div class="status-when">2026 pagado</div><span class="badge badge-success">Al día</span></div>
+          <div class="status-vehicle"><span class="plate plate-sm"><span class="plate-number">KTM-45F</span><span class="plate-city">Bogotá D.C.</span></span><span class="text-caption">Yamaha MT-03</span></div>
+          <div class="status-actions"><button class="btn btn-secondary btn-sm"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ver historial</button></div>
+        </section>
+      </div>
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Cuota diaria: quién pagó qué día</h3>
+      <div class="day-strip" style="margin-top: 8px;">
+        <span class="day is-paid">L</span><span class="day is-paid">M</span><span class="day is-missed">M</span><span class="day is-missed is-today">J</span><span class="day">V</span><span class="day">S</span>
+      </div>
+      <p class="text-caption" style="margin-top:6px;">Verde: pagó · Rojo: no pagó · Rayado: no se cobra (excepción) · Gris: todavía no · Borde azul: hoy</p>
+      <div class="card" style="margin-top: var(--space-2); max-width: 760px;">
+        <div class="card-header"><span class="card-title">Entregas por semana</span><span class="day-legend"><span><span class="day is-paid"></span>Pagó</span><span><span class="day is-missed"></span>No pagó</span><span><span class="day is-off"></span>No se cobra</span></span></div>
+        <div class="week-row"><span class="week-label">8 – 13 jun</span><div class="day-strip"><span class="day is-paid">L</span><span class="day is-paid">M</span><span class="day is-off">M</span><span class="day is-paid">J</span><span class="day is-paid">V</span><span class="day is-paid">S</span></div><span class="week-total"><strong>$450.000</strong><span class="text-caption">5 de 5</span></span></div>
+        <div class="week-row is-current"><span class="week-label">15 – 20 jun<span class="text-caption" style="display:block;">Esta semana</span></span><div class="day-strip"><span class="day is-paid">L</span><span class="day is-paid">M</span><span class="day is-missed">M</span><span class="day is-missed is-today">J</span><span class="day">V</span><span class="day">S</span></div><span class="week-total"><strong>$180.000</strong><span class="text-error" style="font-size:var(--text-caption-size); font-weight:600;">Debe 2 días</span></span></div>
+        <p class="text-caption" style="margin-top: var(--space-1);"><code>.week-row</code> + <code>.day-legend</code>: detalle del conductor e Inicio.</p>
+      </div>
+    </section>
+
+    <section class="ds-section" id="filters">
+      <h2 class="text-h2">Filtros</h2>
+      <p class="lede">Filtros grandes con conteo para el estado (lo primero que importa) y chips para el tipo. Son radios + etiquetas: funcionan con clic, toque y teclado, sin JavaScript. Pruébalos.</p>
+      <div class="filter-tiles">
+        <input type="radio" name="ds-estado" id="ds-s1" class="filter-radio" checked>
+        <label class="filter-tile" for="ds-s1"><span class="reminder-icon"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></span><span><span class="filter-count">10</span><span class="filter-name">Todo</span></span></label>
+        <input type="radio" name="ds-estado" id="ds-s2" class="filter-radio">
+        <label class="filter-tile" for="ds-s2"><span class="reminder-icon icon-alert"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg></span><span><span class="filter-count text-error">1</span><span class="filter-name">Vencido</span></span></label>
+        <input type="radio" name="ds-estado" id="ds-s3" class="filter-radio">
+        <label class="filter-tile" for="ds-s3"><span class="reminder-icon icon-fuel"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><span class="filter-count">5</span><span class="filter-name">Por vencer</span></span></label>
+        <input type="radio" name="ds-estado" id="ds-s4" class="filter-radio">
+        <label class="filter-tile" for="ds-s4"><span class="reminder-icon icon-money"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg></span><span><span class="filter-count">4</span><span class="filter-name">Al día</span></span></label>
+      </div>
+      <div class="chip-group" style="margin-top: var(--space-2);">
+        <input type="radio" name="ds-tipo" id="ds-k1" class="filter-radio" checked><label class="chip" for="ds-k1">Todos los tipos</label>
+        <input type="radio" name="ds-tipo" id="ds-k2" class="filter-radio"><label class="chip" for="ds-k2">Documentos</label>
+        <input type="radio" name="ds-tipo" id="ds-k3" class="filter-radio"><label class="chip" for="ds-k3">Mantenimiento</label>
+      </div>
+    </section>
+
+    <section class="ds-section" id="wizard">
+      <h2 class="text-h2">Asistente por pasos</h2>
+      <p class="lede">Todo flujo de varios pasos vive dentro de la app (con su barra lateral), con la misma cabecera de pasos arriba y los mismos botones abajo: volver o cancelar a la izquierda, avanzar a la derecha. Nunca enlaces sueltos de "volver" arriba de la página.</p>
+      <div class="card">
+        <nav class="wizard-steps">
+          <div class="wizard-step is-done"><span class="dot"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M5 13l4 4 10-10"/></svg></span><span class="label">Foto de la tarjeta</span></div>
+          <div class="wizard-step is-current"><span class="dot">2</span><span class="label">Datos del vehículo</span></div>
+          <div class="wizard-step"><span class="dot">3</span><span class="label">Confirmar</span></div>
+        </nav>
+        <div class="form-row-3" style="margin-top: var(--space-3);">
+          <div class="field"><label class="field-label">Marca</label><div class="input-shell"><select><option>Toyota</option></select></div></div>
+          <div class="field"><label class="field-label">Línea o modelo</label><div class="input-shell"><input value="Corolla"></div></div>
+          <div class="field"><label class="field-label">Año</label><div class="input-shell"><select><option>2020</option></select></div></div>
+        </div>
+        <div class="wizard-actions">
+          <button class="btn btn-secondary"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Cancelar</button>
+          <div class="actions-right">
+            <button class="btn btn-secondary"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Guardar borrador</button>
+            <button class="btn btn-primary">Continuar →</button>
+          </div>
+        </div>
+      </div>
+      <p class="text-caption" style="margin-top: 8px;">Campos cortos y relacionados van en la misma fila (<code>.form-row-2</code>, <code>.form-row-3</code>); en celular pasan a una columna.</p>
+    </section>
+
+    <section class="ds-section" id="layout">
+      <h2 class="text-h2">Columna principal y riel derecho</h2>
+      <p class="lede">La forma de usar una pantalla ancha: lo principal a la izquierda y el contexto corto (totales, datos clave, pendientes) en un riel a la derecha que se queda quieto al bajar. En tablet vertical y celular el riel pasa debajo. Evita la columna única con márgenes grises enormes.</p>
+      <div class="with-rail">
+        <div class="card" style="min-height: 160px;"><span class="card-title">Contenido principal</span><p class="text-caption" style="margin-top:6px;">Listas, plan de mantenimiento, historial, gráficos…</p></div>
+        <aside class="rail"><div class="card"><span class="card-title">Riel</span><p class="text-caption" style="margin-top:6px;">Totales, datos clave, consejos.</p></div></aside>
+      </div>
+    </section>
+
+    <section class="ds-section" id="photos">
+      <h2 class="text-h2">Fotos y galería</h2>
+      <p class="lede">Una foto de vehículo es opcional (KB §4.3): se puede dejar sin ninguna, con una sola, o con varias. El carrusel es HTML y CSS puro — radios ocultos + selectores de hermanos, sin JavaScript — así que funciona con clic, toque o teclado.</p>
+
+      <div class="demo-row" style="align-items: flex-start;">
+        <div style="width: 220px;">
+          <span class="text-caption">Varias fotos (tarjeta de la lista)</span>
+          <div class="photo-carousel" style="height: 140px; border-radius: 10px; margin-top: 6px;">
+            <input type="radio" name="ds-gal" id="ds-p1" class="carousel-radio" checked>
+            <input type="radio" name="ds-gal" id="ds-p2" class="carousel-radio">
+            <input type="radio" name="ds-gal" id="ds-p3" class="carousel-radio">
+            <div class="carousel-track">
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg></div>
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/></svg></div>
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+            </div>
+            <div class="carousel-arrows">
+              <label class="carousel-arrow is-prev for-slide-1" for="ds-p3">‹</label>
+              <label class="carousel-arrow is-next for-slide-1" for="ds-p2">›</label>
+              <label class="carousel-arrow is-prev for-slide-2" for="ds-p1">‹</label>
+              <label class="carousel-arrow is-next for-slide-2" for="ds-p3">›</label>
+              <label class="carousel-arrow is-prev for-slide-3" for="ds-p2">‹</label>
+              <label class="carousel-arrow is-next for-slide-3" for="ds-p1">›</label>
+            </div>
+            <span class="carousel-count">3 fotos</span>
+            <div class="carousel-dots">
+              <label for="ds-p1"></label><label for="ds-p2"></label><label for="ds-p3"></label>
+            </div>
+          </div>
+        </div>
+
+        <div style="width: 220px;">
+          <span class="text-caption">Una sola foto (sin controles)</span>
+          <div class="vehicle-photo" style="height: 140px; margin-top: 6px;">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M8 15l2-6h4l2 6"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          </div>
+        </div>
+
+        <div style="width: 220px;">
+          <span class="text-caption">Sin fotos (estado vacío)</span>
+          <div class="photo-empty" style="height: 140px; margin-top: 6px;">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span class="text-caption">Sin fotos todavía</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Detalle: foto principal + miniaturas</h3>
+      <p class="lede">En el detalle del vehículo, las miniaturas usan los mismos radios que el carrusel grande: tocar una cambia la foto principal.</p>
+      <div style="max-width: 420px;">
+        <div class="photo-gallery">
+          <input type="radio" name="ds-main" id="ds-m1" class="carousel-radio" checked>
+          <input type="radio" name="ds-main" id="ds-m2" class="carousel-radio">
+          <div class="photo-carousel main-photo" style="height: 160px;">
+            <div class="carousel-track">
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg></div>
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/></svg></div>
+            </div>
+            <div class="carousel-arrows">
+              <label class="carousel-arrow is-prev for-slide-1" for="ds-m2">‹</label>
+              <label class="carousel-arrow is-next for-slide-1" for="ds-m2">›</label>
+              <label class="carousel-arrow is-prev for-slide-2" for="ds-m1">‹</label>
+              <label class="carousel-arrow is-next for-slide-2" for="ds-m1">›</label>
+            </div>
+          </div>
+          <div class="thumbnail-strip">
+            <label class="thumb" for="ds-m1"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg></label>
+            <label class="thumb" for="ds-m2"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/></svg></label>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Administrar fotos (dentro de un modal, nunca una página aparte)</h3>
+      <p class="text-caption">El botón "Editar fotos" va encima de la foto principal. Se suben varias, se quita una por una y se elige la portada tocando "Usar de portada".</p>
+      <div class="card" style="max-width: 460px; margin-top: 8px;">
+        <div class="photo-manage-grid">
+          <div class="photo-manage-item">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>
+            <button class="remove-btn" aria-label="Quitar foto"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <label class="cover-pick"><input type="radio" name="ds-cover" checked><span></span></label>
+          </div>
+          <div class="photo-manage-item">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/></svg>
+            <button class="remove-btn" aria-label="Quitar foto"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <label class="cover-pick"><input type="radio" name="ds-cover"><span></span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="avatars">
+      <h2 class="text-h2">Avatares</h2>
+      <div class="demo-row">
+        <span class="avatar">CR</span>
+        <span class="avatar avatar-lg">SC</span>
+      </div>
+    </section>
+
+    <section class="ds-section" id="navigation">
+      <h2 class="text-h2">Navegación</h2>
+      <p class="lede">Una sola app web responsive: barra lateral oscura en pantallas anchas (portátil, escritorio, tablet horizontal), barra inferior en pantallas angostas. Mismo contenido, mismas rutas.</p>
+      <div class="demo-row" style="align-items: flex-start;">
+        <div class="sidebar-frame">
+          <aside class="app-sidebar">
+            <a class="brand" href="#navigation" aria-label="CarLedger, ir a Inicio"><img class="brand-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger"></a>
+            <nav>
+              <a class="nav-link is-active" href="#">Inicio</a>
+              <a class="nav-link" href="#">Mis vehículos</a>
+              <a class="nav-link" href="#">Pendientes <span class="badge-count" aria-label="6 vencidos o por vencer">6</span></a>
+              <a class="nav-link" href="#">Conductores</a>
+              <a class="nav-link" href="#">Ayuda</a>
+            </nav>
+            <div class="nav-footer">
+              <a class="nav-link nav-user" href="#navigation"><span class="avatar">SC</span><span class="nav-user-name">Steven Cardona</span><svg class="icon icon-sm nav-user-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+              <a class="btn btn-danger-outline btn-sm btn-block" href="#"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</a>
+            </div>
+          </aside>
+        </div>
+        <div>
+          <div class="bottombar-frame">
+            <nav class="app-bottom-nav">
+              <a class="nav-link is-active" href="#"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+              <a class="nav-link" href="#"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/></svg>Vehículos</a>
+              <a class="nav-fab" href="#" aria-label="Agregar"><svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg></a>
+              <a class="nav-link" href="#"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/></svg>Pendientes</a>
+              <a class="nav-link" href="#"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Perfil</a>
+            </nav>
+          </div>
+          <p class="text-caption" style="margin-top:8px;">Barra inferior móvil (5 espacios + "+" central).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="tabs">
+      <h2 class="text-h2">Tabs y acordeón</h2>
+      <p class="lede">Pestañas con ícono y, si hay algo pendiente, un contador. Cambian de contenido sin recargar ni saltar en la página (radios + etiquetas, sin JavaScript). Pruébalas.</p>
+      <div class="tab-set" style="max-width: 720px;">
+        <input type="radio" name="ds-tab" id="ds-t1" class="tab-radio" checked>
+        <input type="radio" name="ds-tab" id="ds-t2" class="tab-radio">
+        <input type="radio" name="ds-tab" id="ds-t3" class="tab-radio">
+        <div class="tabs">
+          <label class="tab" for="ds-t1"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Resumen</label>
+          <label class="tab" for="ds-t2"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historial</label>
+          <label class="tab" for="ds-t3"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Documentos <span class="badge badge-warning" style="padding:0 6px;">1</span></label>
+        </div>
+        <div class="tab-panels">
+          <div class="tab-panel"><p class="text-body">Contenido de Resumen.</p></div>
+          <div class="tab-panel"><p class="text-body">Contenido de Historial.</p></div>
+          <div class="tab-panel"><p class="text-body">Contenido de Documentos.</p></div>
+        </div>
+      </div>
+
+      <div class="card" style="max-width: 560px; margin-top: var(--space-3);">
+        <details class="accordion-item" open>
+          <summary>¿Qué es el SOAT? <svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <p class="accordion-body">Seguro obligatorio para todo vehículo. Dura 12 meses desde que lo compras.</p>
+        </details>
+        <details class="accordion-item">
+          <summary>¿Por qué piden la foto de la tarjeta de propiedad? <svg class="icon icon-sm chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <p class="accordion-body">Así los datos del vehículo salen tal como están en la tarjeta.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="ds-section" id="lists">
+      <h2 class="text-h2">Listas y tablas</h2>
+      <div class="card" style="max-width: 480px;">
+        <div class="card-header"><span class="card-title">Últimos movimientos</span></div>
+        <div class="list-row">
+          <span class="list-row-icon icon-fuel"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2s6 7.5 6 12a6 6 0 1 1-12 0c0-4.5 6-12 6-12z"/></svg></span>
+          <div class="list-row-main"><div>Combustible</div><span class="text-caption">12 jun 2026</span></div>
+          <span class="list-row-amount is-expense">−$120.000</span>
+        </div>
+        <div class="list-row">
+          <span class="list-row-icon icon-money"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 7-8"/><path d="M14 8h5v5"/></svg></span>
+          <div class="list-row-main"><div>Entrega de Carlos</div><span class="text-caption">12 jun 2026</span></div>
+          <span class="list-row-amount is-income">+$90.000</span>
+        </div>
+      </div>
+      <p class="text-caption" style="margin-top: 8px;">La plata que sale va en rojo con "−"; la que entra, en verde con "+". El ícono dice la categoría.</p>
+
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Lista agrupada por mes (historial)</h3>
+      <div class="card" style="max-width: 560px;">
+        <div class="list-group-title"><span>Junio 2026</span><span>Entró $1.732.750 · Salió $482.750</span></div>
+        <div class="list-row">
+          <span class="list-row-icon icon-maintenance"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
+          <div class="list-row-main"><strong>Alineación y balanceo</strong><span class="text-caption" style="display:block;">5 jun · Taller Pérez</span></div>
+          <span class="list-row-amount is-expense">−$142.750</span>
+        </div>
+        <div class="list-group-title"><span>Mayo 2026</span><span>Entró $1.650.000 · Salió $1.110.000</span></div>
+        <div class="list-row">
+          <span class="list-row-icon icon-legal"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
+          <div class="list-row-main"><strong>SOAT · renovación</strong><span class="text-caption" style="display:block;">2 may · Seguros del Estado</span></div>
+          <span class="list-row-amount is-expense">−$620.000</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="charts">
+      <h2 class="text-h2">Gráficos (estáticos, sin librería)</h2>
+      <p class="lede">Colores con un solo significado en toda la app: <strong>ingresos verde</strong>, <strong>gastos azul</strong>; por categoría, <strong>combustible ámbar</strong>, <strong>mantenimiento verde</strong>, <strong>documentos azul</strong> y <strong>otros gris</strong>. Siempre con leyenda y valores escritos (nunca solo color). Rojo solo para pérdida o vencido. Pasa el mouse por una barra para ver su valor.</p>
+      <div class="demo-row" style="align-items: stretch;">
+        <div class="card" style="flex: 1 1 420px;">
+          <div class="card-header"><span class="card-title">Ingresos y gastos</span><div class="chart-legend"><span><i style="background:var(--color-brand-secondary);"></i>Ingresos</span><span><i style="background:var(--color-brand-primary);"></i>Gastos</span></div></div>
+          <div class="column-chart">
+            <div class="col-group"><div class="col-bars"><span class="col-bar is-income" style="height:62%" data-value="Ingresos $1.420.000"></span><span class="col-bar is-expense" style="height:30%" data-value="Gastos $690.000"></span></div><span class="col-label">Ene</span></div>
+            <div class="col-group"><div class="col-bars"><span class="col-bar is-income" style="height:66%" data-value="Ingresos $1.510.000"></span><span class="col-bar is-expense" style="height:22%" data-value="Gastos $505.000"></span></div><span class="col-label">Feb</span></div>
+            <div class="col-group"><div class="col-bars"><span class="col-bar is-income" style="height:70%" data-value="Ingresos $1.600.000"></span><span class="col-bar is-expense" style="height:26%" data-value="Gastos $600.000"></span></div><span class="col-label">Mar</span></div>
+            <div class="col-group is-current"><div class="col-bars"><span class="col-bar is-income" style="height:76%" data-value="Ingresos $1.732.750"></span><span class="col-bar is-expense" style="height:21%" data-value="Gastos $482.750"></span></div><span class="col-label">Abr</span></div>
+          </div>
+        </div>
+        <div class="card" style="flex: 1 1 320px;">
+          <div class="card-header"><span class="card-title">¿En qué se fue la plata?</span></div>
+          <div class="demo-row">
+            <div class="donut-chart" role="img" aria-label="Combustible 50%, mantenimiento 30%, otros 20%" style="background: conic-gradient(var(--color-warning) 0 49.5%, var(--color-surface-card) 49.5% 50%, var(--color-brand-secondary) 50% 79.5%, var(--color-surface-card) 79.5% 80%, var(--color-chart-other) 80% 99.5%, var(--color-surface-card) 99.5% 100%);">
+              <div class="donut-hole"><strong>$482.750</strong><span class="text-caption">gastos</span></div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot" style="background:var(--color-warning)"></span>Combustible · 50%</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--color-brand-secondary)"></span>Mantenimiento · 30%</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--color-chart-other)"></span>Otros · 20%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: var(--space-2);">
+        <div class="card-header"><span class="card-title">Ranking: ¿cuál vehículo te deja más?</span></div>
+        <div class="rank-row">
+          <div class="rank-who"><span class="vehicle-thumb"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg></span><div><div class="rank-name">Toyota Corolla</div><span class="plate plate-sm"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span></div></div>
+          <div class="rank-track"><div class="rank-fill is-gain" style="width:100%;"></div></div>
+          <div class="rank-value text-success">+$1.250.000</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-who"><span class="vehicle-thumb"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg></span><div><div class="rank-name">Renault Logan · taxi</div><span class="plate plate-sm is-public"><span class="plate-number">TAX-908</span><span class="plate-city">Medellín</span></span></div></div>
+          <div class="rank-track"><div class="rank-fill is-loss" style="width:85%;"></div></div>
+          <div class="rank-value text-error">−$1.062.750<span class="text-caption" style="display:block; font-weight:400;">Pérdida</span></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: var(--space-2); max-width: 420px;">
+        <div class="card-header"><span class="card-title">Tenerlo y usarlo</span><span class="text-caption">Por mes</span></div>
+        <div class="split-bar" role="img" aria-label="Por mes: tenerlo 16%, usarlo 84%"><span style="width:16%; background:var(--color-brand-primary);"></span><span style="width:84%; background:var(--color-warning);"></span></div>
+        <div class="split-legend">
+          <div><span class="legend-dot" style="background:var(--color-brand-primary);"></span><div><span class="text-caption">Tenerlo · 16%</span><strong>$96.000</strong><span class="text-caption">SOAT, impuesto y técnico-mecánica, repartidos por mes</span></div></div>
+          <div><span class="legend-dot" style="background:var(--color-warning);"></span><div><span class="text-caption">Usarlo · 84%</span><strong>$520.000</strong><span class="text-caption">Gasolina, arreglos, parqueadero y peajes (promedio de 3 meses)</span></div></div>
+        </div>
+        <p class="text-caption" style="margin-top: var(--space-1);"><code>.split-bar</code>: dos partes, siempre con leyenda que dice el valor y el porcentaje.</p>
+      </div>
+    </section>
+
+    <section class="ds-section" id="alerts">
+      <h2 class="text-h2">Alertas y bloques de ayuda</h2>
+      <div style="display:flex; flex-direction:column; gap: var(--space-2); max-width: 560px;">
+        <div class="alert alert-info"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg><span>Tu SOAT vence en 12 días; si lo renuevas antes, no te quedas sin cubrimiento.</span></div>
+        <div class="alert alert-success"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>¡Listo! Tu Spark ya está en CarLedger.</span></div>
+        <div class="alert alert-warning"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg><span>Encontramos una diferencia. En la tarjeta dice modelo 2019 y tú escribiste 2018.</span></div>
+        <div class="alert alert-error"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg><span>No pudimos leer bien la tarjeta. Prueba con más luz y sin reflejos.</span></div>
+      </div>
+      <h3 class="text-h3" style="margin-top: var(--space-3);">Avisos compactos (pendientes en una lista)</h3>
+      <div class="notice-row">
+        <a class="alert alert-warning alert-compact" href="#alerts"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Carlos Ramírez te debe $180.000</a>
+        <a class="alert alert-warning alert-compact" href="#alerts"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/></svg>La licencia de Jhon Pérez vence en 20 días</a>
+      </div>
+      <p class="text-caption" style="margin-top: 6px;"><code>.notice-row</code> + <code>.alert-compact</code>: debajo del título de una lista, cada aviso lleva a lo que hay que resolver.</p>
+    </section>
+
+    <section class="ds-section" id="modals">
+      <h2 class="text-h2">Diálogos</h2>
+      <p class="lede">Las tareas rápidas que pertenecen a la pantalla actual (fotos, un gasto, la política de datos) se abren en un modal, así el usuario nunca pierde dónde estaba. En el wireframe se abren con un enlace (<code>:target</code>), sin JavaScript; en celular salen como hoja desde abajo.</p>
+      <div class="demo-row" style="margin-bottom: var(--space-3);">
+        <a class="btn btn-primary" href="#ds-modal">Abrir un modal de ejemplo</a>
+      </div>
+      <div class="modal-overlay" id="ds-modal" role="dialog" aria-modal="true" aria-labelledby="ds-modal-title">
+        <div class="modal-panel">
+          <div class="modal-header"><span class="text-h3" id="ds-modal-title">Agregar gasto</span><a class="modal-close" href="#modals" aria-label="Cerrar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></a></div>
+          <div class="modal-body">
+            <div class="form-row-2">
+              <div class="field"><label class="field-label">¿Qué fue?</label><div class="input-shell"><input placeholder="Peajes, parqueadero…"></div></div>
+              <div class="field"><label class="field-label">¿Cuánto fue?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+            </div>
+          </div>
+          <div class="modal-footer"><a class="btn btn-secondary" href="#modals">Cancelar</a><a class="btn btn-primary" href="#modals">Guardar gasto</a></div>
+        </div>
+      </div>
+      <div class="modal-demo-frame">
+        <dialog class="modal" open style="position: static; margin: 0 auto;">
+          <div class="modal-header"><span class="text-h3">Registrar tanqueo</span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+          <div class="modal-body">
+            <div class="chip is-selected" style="align-self:flex-start;">Toyota Corolla · ABC-123</div>
+            <div class="field"><label class="field-label">¿Cuánto pagaste?</label><div class="input-shell"><span>$</span><input class="input-amount" placeholder="0"></div></div>
+            <div class="field"><label class="field-label">¿Cuánto echaste?</label><div class="input-shell"><input placeholder="0"><span class="chip is-selected">Galones</span></div></div>
+            <label class="switch"><span class="switch-track is-on"></span>¿Llenaste el tanque?</label>
+          </div>
+          <div class="modal-footer"><button class="btn btn-primary btn-block">Guardar tanqueo</button></div>
+        </dialog>
+      </div>
+    </section>
+
+    <section class="ds-section" id="states">
+      <h2 class="text-h2">Estados de carga y vacíos</h2>
+      <p class="lede">Toda pantalla necesita sus estados de carga, vacío y error (FE-00). Patrón base:</p>
+      <div class="demo-row" style="align-items: flex-start;">
+        <div class="card" style="width: 280px;">
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-text" style="width:90%"></div>
+          <div class="skeleton skeleton-text" style="width:70%"></div>
+          <div class="skeleton skeleton-card" style="margin-top:12px;"></div>
+        </div>
+        <div class="card empty-state" style="width: 280px;">
+          <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4z"/></svg>
+          <div class="empty-title">Todavía no hay tanqueos</div>
+          <p class="text-caption">Cuando eches gasolina, anótala aquí y te decimos cuánto rinde.</p>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;">Registrar tanqueo</button>
+        </div>
+        <div class="card alert-error" style="width: 280px; display:block;">
+          <strong>No pudimos cargar tus vehículos</strong>
+          <p class="text-caption" style="margin-top:4px;">Revisa tu conexión e inténtalo otra vez.</p>
+          <button class="btn btn-secondary btn-sm" style="margin-top:12px;">Reintentar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="icons">
+      <h2 class="text-h2">Íconos</h2>
+      <p class="lede">Línea fina, trazo consistente, heredan <code>currentColor</code>. Set base del tablero (DESIGN.md §6.5); referencia visual, no el set final de producción.</p>
+      <div class="icon-grid">
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M8 15l2-6h4l2 6"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Moto</div>
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg>Carro</div>
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="8" width="13" height="8" rx="1"/><path d="M15 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Camión</div>
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><path d="M5 21V7a2 2 0 0 1 2-2h5v16"/><path d="M12 10h3l2 2v6a1 1 0 0 1-1 1h-1"/><circle cx="17.5" cy="15" r="1"/></svg>Gasolina</div>
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4z"/></svg>Taller</div>
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Factura</div>
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg>Alerta</div>
+        <div class="icon-tile"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="a11y">
+      <h2 class="text-h2">Accesibilidad</h2>
+      <p class="lede">Muchos usuarios son personas mayores o no se llevan bien con la tecnología (KB §2, §16.1). No es un detalle: es requisito.</p>
+      <ul class="check-list">
+        <li class="text-body">Texto ≥16px (secundario ≥14px), contraste ≥4,5:1.</li>
+        <li class="text-body">Objetivos táctiles ≥44px — botones, filas de lista, chips.</li>
+        <li class="text-body">Formularios: campos cortos y relacionados en la misma fila en pantallas anchas, una columna en celular; teclado numérico en montos y kilometraje.</li>
+        <li class="text-body">Aprovechar el ancho: columna principal + riel derecho, sin márgenes grises enormes; lo importante visible sin hacer scroll.</li>
+        <li class="text-body">Un botón "Continuar" se ve desactivado (y dice por qué) mientras falte algo obligatorio, como aceptar el tratamiento de datos.</li>
+        <li class="text-body">Acciones destructivas detrás de "⋯" con confirmación.</li>
+        <li class="text-body">Urgencia y ganancia/pérdida: siempre color y palabra.</li>
+        <li class="text-body">Estado de foco visible (<code>:focus-visible</code>) en todo elemento interactivo.</li>
+        <li class="text-body">Funciona con teclado, mouse y pantalla táctil (tablet o portátil táctil) sin diferencia de comportamiento.</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

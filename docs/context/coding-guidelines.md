@@ -117,11 +117,13 @@ User-visible words follow KB §14; code uses these English names everywhere (ent
 | Tipo de vehículo | `VehicleType` |
 | A qué se dedica (modalidad) | `Modality` / `VehicleModality` |
 | Servicio (particular / público) | `ServiceType` (`Private`, `Public`) |
-| Papel / obligación legal | `Obligation` |
+| Documento legal (SOAT, técnico-mecánica…; "Documentos" en pantalla) | `Obligation` |
+| Documento con foto (tarjeta, cédula, licencia) | `Document` |
 | Regla legal | `LegalRule` |
 | Avalúo | `TaxAppraisal` |
 | Pico y placa | `DrivingRestriction` |
 | Lectura de kilometraje | `OdometerReading` |
+| Foto del vehículo | `VehiclePhoto` |
 | Tanqueo | `FuelLog` |
 | Gasto | `Expense` |
 | Ingreso puntual | `Income` |
@@ -136,7 +138,8 @@ User-visible words follow KB §14; code uses these English names everywhere (ent
 | Conductor o ayudante | `Person` (role `Driver` / `Helper`) |
 | Cliente ocasional | `Person` with `IsGenericClient` |
 | Asignación | `DriverAssignment` |
-| Lo que viene | `Upcoming` |
+| Pendientes | `Upcoming` |
+| Días de aviso | `AlertLeadDays` |
 | Consejo | `Tip` |
 | Valor estimado (depreciación) | `EstimatedValue` |
 

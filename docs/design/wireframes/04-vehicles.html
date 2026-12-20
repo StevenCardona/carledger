@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLedger — Mis vehículos</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/components.css">
+<link rel="icon" href="../assets/favicon.ico">
+<style>
+  .vehicles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3); }
+  .ghost-card { border: 2px dashed var(--color-border-default); box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 220px; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  .ghost-card:hover { border-color: var(--color-brand-primary); background: var(--color-brand-primary-bg); }
+  .plus-circle { width: 48px; height: 48px; border-radius: 50%; background: var(--color-brand-primary-bg); color: var(--color-brand-primary); display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <a class="brand" href="03-home.html" aria-label="CarLedger, ir a Inicio"><img class="brand-wordmark" src="../assets/logo-wordmark.png" alt="CarLedger"></a>
+    <nav>
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link is-active" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Mis vehículos</a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes <span class="badge-count" aria-label="6 vencidos o por vencer">6</span></a>
+      <a class="nav-link" href="07a-people.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 15c3 0 6 2 6 5"/></svg>Conductores</a>
+      <a class="nav-link" href="10-help.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17h.01"/></svg>Ayuda</a>
+    </nav>
+    <div class="nav-footer">
+      <a class="nav-link nav-user" href="09-profile.html"><span class="avatar">SC</span><span class="nav-user-name">Steven Cardona</span><svg class="icon icon-sm nav-user-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-danger-outline btn-sm btn-block" href="01-sign-in.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar"><strong>Mis vehículos</strong><a href="05a-vehicle-new-capture.html" class="btn btn-icon-only" aria-label="Agregar vehículo"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a></header>
+
+    <main class="app-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-h2">Mis vehículos <span class="text-secondary" style="font-weight:500;">(4)</span></h1>
+          <p class="text-secondary">Lo que gasta y te deja cada uno este mes, y lo que tiene pendiente.</p>
+        </div>
+        <a class="btn btn-primary" href="05a-vehicle-new-capture.html"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg>Agregar vehículo</a>
+      </div>
+
+      <div class="chip-group">
+        <span class="chip is-selected">Todos (4)</span>
+        <span class="chip">Carro (2)</span>
+        <span class="chip">Moto (1)</span>
+        <span class="chip">Camión (1)</span>
+      </div>
+
+      <div class="vehicles-grid">
+        <div class="card vehicle-card">
+          <div class="photo-carousel">
+            <input type="radio" name="gal-corolla" id="corolla-p1" class="carousel-radio" checked>
+            <input type="radio" name="gal-corolla" id="corolla-p2" class="carousel-radio">
+            <input type="radio" name="gal-corolla" id="corolla-p3" class="carousel-radio">
+            <div class="carousel-track">
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg></div>
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/><circle cx="9" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/></svg></div>
+              <div class="carousel-slide"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+            </div>
+            <div class="carousel-arrows">
+              <label class="carousel-arrow is-prev for-slide-1" for="corolla-p3" aria-label="Foto anterior">‹</label>
+              <label class="carousel-arrow is-next for-slide-1" for="corolla-p2" aria-label="Foto siguiente">›</label>
+              <label class="carousel-arrow is-prev for-slide-2" for="corolla-p1" aria-label="Foto anterior">‹</label>
+              <label class="carousel-arrow is-next for-slide-2" for="corolla-p3" aria-label="Foto siguiente">›</label>
+              <label class="carousel-arrow is-prev for-slide-3" for="corolla-p2" aria-label="Foto anterior">‹</label>
+              <label class="carousel-arrow is-next for-slide-3" for="corolla-p1" aria-label="Foto siguiente">›</label>
+            </div>
+            <div class="carousel-dots">
+              <label for="corolla-p1" aria-label="Foto 1"></label>
+              <label for="corolla-p2" aria-label="Foto 2"></label>
+              <label for="corolla-p3" aria-label="Foto 3"></label>
+            </div>
+            <span class="badge badge-info photo-tag"><svg class="icon" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>Verificado</span><span class="photo-plate"><span class="plate plate-sm"><span class="plate-number">ABC-123</span><span class="plate-city">Bogotá D.C.</span></span></span>
+          </div>
+          <a class="vehicle-card-body" href="06-vehicle-detail.html">
+            <div class="vehicle-card-title"><span class="text-h3">Toyota Corolla</span><span class="vehicle-year">2020</span></div>
+            <dl class="fact-list"><dt>Servicio</dt><dd>Particular</dd><dt>Se dedica a</dt><dd>Plataforma de transporte</dd><dt>Conductor</dt><dd>Carlos Ramírez</dd></dl>
+            <div class="vehicle-stats">
+              <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 13l4-4"/></svg>48.320 km</span>
+              <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>12,5 km/galón</span>
+            </div>
+            <div class="vehicle-financials">
+              <div><span class="text-caption">Gasto del mes</span><strong>$482.750</strong></div>
+              <div><span class="text-caption">Ganancia</span><strong class="text-success">+$1.250.000</strong></div>
+            </div>
+          </a>
+        </div>
+
+        <div class="card vehicle-card">
+          <div class="vehicle-photo">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M8 15l2-6h4l2 6"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+            <span class="badge badge-warning photo-tag"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>SOAT · 12 días</span><span class="photo-plate"><span class="plate plate-sm"><span class="plate-number">KTM-45F</span><span class="plate-city">Bogotá D.C.</span></span></span>
+          </div>
+          <a class="vehicle-card-body" href="06-vehicle-detail.html">
+            <div class="vehicle-card-title"><span class="text-h3">Yamaha MT-03</span><span class="vehicle-year">2023</span></div>
+            <dl class="fact-list"><dt>Servicio</dt><dd>Particular</dd><dt>Se dedica a</dt><dd>Domicilios o reparto</dd><dt>Conductor</dt><dd>Tú</dd></dl>
+            <div class="vehicle-stats">
+              <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 13l4-4"/></svg>12.450 km</span>
+              <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>28,5 km/galón</span>
+            </div>
+            <div class="vehicle-financials">
+              <div><span class="text-caption">Gasto del mes</span><strong>$120.000</strong></div>
+              <div><span class="text-caption">Ganancia</span><strong class="text-success">+$580.000</strong></div>
+            </div>
+          </a>
+        </div>
+
+        <div class="card vehicle-card">
+          <div class="vehicle-photo">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/><path d="M10 6.5V4h4v2.5"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg>
+            <span class="badge badge-error photo-tag"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg>Técnico-mecánica vencida</span><span class="photo-plate"><span class="plate plate-sm is-public"><span class="plate-number">TAX-908</span><span class="plate-city">Medellín</span></span></span>
+          </div>
+          <a class="vehicle-card-body" href="06-vehicle-detail.html">
+            <div class="vehicle-card-title"><span class="text-h3">Renault Logan</span><span class="vehicle-year">2018</span></div>
+            <dl class="fact-list"><dt>Servicio</dt><dd>Público</dd><dt>Se dedica a</dt><dd>Taxi</dd><dt>Conductor</dt><dd>Jorge Medina</dd></dl>
+            <div class="vehicle-stats">
+              <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 13l4-4"/></svg>186.900 km</span>
+              <span class="vehicle-stat"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>42 km/galón</span>
+            </div>
+            <div class="vehicle-financials">
+              <div><span class="text-caption">Gasto del mes</span><strong>$1.062.750</strong></div>
+              <div><span class="text-caption">Pérdida</span><strong class="text-error">−$1.062.750</strong></div>
+            </div>
+          </a>
+        </div>
+
+        <div class="card vehicle-card">
+          <div class="photo-empty" style="height:120px;">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span class="text-caption">Sin fotos todavía</span>
+            <span class="badge badge-neutral photo-tag">Por terminar</span><span class="photo-plate"><span class="plate plate-sm"><span class="plate-number">TLM-302</span><span class="plate-city">Cali</span></span></span>
+          </div>
+          <a class="vehicle-card-body" href="05b-vehicle-new-form.html">
+            <div class="vehicle-card-title"><span class="text-h3">Chevrolet NHR</span><span class="vehicle-year">2017</span></div>
+            <dl class="fact-list"><dt>Falta</dt><dd>Verificar la foto de la tarjeta</dd></dl>
+            <span class="btn btn-secondary btn-sm" style="align-self:flex-start;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Continuar registro</span>
+          </a>
+        </div>
+
+        <a href="05a-vehicle-new-capture.html" class="card ghost-card" style="text-decoration:none; color:inherit;">
+          <span class="plus-circle"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+          <strong>Agregar nuevo vehículo</strong>
+          <span class="text-caption">Empieza con la foto de la tarjeta</span>
+        </a>
+      </div>
+    </main>
+
+    <nav class="app-bottom-nav">
+      <a class="nav-link" href="03-home.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</a>
+      <a class="nav-link is-active" href="04-vehicles.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 13l1.5-5A2 2 0 0 1 6.4 6.5h11.2A2 2 0 0 1 19.5 8l1.5 5"/><rect x="2.5" y="13" width="19" height="5.5" rx="1.5"/></svg>Vehículos</a>
+      <a class="nav-fab" href="11-dialogs.html" aria-label="Agregar"><svg class="icon" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 5v14M5 12h14"/></svg></a>
+      <a class="nav-link" href="08-upcoming.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Pendientes</a>
+      <a class="nav-link" href="09-profile.html"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Perfil</a>
+    </nav>
+  </div>
+</div>
+</body>
+</html>

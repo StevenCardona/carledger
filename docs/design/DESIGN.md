@@ -2,7 +2,7 @@
 
 **Source of truth for UI.** This document transcribes the visual design board at [`design-system.png`](design-system.png) and defines how brand, tokens, and components must be used across CarLedger (responsive web first; a native app may come later).
 
-Product context lives in the KB: [`../context/knowledge-base/carledger.md`](../context/knowledge-base/carledger.md). This file covers presentation only. The screen images in `web/` show the **old** screens (before the 2026-12 scope reset): use them for visual style, not for content or flows.
+Product context lives in the KB: [`../context/knowledge-base/carledger.md`](../context/knowledge-base/carledger.md). This file covers presentation only. The old screen images (before the 2026-12 scope reset) were retired once their visual style was carried into [`design-system/index.html`](design-system/index.html) and [`wireframes/`](wireframes/) — do not look for a second set of flows there, those two folders are the current reference.
 
 ---
 
@@ -193,15 +193,15 @@ Shared: `color.surface.card`, rounded corners, soft shadow, internal padding ~16
 
 #### Metric / KPI card
 
-- Label (Caption / Body secondary): e.g. gasto del mes, utilidad
+- Label (Caption / Body secondary): e.g. gasto del mes, ganancia (glossary: KB §14), with a ⓘ help tip when the label may confuse (6.9)
 - Value in **Number** style
 - Trend row: arrow + percent vs previous period (`↑ 12% vs. mes anterior`)
   - Positive → `color.semantic.success`
   - Negative → `color.semantic.error`
 
-#### Reminders card
+#### Reminders card ("Pendientes")
 
-- Section title (e.g. próximos vencimientos)
+- Section title: Pendientes (KB §11) — only Vencido and Por vencer by default
 - Rows: document name (SOAT, Tecnomecánica, Impuesto) + status chip with days remaining
   - Urgent / overdue → error (red)
   - Soon → warning (amber)
@@ -254,12 +254,12 @@ Category color order should stay stable across screens so users learn the mappin
 
 #### Mobile — bottom bar
 
-Five slots:
+Five slots (KB §16):
 
 1. Inicio (Home)
 2. Vehículos
 3. **+** (center FAB-style primary circle — quick add: expense, fuel, income)
-4. Historial
+4. Pendientes
 5. Perfil
 
 Active item: brand primary. Inactive: secondary text / muted icon.
@@ -267,10 +267,16 @@ Active item: brand primary. Inactive: secondary text / muted icon.
 #### Web — sidebar
 
 - Dark vertical panel (`#0F172A` family)
-- Logo + CarLedger at top
-- Primary nav (examples from board): Inicio, Vehículos, Gastos, Mantenimientos, Recordatorios (optional red count badge), Historial, Reportes
-- Footer of sidebar: Configuración, Cerrar sesión
+- Wordmark at top on a white plate that hugs the logo (`assets/logo-wordmark.png` is cropped to the logo; no extra white above or below)
+- Primary nav (KB §16): Inicio, Mis vehículos, Pendientes (red count = Vencido + Por vencer), Conductores, Ayuda
+- Footer of sidebar: the user's avatar and name only (a link to Perfil, no extra caption), then Cerrar sesión
 - Active item: brand primary highlight; inactive: light muted labels
+
+### 6.9 Help tip (ⓘ) and "⋯" menu
+
+- **Help tip:** a small ⓘ next to any word or figure that may confuse, across the whole app (KB §16.1). Hover, keyboard focus or a tap shows 1–2 plain sentences in a dark bubble; the touch area is 44px even though the icon is small. Never legal advice. Classes: `.help-tip` (`.is-end` near a right edge).
+- **"⋯" menu:** secondary and destructive actions of a page (edit, update km, photos, new card, sell or remove; edit or inactivate a person), each destructive one with a confirmation. Class: `.more-menu`.
+- **Page header:** list pages (Mis vehículos, Pendientes, Conductores) use the same title size and a one-line subtitle (`.page-header`).
 
 ---
 
@@ -414,6 +420,9 @@ packages/ui/                 # or apps/web + apps/mobile shared package
 | Asset | Path |
 | --- | --- |
 | Visual design board | [`docs/design/design-system.png`](design-system.png) |
+| Living design system (HTML/CSS) | [`docs/design/design-system/index.html`](design-system/index.html) |
+| Screen mockups (static HTML/CSS, for review and screenshots) | [`docs/design/wireframes/`](wireframes/) |
+| UI mockup image-generation prompts (historical: written before the wireframes; when they differ, the wireframes win) | [`docs/design/prompts/`](prompts/) |
 | Product (domain truth) | [`docs/context/knowledge-base/carledger.md`](../context/knowledge-base/carledger.md) |
 | This specification | [`docs/design/DESIGN.md`](DESIGN.md) |
 

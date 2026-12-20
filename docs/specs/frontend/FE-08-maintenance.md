@@ -29,7 +29,7 @@ The Mantenimiento tab shows the plan ("Cambio de aceite: te quedan 300 km, más 
 
 - [ ] AC1 — Recording an oil change resets that item's remaining km
 - [ ] AC2 — Comparison message appears with two workshops ≥ 15 % apart
-- [ ] AC3 — Checked at 360 px and desktop; FE-00 states respected
+- [ ] AC3 — Checked at 360 px and desktop; matches its FE-00 wireframes; loading, empty and error states designed here
 
 ## Follow-ups
 

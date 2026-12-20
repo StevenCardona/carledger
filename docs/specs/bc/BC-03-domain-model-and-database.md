@@ -14,7 +14,7 @@ Every entity of KB §12 exists in code and in the Neon `rebuild` branch with its
 
 **In:**
 
-- Entities and enums in `CarLedger.Models` (KB §12): User, Department, Municipality, VehicleMake, VehicleModel, Vehicle, VehicleModality, OdometerReading, Obligation, Document, FuelLog, Expense, Income, FixedQuota, FixedQuotaEntry, MaintenanceRecord (+ performed types), MaintenancePlanItem, Workshop, Person, DriverAssignment, Attachment.
+- Entities and enums in `CarLedger.Models` (KB §12): User (with `AlertLeadDays`), Department, Municipality, VehicleMake, VehicleModel, Vehicle, VehiclePhoto, VehicleModality, OdometerReading, Obligation, Document, FuelLog, Expense, Income, FixedQuota, FixedQuotaEntry, MaintenanceRecord (+ performed types), MaintenancePlanItem, Workshop, Person, DriverAssignment, Attachment.
 - EF configurations in `CarLedger.Database/<Context>/`: snake_case, `numeric(14,2)` money, `date` for business dates, `timestamptz` UTC, jsonb only for values without identity (card fields read, modality data, licence categories), soft-delete query filters, unique indexes for concurrency rules (active plate per account, document number per account, one current document per owner and type).
 - `DataProtector` (AES-GCM, key from `Encryption:Key`) + EF value converter for sensitive columns (document numbers, owner names, birth dates, read fields of identity documents).
 - First migration on the `rebuild` branch.
@@ -26,6 +26,7 @@ Every entity of KB §12 exists in code and in the Neon `rebuild` branch with its
 
 - Expected fixed quotas are computed on read: no table of daily quotas (architecture.md).
 - Odometer readings and quota entries are append-only (no update, no soft delete).
+- `User.AlertLeadDays` is one of 5, 10, 15, 20, default 15 (D-31); `VehiclePhoto` allows at most 5 per vehicle and one cover (D-33), checked in the use case.
 
 ## Tasks
 

@@ -15,11 +15,11 @@ KB §16 is the list. FE-00 draws every screen with its states (loading, empty, e
 - **Built for older users** — big text, one column, few fields, clear words (KB §3, §14).
 - **Nice to use** — warm copy, small celebrations, empty states that invite; never a rigid office form.
 - **The card rules** — a vehicle is created from the photo of its registration card and only when the form matches it (KB §5.2); differences are shown kindly, one by one.
-- **Teach as you go** — first-time guide, ⓘ help next to every confusing word, one tip at a time, a help page (KB §16.1).
+- **Teach as you go** — ⓘ help next to every confusing word across the app (hover, focus or tap), one tip at a time, a help page; no first-time guide (KB §16.1).
 - **Rules live in the backend** — the frontend validates UX only (required, lengths).
 - **Estimates say so** — any value not entered by the user shows "Estimado".
 - **Nothing hidden behind colour** — urgency and profit always carry a word.
 
 ## Success
 
-A new user follows the first-time guide, adds a vehicle from the card photo until it is verified, sets a fixed quota, records a fuel log and a maintenance, and sees "lo que viene" and the month's numbers — on a phone, without anyone explaining, against the real API. Target from the first design: 4 of 5 people aged 50+ do it unaided.
+A new user signs up, adds a vehicle from the card photo until it is verified, sets a fixed quota, records a fuel log and a maintenance, and sees what is pending and the month's numbers — on a phone, without anyone explaining, against the real API. Target from the first design: 4 of 5 people aged 50+ do it unaided.
