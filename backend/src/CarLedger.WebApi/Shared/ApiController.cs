@@ -9,6 +9,23 @@ namespace CarLedger.WebApi.Shared;
 [ApiController]
 public abstract class ApiController : ControllerBase
 {
+    /// <summary>
+    /// Id of the signed-in user in our database, resolved from the Clerk token by <see cref="Auth.CurrentUserMiddleware"/>.
+    /// </summary>
+    protected Guid CurrentUserId
+    {
+        get
+        {
+            object? userId = HttpContext.Items[Auth.CurrentUserMiddleware.UserIdItemKey];
+            if (userId is not Guid currentUserId)
+            {
+                throw new InvalidOperationException("There is no signed-in user in this request.");
+            }
+
+            return currentUserId;
+        }
+    }
+
     protected IActionResult FromResult(Result result)
     {
         if (result.Error is not null)

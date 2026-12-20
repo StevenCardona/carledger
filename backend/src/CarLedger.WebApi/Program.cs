@@ -1,6 +1,10 @@
 using System.Text.Json.Serialization;
+using CarLedger.Application;
+using CarLedger.Application.Profile;
 using CarLedger.Database;
 using CarLedger.Database.Seeding;
+using CarLedger.WebApi.Shared.Auth;
+using CarLedger.WebApi.Shared.Security;
 using DotNetEnv;
 using Serilog;
 
@@ -21,6 +25,10 @@ builder.Host.UseSerilog((context, services, loggerConfiguration) =>
 });
 
 builder.Services.AddDatabase(builder.Configuration);
+builder.Services.AddApplication();
+builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));
+builder.AddApiSecurity();
+builder.Services.AddClerkAuth(builder.Configuration);
 
 builder.Services
     .AddControllers()
@@ -29,7 +37,6 @@ builder.Services
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -40,7 +47,7 @@ builder.Services
 
 WebApplication app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseApiSecurityBeforeAuth();
 
 if (app.Environment.IsDevelopment())
 {
@@ -48,8 +55,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseApiSecurityAfterAuth();
+app.UseMiddleware<CurrentUserMiddleware>();
+
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 await using (AsyncServiceScope seedScope = app.Services.CreateAsyncScope())
 {
