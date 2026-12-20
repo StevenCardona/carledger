@@ -33,7 +33,7 @@ The user lists and opens their vehicles, edits what is editable (KB §4.6), keep
 - [x] 3. New card with verification and history; documents list and download
 - [x] 4. Modality change
 - [x] 5. Odometer with no-regression rule and correction
-- [ ] 6. Depreciation rule (unit tests) + value in detail
+- [x] 6. Depreciation rule (unit tests) + value in detail
 - [ ] 7. Tests + api-reference
 
 ## Acceptance criteria

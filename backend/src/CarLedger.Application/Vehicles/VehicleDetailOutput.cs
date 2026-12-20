@@ -37,4 +37,5 @@ public record VehicleDetailOutput(
     DateOnly? RegistrationDate,
     DateOnly? PurchaseDate,
     decimal? PurchasePrice,
-    decimal? TaxAppraisal);
+    decimal? TaxAppraisal,
+    decimal? EstimatedValue);

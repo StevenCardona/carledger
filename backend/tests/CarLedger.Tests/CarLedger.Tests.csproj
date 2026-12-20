@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <None Include="..\..\src\CarLedger.WebApi\rules\vehicle-types.json" Link="rules\vehicle-types.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\CarLedger.WebApi\rules\depreciation.json" Link="rules\depreciation.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

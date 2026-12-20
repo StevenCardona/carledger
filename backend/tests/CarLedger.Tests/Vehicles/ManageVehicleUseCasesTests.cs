@@ -2,6 +2,7 @@ using System.Text.Json;
 using CarLedger.Application.Shared.Paging;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Application.Vehicles;
+using CarLedger.Application.Vehicles.Rules;
 using CarLedger.Application.Vehicles.UseCases.GetVehicle;
 using CarLedger.Application.Vehicles.UseCases.ListVehicles;
 using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
@@ -160,14 +161,14 @@ public class ManageVehicleUseCasesTests
 
         public Task<Result<VehicleDetailOutput>> Get(Guid actorId, Guid vehicleId)
         {
-            GetVehicleUseCase useCase = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context));
+            GetVehicleUseCase useCase = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
 
             return useCase.ExecuteAsync(actorId, vehicleId, CancellationToken.None);
         }
 
         public Task<Result<VehicleDetailOutput>> Update(Guid actorId, Guid vehicleId, UpdateVehicleInput input)
         {
-            GetVehicleUseCase getVehicle = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context));
+            GetVehicleUseCase getVehicle = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
             UpdateVehicleUseCase useCase = new(new Repository<Vehicle>(context), new UnitOfWork(context), getVehicle);
 
             return useCase.ExecuteAsync(actorId, vehicleId, input, CancellationToken.None);

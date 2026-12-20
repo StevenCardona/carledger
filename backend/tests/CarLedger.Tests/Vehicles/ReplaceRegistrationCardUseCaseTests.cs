@@ -222,7 +222,7 @@ public class ReplaceRegistrationCardUseCaseTests
         private Task<Result<VehicleDetailOutput>> Replace(TestDbContext context, Guid actorId, ReplaceRegistrationCardInput input)
         {
             GetVehicleUseCase getVehicle = new(
-                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context));
+                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
             ReplaceRegistrationCardUseCase useCase = new(
                 Rules,
                 new VehicleCatalogLookup(new Repository<VehicleMake>(context), new Repository<VehicleModel>(context)),

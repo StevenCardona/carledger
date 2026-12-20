@@ -85,7 +85,7 @@ public class ChangeModalityUseCaseTests
         public Task<Result<VehicleDetailOutput>> ChangeAsync(Guid actorId, ChangeModalityInput input)
         {
             GetVehicleUseCase getVehicle = new(
-                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context));
+                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
             ChangeModalityUseCase useCase = new(
                 Rules, new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new UnitOfWork(context), getVehicle);
 
