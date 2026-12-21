@@ -1,0 +1,87 @@
+'use client'
+
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslations } from 'next-intl'
+import { useForm } from 'react-hook-form'
+import { Button } from '@/components/ui/button'
+import { DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { FieldError } from '@/shared/components/FieldError'
+import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
+import type { IdCard } from '../../models/idCard'
+import {
+  idCardReviewSchema,
+  type IdCardReviewFormValues,
+  type IdCardReviewValues,
+} from '../../schemas/idCardReviewSchema'
+
+interface IdCardReviewStepProps {
+  reading: IdCard
+  isConfirming: boolean
+  errorMessage: string | undefined
+  onConfirm: (reviewedFields: IdCardReviewValues) => void
+  onBack: () => void
+}
+
+const reviewFields = [
+  { name: 'documentNumber', labelKey: 'numberLabel', inputMode: 'numeric' },
+  { name: 'lastNames', labelKey: 'lastNamesLabel', inputMode: 'text' },
+  { name: 'firstNames', labelKey: 'firstNamesLabel', inputMode: 'text' },
+  { name: 'birthDate', labelKey: 'birthDateLabel', inputMode: 'text' },
+] as const
+
+/** Step 2: what the AI read, as editable text, so the user fixes anything before confirming. */
+export function IdCardReviewStep({ reading, isConfirming, errorMessage, onConfirm, onBack }: IdCardReviewStepProps) {
+  const t = useTranslations()
+  const validationMessage = useValidationMessage()
+  const form = useForm<IdCardReviewFormValues, unknown, IdCardReviewValues>({
+    resolver: zodResolver(idCardReviewSchema),
+    defaultValues: {
+      documentNumber: reading.documentNumber ?? '',
+      lastNames: reading.lastNames ?? '',
+      firstNames: reading.firstNames ?? '',
+      birthDate: reading.birthDate ?? '',
+    },
+  })
+
+  const handleSubmit = form.handleSubmit((reviewedFields) => {
+    onConfirm(reviewedFields)
+  })
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <p className="text-muted-foreground">{t('idCard.reviewIntro')}</p>
+      {reviewFields.map((reviewField) => {
+        const inputId = `id-card-${reviewField.name}`
+        const fieldError = form.formState.errors[reviewField.name]?.message
+        return (
+          <div key={reviewField.name} className="flex flex-col gap-2">
+            <Label htmlFor={inputId}>{t(`idCard.${reviewField.labelKey}`)}</Label>
+            <Input
+              id={inputId}
+              inputMode={reviewField.inputMode}
+              aria-invalid={fieldError !== undefined}
+              aria-describedby={`${inputId}-error`}
+              {...form.register(reviewField.name)}
+            />
+            <FieldError id={`${inputId}-error`} message={validationMessage(fieldError)} />
+          </div>
+        )
+      })}
+      {errorMessage !== undefined && (
+        <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-caption text-destructive-text">
+          {errorMessage}
+        </p>
+      )}
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onBack} disabled={isConfirming}>
+          {t('common.back')}
+        </Button>
+        <Button type="submit" disabled={isConfirming}>
+          {t('idCard.confirm')}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
