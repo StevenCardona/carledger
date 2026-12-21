@@ -16,7 +16,8 @@ export function useIdCardFlow() {
   const confirmMutation = useConfirmIdCard()
 
   const read = async () => {
-    if (front === null) {
+    // Both sides are required (user decision, FE-03).
+    if (front === null || back === null) {
       return
     }
     const idCardReading = await uploadMutation.mutateAsync({ front, back })
