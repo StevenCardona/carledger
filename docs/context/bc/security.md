@@ -46,4 +46,4 @@ CORS: closed by default; the Next.js rewrites keep one origin.
 
 ## Personal data (Ley 1581)
 
-The account stores the user's ID card and third-party data (drivers' ID cards or licences, owners named on registration cards). Document images, document numbers and phones are shown only to the account owner and never logged. Documents and sensitive columns are encrypted by the app; document history is kept while the account exists and deleted when the account is anonymised. With a cloud AI provider the image leaves the server at reading time — the capture screen says so.
+The account stores the user's ID card and third-party data (drivers' ID cards or licences, owners named on registration cards). Document images, document numbers and phones are shown only to the account owner and never logged. Documents and sensitive columns are encrypted by the app; document history is kept while the account exists and deleted when the account is anonymised. With a cloud AI provider the image leaves the server at reading time. The capture screens show no notice about it (user decision, 2026-12-20, with LM-Kit running locally); review this before switching to a cloud provider.

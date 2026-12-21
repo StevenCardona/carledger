@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, LoaderCircle, ShieldCheck } from 'lucide-react'
+import { ArrowRight, LoaderCircle } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
@@ -42,10 +42,6 @@ export function CardCaptureStep({
         isBackOptional
         disabled={isReading}
       />
-      <p className="flex items-start gap-2 text-caption text-muted-foreground">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {t('addVehicle.capture.aiNotice')}
-      </p>
       {errorMessage !== undefined && (
         <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-caption text-destructive-text">
           {errorMessage}

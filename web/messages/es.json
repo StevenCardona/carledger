@@ -212,7 +212,6 @@
     "capture": {
       "title": "Necesitamos la foto de tu tarjeta de propiedad",
       "intro": "Así tus cálculos salen con los datos reales de tu vehículo.",
-      "aiNotice": "Usamos inteligencia artificial para leer la tarjeta. La foto se guarda cifrada y solo tú la ves.",
       "read": "Continuar",
       "reading": "Leyendo tu tarjeta…",
       "aiUnavailable": "No pudimos leer la tarjeta en este momento. Inténtalo de nuevo en un rato."
