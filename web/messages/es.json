@@ -24,7 +24,8 @@
     "cancel": "Cancelar",
     "save": "Guardar",
     "continue": "Continuar",
-    "back": "Volver"
+    "back": "Volver",
+    "lockedHint": "Lo leímos del documento. Si está mal, toma otra foto."
   },
   "states": {
     "errorTitle": "Algo salió mal",
@@ -216,7 +217,6 @@
     },
     "form": {
       "intro": "Leímos tu tarjeta automáticamente. Solo revisa y completa lo que falta.",
-      "lockedHint": "Lo leímos de la tarjeta. Si está mal, toma otra foto.",
       "unreadTitle": "No pudimos leer: {fields}",
       "unreadDescription": "Sin esos datos de la tarjeta no podemos crear el vehículo. Toma otra foto con buena luz y sin reflejos.",
       "retakePhoto": "Tomar otra foto",

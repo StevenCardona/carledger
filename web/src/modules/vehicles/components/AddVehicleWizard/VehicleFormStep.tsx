@@ -1,18 +1,35 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Lock, Sparkles, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Banknote,
+  Briefcase,
+  CalendarDays,
+  CarFront,
+  Cog,
+  Fuel,
+  Gauge,
+  Landmark,
+  Lock,
+  RectangleHorizontal,
+  Shapes,
+  Sparkles,
+  Tag,
+  Truck,
+  X,
+} from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { FieldError } from '@/shared/components/FieldError'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { NativeSelect } from '@/shared/components/NativeSelect'
+import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import type { CardReading, FuelType } from '../../models/cardReading'
 import type { ServiceType } from '../../models/vehicleListItem'
@@ -23,7 +40,6 @@ import {
   type VehicleFormValues,
 } from '../../schemas/vehicleFormSchema'
 import { getModalityOptions } from '../../utils/getModalityOptions'
-import { CardTextField } from './CardTextField'
 import { ModalityDetailsFields } from './ModalityDetailsFields'
 import { MoneyField } from './MoneyField'
 import { MunicipalityField } from './MunicipalityField'
@@ -109,8 +125,9 @@ export function VehicleFormStep({
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <CardTextField
+          <TextField
             id="vehicle-plate"
+            icon={RectangleHorizontal}
             label={t('addVehicle.form.plate')}
             isLocked={fields.plate !== null}
             autoCapitalize="characters"
@@ -129,6 +146,7 @@ export function VehicleFormStep({
                 return (
                   <GroupedNumberInput
                     id="vehicle-km"
+                    icon={Gauge}
                     suffix="km"
                     value={field.value}
                     onChange={field.onChange}
@@ -194,34 +212,39 @@ export function VehicleFormStep({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <CardTextField
+          <TextField
             id="vehicle-brand"
+            icon={Tag}
             label={t('addVehicle.form.brand')}
             isLocked={fields.brand !== null}
             {...form.register('brand')}
           />
-          <CardTextField
+          <TextField
             id="vehicle-line"
+            icon={CarFront}
             label={t('addVehicle.form.line')}
             isLocked={fields.line !== null}
             {...form.register('line')}
           />
-          <CardTextField
+          <TextField
             id="vehicle-year"
+            icon={CalendarDays}
             label={t('addVehicle.form.year')}
             isLocked={fields.year !== null}
             inputMode="numeric"
             errorMessage={validationMessage(errors.year?.message)}
             {...form.register('year')}
           />
-          <CardTextField
+          <TextField
             id="vehicle-class"
+            icon={Shapes}
             label={t('addVehicle.form.vehicleClass')}
             isLocked={fields.vehicleClass !== null}
             {...form.register('vehicleClass')}
           />
-          <CardTextField
+          <TextField
             id="vehicle-displacement"
+            icon={Cog}
             label={t('addVehicle.form.displacementCc')}
             isLocked={fields.displacementCc !== null}
             inputMode="numeric"
@@ -229,8 +252,9 @@ export function VehicleFormStep({
             {...form.register('displacementCc')}
           />
           {fields.fuel !== null && (
-            <CardTextField
+            <TextField
               id="vehicle-fuel"
+              icon={Fuel}
               label={t('addVehicle.form.fuel')}
               isLocked
               value={t(`fuelTypes.${fields.fuel}`)}
@@ -246,6 +270,7 @@ export function VehicleFormStep({
                   return (
                     <NativeSelect
                       id="vehicle-fuel"
+                      icon={Fuel}
                       value={field.value ?? ''}
                       onChange={(event) => {
                         const fuelType = fuelTypes.find((option) => {
@@ -307,6 +332,7 @@ export function VehicleFormStep({
                 return (
                   <NativeSelect
                     id="vehicle-modality"
+                    icon={Briefcase}
                     value={field.value ?? ''}
                     disabled={modalityOptions.length === 0}
                     aria-invalid={errors.modality !== undefined}
@@ -342,15 +368,19 @@ export function VehicleFormStep({
           </div>
           <ModalityDetailsFields detailNames={chosenModality?.extraData ?? []} register={form.register} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="vehicle-purchase-date">{t('addVehicle.form.purchaseDate')}</Label>
-              <Input id="vehicle-purchase-date" type="date" {...form.register('purchaseDate')} />
-            </div>
+            <TextField
+              id="vehicle-purchase-date"
+              label={t('addVehicle.form.purchaseDate')}
+              icon={CalendarDays}
+              type="date"
+              {...form.register('purchaseDate')}
+            />
             <MoneyField
               id="vehicle-purchase-price"
               label={t('addVehicle.form.purchasePrice')}
               control={form.control}
               name="purchasePrice"
+              icon={Banknote}
               errorMessage={validationMessage(errors.purchasePrice?.message)}
             />
             <MoneyField
@@ -358,11 +388,13 @@ export function VehicleFormStep({
               label={t('addVehicle.form.taxAppraisal')}
               control={form.control}
               name="taxAppraisal"
+              icon={Landmark}
               errorMessage={validationMessage(errors.taxAppraisal?.message)}
             />
             {isCargo && (
-              <CardTextField
+              <TextField
                 id="vehicle-axles"
+                icon={Truck}
                 label={t('addVehicle.form.axles')}
                 isLocked={false}
                 inputMode="numeric"

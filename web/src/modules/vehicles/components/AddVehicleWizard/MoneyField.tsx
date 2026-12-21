@@ -1,5 +1,6 @@
 'use client'
 
+import type { LucideIcon } from 'lucide-react'
 import { Controller, type Control } from 'react-hook-form'
 import { Label } from '@/components/ui/label'
 import { FieldError } from '@/shared/components/FieldError'
@@ -11,11 +12,12 @@ interface MoneyFieldProps {
   label: string
   control: Control<VehicleFormValues>
   name: 'purchasePrice' | 'taxAppraisal'
+  icon: LucideIcon
   errorMessage: string | undefined
 }
 
 /** An amount in pesos shown as "$ 45.000.000 COP" while typing. */
-export function MoneyField({ id, label, control, name, errorMessage }: MoneyFieldProps) {
+export function MoneyField({ id, label, control, name, icon, errorMessage }: MoneyFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -26,6 +28,7 @@ export function MoneyField({ id, label, control, name, errorMessage }: MoneyFiel
           return (
             <GroupedNumberInput
               id={id}
+              icon={icon}
               prefix="$"
               suffix="COP"
               value={field.value}

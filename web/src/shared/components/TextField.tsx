@@ -1,36 +1,53 @@
 'use client'
 
-import { Lock } from 'lucide-react'
+import { Lock, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { InputHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { FieldError } from '@/shared/components/FieldError'
+import { cn } from '@/lib/utils'
+import { FieldError } from './FieldError'
 
-interface CardTextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   id: string
   /** Left out when a label outside the field names it (`aria-labelledby`). */
   label?: string
-  /** Read from the card: shown, not editable (D-38). */
-  isLocked: boolean
+  /** Says at a glance what the field is (KB §16.1: simple, visual). */
+  icon?: LucideIcon
+  /** Read from a document by the AI: shown with a padlock, not editable (D-38). */
+  isLocked?: boolean
   errorMessage?: string
 }
 
-/** A registration card field: locked with a padlock when the AI read it, editable when it came back empty. */
-export function CardTextField({ id, label, isLocked, errorMessage, ...inputProps }: CardTextFieldProps) {
-  const t = useTranslations('addVehicle.form')
+/** A labelled text field with an optional icon, padlock and error; the same in every form. */
+export function TextField({
+  id,
+  label,
+  icon: Icon,
+  isLocked = false,
+  errorMessage,
+  className,
+  ...inputProps
+}: TextFieldProps) {
+  const t = useTranslations('common')
   const describedBy = isLocked ? `${id}-locked` : `${id}-error`
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       {label !== undefined && <Label htmlFor={id}>{label}</Label>}
       <div className="relative">
+        {Icon !== undefined && (
+          <Icon
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+        )}
         <Input
           id={id}
           readOnly={isLocked}
           aria-invalid={errorMessage !== undefined}
           aria-describedby={describedBy}
-          className={isLocked ? 'pr-10' : undefined}
+          className={cn(Icon !== undefined && 'pl-9', isLocked && 'pr-10', className)}
           {...inputProps}
         />
         {isLocked && (

@@ -1,5 +1,6 @@
 'use client'
 
+import type { LucideIcon } from 'lucide-react'
 import type { InputHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -10,6 +11,8 @@ interface GroupedNumberInputProps extends Omit<
   /** Only digits ("45000000"); the field shows them grouped ("45.000.000"). */
   value: string
   onChange: (digits: string) => void
+  /** Says at a glance what the field is. */
+  icon?: LucideIcon
   /** Shown before the number, e.g. "$". */
   prefix?: string
   /** Shown after the number, e.g. "km" or "COP". */
@@ -22,6 +25,7 @@ const groupedNumberFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigi
 export function GroupedNumberInput({
   value,
   onChange,
+  icon: Icon,
   prefix,
   suffix,
   className,
@@ -36,6 +40,7 @@ export function GroupedNumberInput({
         className,
       )}
     >
+      {Icon !== undefined && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
       {prefix !== undefined && <span className="text-muted-foreground">{prefix}</span>}
       <input
         {...inputProps}
