@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/fe-03-vehicles-list-and-add` |
 | Depends on | FE-02, BC-05, BC-06 |
 
@@ -21,6 +21,15 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 - AI unavailable → "No pudimos leer la tarjeta ahora. Inténtalo de nuevo en un rato" with a retry button; a field the AI could not read among the must-match ones → "Toma otra foto".
 - Celebration on success ("¡Listo! Tu Spark ya está en CarLedger").
 
+## Decisions
+
+- A card field the AI read (with a value) is locked; an empty one is editable (D-38, user 2026-12-20). If an empty one is a must-match field (`unreadFields`), the form says from the start that the vehicle cannot be created without reading it and offers "Tomar otra foto"; the API refuses it anyway (`vehicle.card_unreadable`). No backend change.
+- The differences screen (05c) stays as the answer to a `vehicle.card_mismatch` from the API, with "Usar lo de la tarjeta" and "Tomar otra foto"; with locked fields it should not happen.
+- No drafts (D-38): "Guardar borrador", the "Por terminar" card and wireframe 05e are dropped.
+- The cédula dialog and its flow move from `modules/profile` to `shared/`, so Perfil and the ownership step both use them.
+- Left out here: driver on the card (FE-06), month figures and alerts (FE-09), photo upload (FE-04), make/model search (they always come from the card), unread optional card fields (colour, VIN…), the side preview panel and the counts on the type chips.
+- `npm run dev:lan` serves the app on the local network so a phone can open it for AC1.
+
 ## Tasks
 
 - [ ] 1. List page
@@ -31,7 +40,7 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 ## Acceptance criteria
 
 - [ ] AC1 — With a real card on a phone the vehicle is created in under 2 minutes (timed in the close-out); on the same phone, a real cédula uploaded in Perfil shows name and number read and confirming saves it (moved from FE-02 AC3)
-- [ ] AC2 — Changing the year shows the difference and blocks creation until fixed
+- [ ] AC2 — A must-match field the AI could not read is editable but blocks creation and asks for another photo; a `vehicle.card_mismatch` from the API shows each difference with "Usar lo de la tarjeta" and "Tomar otra foto" (rewritten with the user, D-38)
 - [ ] AC3 — With the AI provider stopped the app explains it and the retry works once it is back
 - [ ] AC4 — Checked at 360 px and desktop; matches its FE-00 wireframes; loading, empty and error states designed here; also onboarding, Perfil (lead days saved without reload) and the app shell bottom bar at 360 px (moved from FE-02 AC2 and AC4)
 
