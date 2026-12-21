@@ -47,6 +47,7 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 ## Follow-ups
 
 - Photo upload, cover and removal belong to the detail (FE-04); the list only shows them.
+- After saving, the app goes to `/vehicles?created=<id>` with the "¡Listo!" dialog (user, 2026-12-20); FE-04 changes the target to `/vehicles/<id>`.
 - Driver on the card (FE-06) and month figures and alerts (FE-09), dropped from wireframe 04 here.
 - The registration card back stays optional (the API allows a PDF with both sides in `front`); only the cédula back is required.
 - A phone on the LAN needs the API started with `Clerk__AuthorizedParties__1=http://<PC IP>:3001` (environment, not `appsettings.json`): decide whether `workflow.md` should say so.
