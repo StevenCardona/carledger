@@ -30,10 +30,10 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 
 ## Acceptance criteria
 
-- [ ] AC1 — With a real card on a phone the vehicle is created in under 2 minutes (timed in the close-out)
+- [ ] AC1 — With a real card on a phone the vehicle is created in under 2 minutes (timed in the close-out); on the same phone, a real cédula uploaded in Perfil shows name and number read and confirming saves it (moved from FE-02 AC3)
 - [ ] AC2 — Changing the year shows the difference and blocks creation until fixed
 - [ ] AC3 — With the AI provider stopped the app explains it and the retry works once it is back
-- [ ] AC4 — Checked at 360 px and desktop; matches its FE-00 wireframes; loading, empty and error states designed here
+- [ ] AC4 — Checked at 360 px and desktop; matches its FE-00 wireframes; loading, empty and error states designed here; also onboarding, Perfil (lead days saved without reload) and the app shell bottom bar at 360 px (moved from FE-02 AC2 and AC4)
 
 ## Follow-ups
 
