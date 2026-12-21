@@ -29,10 +29,10 @@ A new user signs up, says their name, chooses how many days ahead they want to s
 
 ## Tasks
 
-- [ ] 1. Onboarding page + guard
-- [ ] 2. Profile: name and alert lead days
-- [ ] 3. Cédula upload component (reused by FE-03 and FE-06)
-- [ ] 4. Tests for form logic
+- [x] 1. Onboarding page + guard
+- [x] 2. Profile: name and alert lead days
+- [x] 3. Cédula upload component (reused by FE-03 and FE-06)
+- [x] 4. Tests for form logic
 
 ## Acceptance criteria
 
@@ -42,5 +42,8 @@ A new user signs up, says their name, chooses how many days ahead they want to s
 - [ ] AC4 — Checked at 360 px and desktop; matches wireframes 02 and 09; at 360 px the app shell shows the bottom bar instead of the sidebar (moved from FE-01 AC3)
 
 ## Follow-ups
+
+- Profile: vehicle and people counts (people endpoint from BC-08), "Seguridad de la cuenta" (Clerk account management) and the cédula picture preview were left out of wireframe 09 (FE-02 decisions).
+- `ProfileOutput.email` is never filled by the API; the frontend shows Clerk's email. Fill it or drop it from the contract in a backend spec.
 
 ## Close-out
