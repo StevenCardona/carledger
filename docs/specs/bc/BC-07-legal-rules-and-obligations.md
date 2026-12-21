@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/bc-07-legal-rules-and-obligations` |
 | Depends on | BC-06 |
 
@@ -28,6 +28,11 @@ Each vehicle shows its legal documents ("Documentos" in the UI, D-29) — what a
 ## Decisions
 
 - Missing or `[por confirmar]` value → no estimate, never a guess (normativa).
+- Agreed with the user (2026-12-21): only what `colombia-normativa.md` verifies is loaded. Today that is mostly which documents apply and their periods (SOAT 12 months; RTM first at 5 years for private non-motos registered from 2023-05-19, 2 years for motos and public service, then yearly; taxi operation card 2 years; collective useful life 20 years); amounts are "Sin datos" and the monthly cost comes from what the user pays. Private non-motos registered before 2023-05-19 have no first RTM date until the transition is confirmed.
+- No `reference-values.json` until a minimum wage value is verified; rule amounts are plain COP for now (no SMDLV, UVT or % of a base).
+- No pico y placa rule is verified: `restrictions/today` answers "no restriction" until one is loaded.
+- `rules/schema/legal-rules.schema.json` helps editors (`$schema`); the API checks the files in code like the other rule loaders, so no JSON Schema package is added.
+- Fire extinguisher recharge is a recommendation, not a legal duty (normativa §16): not loaded as a document here.
 
 ## Tasks
 
