@@ -48,10 +48,7 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
   return (
     <form onSubmit={handleSubmit} className="flex w-full max-w-lg flex-col gap-5" noValidate>
       <Image src="/logo-mark.png" alt={t('app.name')} width={48} height={48} className="desktop:hidden" />
-      <div className="flex flex-col gap-2">
-        <span className="text-caption font-semibold text-primary">{t('onboarding.step')}</span>
-        <h1 className="text-h1">{t('onboarding.title')}</h1>
-      </div>
+      <h1 className="text-h1">{t('onboarding.title')}</h1>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="onboarding-full-name">{t('onboarding.nameLabel')}</Label>
@@ -91,7 +88,7 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
         <input
           id="onboarding-consent"
           type="checkbox"
-          className="mt-0.5 size-6 shrink-0 accent-primary"
+          className="mt-1 size-4 shrink-0 accent-primary"
           {...form.register('hasAcceptedConsent')}
         />
         <div>

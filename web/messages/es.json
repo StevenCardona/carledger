@@ -89,7 +89,6 @@
     "saved": "Listo: te avisamos con {days} días."
   },
   "onboarding": {
-    "step": "Paso 1 de 2 · Tus datos",
     "title": "¡Hola! Cuéntanos de ti",
     "nameLabel": "¿Cómo te llamas?",
     "emailLabel": "Tu correo",
