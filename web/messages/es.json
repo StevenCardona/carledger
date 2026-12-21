@@ -19,7 +19,12 @@
     "loading": "Cargando…",
     "retry": "Intentar de nuevo",
     "moreActions": "Más acciones",
-    "helpTip": "¿Qué es esto?"
+    "helpTip": "¿Qué es esto?",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "continue": "Continuar",
+    "back": "Volver"
   },
   "states": {
     "errorTitle": "Algo salió mal",
@@ -56,6 +61,10 @@
     "profile": {
       "title": "Perfil",
       "subtitle": "Tus datos, tu cédula y tus avisos"
+    },
+    "addVehicle": {
+      "title": "Agregar vehículo",
+      "subtitle": "Con la foto de la tarjeta de propiedad"
     }
   },
   "auth": {
@@ -65,5 +74,95 @@
     "signUpSubtitle": "Crea tu cuenta y mira cuánto te cuesta y te deja cada uno",
     "asideTitle": "Sabe cuánto te cuesta y cuánto te deja cada vehículo",
     "asideDescription": "Gastos, combustible, mantenimientos, documentos y conductores en un solo lugar, sin complicarte."
+  },
+  "validation": {
+    "nameRequired": "Escribe tu nombre.",
+    "nameTooLong": "El nombre es muy largo: máximo {max} caracteres.",
+    "documentNumberRequired": "Escribe el número de tu cédula.",
+    "consentRequired": "Para continuar, acepta el tratamiento de tus datos."
+  },
+  "alertLeadDays": {
+    "label": "¿Con cuánto tiempo te avisamos lo que vence?",
+    "helpTopic": "días de aviso",
+    "help": "Desde esos días antes de que algo venza (SOAT, técnico-mecánica, licencias, mantenimientos por fecha) lo verás como Por vencer en Pendientes. No enviamos correos.",
+    "option": "{days} días",
+    "saved": "Listo: te avisamos con {days} días."
+  },
+  "onboarding": {
+    "step": "Paso 1 de 2 · Tus datos",
+    "title": "¡Hola! Cuéntanos de ti",
+    "subtitle": "Después agregas tu primer vehículo, en unos 2 minutos.",
+    "nameLabel": "¿Cómo te llamas?",
+    "emailLabel": "Tu correo",
+    "emailHint": "Es el de tu cuenta.",
+    "leadDaysHint": "Lo cambias cuando quieras en tu perfil.",
+    "cityNotice": "Puedes registrar vehículos tuyos o que administras para otra persona o una empresa. La ciudad se pide en cada vehículo, porque de ella dependen sus documentos.",
+    "consent": "Acepto el tratamiento de mis datos personales según la Ley 1581 de 2012.",
+    "readPolicy": "Leer la política",
+    "consentHint": "Para continuar, acepta el tratamiento de tus datos.",
+    "benefitsTitle": "Esto es lo que vas a poder hacer con tus vehículos",
+    "benefitPhotoTitle": "Registrarlos con una foto",
+    "benefitPhotoText": "Le tomas foto a la tarjeta de propiedad y nosotros llenamos los datos por ti.",
+    "benefitDueTitle": "Ver con tiempo lo que está por vencer",
+    "benefitDueText": "SOAT, técnico-mecánica, impuesto y mantenimientos: sin multas por olvido.",
+    "benefitMoneyTitle": "Saber si cada vehículo te deja o te cuesta",
+    "benefitMoneyText": "Gastos, combustible, ingresos y lo que te deben, en un solo lugar."
+  },
+  "policy": {
+    "title": "Política de tratamiento de datos",
+    "dataTitle": "Qué datos guardamos",
+    "dataText": "Tu nombre, tu correo, la foto de tu cédula si la subes, y los datos de tus vehículos, conductores y movimientos.",
+    "purposeTitle": "Para qué los usamos",
+    "purposeText": "Para calcular lo que te cuesta y te deja cada vehículo, mostrarte lo que vence y verificar los documentos que subes.",
+    "thirdPartiesTitle": "Datos de otras personas",
+    "thirdPartiesText": "Si registras conductores o vehículos a nombre de otra persona, declaras que tienes su autorización.",
+    "rightsTitle": "Tus derechos",
+    "rightsText": "Puedes consultar, corregir o borrar tus datos cuando quieras desde tu perfil.",
+    "understood": "Entendido"
+  },
+  "profile": {
+    "editData": "Editar mis datos",
+    "editTitle": "Editar mis datos",
+    "saved": "Guardamos tus datos.",
+    "noticesTitle": "Avisos",
+    "accountTitle": "Cuenta y privacidad",
+    "policyRow": "Política de tratamiento de datos",
+    "policyAccepted": "Ley 1581 de 2012 · aceptada el {date}",
+    "helpRow": "Ayuda y preguntas frecuentes",
+    "helpRowHint": "Y qué es cada documento"
+  },
+  "idCard": {
+    "title": "Tu cédula",
+    "verified": "Verificada",
+    "summary": "CC {number} · subida el {date}",
+    "why": "La usamos para confirmar qué vehículos están a tu nombre. Si administras vehículos de otra persona, igual los puedes registrar.",
+    "empty": "Aún no has subido tu cédula.",
+    "upload": "Subir mi cédula",
+    "update": "Actualizar foto",
+    "historyTitle": "Cédulas anteriores",
+    "historyItem": "Subida el {date}",
+    "captureIntro": "Tómale foto por los dos lados y llenamos los datos por ti.",
+    "aiNotice": "Para leer la foto la enviamos en ese momento a nuestro servicio de inteligencia artificial. Aquí la guardamos cifrada y solo tú la ves.",
+    "read": "Leer mi cédula",
+    "reading": "Leyendo tu cédula…",
+    "reviewIntro": "Revisa que los datos sean los de tu cédula y corrige lo que haga falta.",
+    "numberLabel": "Número de cédula",
+    "lastNamesLabel": "Apellidos",
+    "firstNamesLabel": "Nombres",
+    "birthDateLabel": "Fecha de nacimiento",
+    "confirm": "Confirmar",
+    "confirmed": "Listo, guardamos tu cédula."
+  },
+  "documentCapture": {
+    "front": "Foto del frente",
+    "back": "Foto del reverso",
+    "optional": "Opcional",
+    "ready": "Lista",
+    "pick": "Tomar o subir foto",
+    "change": "Cambiar foto",
+    "invalidType": "Ese archivo no sirve. Usa una foto JPG, PNG o WebP, o un PDF.",
+    "tooLarge": "Ese archivo pesa más de {max} MB. Toma la foto con menos resolución.",
+    "tip": "Consejo: busca buena luz y evita reflejos para que la lectura salga bien a la primera.",
+    "dropHint": "O arrastra una foto aquí"
   }
 }
