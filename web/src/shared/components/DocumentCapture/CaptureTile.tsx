@@ -69,7 +69,7 @@ export function CaptureTile({ label, isOptional, file, onFileChange, disabled = 
         }}
         onDrop={handleDrop}
         className={cn(
-          'flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-center transition-colors',
+          'flex min-h-48 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-center transition-colors',
           'focus-within:ring-3 focus-within:ring-ring/50',
           hasFile && 'border-success bg-success-soft',
           !hasFile && 'bg-card hover:border-primary hover:bg-primary-soft',
@@ -79,8 +79,10 @@ export function CaptureTile({ label, isOptional, file, onFileChange, disabled = 
       >
         {hasFile && <CircleCheck className="size-7 text-success-text" aria-hidden="true" />}
         {!hasFile && <Camera className="size-7 text-primary" aria-hidden="true" />}
-        <span className="font-semibold">{label}</span>
-        {isOptional && !hasFile && <span className="text-caption text-muted-foreground">{t('optional')}</span>}
+        <span className="font-semibold">
+          {label}
+          {isOptional && <span className="font-normal text-muted-foreground"> ({t('optional')})</span>}
+        </span>
         {hasFile && (
           <span className="max-w-full truncate text-caption text-success-text">
             {t('ready')} · {file.name}

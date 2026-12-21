@@ -159,7 +159,7 @@
   "documentCapture": {
     "front": "Foto del frente",
     "back": "Foto del reverso",
-    "optional": "Opcional",
+    "optional": "opcional",
     "ready": "Lista",
     "pick": "Tomar o subir foto",
     "change": "Cambiar foto",

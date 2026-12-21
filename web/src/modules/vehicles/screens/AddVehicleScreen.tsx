@@ -65,7 +65,7 @@ export function AddVehicleScreen() {
   return (
     <>
       <PageHeader title={t('pages.addVehicle.title')} subtitle={t('pages.addVehicle.subtitle')} />
-      <div className="mt-6 flex max-w-3xl flex-col gap-6">
+      <div className="mt-6 flex flex-col gap-6">
         {flow.step !== 'done' && <AddVehicleSteps currentStepIndex={stepIndex} />}
 
         {flow.step === 'capture' && (
