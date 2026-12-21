@@ -47,6 +47,7 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 ## Follow-ups
 
 - Photo upload, cover and removal belong to the detail (FE-04); the list only shows them.
+- After saving, the app goes to `/vehicles?created=<id>` with the "¡Listo!" dialog (user, 2026-12-20); FE-04 changes the target to `/vehicles/<id>`.
 - Driver on the card (FE-06) and month figures and alerts (FE-09), dropped from wireframe 04 here.
 - The registration card back stays optional (the API allows a PDF with both sides in `front`); only the cédula back is required.
 - A phone on the LAN needs the API started with `Clerk__AuthorizedParties__1=http://<PC IP>:3001` (environment, not `appsettings.json`): decide whether `workflow.md` should say so.
@@ -61,3 +62,4 @@ Done 2026-12-20 on `spec/fe-03-vehicles-list-and-add`.
 - **AC4:** reviewed by the user at 360 px and desktop (list, wizard, onboarding, Perfil lead days, bottom bar). Changes asked during review: the cédula back is required and the AI notice is gone from both capture screens (`security.md` records the decision).
 - Over HTTP through the rewrite on 3001 with a new Clerk test user: catalog 11 types and 12 modalities; "medellin" finds Medellín; empty list and `?type=` filter; a text file → `document.invalid_file`; an unknown reading → `document.not_found`; the dev server answers on the LAN address.
 - Checks: `npm run build`, `npm run lint` 0 warnings, `npm test` 47 green, `npm audit` 0 vulnerabilities.
+- After the first merge the user reviewed it again and asked for changes, made on this branch and merged again: full-width wizard with equal capture tiles; the screens rebuilt from the wireframe markup and CSS (steps line, Vista previa panel, type tiles, details always visible, yellow/white plate, vehicle card); km and money with thousands separators; a shared `TextField` with icons (cédula review in two columns, onboarding, edit name, vehicle form); no celebration page: after saving, Mis vehículos opens with the "¡Listo!" dialog. Same checks green again.

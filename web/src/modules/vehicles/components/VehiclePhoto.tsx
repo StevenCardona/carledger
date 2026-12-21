@@ -1,70 +1,68 @@
 'use client'
 
-import { CarFront, ChevronLeft, ChevronRight } from 'lucide-react'
+import { BadgeCheck, CarFront } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { cn } from '@/lib/utils'
 import { useVehiclePhoto } from '../hooks/useVehiclePhoto'
 import { PhotoImage } from './PhotoImage'
+import { VehiclePlate } from './VehiclePlate'
 
 interface VehiclePhotoProps {
   vehicleId: string
   /** Cover first. */
   photoIds: string[]
   vehicleName: string
+  plate: string
+  city: string
+  isPublic: boolean
 }
 
-/** The photos of a vehicle card, with arrows when there are several; "Sin fotos todavía" when there is none. */
-export function VehiclePhoto({ vehicleId, photoIds, vehicleName }: VehiclePhotoProps) {
+/** The top of a vehicle card (wireframe 04): photos with dots, "Verificado" on the right and the plate on the left. */
+export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, isPublic }: VehiclePhotoProps) {
   const t = useTranslations('vehicles')
   const [photoIndex, setPhotoIndex] = useState(0)
   const photoId = photoIds.length > 0 ? photoIds[photoIndex] : null
   const photoQuery = useVehiclePhoto(vehicleId, photoId ?? null)
   const hasSeveralPhotos = photoIds.length > 1
 
-  const showPreviousPhoto = () => {
-    const previousIndex = (photoIndex - 1 + photoIds.length) % photoIds.length
-    setPhotoIndex(previousIndex)
-  }
-
-  const showNextPhoto = () => {
-    const nextIndex = (photoIndex + 1) % photoIds.length
-    setPhotoIndex(nextIndex)
-  }
-
   return (
-    <div className="relative aspect-video overflow-hidden rounded-t-xl bg-muted">
+    <div className="relative h-[120px] overflow-hidden rounded-[10px] bg-gradient-to-br from-border to-background">
       {photoQuery.data !== undefined && (
         <PhotoImage photo={photoQuery.data} alt={t('photoAlt', { vehicle: vehicleName })} />
       )}
       {photoId === null && (
-        <div className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
-          <CarFront className="size-10 text-border" aria-hidden="true" />
-          <span className="text-caption">{t('noPhotos')}</span>
+        <div className="flex size-full items-center justify-center text-muted-foreground">
+          <CarFront className="size-10" aria-hidden="true" />
+          <span className="sr-only">{t('noPhotos')}</span>
         </div>
       )}
+      <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-primary shadow-sm">
+        <BadgeCheck className="size-3.5" aria-hidden="true" />
+        {t('verified')}
+      </span>
+      <span className="absolute bottom-2 left-2 leading-none">
+        <VehiclePlate plate={plate} city={city} isPublic={isPublic} />
+      </span>
       {hasSeveralPhotos && (
-        <>
-          <button
-            type="button"
-            onClick={showPreviousPhoto}
-            aria-label={t('previousPhoto')}
-            className="absolute top-1/2 left-1 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <span className="flex size-8 items-center justify-center rounded-full bg-black/40">
-              <ChevronLeft className="size-5" aria-hidden="true" />
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={showNextPhoto}
-            aria-label={t('nextPhoto')}
-            className="absolute top-1/2 right-1 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <span className="flex size-8 items-center justify-center rounded-full bg-black/40">
-              <ChevronRight className="size-5" aria-hidden="true" />
-            </span>
-          </button>
-        </>
+        <div className="absolute bottom-1 left-1/2 flex -translate-x-1/2">
+          {photoIds.map((dotPhotoId, dotIndex) => {
+            return (
+              <button
+                key={dotPhotoId}
+                type="button"
+                aria-label={t('photoNumber', { number: dotIndex + 1 })}
+                aria-pressed={dotIndex === photoIndex}
+                onClick={() => {
+                  setPhotoIndex(dotIndex)
+                }}
+                className="flex size-6 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className={cn('size-1.5 rounded-full', dotIndex === photoIndex ? 'bg-white' : 'bg-white/60')} />
+              </button>
+            )
+          })}
+        </div>
       )}
     </div>
   )

@@ -1,13 +1,12 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CalendarDays, IdCard as IdCardIcon, UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { FieldError } from '@/shared/components/FieldError'
+import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import type { IdCard } from '@/shared/models/idCard'
 import {
@@ -24,11 +23,12 @@ interface IdCardReviewStepProps {
   onBack: () => void
 }
 
+// Two per row on a computer: number and birth date, then last names and first names.
 const reviewFields = [
-  { name: 'documentNumber', labelKey: 'numberLabel', inputMode: 'numeric' },
-  { name: 'lastNames', labelKey: 'lastNamesLabel', inputMode: 'text' },
-  { name: 'firstNames', labelKey: 'firstNamesLabel', inputMode: 'text' },
-  { name: 'birthDate', labelKey: 'birthDateLabel', inputMode: 'text' },
+  { name: 'documentNumber', labelKey: 'numberLabel', inputMode: 'numeric', icon: IdCardIcon },
+  { name: 'birthDate', labelKey: 'birthDateLabel', inputMode: 'text', icon: CalendarDays },
+  { name: 'lastNames', labelKey: 'lastNamesLabel', inputMode: 'text', icon: UserRound },
+  { name: 'firstNames', labelKey: 'firstNamesLabel', inputMode: 'text', icon: UserRound },
 ] as const
 
 /** Step 2: what the AI read, as editable text, so the user fixes anything before confirming. */
@@ -52,23 +52,22 @@ export function IdCardReviewStep({ reading, isConfirming, errorMessage, onConfir
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <p className="text-muted-foreground">{t('idCard.reviewIntro')}</p>
-      {reviewFields.map((reviewField) => {
-        const inputId = `id-card-${reviewField.name}`
-        const fieldError = form.formState.errors[reviewField.name]?.message
-        return (
-          <div key={reviewField.name} className="flex flex-col gap-2">
-            <Label htmlFor={inputId}>{t(`idCard.${reviewField.labelKey}`)}</Label>
-            <Input
-              id={inputId}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {reviewFields.map((reviewField) => {
+          const fieldError = form.formState.errors[reviewField.name]?.message
+          return (
+            <TextField
+              key={reviewField.name}
+              id={`id-card-${reviewField.name}`}
+              label={t(`idCard.${reviewField.labelKey}`)}
+              icon={reviewField.icon}
               inputMode={reviewField.inputMode}
-              aria-invalid={fieldError !== undefined}
-              aria-describedby={`${inputId}-error`}
+              errorMessage={validationMessage(fieldError)}
               {...form.register(reviewField.name)}
             />
-            <FieldError id={`${inputId}-error`} message={validationMessage(fieldError)} />
-          </div>
-        )
-      })}
+          )
+        })}
+      </div>
       {errorMessage !== undefined && (
         <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-caption text-destructive-text">
           {errorMessage}

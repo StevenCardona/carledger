@@ -24,7 +24,8 @@
     "cancel": "Cancelar",
     "save": "Guardar",
     "continue": "Continuar",
-    "back": "Volver"
+    "back": "Volver",
+    "lockedHint": "Lo leímos del documento. Si está mal, toma otra foto."
   },
   "states": {
     "errorTitle": "Algo salió mal",
@@ -159,14 +160,14 @@
   "documentCapture": {
     "front": "Foto del frente",
     "back": "Foto del reverso",
-    "optional": "Opcional",
+    "optional": "opcional",
     "ready": "Lista",
     "pick": "Tomar o subir foto",
     "change": "Cambiar foto",
     "invalidType": "Ese archivo no sirve. Usa una foto JPG, PNG o WebP, o un PDF.",
     "tooLarge": "Ese archivo pesa más de {max} MB. Toma la foto con menos resolución.",
     "tip": "Consejo: busca buena luz y evita reflejos para que la lectura salga bien a la primera.",
-    "dropHint": "O arrastra una foto aquí"
+    "dropHint": "Arrastra una foto aquí"
   },
   "serviceTypes": {
     "Private": "Particular",
@@ -183,24 +184,22 @@
   "vehicles": {
     "count": "Mis vehículos ({count})",
     "add": "Agregar vehículo",
-    "all": "Todos",
+    "all": "Todos ({count})",
     "filterLabel": "Filtrar por tipo",
     "verified": "Verificado",
     "notInUserName": "A nombre de otra persona",
     "noPhotos": "Sin fotos todavía",
-    "previousPhoto": "Foto anterior",
-    "nextPhoto": "Foto siguiente",
     "photoAlt": "Foto de {vehicle}",
     "service": "Servicio",
     "modality": "Se dedica a",
-    "km": "Kilometraje",
     "loadMore": "Ver más",
     "emptyTitle": "Todavía no tienes vehículos",
     "emptyDescription": "Agrega el primero con la foto de su tarjeta de propiedad: leemos los datos por ti.",
     "emptyTypeTitle": "No tienes vehículos de este tipo",
     "emptyTypeDescription": "Elige otro tipo o mira todos tus vehículos.",
     "addCardTitle": "Agregar nuevo vehículo",
-    "addCardDescription": "Empieza con la foto de la tarjeta"
+    "addCardDescription": "Empieza con la foto de la tarjeta",
+    "photoNumber": "Foto {number}"
   },
   "addVehicle": {
     "steps": {
@@ -218,7 +217,6 @@
     },
     "form": {
       "intro": "Leímos tu tarjeta automáticamente. Solo revisa y completa lo que falta.",
-      "lockedHint": "Lo leímos de la tarjeta. Si está mal, toma otra foto.",
       "unreadTitle": "No pudimos leer: {fields}",
       "unreadDescription": "Sin esos datos de la tarjeta no podemos crear el vehículo. Toma otra foto con buena luz y sin reflejos.",
       "retakePhoto": "Tomar otra foto",
@@ -230,7 +228,6 @@
       "displacementCc": "Cilindraje (cc)",
       "fuel": "Combustible",
       "km": "Kilometraje actual",
-      "kmHint": "El que marca hoy el tablero. Con él calculamos cuándo le toca cada mantenimiento.",
       "type": "Tipo de vehículo",
       "service": "Servicio",
       "serviceHelp": "Lo dice la tarjeta: particular o público (taxis, busetas de ruta, carga de servicio público…).",
@@ -250,18 +247,21 @@
       "route": "Ruta",
       "clients": "Clientes",
       "clientsHint": "Sepáralos con comas.",
-      "moreDetails": "Agregar detalles (fecha y precio de compra, avalúo)",
       "purchaseDate": "Fecha de compra",
       "purchasePrice": "Precio de compra",
       "taxAppraisal": "Avalúo para el impuesto",
       "axles": "Ejes",
       "pesos": "COP",
       "cancel": "Cancelar",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "kmHelp": "El que marca hoy el tablero. Con él calculamos cuándo le toca cada mantenimiento.",
+      "detailsTitle": "Detalles (opcionales)",
+      "detailsHint": "Fecha y precio de compra, avalúo y datos de lo que hace. Los puedes completar después.",
+      "modalityPlaceholder": "Elige una opción",
+      "cardData": "Otros datos de la tarjeta"
     },
     "confirm": {
-      "title": "¡Los datos están listos!",
-      "summary": "Tu {vehicle} {plate} está casi listo.",
+      "summary": "¡Los datos están listos! Tu {vehicle} {plate} está casi listo.",
       "question": "¿Este vehículo está a tu nombre?",
       "questionHint": "Lo preguntamos para verificar tu identidad, no afecta en nada más.",
       "yes": "Sí, está a mi nombre",
@@ -274,18 +274,30 @@
     },
     "differences": {
       "title": "Revisemos unos datos",
-      "intro": "Hay datos que no coinciden con tu tarjeta. Mientras haya una diferencia, el vehículo no se crea.",
       "typed": "Lo que escribiste",
       "onCard": "Lo que dice la tarjeta",
-      "useCardValue": "Usar lo de la tarjeta",
-      "retakePhoto": "Tomar otra foto"
+      "useCardValue": "Usar este dato",
+      "retakePhoto": "Tomar otra foto",
+      "found": "Encontramos una diferencia",
+      "detail": "En la tarjeta dice {cardValue} y tú escribiste {formValue}. ¿Cuál es el correcto?",
+      "fixMine": "Corregir mi dato",
+      "back": "Atrás"
     },
     "done": {
       "title": "¡Listo! Tu {vehicle} ya está en CarLedger",
-      "description": "Ya puedes ver lo que te cuesta y lo que tiene pendiente.",
+      "description": "Ya está en tu lista. Cuando quieras, agrega otro.",
       "transferTip": "Como la tarjeta está a nombre de otra persona, recuerda hacer el traspaso cuando puedas: así los documentos y las multas quedan a tu nombre.",
-      "seeVehicles": "Ver mis vehículos",
-      "addAnother": "Agregar otro vehículo"
+      "addAnother": "Agregar otro vehículo",
+      "close": "Cerrar"
+    },
+    "preview": {
+      "title": "Vista previa",
+      "photosNote": "Las fotos son opcionales: las subes cuando el vehículo esté creado.",
+      "formNote": "Verificaremos los datos contra tu tarjeta antes de crear el vehículo.",
+      "differencesNote": "Mientras haya una diferencia, el vehículo no se crea. No te preocupes, no perdemos lo que ya escribiste.",
+      "year": "Año",
+      "municipality": "Ciudad",
+      "km": "Kilometraje"
     }
   }
 }

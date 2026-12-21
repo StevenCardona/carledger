@@ -10,7 +10,7 @@ import { toVehicleFormValues } from '../../utils/toVehicleFormValues'
 import { useCreateVehicle } from './useCreateVehicle'
 import { useReadRegistrationCard } from './useReadRegistrationCard'
 
-export type AddVehicleStep = 'capture' | 'form' | 'confirm' | 'differences' | 'done'
+export type AddVehicleStep = 'capture' | 'form' | 'confirm' | 'differences'
 
 /**
  * Agregar vehículo (KB §5.2, D-38): card photos → AI reading → form → "¿Está a tu nombre?" → created.
@@ -24,7 +24,6 @@ export function useAddVehicleFlow() {
   const [formValues, setFormValues] = useState<VehicleFormValues | null>(null)
   const [isInMyName, setIsInMyName] = useState<boolean | null>(null)
   const [differences, setDifferences] = useState<CardDifference[]>([])
-  const [createdVehicle, setCreatedVehicle] = useState<CreatedVehicle | null>(null)
   const [isIdCardNeeded, setIsIdCardNeeded] = useState(false)
   const readMutation = useReadRegistrationCard()
   const createMutation = useCreateVehicle()
@@ -63,17 +62,18 @@ export function useAddVehicleFlow() {
     setStep('form')
   }
 
-  const save = async (vehicleCatalog: VehicleCatalog) => {
+  /** The created vehicle, or null when the API refused it (the error is in `saveError`). */
+  const save = async (vehicleCatalog: VehicleCatalog): Promise<CreatedVehicle | null> => {
     if (cardReading === null || formValues === null || isInMyName === null) {
-      return
+      return null
     }
     const newVehicle = toNewVehicle(cardReading, formValues, vehicleCatalog, isInMyName)
     try {
       const vehicle = await createMutation.mutateAsync(newVehicle)
-      setCreatedVehicle(vehicle)
-      setStep('done')
+      return vehicle
     } catch (error) {
       handleSaveError(error)
+      return null
     }
   }
 
@@ -107,12 +107,6 @@ export function useAddVehicleFlow() {
     }
   }
 
-  /** The cédula was confirmed in its dialog: try to save again. */
-  const continueAfterIdCard = (vehicleCatalog: VehicleCatalog) => {
-    setIsIdCardNeeded(false)
-    void save(vehicleCatalog)
-  }
-
   return {
     step,
     front,
@@ -124,7 +118,6 @@ export function useAddVehicleFlow() {
     isInMyName,
     setIsInMyName,
     differences,
-    createdVehicle,
     isIdCardNeeded,
     setIsIdCardNeeded,
     read,
@@ -133,7 +126,6 @@ export function useAddVehicleFlow() {
     backToForm,
     save,
     applyCardValue,
-    continueAfterIdCard,
     isReading: readMutation.isPending,
     readError: readMutation.error,
     isSaving: createMutation.isPending,

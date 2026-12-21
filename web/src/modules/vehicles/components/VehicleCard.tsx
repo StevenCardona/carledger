@@ -1,6 +1,6 @@
 'use client'
 
-import { BadgeCheck, UserRound } from 'lucide-react'
+import { Gauge, UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { formatKm } from '@/shared/utils/formatKm'
 import type { VehicleListItem } from '../models/vehicleListItem'
@@ -12,53 +12,46 @@ interface VehicleCardProps {
   modalityName: string
 }
 
-/** A vehicle in Mis vehículos (wireframe 04): photos, plate and city, make, line and year, and what it does. */
+/**
+ * A vehicle in Mis vehículos (wireframe 04). Driver (FE-06), km per gallon and the month figures (FE-09)
+ * take their place in the card when their specs land.
+ */
 export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
   const t = useTranslations()
   const vehicleName = `${vehicle.makeName} ${vehicle.lineName}`
   const photoIds = orderCoverFirst(vehicle.photoIds, vehicle.coverPhotoId)
 
   return (
-    <article className="flex flex-col rounded-xl bg-card shadow-card">
-      <VehiclePhoto vehicleId={vehicle.id} photoIds={photoIds} vehicleName={vehicleName} />
-      <div className="flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-caption font-semibold text-success-text">
-            <BadgeCheck className="size-4" aria-hidden="true" />
-            {t('vehicles.verified')}
+    <article className="flex flex-col gap-2.5 rounded-2xl bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
+      <VehiclePhoto
+        vehicleId={vehicle.id}
+        photoIds={photoIds}
+        vehicleName={vehicleName}
+        plate={vehicle.plate}
+        city={vehicle.municipalityName}
+        isPublic={vehicle.service === 'Public'}
+      />
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 className="text-[1.05rem] font-semibold">{vehicleName}</h2>
+        <span className="font-semibold text-muted-foreground">{vehicle.year}</span>
+      </div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-caption">
+        <dt className="text-muted-foreground">{t('vehicles.service')}</dt>
+        <dd className="truncate font-semibold">{t(`serviceTypes.${vehicle.service}`)}</dd>
+        <dt className="text-muted-foreground">{t('vehicles.modality')}</dt>
+        <dd className="truncate font-semibold">{modalityName}</dd>
+      </dl>
+      <div className="flex flex-wrap items-center gap-6 text-caption text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <Gauge className="size-4" aria-hidden="true" />
+          {formatKm(vehicle.currentKm)}
+        </span>
+        {!vehicle.isInUserName && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-text">
+            <UserRound className="size-3.5" aria-hidden="true" />
+            {t('vehicles.notInUserName')}
           </span>
-          {!vehicle.isInUserName && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-caption font-semibold text-warning-text">
-              <UserRound className="size-4" aria-hidden="true" />
-              {t('vehicles.notInUserName')}
-            </span>
-          )}
-        </div>
-        <div>
-          <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="rounded-md border-2 border-foreground px-2 font-mono text-h3 tracking-wider">
-              {vehicle.plate}
-            </span>
-            <span className="text-caption text-muted-foreground">{vehicle.municipalityName}</span>
-          </p>
-          <h2 className="mt-2 text-h3">
-            {vehicleName} <span className="font-normal text-muted-foreground">{vehicle.year}</span>
-          </h2>
-        </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-caption">
-          <div>
-            <dt className="text-muted-foreground">{t('vehicles.service')}</dt>
-            <dd className="font-semibold">{t(`serviceTypes.${vehicle.service}`)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">{t('vehicles.modality')}</dt>
-            <dd className="font-semibold">{modalityName}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">{t('vehicles.km')}</dt>
-            <dd className="font-semibold">{formatKm(vehicle.currentKm)}</dd>
-          </div>
-        </dl>
+        )}
       </div>
     </article>
   )

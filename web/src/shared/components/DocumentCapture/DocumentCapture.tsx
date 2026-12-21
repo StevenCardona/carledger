@@ -43,7 +43,7 @@ export function DocumentCapture({
           disabled={disabled}
         />
       </div>
-      <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-caption">
+      <p className="flex items-start gap-2 rounded-xl bg-info-soft p-4 text-caption text-info-text">
         <Lightbulb className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
         {t('tip')}
       </p>

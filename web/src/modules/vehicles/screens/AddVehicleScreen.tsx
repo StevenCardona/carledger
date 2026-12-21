@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ApiError } from '@/shared/api/ApiError'
 import { ErrorState } from '@/shared/components/ErrorState'
@@ -12,17 +13,17 @@ import { AddVehicleSteps } from '../components/AddVehicleWizard/AddVehicleSteps'
 import { CardCaptureStep } from '../components/AddVehicleWizard/CardCaptureStep'
 import { CardDifferencesStep } from '../components/AddVehicleWizard/CardDifferencesStep'
 import { OwnershipStep } from '../components/AddVehicleWizard/OwnershipStep'
-import { VehicleAddedStep } from '../components/AddVehicleWizard/VehicleAddedStep'
 import { VehicleFormStep } from '../components/AddVehicleWizard/VehicleFormStep'
+import { VehiclePreview } from '../components/AddVehicleWizard/VehiclePreview'
 import { useAddVehicleFlow, type AddVehicleStep } from '../hooks/addVehicle/useAddVehicleFlow'
 import { useVehicleCatalog } from '../hooks/useVehicleCatalog'
+import type { VehicleCatalog } from '../models/vehicleCatalog'
 
 const stepIndexes: Record<AddVehicleStep, number> = {
   capture: 0,
   form: 1,
   confirm: 2,
   differences: 2,
-  done: 3,
 }
 
 /** Agregar vehículo (wireframes 05a–05d): card photo → data → "¿Está a tu nombre?" → created (KB §5.2, D-38). */
@@ -32,6 +33,16 @@ export function AddVehicleScreen() {
   const catalogQuery = useVehicleCatalog()
   const flow = useAddVehicleFlow()
   const idCardFlow = useIdCardFlow()
+  const router = useRouter()
+
+  /** Saved: straight to the new vehicle with its "¡Listo!" dialog (Mis vehículos until FE-04 adds the detail). */
+  const saveVehicle = async (vehicleCatalog: VehicleCatalog) => {
+    const createdVehicle = await flow.save(vehicleCatalog)
+    if (createdVehicle === null) {
+      return
+    }
+    router.replace(`/vehicles?created=${createdVehicle.id}`)
+  }
 
   if (catalogQuery.isPending) {
     return (
@@ -61,12 +72,37 @@ export function AddVehicleScreen() {
   const saveErrorCode = flow.saveError instanceof ApiError ? flow.saveError.code : undefined
   const saveErrorMessage = toSaveErrorMessage(flow.saveError, saveErrorCode, apiErrorMessage)
   const stepIndex = stepIndexes[flow.step]
+  const formValues = flow.formValues
+  const modalityName =
+    vehicleCatalog.modalities.find((modality) => {
+      return modality.code === formValues?.modality
+    })?.name ?? null
+  const buildPreview = (note: string | undefined, showsSummaryRows: boolean) => {
+    if (formValues === null) {
+      return null
+    }
+    return (
+      <VehiclePreview
+        brand={formValues.brand}
+        line={formValues.line}
+        plate={formValues.plate}
+        municipalityName={formValues.municipalityName}
+        service={formValues.service}
+        year={formValues.year}
+        modalityName={modalityName}
+        km={formValues.km}
+        note={note}
+        showsSummaryRows={showsSummaryRows}
+      />
+    )
+  }
 
   return (
     <>
-      <PageHeader title={t('pages.addVehicle.title')} subtitle={t('pages.addVehicle.subtitle')} />
-      <div className="mt-6 flex max-w-3xl flex-col gap-6">
-        {flow.step !== 'done' && <AddVehicleSteps currentStepIndex={stepIndex} />}
+      {/* The wizard has no page header (wireframes 05a–05d): the steps lead. */}
+      <h1 className="sr-only">{t('pages.addVehicle.title')}</h1>
+      <div className="flex flex-col gap-6">
+        <AddVehicleSteps currentStepIndex={stepIndex} />
 
         {flow.step === 'capture' && (
           <CardCaptureStep
@@ -103,9 +139,10 @@ export function AddVehicleScreen() {
             errorMessage={saveErrorMessage}
             isOwnerMismatch={saveErrorCode === 'vehicle.owner_mismatch'}
             onSave={() => {
-              void flow.save(vehicleCatalog)
+              void saveVehicle(vehicleCatalog)
             }}
             onBack={flow.backToForm}
+            preview={buildPreview(undefined, true)}
           />
         )}
 
@@ -113,12 +150,10 @@ export function AddVehicleScreen() {
           <CardDifferencesStep
             differences={flow.differences}
             onUseCardValue={flow.applyCardValue}
+            onBackToForm={flow.backToForm}
             onRetakePhotos={flow.retakePhotos}
+            preview={buildPreview(t('addVehicle.preview.differencesNote'), false)}
           />
-        )}
-
-        {flow.step === 'done' && flow.createdVehicle !== null && (
-          <VehicleAddedStep createdVehicle={flow.createdVehicle} onAddAnother={flow.retakePhotos} />
         )}
       </div>
 
@@ -127,7 +162,9 @@ export function AddVehicleScreen() {
         onOpenChange={flow.setIsIdCardNeeded}
         flow={idCardFlow}
         onConfirmed={() => {
-          flow.continueAfterIdCard(vehicleCatalog)
+          // The cédula is saved: try to save the vehicle again.
+          flow.setIsIdCardNeeded(false)
+          void saveVehicle(vehicleCatalog)
         }}
       />
     </>

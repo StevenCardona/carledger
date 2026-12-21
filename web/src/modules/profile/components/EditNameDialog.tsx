@@ -1,13 +1,12 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { FieldError } from '@/shared/components/FieldError'
+import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import { editNameSchema, type EditNameValues } from '../schemas/editNameSchema'
 
@@ -40,17 +39,14 @@ export function EditNameDialog({ open, onOpenChange, currentName, isSaving, onSa
           <DialogHeader>
             <DialogTitle>{t('profile.editTitle')}</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="edit-full-name">{t('onboarding.nameLabel')}</Label>
-            <Input
-              id="edit-full-name"
-              autoComplete="name"
-              aria-invalid={nameError !== undefined}
-              aria-describedby="edit-full-name-error"
-              {...form.register('fullName')}
-            />
-            <FieldError id="edit-full-name-error" message={validationMessage(nameError)} />
-          </div>
+          <TextField
+            id="edit-full-name"
+            label={t('onboarding.nameLabel')}
+            icon={UserRound}
+            autoComplete="name"
+            errorMessage={validationMessage(nameError)}
+            {...form.register('fullName')}
+          />
           <DialogFooter>
             <Button
               type="button"
