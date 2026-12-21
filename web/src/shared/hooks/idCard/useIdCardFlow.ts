@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { IdCard } from '../models/idCard'
-import type { IdCardReviewValues } from '../schemas/idCardReviewSchema'
+import type { IdCard } from '@/shared/models/idCard'
+import type { IdCardReviewValues } from '@/shared/schemas/idCardReviewSchema'
 import { useConfirmIdCard } from './useConfirmIdCard'
 import { useUploadIdCard } from './useUploadIdCard'
 

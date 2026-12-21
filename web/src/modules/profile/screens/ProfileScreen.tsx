@@ -15,16 +15,15 @@ import { AccountCard } from '../components/AccountCard'
 import { AlertLeadDaysField } from '../components/AlertLeadDaysField'
 import { EditNameDialog } from '../components/EditNameDialog'
 import { IdCardCard } from '../components/IdCardCard'
-import { IdCardDialog } from '../components/IdCardDialog/IdCardDialog'
+import { IdCardDialog } from '@/shared/components/IdCardDialog/IdCardDialog'
 import { PolicyDialog } from '../components/PolicyDialog'
 import { ProfileSummaryCard } from '../components/ProfileSummaryCard'
 import { useAccountEmail } from '../hooks/useAccountEmail'
-import { useIdCardFlow } from '../hooks/useIdCardFlow'
-import { useIdCards } from '../hooks/useIdCards'
+import { useIdCardFlow } from '@/shared/hooks/idCard/useIdCardFlow'
+import { useIdCards } from '@/shared/hooks/idCard/useIdCards'
 import { useProfile } from '../hooks/useProfile'
 import { useSaveProfile } from '../hooks/useSaveProfile'
 import { useSignOut } from '../hooks/useSignOut'
-import type { IdCardReviewValues } from '../schemas/idCardReviewSchema'
 
 /** Perfil (wireframe 09): name, alert lead days saved at once, the cédula, the data policy and sign out. */
 export function ProfileScreen() {
@@ -96,28 +95,6 @@ export function ProfileScreen() {
     )
   }
 
-  const handleIdCardOpenChange = (open: boolean) => {
-    setIsIdCardOpen(open)
-    if (!open) {
-      idCardFlow.reset()
-    }
-  }
-
-  const handleReadIdCard = () => {
-    // A failed reading is shown inside the dialog (readError), so the promise is not awaited here.
-    idCardFlow.read().catch(() => {})
-  }
-
-  const handleConfirmIdCard = async (reviewedFields: IdCardReviewValues) => {
-    try {
-      await idCardFlow.confirm(reviewedFields)
-    } catch {
-      return
-    }
-    handleIdCardOpenChange(false)
-    toast.success(t('idCard.confirmed'))
-  }
-
   const consentAcceptedOn = readConsentDate(profile.consentAcceptedAt)
 
   return (
@@ -178,21 +155,11 @@ export function ProfileScreen() {
       <PolicyDialog open={isPolicyOpen} onOpenChange={setIsPolicyOpen} />
       <IdCardDialog
         open={isIdCardOpen}
-        onOpenChange={handleIdCardOpenChange}
-        front={idCardFlow.front}
-        back={idCardFlow.back}
-        reading={idCardFlow.reading}
-        onFrontChange={idCardFlow.setFront}
-        onBackChange={idCardFlow.setBack}
-        onRead={handleReadIdCard}
-        onConfirm={(reviewedFields) => {
-          void handleConfirmIdCard(reviewedFields)
+        onOpenChange={setIsIdCardOpen}
+        flow={idCardFlow}
+        onConfirmed={() => {
+          toast.success(t('idCard.confirmed'))
         }}
-        onBackToPhotos={idCardFlow.backToPhotos}
-        isReading={idCardFlow.isReading}
-        isConfirming={idCardFlow.isConfirming}
-        readErrorMessage={readErrorText(idCardFlow.readError, apiErrorMessage)}
-        confirmErrorMessage={readErrorText(idCardFlow.confirmError, apiErrorMessage)}
       />
     </>
   )
@@ -204,11 +171,4 @@ function readConsentDate(consentAcceptedAt: string | null): string | undefined {
   }
   const businessDate = toBusinessDate(consentAcceptedAt)
   return formatDate(businessDate)
-}
-
-function readErrorText(error: Error | null, apiErrorMessage: (error: unknown) => string): string | undefined {
-  if (error === null) {
-    return undefined
-  }
-  return apiErrorMessage(error)
 }

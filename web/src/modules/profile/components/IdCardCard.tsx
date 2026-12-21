@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/shared/utils/formatDate'
 import { toBusinessDate } from '@/shared/utils/toBusinessDate'
-import type { IdCardList } from '../models/idCard'
+import type { IdCardList } from '@/shared/models/idCard'
 import { maskDocumentNumber } from '../utils/maskDocumentNumber'
 
 interface IdCardCardProps {

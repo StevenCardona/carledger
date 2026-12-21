@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { editNameSchema } from '../schemas/editNameSchema'
-import { idCardReviewSchema } from '../schemas/idCardReviewSchema'
+import { idCardReviewSchema } from '@/shared/schemas/idCardReviewSchema'
 import { onboardingSchema } from '../schemas/onboardingSchema'
 
 function readErrorKeys(result: { success: boolean; error?: { issues: { message: string }[] } }): string[] {

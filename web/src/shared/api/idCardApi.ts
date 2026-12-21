@@ -1,5 +1,5 @@
 import { httpClient } from '@/shared/api/httpClient'
-import type { IdCard, IdCardConfirmation, IdCardList } from '../models/idCard'
+import type { IdCard, IdCardConfirmation, IdCardList } from '@/shared/models/idCard'
 
 /** The current cédula and the history of confirmed ones. */
 export async function getIdCards(signal?: AbortSignal): Promise<IdCardList> {
