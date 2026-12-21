@@ -69,7 +69,11 @@ export function VehicleListScreen() {
   })
   const firstPage = allVehiclesQuery.data?.pages[0]
   const totalCount = firstPage?.total ?? vehiclesQuery.data.pages[0].total
-  const typeOptions = buildTypeOptions(firstPage?.items ?? [], catalogQuery.data, t('vehicles.all'))
+  const typeOptions = buildTypeOptions(
+    firstPage?.items ?? [],
+    catalogQuery.data,
+    t('vehicles.all', { count: totalCount }),
+  )
   const title = totalCount > 0 ? t('vehicles.count', { count: totalCount }) : t('pages.vehicles.title')
 
   if (totalCount === 0) {

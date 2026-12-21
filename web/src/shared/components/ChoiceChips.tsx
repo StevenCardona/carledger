@@ -39,9 +39,9 @@ export function ChoiceChips<TValue extends string | number>({
               onChange(option.value)
             }}
             className={cn(
-              'min-h-11 rounded-full border px-4 font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60',
+              'min-h-11 rounded-full border px-4 text-caption font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60',
               isSelected && 'border-primary bg-primary text-primary-foreground',
-              !isSelected && 'bg-card text-foreground enabled:hover:border-primary enabled:hover:text-primary',
+              !isSelected && 'bg-card text-muted-foreground enabled:hover:border-primary enabled:hover:text-primary',
             )}
           >
             {option.label}

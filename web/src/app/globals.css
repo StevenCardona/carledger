@@ -42,6 +42,11 @@
   --destructive-text: #b91c1c;
   --info: #3b82f6;
   --info-soft: #eff6ff;
+  --info-text: #1e3a8a;
+  /* Colombian plates (DESIGN tokens): yellow for private service, white for public. */
+  --plate: #ffd200;
+  --plate-text: #111827;
+  --plate-public: #ffffff;
   --border: #e2e8f0;
   --input: #e2e8f0;
   --ring: #2563eb;
@@ -91,6 +96,10 @@
   --color-destructive-text: var(--destructive-text);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
+  --color-plate: var(--plate);
+  --color-plate-text: var(--plate-text);
+  --color-plate-public: var(--plate-public);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

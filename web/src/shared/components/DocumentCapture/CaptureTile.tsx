@@ -1,6 +1,6 @@
 'use client'
 
-import { Camera, CircleCheck } from 'lucide-react'
+import { CircleCheck, CloudUpload } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useId, useState, type ChangeEvent, type DragEvent } from 'react'
 import { cn } from '@/lib/utils'
@@ -69,29 +69,32 @@ export function CaptureTile({ label, isOptional, file, onFileChange, disabled = 
         }}
         onDrop={handleDrop}
         className={cn(
-          'flex min-h-48 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-center transition-colors',
+          'flex min-h-[220px] flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed p-4 text-center text-muted-foreground transition-colors',
           'focus-within:ring-3 focus-within:ring-ring/50',
-          hasFile && 'border-success bg-success-soft',
-          !hasFile && 'bg-card hover:border-primary hover:bg-primary-soft',
+          hasFile && 'border-solid border-success bg-success-soft text-foreground',
+          !hasFile && 'bg-background hover:border-primary hover:bg-primary-soft',
           isDragOver && 'border-primary bg-primary-soft',
           disabled && 'pointer-events-none opacity-60',
         )}
       >
-        {hasFile && <CircleCheck className="size-7 text-success-text" aria-hidden="true" />}
-        {!hasFile && <Camera className="size-7 text-primary" aria-hidden="true" />}
-        <span className="font-semibold">
+        {hasFile && <CircleCheck className="size-10 text-success" aria-hidden="true" />}
+        {!hasFile && <CloudUpload className="size-10 text-primary" aria-hidden="true" />}
+        <span className="font-semibold text-foreground">
           {label}
           {isOptional && <span className="font-normal text-muted-foreground"> ({t('optional')})</span>}
         </span>
         {hasFile && (
-          <span className="max-w-full truncate text-caption text-success-text">
-            {t('ready')} · {file.name}
+          <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-success-text">
+            <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {t('ready')} · {file.name}
+            </span>
           </span>
         )}
-        <span className="mt-1 rounded-lg border border-primary bg-card px-3 py-1.5 text-caption font-semibold text-primary">
+        {!hasFile && <span className="hidden text-xs desktop:block">{t('dropHint')}</span>}
+        <span className="rounded-lg border border-primary bg-card px-3 py-1.5 text-caption font-semibold text-primary">
           {hasFile ? t('change') : t('pick')}
         </span>
-        {!hasFile && <span className="hidden text-caption text-muted-foreground desktop:block">{t('dropHint')}</span>}
         <input
           id={inputId}
           type="file"

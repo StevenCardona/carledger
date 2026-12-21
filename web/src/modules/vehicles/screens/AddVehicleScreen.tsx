@@ -14,6 +14,7 @@ import { CardDifferencesStep } from '../components/AddVehicleWizard/CardDifferen
 import { OwnershipStep } from '../components/AddVehicleWizard/OwnershipStep'
 import { VehicleAddedStep } from '../components/AddVehicleWizard/VehicleAddedStep'
 import { VehicleFormStep } from '../components/AddVehicleWizard/VehicleFormStep'
+import { VehiclePreview } from '../components/AddVehicleWizard/VehiclePreview'
 import { useAddVehicleFlow, type AddVehicleStep } from '../hooks/addVehicle/useAddVehicleFlow'
 import { useVehicleCatalog } from '../hooks/useVehicleCatalog'
 
@@ -61,11 +62,36 @@ export function AddVehicleScreen() {
   const saveErrorCode = flow.saveError instanceof ApiError ? flow.saveError.code : undefined
   const saveErrorMessage = toSaveErrorMessage(flow.saveError, saveErrorCode, apiErrorMessage)
   const stepIndex = stepIndexes[flow.step]
+  const formValues = flow.formValues
+  const modalityName =
+    vehicleCatalog.modalities.find((modality) => {
+      return modality.code === formValues?.modality
+    })?.name ?? null
+  const buildPreview = (note: string | undefined, showsSummaryRows: boolean) => {
+    if (formValues === null) {
+      return null
+    }
+    return (
+      <VehiclePreview
+        brand={formValues.brand}
+        line={formValues.line}
+        plate={formValues.plate}
+        municipalityName={formValues.municipalityName}
+        service={formValues.service}
+        year={formValues.year}
+        modalityName={modalityName}
+        km={formValues.km}
+        note={note}
+        showsSummaryRows={showsSummaryRows}
+      />
+    )
+  }
 
   return (
     <>
-      <PageHeader title={t('pages.addVehicle.title')} subtitle={t('pages.addVehicle.subtitle')} />
-      <div className="mt-6 flex flex-col gap-6">
+      {/* The wizard has no page header (wireframes 05a–05d): the steps lead. */}
+      <h1 className="sr-only">{t('pages.addVehicle.title')}</h1>
+      <div className="flex flex-col gap-6">
         {flow.step !== 'done' && <AddVehicleSteps currentStepIndex={stepIndex} />}
 
         {flow.step === 'capture' && (
@@ -106,6 +132,7 @@ export function AddVehicleScreen() {
               void flow.save(vehicleCatalog)
             }}
             onBack={flow.backToForm}
+            preview={buildPreview(undefined, true)}
           />
         )}
 
@@ -113,7 +140,9 @@ export function AddVehicleScreen() {
           <CardDifferencesStep
             differences={flow.differences}
             onUseCardValue={flow.applyCardValue}
+            onBackToForm={flow.backToForm}
             onRetakePhotos={flow.retakePhotos}
+            preview={buildPreview(t('addVehicle.preview.differencesNote'), false)}
           />
         )}
 
