@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/fe-02-onboarding-and-profile` |
 | Depends on | FE-01 |
 
@@ -19,6 +19,13 @@ A new user signs up, says their name, chooses how many days ahead they want to s
 - Copy with the KB §14 tone; ⓘ help where a word may confuse.
 
 **Out:** "Borrar mi cuenta" (FE-10, needs BC-13).
+
+## Decisions
+
+- The email shown (read-only) comes from Clerk: the API's `ProfileOutput.email` is never filled (2026-12-20).
+- `/vehicles/new` gets a "Muy pronto" placeholder until FE-03 builds it, so onboarding lands on its real route.
+- Left out of wireframe 09: the vehicle and people counts (no people endpoint until BC-08), the "Seguridad de la cuenta" row (Clerk account management) and the cédula picture preview. Follow-ups.
+- Policy text: the wireframe 02 text (data kept, purpose, third-party data, rights) in `messages/es.json`, version `2026-12-20` (`Profile:ConsentVersion`); written from Ley 1581 without a lawyer's review (KB §15).
 
 ## Tasks
 
