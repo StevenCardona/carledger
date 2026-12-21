@@ -85,7 +85,7 @@ export function OnboardingScreen() {
   return (
     <div className="flex min-h-dvh">
       <OnboardingBenefits />
-      <main className="flex flex-1 items-center justify-center bg-card p-6 desktop:p-10">{renderForm()}</main>
+      <main className="flex flex-1 items-center justify-center bg-card px-6 py-8 desktop:px-10">{renderForm()}</main>
       <PolicyDialog open={isPolicyOpen} onOpenChange={setIsPolicyOpen} />
     </div>
   )

@@ -91,12 +91,10 @@
   "onboarding": {
     "step": "Paso 1 de 2 · Tus datos",
     "title": "¡Hola! Cuéntanos de ti",
-    "subtitle": "Después agregas tu primer vehículo, en unos 2 minutos.",
     "nameLabel": "¿Cómo te llamas?",
     "emailLabel": "Tu correo",
-    "emailHint": "Es el de tu cuenta.",
     "leadDaysHint": "Lo cambias cuando quieras en tu perfil.",
-    "cityNotice": "Puedes registrar vehículos tuyos o que administras para otra persona o una empresa. La ciudad se pide en cada vehículo, porque de ella dependen sus documentos.",
+    "cityNotice": "Puedes registrar vehículos tuyos o de otras personas que administras.",
     "consent": "Acepto el tratamiento de mis datos personales según la Ley 1581 de 2012.",
     "readPolicy": "Leer la política",
     "consentHint": "Para continuar, acepta el tratamiento de tus datos.",
@@ -106,7 +104,8 @@
     "benefitDueTitle": "Ver con tiempo lo que está por vencer",
     "benefitDueText": "SOAT, técnico-mecánica, impuesto y mantenimientos: sin multas por olvido.",
     "benefitMoneyTitle": "Saber si cada vehículo te deja o te cuesta",
-    "benefitMoneyText": "Gastos, combustible, ingresos y lo que te deben, en un solo lugar."
+    "benefitMoneyText": "Gastos, combustible, ingresos y lo que te deben, en un solo lugar.",
+    "finishing": "Configurando tu perfil…"
   },
   "policy": {
     "title": "Política de tratamiento de datos",

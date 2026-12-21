@@ -13,10 +13,10 @@ export function OnboardingBenefits() {
   const t = useTranslations()
 
   return (
-    <aside className="hidden flex-1 flex-col justify-center gap-6 bg-linear-160 from-info-soft to-background p-8 desktop:flex">
+    <aside className="hidden flex-1 flex-col justify-start gap-10 bg-linear-160 from-info-soft to-background px-10 pt-[10vh] pb-8 desktop:flex">
       <Image src="/logo-wordmark.png" alt={t('app.name')} width={240} height={53} priority />
       <h2 className="max-w-[22ch] text-h2">{t('onboarding.benefitsTitle')}</h2>
-      <ul className="flex max-w-md flex-col gap-4">
+      <ul className="flex max-w-md flex-col gap-5">
         {benefits.map((benefit) => {
           const Icon = benefit.icon
           return (

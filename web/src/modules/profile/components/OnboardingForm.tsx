@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Info } from 'lucide-react'
+import { ArrowRight, Info, LoaderCircle } from 'lucide-react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm, useWatch } from 'react-hook-form'
@@ -38,16 +38,19 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
   const hasAcceptedConsent = useWatch({ control: form.control, name: 'hasAcceptedConsent' })
 
   const handleSubmit = form.handleSubmit((values) => {
+    // Already saving: a second tap must not send the profile twice.
+    if (isSubmitting) {
+      return
+    }
     onSubmit(values)
   })
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full max-w-lg flex-col gap-6" noValidate>
+    <form onSubmit={handleSubmit} className="flex w-full max-w-lg flex-col gap-5" noValidate>
       <Image src="/logo-mark.png" alt={t('app.name')} width={48} height={48} className="desktop:hidden" />
       <div className="flex flex-col gap-2">
         <span className="text-caption font-semibold text-primary">{t('onboarding.step')}</span>
         <h1 className="text-h1">{t('onboarding.title')}</h1>
-        <p className="text-muted-foreground">{t('onboarding.subtitle')}</p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -65,10 +68,7 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
       {email !== undefined && (
         <div className="flex flex-col gap-2">
           <Label htmlFor="onboarding-email">{t('onboarding.emailLabel')}</Label>
-          <Input id="onboarding-email" value={email} readOnly aria-describedby="onboarding-email-hint" />
-          <span id="onboarding-email-hint" className="text-caption text-muted-foreground">
-            {t('onboarding.emailHint')}
-          </span>
+          <Input id="onboarding-email" value={email} readOnly />
         </div>
       )}
 
@@ -107,9 +107,11 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
       </div>
 
       <div className="flex flex-col gap-2">
-        <Button type="submit" size="lg" disabled={!hasAcceptedConsent || isSubmitting}>
-          {t('common.continue')}
-          <ArrowRight aria-hidden="true" />
+        <Button type="submit" size="lg" disabled={!hasAcceptedConsent} aria-busy={isSubmitting} aria-live="polite">
+          {isSubmitting && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+          {isSubmitting && t('onboarding.finishing')}
+          {!isSubmitting && t('common.continue')}
+          {!isSubmitting && <ArrowRight aria-hidden="true" />}
         </Button>
         {!hasAcceptedConsent && (
           <p className="text-center text-caption text-muted-foreground">{t('onboarding.consentHint')}</p>
