@@ -285,10 +285,10 @@
     },
     "done": {
       "title": "¡Listo! Tu {vehicle} ya está en CarLedger",
-      "description": "Ya puedes ver lo que te cuesta y lo que tiene pendiente.",
+      "description": "Ya está en tu lista. Cuando quieras, agrega otro.",
       "transferTip": "Como la tarjeta está a nombre de otra persona, recuerda hacer el traspaso cuando puedas: así los documentos y las multas quedan a tu nombre.",
-      "seeVehicles": "Ver mis vehículos",
-      "addAnother": "Agregar otro vehículo"
+      "addAnother": "Agregar otro vehículo",
+      "close": "Cerrar"
     },
     "preview": {
       "title": "Vista previa",
