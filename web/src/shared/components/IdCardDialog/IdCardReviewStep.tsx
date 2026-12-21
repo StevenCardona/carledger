@@ -9,12 +9,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { FieldError } from '@/shared/components/FieldError'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
-import type { IdCard } from '../../models/idCard'
+import type { IdCard } from '@/shared/models/idCard'
 import {
   idCardReviewSchema,
   type IdCardReviewFormValues,
   type IdCardReviewValues,
-} from '../../schemas/idCardReviewSchema'
+} from '@/shared/schemas/idCardReviewSchema'
 
 interface IdCardReviewStepProps {
   reading: IdCard

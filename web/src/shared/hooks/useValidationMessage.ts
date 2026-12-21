@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import { limits } from '@/shared/constants/limits'
+import { formatKm } from '@/shared/utils/formatKm'
 import messages from '../../../messages/es.json'
 
 type ValidationKey = keyof typeof messages.validation
@@ -19,6 +20,6 @@ export function useValidationMessage(): (key: string | undefined) => string | un
     if (!isValidationKey(key)) {
       return key
     }
-    return t(key, { max: limits.fullNameMaxLength })
+    return t(key, { max: limits.fullNameMaxLength, maxKm: formatKm(limits.odometerMaxKm) })
   }
 }

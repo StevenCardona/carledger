@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { confirmIdCard } from '../apis/idCardApi'
-import type { IdCardConfirmation } from '../models/idCard'
-import { profileQueryKeys } from './profileQueryKeys'
+import { confirmIdCard } from '@/shared/api/idCardApi'
+import type { IdCardConfirmation } from '@/shared/models/idCard'
+import { profileQueryKeys } from '@/shared/hooks/profileQueryKeys'
 
 interface IdCardConfirmationRequest {
   documentId: string

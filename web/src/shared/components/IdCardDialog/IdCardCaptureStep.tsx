@@ -1,6 +1,6 @@
 'use client'
 
-import { LoaderCircle, ShieldCheck } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -17,7 +17,7 @@ interface IdCardCaptureStepProps {
   onCancel: () => void
 }
 
-/** Step 1: front (required) and back photos, the AI notice (security.md) and "Leer mi cédula". */
+/** Step 1: front and back photos (both required) and "Leer mi cédula". */
 export function IdCardCaptureStep({
   front,
   back,
@@ -38,13 +38,9 @@ export function IdCardCaptureStep({
         back={back}
         onFrontChange={onFrontChange}
         onBackChange={onBackChange}
-        isBackOptional
+        isBackOptional={false}
         disabled={isReading}
       />
-      <p className="flex items-start gap-2 text-caption text-muted-foreground">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {t('idCard.aiNotice')}
-      </p>
       {errorMessage !== undefined && (
         <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-caption text-destructive-text">
           {errorMessage}
@@ -54,7 +50,7 @@ export function IdCardCaptureStep({
         <Button type="button" variant="outline" onClick={onCancel} disabled={isReading}>
           {t('common.cancel')}
         </Button>
-        <Button type="button" onClick={onRead} disabled={front === null || isReading}>
+        <Button type="button" onClick={onRead} disabled={front === null || back === null || isReading}>
           {isReading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
           {isReading ? t('idCard.reading') : t('idCard.read')}
         </Button>

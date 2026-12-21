@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { IdCard } from '../models/idCard'
-import type { IdCardReviewValues } from '../schemas/idCardReviewSchema'
+import type { IdCard } from '@/shared/models/idCard'
+import type { IdCardReviewValues } from '@/shared/schemas/idCardReviewSchema'
 import { useConfirmIdCard } from './useConfirmIdCard'
 import { useUploadIdCard } from './useUploadIdCard'
 
@@ -16,7 +16,8 @@ export function useIdCardFlow() {
   const confirmMutation = useConfirmIdCard()
 
   const read = async () => {
-    if (front === null) {
+    // Both sides are required (user decision, FE-03).
+    if (front === null || back === null) {
       return
     }
     const idCardReading = await uploadMutation.mutateAsync({ front, back })

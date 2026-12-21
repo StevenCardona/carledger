@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { uploadIdCard } from '../apis/idCardApi'
+import { uploadIdCard } from '@/shared/api/idCardApi'
 
 interface IdCardPhotos {
   front: File

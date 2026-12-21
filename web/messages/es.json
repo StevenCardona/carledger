@@ -79,7 +79,13 @@
     "nameRequired": "Escribe tu nombre.",
     "nameTooLong": "El nombre es muy largo: máximo {max} caracteres.",
     "documentNumberRequired": "Escribe el número de tu cédula.",
-    "consentRequired": "Para continuar, acepta el tratamiento de tus datos."
+    "consentRequired": "Para continuar, acepta el tratamiento de tus datos.",
+    "wholeNumberInvalid": "Escribe solo números, sin puntos ni letras.",
+    "typeRequired": "Elige el tipo de vehículo.",
+    "municipalityRequired": "Elige la ciudad de matrícula.",
+    "kmRequired": "Escribe el kilometraje de hoy, solo números.",
+    "kmTooHigh": "Ese kilometraje es muy alto: máximo {maxKm}.",
+    "modalityRequired": "Elige a qué se dedica."
   },
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
@@ -140,7 +146,6 @@
     "historyTitle": "Cédulas anteriores",
     "historyItem": "Subida el {date}",
     "captureIntro": "Tómale foto por los dos lados y llenamos los datos por ti.",
-    "aiNotice": "Para leer la foto la enviamos en ese momento a nuestro servicio de inteligencia artificial. Aquí la guardamos cifrada y solo tú la ves.",
     "read": "Leer mi cédula",
     "reading": "Leyendo tu cédula…",
     "reviewIntro": "Revisa que los datos sean los de tu cédula y corrige lo que haga falta.",
@@ -162,5 +167,125 @@
     "tooLarge": "Ese archivo pesa más de {max} MB. Toma la foto con menos resolución.",
     "tip": "Consejo: busca buena luz y evita reflejos para que la lectura salga bien a la primera.",
     "dropHint": "O arrastra una foto aquí"
+  },
+  "serviceTypes": {
+    "Private": "Particular",
+    "Public": "Público"
+  },
+  "fuelTypes": {
+    "Gasoline": "Gasolina",
+    "Diesel": "Diésel",
+    "NaturalGas": "Gas natural",
+    "Electric": "Eléctrico",
+    "Hybrid": "Híbrido",
+    "GasolineNaturalGas": "Gasolina y gas"
+  },
+  "vehicles": {
+    "count": "Mis vehículos ({count})",
+    "add": "Agregar vehículo",
+    "all": "Todos",
+    "filterLabel": "Filtrar por tipo",
+    "verified": "Verificado",
+    "notInUserName": "A nombre de otra persona",
+    "noPhotos": "Sin fotos todavía",
+    "previousPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente",
+    "photoAlt": "Foto de {vehicle}",
+    "service": "Servicio",
+    "modality": "Se dedica a",
+    "km": "Kilometraje",
+    "loadMore": "Ver más",
+    "emptyTitle": "Todavía no tienes vehículos",
+    "emptyDescription": "Agrega el primero con la foto de su tarjeta de propiedad: leemos los datos por ti.",
+    "emptyTypeTitle": "No tienes vehículos de este tipo",
+    "emptyTypeDescription": "Elige otro tipo o mira todos tus vehículos.",
+    "addCardTitle": "Agregar nuevo vehículo",
+    "addCardDescription": "Empieza con la foto de la tarjeta"
+  },
+  "addVehicle": {
+    "steps": {
+      "label": "Pasos para agregar un vehículo",
+      "capture": "Foto de la tarjeta",
+      "form": "Datos del vehículo",
+      "confirm": "Confirmar"
+    },
+    "capture": {
+      "title": "Necesitamos la foto de tu tarjeta de propiedad",
+      "intro": "Así tus cálculos salen con los datos reales de tu vehículo.",
+      "read": "Continuar",
+      "reading": "Leyendo tu tarjeta…",
+      "aiUnavailable": "No pudimos leer la tarjeta en este momento. Inténtalo de nuevo en un rato."
+    },
+    "form": {
+      "intro": "Leímos tu tarjeta automáticamente. Solo revisa y completa lo que falta.",
+      "lockedHint": "Lo leímos de la tarjeta. Si está mal, toma otra foto.",
+      "unreadTitle": "No pudimos leer: {fields}",
+      "unreadDescription": "Sin esos datos de la tarjeta no podemos crear el vehículo. Toma otra foto con buena luz y sin reflejos.",
+      "retakePhoto": "Tomar otra foto",
+      "plate": "Placa",
+      "vehicleClass": "Clase",
+      "brand": "Marca",
+      "line": "Línea o modelo",
+      "year": "Año",
+      "displacementCc": "Cilindraje (cc)",
+      "fuel": "Combustible",
+      "km": "Kilometraje actual",
+      "kmHint": "El que marca hoy el tablero. Con él calculamos cuándo le toca cada mantenimiento.",
+      "type": "Tipo de vehículo",
+      "service": "Servicio",
+      "serviceHelp": "Lo dice la tarjeta: particular o público (taxis, busetas de ruta, carga de servicio público…).",
+      "municipality": "Ciudad de matrícula",
+      "municipalityHelp": "La del organismo de tránsito que dice la tarjeta. De ella dependen el impuesto, el pico y placa y otros documentos.",
+      "municipalitySearch": "Escribe la ciudad",
+      "municipalityNoResults": "No encontramos esa ciudad. Revisa cómo la escribiste.",
+      "municipalityChange": "Cambiar",
+      "modality": "¿A qué se dedica?",
+      "modalityHelp": "Lo eliges tú. Con eso sabemos qué documentos le aplican y qué ingresos sugerirte.",
+      "modalityNeedsService": "Primero elige el servicio y el tipo de vehículo.",
+      "platforms": "Plataformas",
+      "platformsHint": "Sepáralas con comas: Uber, DiDi…",
+      "company": "Empresa",
+      "internalNumber": "Número interno",
+      "operationCardNumber": "Tarjeta de operación",
+      "route": "Ruta",
+      "clients": "Clientes",
+      "clientsHint": "Sepáralos con comas.",
+      "moreDetails": "Agregar detalles (fecha y precio de compra, avalúo)",
+      "purchaseDate": "Fecha de compra",
+      "purchasePrice": "Precio de compra",
+      "taxAppraisal": "Avalúo para el impuesto",
+      "axles": "Ejes",
+      "pesos": "COP",
+      "cancel": "Cancelar",
+      "continue": "Continuar"
+    },
+    "confirm": {
+      "title": "¡Los datos están listos!",
+      "summary": "Tu {vehicle} {plate} está casi listo.",
+      "question": "¿Este vehículo está a tu nombre?",
+      "questionHint": "Lo preguntamos para verificar tu identidad, no afecta en nada más.",
+      "yes": "Sí, está a mi nombre",
+      "no": "No, está a nombre de otra persona",
+      "idCardHint": "Para confirmarlo necesitamos tu cédula. Se guarda una sola vez en tu perfil.",
+      "ownerMismatchHint": "Si la tarjeta está a nombre de otra persona, elige \"No\" y guárdalo igual.",
+      "back": "Atrás",
+      "save": "Guardar vehículo",
+      "saving": "Guardando…"
+    },
+    "differences": {
+      "title": "Revisemos unos datos",
+      "intro": "Hay datos que no coinciden con tu tarjeta. Mientras haya una diferencia, el vehículo no se crea.",
+      "typed": "Lo que escribiste",
+      "onCard": "Lo que dice la tarjeta",
+      "useCardValue": "Usar lo de la tarjeta",
+      "retakePhoto": "Tomar otra foto"
+    },
+    "done": {
+      "title": "¡Listo! Tu {vehicle} ya está en CarLedger",
+      "description": "Ya puedes ver lo que te cuesta y lo que tiene pendiente.",
+      "transferTip": "Como la tarjeta está a nombre de otra persona, recuerda hacer el traspaso cuando puedas: así los documentos y las multas quedan a tu nombre.",
+      "seeVehicles": "Ver mis vehículos",
+      "addAnother": "Agregar otro vehículo"
+    }
   }
 }

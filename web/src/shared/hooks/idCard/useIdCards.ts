@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { getIdCards } from '../apis/idCardApi'
-import { profileQueryKeys } from './profileQueryKeys'
+import { getIdCards } from '@/shared/api/idCardApi'
+import { profileQueryKeys } from '@/shared/hooks/profileQueryKeys'
 
 /** The user's current cédula and its history (`GET /api/profile/id-card`). */
 export function useIdCards() {

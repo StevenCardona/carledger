@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { acceptConsent } from '../apis/profileApi'
 import { consentVersion } from '../constants/consentVersion'
-import { profileQueryKeys } from './profileQueryKeys'
+import { profileQueryKeys } from '@/shared/hooks/profileQueryKeys'
 
 /** Accepts the current data policy (`consentVersion`). */
 export function useAcceptConsent() {
