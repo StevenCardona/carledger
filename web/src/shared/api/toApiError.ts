@@ -4,6 +4,7 @@ import { ApiError } from './ApiError'
 interface ProblemDetails {
   detail?: string
   code?: string
+  fields?: unknown
 }
 
 /** Turns an axios error into `ApiError`: ProblemDetails `code` / `detail`, `Retry-After`, or status 0 without a response. */
@@ -19,7 +20,7 @@ export function toApiError(error: unknown): ApiError {
   const problem = readProblemDetails(data)
   const retryAfterSeconds = readRetryAfterSeconds(headers)
 
-  return new ApiError(status, problem.detail, problem.code, retryAfterSeconds)
+  return new ApiError(status, problem.detail, problem.code, retryAfterSeconds, problem.fields)
 }
 
 function readProblemDetails(data: unknown): ProblemDetails {

@@ -8,6 +8,8 @@ const apiUrl = 'http://localhost:5346'
 const nextConfig: NextConfig = {
   // No web/AGENTS.md from `next dev`: agent instructions live in the repo-root AGENTS.md.
   agentRules: false,
+  // `next dev` listens on the whole network: a phone on the same Wi-Fi opens http://<PC IP>:3001 (only in development).
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
   experimental: {
     agentUpgrade: false,
   },

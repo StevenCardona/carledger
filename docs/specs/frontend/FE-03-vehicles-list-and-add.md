@@ -28,14 +28,14 @@ The user sees their vehicles and adds a new one from the photo of its registrati
 - No drafts (D-38): "Guardar borrador", the "Por terminar" card and wireframe 05e are dropped.
 - The cédula dialog and its flow move from `modules/profile` to `shared/`, so Perfil and the ownership step both use them.
 - Left out here: driver on the card (FE-06), month figures and alerts (FE-09), photo upload (FE-04), make/model search (they always come from the card), unread optional card fields (colour, VIN…), the side preview panel and the counts on the type chips.
-- `npm run dev:lan` serves the app on the local network so a phone can open it for AC1.
+- A phone opens the dev server on the local network for AC1: `next dev` already listens on every interface, so instead of a `dev:lan` script `next.config.ts` allows private network origins (`allowedDevOrigins`).
 
 ## Tasks
 
-- [ ] 1. List page
-- [ ] 2. Capture + reading + form
-- [ ] 3. Mismatch and owner flows
-- [ ] 4. Tests for mapping and form logic
+- [x] 1. List page
+- [x] 2. Capture + reading + form
+- [x] 3. Mismatch and owner flows
+- [x] 4. Tests for mapping and form logic
 
 ## Acceptance criteria
 
