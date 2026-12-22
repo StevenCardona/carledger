@@ -121,6 +121,17 @@ Error-code catalog (each spec adds its own):
 | `quota.payment_exceeds_debt` | 400 | Debt payment or forgiveness above what is owed |
 | `quota.invalid_entry_type` | 400 | Missing type, or one that is not an exception (`AmountChange`, `Pause`, `Resume` have their own routes) |
 | `person.invalid_month` | 400 | `month` is not `yyyy-MM` |
+| `maintenance.not_found` | 404 | The maintenance record does not exist or is not on the user's vehicle |
+| `maintenance.type_not_found` | 404 | The maintenance type of the plan route does not exist |
+| `maintenance.items_required` | 400 | No items, more than 10, a missing type or a repeated one |
+| `maintenance.invalid_type` | 400 | An item's type does not exist |
+| `maintenance.description_required` | 400 | "Otro" without `otherDescription` |
+| `maintenance.field_too_long` | 400 | Description over 200, workshop name over 120 or note over 500 characters (`fields.field` names it) |
+| `maintenance.invalid_cost` | 400 | Parts or labour not a whole number of 0 – 999 999 999 |
+| `maintenance.invalid_duration` | 400 | Hours outside 0.1 – 2 000 |
+| `maintenance.interval_required` | 400 | An active plan item with neither km nor months |
+| `maintenance.invalid_interval` | 400 | Interval outside 100 – 1 000 000 km or 1 – 120 months |
+| `maintenance.invalid_last_done` | 400 | Last date in the future, or last km above the current km |
 | `ai.unavailable` | 503 | The AI provider did not answer (no connection, no credit, timeout): the user can retry or type the data |
 | `ai.invalid_response` | 400 | The AI answered something unusable (empty or wrong shape) after retries: ask for a clearer picture |
 
@@ -297,11 +308,11 @@ Amounts are whole pesos (1 – 999 999 999). A movement's km becomes an odometer
 | POST | `/api/vehicles/{id}/expenses` | `{ conceptId, amount, date?, km?, provider?, description?, personId?, acceptWarnings? }` (`date` defaults to today, the person to the current main driver) | `201 Expense` |
 | PUT | `/api/vehicles/{id}/expenses/{expenseId}` | `{ conceptId, amount, date?, provider?, description?, personId?, acceptWarnings? }` — replaces every field but the km | `Expense` |
 | DELETE | `/api/vehicles/{id}/expenses/{expenseId}` | — | `204` |
-| POST | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt` and `/expenses/{expenseId}/receipt` | `multipart/form-data` with `file` (JPG, PNG, WebP or PDF, up to 5 MB) | `201 { receiptId, contentType }`; a new one replaces the old one |
-| GET | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt` and `/expenses/{expenseId}/receipt` | — | The file (`Cache-Control: private, no-store`) |
-| GET | `/api/vehicles/{id}/history?type=&page=&pageSize=` | — | `{ items: [{ kind, id, date, amount, fuelLog, expense, income, quotaEntry }], page, pageSize, total, months: [{ year, month, spent, received }] }` |
+| POST | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt`, `/expenses/{expenseId}/receipt` and `/maintenance/{recordId}/receipt` (BC-11) | `multipart/form-data` with `file` (JPG, PNG, WebP or PDF, up to 5 MB) | `201 { receiptId, contentType }`; a new one replaces the old one |
+| GET | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt`, `/expenses/{expenseId}/receipt` and `/maintenance/{recordId}/receipt` | — | The file (`Cache-Control: private, no-store`) |
+| GET | `/api/vehicles/{id}/history?type=&page=&pageSize=` | — | `{ items: [{ kind, id, date, amount, fuelLog, expense, income, quotaEntry, maintenance }], page, pageSize, total, months: [{ year, month, spent, received }] }` |
 
-History: newest first (date, then when it was saved), paged in SQL (one `UNION ALL` query); `pageSize` defaults to 20, at most 50. `kind`: `FuelLog` (with `fuelLog`), `Expense` (with `expense`), `Income` (with `income`) or `QuotaEntry` (with `quotaEntry`: a quota exception — not paid, partial, not applicable, debt payment or forgiveness). `type`: `All` (default), `Fuel`, `Documents` (expenses of "Documentos e impuestos"), `Maintenance` (empty until BC-11) and `Income` (incomes and the exceptions of incoming quotas). `months` has the totals, with the same filter, of each month on the page ("Entró · Salió", wireframe 06): `spent` adds what outgoing quotas paid and `received` incomes plus what incoming quotas paid — quotas count as paid without any record (BC-10).
+History: newest first (date, then when it was saved), paged in SQL (one `UNION ALL` query); `pageSize` defaults to 20, at most 50. `kind`: `FuelLog` (with `fuelLog`), `Expense` (with `expense`), `Income` (with `income`), `QuotaEntry` (with `quotaEntry`: a quota exception — not paid, partial, not applicable, debt payment or forgiveness) or `Maintenance` (with `maintenance`: a `MaintenanceRecord`, amount = its total). `type`: `All` (default), `Fuel`, `Documents` (expenses of "Documentos e impuestos"), `Maintenance` (maintenance records and expenses of the maintenance category) and `Income` (incomes and the exceptions of incoming quotas). `months` has the totals, with the same filter, of each month on the page ("Entró · Salió", wireframe 06): `spent` adds what outgoing quotas paid and `received` incomes plus what incoming quotas paid — quotas count as paid without any record (BC-10).
 
 ### Incomes and fixed quotas (BC-10)
 
@@ -334,6 +345,28 @@ A fixed quota is configured once and every quota is assumed paid; only exception
 Exception `type`: `NotPaid` and `NotApplicable` (`date`, or `date`–`toDate` for every quota due in the range), `PartialPayment` (`amount` above 0 and below the quota), `DebtPayment` (`amount` up to what is owed) and `Forgiveness` (`amount`, or none to forgive the whole balance). Debt payments and forgiveness pay the oldest owed quota first. Period `state`: `Paid`, `PartlyPaid`, `NotPaid`, `NotApplicable`, `Paused`.
 
 The modalities of `GET /api/catalog/vehicle-types` carry `suggestedQuota` (`None`, `DriverDailyOrWeekly`, `MonthlyPerClient`, `OneOffIncomes`, `RentalByDays`) and `suggestsRodamiento` (public service), so the app can propose the usual quota.
+
+### Maintenance (BC-11)
+
+Another user's vehicle or record is a `404`; workshops are private to each account.
+
+`GET /api/catalog/maintenance-types` → `[{ id, code, name, requiresDescription }]` in catalog order (KB §8.1; "Otro" requires a description).
+
+`MaintenanceRecord`: `{ id, vehicleId, date, km, items: [{ maintenanceTypeId, code, name, otherDescription }], totalCost, partsCost, laborCost, durationHours, isCorrective, note, workshopId, workshopName, hasReceipt }`. Amounts are whole pesos (total 1 – 999 999 999; parts and labour 0 – 999 999 999). A typed km becomes an odometer reading (`source` `Maintenance`, no regression); without km the last known km on that date is used. A typed `workshopName` finds the account's workshop with the same normalized name ("Taller Pérez" = "taller perez") or creates it. Editing replaces every field and the items but not the km or the date (`movement.date_locked`). Deleting hides the record; its reading stays.
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/vehicles/{id}/maintenance` | `{ items: [{ maintenanceTypeId, otherDescription? }], totalCost, km?, date?, workshopName?, partsCost?, laborCost?, durationHours?, isCorrective?, note? }` (1 – 10 items, `date` defaults to today) | `201 MaintenanceRecord` |
+| PUT | `/api/vehicles/{id}/maintenance/{recordId}` | the same without `km` | `MaintenanceRecord` |
+| DELETE | `/api/vehicles/{id}/maintenance/{recordId}` | — | `204` |
+| GET | `/api/workshops?query=` | — | Up to 10 `{ id, name, city }` of the account whose name contains the text (accents and capitals ignored) |
+| GET | `/api/vehicles/{id}/maintenance-plan` | — | `MaintenancePlan` |
+| PUT | `/api/vehicles/{id}/maintenance-plan/{maintenanceTypeId}` | `{ intervalKm?, intervalMonths?, isActive?, lastDoneDate?, lastDoneKm? }` — replaces every field; `isActive` defaults to `true` and then needs an interval | `MaintenancePlan` |
+| GET | `/api/vehicles/{id}/workshop-comparisons` | — | `[{ maintenanceTypeId, code, name, expensiveWorkshopId, expensiveWorkshopName, expensivePrice, cheapWorkshopId, cheapWorkshopName, cheapPrice, difference }]` |
+
+`MaintenancePlan`: `{ vehicleId, note, currentKm, kmPerDay, items: [{ maintenanceTypeId, code, name, intervalKm, intervalMonths, isActive, isCustomized, lastDate, lastKm, lastSource, dueKm, remainingKm, dueDate, estimatedDate, nextDate, status }] }`. The plan is computed on read from the reference intervals of the vehicle's group in `rules/maintenance.json` (not official: `note` says to check the manual; public service adds `general_check` with no interval), with the user's changes on top (`isCustomized`). The last one done is the latest record of that type (`lastSource` `Record`), else the date and km the user entered (`Entered`), else none: it is counted from today and the current km. `dueKm` = last km + interval; `dueDate` = last date + months; `kmPerDay` = km between the first and the last reading of the last 90 days ÷ the days between them (at least 2 readings 14 days apart, otherwise `null`); `estimatedDate` = today + km left ÷ km per day (rounded down); `nextDate` = the earlier of `dueDate` and `estimatedDate`. `status` uses the values of `Obligation.status`: `Overdue` (no km left or `dueDate` passed), `DueSoon` (`nextDate` within the user's `alertLeadDays`, or 10 % of the km interval or less left), `UpToDate`, `NoData` (nothing known about the last one, no interval, or removed). Items come active first, most urgent first.
+
+Workshop comparison: per maintenance type, only records with that single type and a workshop (a total cannot be split per type); the latest price at each workshop; shown when two or more workshops differ by at least 15 % of the cheaper price (`comparisonMinDifference` in `rules/maintenance.json`). The app writes the message: "El último cambio de aceite en {expensiveWorkshopName} te salió {difference} más caro que en {cheapWorkshopName}".
 
 ### Legal documents (BC-07)
 
