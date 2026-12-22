@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress |
+| Status | Done |
 | Branch | `spec/bc-08-people-and-assignments` |
 | Depends on | BC-06 |
 
@@ -35,20 +35,36 @@ Agreed with the user (2026-12-21):
 
 ## Tasks
 
-- [ ] 1. People use cases + generic person rules
-- [ ] 2. Document upload, reading, comparison, history
-- [ ] 3. Assignments with history
-- [ ] 4. Licence due date and category check (unit tests)
-- [ ] 5. Tests + api-reference
+- [x] 1. People use cases + generic person rules
+- [x] 2. Document upload, reading, comparison, history
+- [x] 3. Assignments with history
+- [x] 4. Licence due date and category check (unit tests)
+- [x] 5. Tests + api-reference
 
 ## Acceptance criteria
 
-- [ ] AC1 — Inactivating a person closes their current assignments with today's date; the person and the history stay (test)
-- [ ] AC2 — Uploading a licence fills categories and due dates; a typed number that differs is reported, the person is still saved
-- [ ] AC3 — Assigning a B1 driver to a buseta returns a category warning
-- [ ] AC4 — Deleting or editing "Cliente ocasional" → 409
-- [ ] AC5 — Build 0 warnings, tests green, api-reference updated
+- [x] AC1 — Inactivating a person closes their current assignments with today's date; the person and the history stay (test)
+- [x] AC2 — Uploading a licence fills categories and due dates; a typed number that differs is reported, the person is still saved
+- [x] AC3 — Assigning a B1 driver to a buseta returns a category warning
+- [x] AC4 — Deleting or editing "Cliente ocasional" → 409
+- [x] AC5 — Build 0 warnings, tests green, api-reference updated
 
 ## Follow-ups
 
+- A real driving licence picture was not available: the licence path is covered by unit tests on the parser and comparison; check it end to end with a real licence when one is at hand (`backend/scripts/check-people.mjs` can take it like the cédula).
+- Higher categories covering lower ones (B2 for B1, C2 for C1…) are not in the normativa: today they get the category warning. Confirm and load in `vehicle-types.json`.
+- Inactivating will also end the person's fixed quotas (BC-10).
+- There is no delete route at all (nobody is deleted, KB §9), so AC4 "deleting" is covered by the absence of the route; editing, inactivating and activating "Cliente ocasional" give 409.
+- FE-06 builds the people screens with these endpoints.
+
 ## Close-out
+
+Done on 2026-12-21.
+
+- **Code:** `Application/People/` (11 use cases, `PersonDetailReader`, rules `CalculateLicenceState`, `CheckLicenceCategory`, `ComparePersonDocument`, `BuildAssignmentWarnings`), 3 controllers, licence categories per type and service in `vehicle-types.json` (normativa §15), `assignedPeople` in the vehicle list and detail. `IdentityCardReader` moved to `Shared/Documents/`; the due status (`ObligationStatus`) moved to `Shared/Alerts/` because legal documents and licences share it. No migration.
+- **AC1:** unit test and the running API: inactivating ends the current assignment with today's date; the person, the assignment and the history stay; an inactive person cannot be assigned (`person.inactive`).
+- **AC2:** `tests/CarLedger.Tests/People/PersonDocumentTests.cs` — a licence fills categories and due dates (`"C 1"`, `"b1"`, `15/03/2028` parsed; unknown categories dropped), a typed number that differs is reported and kept, an empty licence number is filled. Against the API with a real cédula (PDF): read, saved as current, the name difference reported, the person saved and its empty document filled, front downloadable.
+- **AC3:** unit tests — B1 in a public buseta → `assignment.licence_category` (needs C2), helpers get no warning; per-type table checked for motos by displacement, taxi, car, dump truck. Against the API: a C1 licence assigned to a private moto → the same warning, assignment saved.
+- **AC4:** unit test and API: editing, inactivating and activating "Cliente ocasional" → 409 `person.generic_locked`.
+- **AC5:** `dotnet build -c Release` 0 warnings; `dotnet test` 216/216; `node backend/scripts/check-people.mjs` 19/19 and `check-legal.mjs` 13/13 on a Release build at port 5347 (the user's API locks `bin/Debug`); `api-reference.md` updated. The check found that sorting assignments by role in PostgreSQL is alphabetical (the enum is text): now sorted in memory.
+
