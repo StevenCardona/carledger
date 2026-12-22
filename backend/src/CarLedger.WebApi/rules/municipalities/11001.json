@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/legal-rules.schema.json",
+  "name": "Bogotá D.C.",
+  "rules": [
+    {
+      "id": "bogota.traffic-lights",
+      "obligation": "TrafficLights",
+      "filters": {},
+      "effect": { "periodMonths": 12 },
+      "source": "normativa §6 (Bogotá: 2 SMDLV al año, también motos de hasta 125 cc; valor 2027 por confirmar)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Vehículos matriculados en Bogotá.",
+      "help": "Derecho de semaforización que cobra Bogotá cada año junto con el impuesto del vehículo. También lo pagan las motos pequeñas."
+    }
+  ]
+}

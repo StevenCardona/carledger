@@ -2,7 +2,7 @@
 
 The contract between `backend/` and `web/`. The frontend never calls an endpoint or reads a field that is not here. Each BC spec adds its endpoints when it is done; every route, field and error code here must exist in the code and nothing else.
 
-**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05), managing vehicles, photos, cards, modality and odometer (BC-06).
+**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05), managing vehicles, photos, cards, modality and odometer (BC-06), legal documents, payments, restrictions and help (BC-07).
 
 ---
 
@@ -62,6 +62,12 @@ Error-code catalog (each spec adds its own):
 | `odometer.reason_required` | 400 | A correction without its reason |
 | `odometer.reason_too_long` | 400 | Reason over 300 characters |
 | `odometer.invalid_date` | 400 | Reading date in the future |
+| `obligation.not_applicable` | 404 | That document does not apply to the vehicle (no rule for its type, service, modality and city) |
+| `obligation.not_payable` | 400 | The document is only a date (`UsefulLife`, `PreventiveReview`): nothing to pay |
+| `obligation.invalid_amount` | 400 | Amount missing, zero or too large |
+| `obligation.invalid_paid_on` | 400 | Payment date missing or in the future |
+| `obligation.invalid_valid_until` | 400 | `validUntil` is not after the payment date |
+| `obligation.valid_until_required` | 400 | The rule does not say how long a payment lasts: send `validUntil` |
 | `catalog.make_not_found` | 404 | Unknown make id |
 | `ai.unavailable` | 503 | The AI provider did not answer (no connection, no credit, timeout): the user can retry or type the data |
 | `ai.invalid_response` | 400 | The AI answered something unusable (empty or wrong shape) after retries: ask for a clearer picture |
@@ -157,7 +163,7 @@ Every route needs a token; a vehicle or photo of another user is a `404`. Only `
 
 `VehicleListItem`: `{ id, makeName, lineName, year, plate, municipalityName, type, service, modality, currentKm, status, isInUserName, coverPhotoId, photoIds }`.
 
-`VehicleDetail`: the same plus `modalityDetails`, `vehicleClass`, `fuel`, `displacementCc`, `color`, `bodyType`, `capacity`, `axles`, `engineNumber`, `vin`, `serialNumber`, `chassisNumber`, `transitLicenceNumber`, `transitAuthority`, `registrationDate`, `purchaseDate`, `purchasePrice`, `taxAppraisal` and `estimatedValue`. The card owner is never returned. `currentKm` is the last reading (not the highest). `estimatedValue` is informative only (straight line from `rules/depreciation.json`, today 10 % a year) and `null` without purchase price and date.
+`VehicleDetail`: the same plus `modalityDetails`, `vehicleClass`, `fuel`, `displacementCc`, `color`, `bodyType`, `capacity`, `axles`, `engineNumber`, `vin`, `serialNumber`, `chassisNumber`, `transitLicenceNumber`, `transitAuthority`, `registrationDate`, `purchaseDate`, `purchasePrice`, `taxAppraisal`, `estimatedValue` and `monthlyLegalCost`. The card owner is never returned. `currentKm` is the last reading (not the highest). `estimatedValue` is informative only (straight line from `rules/depreciation.json`, today 10 % a year) and `null` without purchase price and date. `monthlyLegalCost` (KB §6.3): per document, what the user paid in the last 12 months (a 2-year payment spread over 2 years), else the rule estimate; sum ÷ 12 rounded to thousands; `null` when no document has a known cost ("Sin datos").
 
 | Method | Route | Body | Answer |
 | --- | --- | --- | --- |
@@ -190,3 +196,21 @@ Every route needs a token; a vehicle or photo of another user is a `404`. Only `
 | --- | --- | --- | --- |
 | POST | `/api/vehicles/{id}/odometer` | `{ km, readingDate?, isCorrection, reason? }` (`readingDate` defaults to today; `km` 0 – 3 000 000) | `201 OdometerReading`. Lower than the last reading → `odometer.regression`, unless `isCorrection` is `true` with a `reason` (the dashboard was changed): saved and flagged |
 | GET | `/api/vehicles/{id}/odometer?page=&pageSize=` | — | Paged `OdometerReading`s, newest first |
+
+### Legal documents (BC-07)
+
+What applies comes from the rules in `WebApi/rules/` by the vehicle's type, service, current modality and city of registration (KB §6.2). Every route needs a token; another user's vehicle is a `404`.
+
+`Obligation`: `{ type, status, nextDueDate, lastPaidOn, lastPaidAmount, estimatedAnnualAmount, periodMonths, isPayable, ruleId, source, sourceUrl, help }`.
+
+- `type`: `Soat`, `TechnicalInspection`, `VehicleTax`, `CirculationTax`, `TrafficLights`, `LiabilityPolicies`, `OperationCard`, `PreventiveReview`, `UsefulLife`.
+- `status`: `Overdue` (Vencido), `DueSoon` (Por vencer: due within the user's `alertLeadDays`), `UpToDate` (Al día), `NoData` (no due date known yet).
+- `nextDueDate`: the last payment's, else the first one the rule gives (RTM from the registration date, useful life = 31 Dec of model year + years); `null` until the user records a payment.
+- `estimatedAnnualAmount` `null` = "Sin datos" (today no amount is verified). `periodMonths` `null` = the payment needs `validUntil`. `isPayable` `false` for documents that are only a date.
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| GET | `/api/vehicles/{id}/obligations` | — | `[Obligation]` in a fixed order |
+| POST | `/api/vehicles/{id}/obligations/{type}/payment` | `{ amount, paidOn, validUntil? }` | `201 Obligation`. Creates the expense (concept of KB §7.2, with the rule id); next due = `validUntil` or `paidOn` + `periodMonths` |
+| GET | `/api/vehicles/{id}/restrictions/today` | — | `{ date, hasRule, isRestricted }`. No pico y placa rule is verified yet, so today always `hasRule: false`: show nothing |
+| GET | `/api/help/obligations` | — | `[{ ruleId, type, jurisdictionLevel, jurisdictionName, appliesTo, help, source, sourceUrl }]`: every rule in force (`jurisdictionLevel`: `National`, `Department`, `Municipality`) |

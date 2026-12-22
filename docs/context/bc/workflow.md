@@ -19,11 +19,19 @@ Backend specifics. General process (branches, Definition of Done, golden rule) l
 A person or an AI agent can do this; the user never edits rules.
 
 1. Verify the value in the official source; update [`colombia-normativa.md`](../knowledge-base/colombia-normativa.md) (remove `[por confirmar]` only with a source).
-2. Edit the JSON in `WebApi/rules/`: close the old rule with `validTo` and add a new one with `validFrom`, `source` and `verifiedOn`. Never change the value of a rule that was already in force (KB §6.4).
-3. Add or update the fixture test for that city; `dotnet test` green.
+2. Edit the JSON in `WebApi/rules/` (`national.json`, `departments/<DANE>.json`, `municipalities/<DANE>.json`; `rules/schema/legal-rules.schema.json` describes the fields): close the old rule with `validTo` and add a new one with `validFrom`, `source` and `verifiedOn`. Never change the value of a rule that was already in force (KB §6.4). Inside one file the first matching rule wins, so specific rules go first; a wrong file stops the API at startup with the file and field to fix.
+3. Add or update the fixture test for that city (`tests/CarLedger.Tests/Legal/ResolveLegalRulesTests.cs`); `dotnet test` green; `node backend/scripts/check-legal.mjs` against the running API.
 4. Commit on a branch, get the user's OK, deploy (restart). No migration is needed.
 
-Yearly checklist (December–January): SOAT circular, SMMLV/SMDLV/UVT, RTM tariffs, tax base resolution and tariffs, tax calendars of the 4 departments, pico y placa of the 4 cities.
+Yearly checklist (December–January). Today's files hold only what is verified (BC-07); each line says what to load once the official source confirms it:
+
+- SOAT circular of the Superfinanciera → `annualAmount` per category in `national.json` (`national.soat`).
+- SMMLV / SMDLV / UVT of the year → create `reference-values.json` (not created yet; amounts are plain COP until then).
+- RTM: tariff caps → `annualAmount`; transition for private vehicles registered before 2023-05-19 (`national.rtm.private` gives them no first date).
+- Vehicle tax: base resolution, tariffs and the calendars of Bogotá, Antioquia, Valle del Cauca and Atlántico → `departments/11.json`, `05.json`, `76.json`, `08.json` (none exist yet).
+- Bogotá semaforización value (`bogota.traffic-lights`) and Medellín circulation tax tariff (`medellin.circulation-tax`); whether Cali and Barranquilla charge either.
+- Operation card period for modalities other than taxi (`national.operation-card`); preventive review interval (`national.preventive-review`); taxi useful life per city.
+- Pico y placa of the 4 cities: no rule format exists yet; `restrictions/today` answers "no rule" until the first official decree is loaded (BC-07 follow-up).
 
 ## Practical tips
 
