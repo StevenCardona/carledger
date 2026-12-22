@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/bc-08-people-and-assignments` |
 | Depends on | BC-06 |
 
@@ -22,6 +22,16 @@ The user registers drivers and helpers (optionally from a photo of their cédula
 - Current driver(s) with role added to `GET /api/vehicles` items and `GET /api/vehicles/{id}`.
 - Licence obligations: due date alert data (Por vencer within the user's alert lead days, KB §11) and category check against the vehicle's type and service (`vehicle-types.json`).
 - `api-reference.md`.
+
+## Decisions
+
+Agreed with the user (2026-12-21):
+
+- A person's document (ID card or licence) is applied when uploaded, in one step: it fills what the person lacks (categories and due dates always), reports differences with what was typed and never blocks (AC2). No review-and-confirm step as for the user's own cédula.
+- Licence categories per vehicle type and service come from normativa §15 and live in `vehicle-types.json`. An A2 licence also counts for motos up to 125 cc (common practice, marked `[por confirmar]` in the normativa).
+- "Por vencer" for licences uses the user's alert lead days (KB §11), not the 30 days mentioned in normativa §15.
+- `IdentityCardReader` moves from `Profile/` to `Shared/Documents/` because `People/` uses it too; `DrivingLicenceReader` stays in `People/`.
+- No migration: `people`, `driver_assignments` and `documents` already exist.
 
 ## Tasks
 
