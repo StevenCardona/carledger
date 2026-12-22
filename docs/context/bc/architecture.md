@@ -85,7 +85,7 @@ CarLedger.Application/
 
 ## Legal rules engine
 
-- `WebApi/rules/` holds the JSON files of KB §6.2 (reference values, vehicle types and modalities, national, per department, per municipality, depreciation, maintenance intervals) plus `rules/schema/*.json` (JSON Schema). Loaded and validated at startup; an invalid file stops the API with a clear message. Changing a rule = edit JSON + tests + restart; no code, no migration.
+- `WebApi/rules/` holds the JSON files of KB §6.2 (reference values, vehicle types and modalities, national, per department, per municipality, depreciation, maintenance intervals) plus `rules/schema/*.json` (JSON Schema for editors; the API checks the same in code). Only files with verified content exist (BC-07: `national.json` and `municipalities/11001.json`, `05001.json`; no `reference-values.json` or department files yet). Loaded and validated at startup; an invalid file stops the API with a message naming file and field. Changing a rule = edit JSON + tests + restart; no code, no migration.
 - `Application/Legal/Rules/` resolves, for one vehicle and one date, the applicable rule per obligation type: filter by jurisdiction (municipality → department → national, most specific wins), type/group, service, modality, fuel, displacement, age or model year, appraisal range and validity dates.
 - Outputs per obligation: next due date, estimated annual amount (or none), rule `id`, source and validity. Amounts in COP, SMDLV/SMMLV/UVT multiples or % of a base are converted with the yearly reference values.
 - What the user paid always wins over the estimate. A payment stores its real amount and the rule `id`; nothing already recorded is recomputed when rules change (KB §6.4). Tests use rule fixtures per city.
