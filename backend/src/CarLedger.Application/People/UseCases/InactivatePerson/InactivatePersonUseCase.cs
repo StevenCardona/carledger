@@ -1,6 +1,7 @@
 using CarLedger.Application.Shared.Results;
 using CarLedger.Application.Shared.Time;
 using CarLedger.Database.Shared.Repositories;
+using CarLedger.Models.Movements;
 using CarLedger.Models.People;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +14,7 @@ namespace CarLedger.Application.People.UseCases.InactivatePerson;
 public class InactivatePersonUseCase(
     IRepository<Person> people,
     IRepository<DriverAssignment> assignments,
+    IRepository<FixedQuota> fixedQuotas,
     IUnitOfWork unitOfWork,
     PersonDetailReader detailReader)
 {
@@ -41,6 +43,23 @@ public class InactivatePersonUseCase(
             // GetByIdAsync gives the tracked entity, so the change is saved without Update.
             DriverAssignment assignment = (await assignments.GetByIdAsync(assignmentId, cancellationToken))!;
             assignment.ValidTo = today;
+        }
+
+        // Their quotas end today (KB §9); what they owe stays visible until it is paid or written off.
+        List<Guid> quotaIds = await fixedQuotas.Query()
+            .Where(quota => quota.PersonId == personId && quota.Status != QuotaStatus.Ended)
+            .Select(quota => quota.Id)
+            .ToListAsync(cancellationToken);
+        foreach (Guid quotaId in quotaIds)
+        {
+            FixedQuota quota = (await fixedQuotas.GetByIdAsync(quotaId, cancellationToken))!;
+            bool endsLater = quota.EndDate is null || quota.EndDate > today;
+            if (endsLater)
+            {
+                quota.EndDate = today < quota.StartDate ? quota.StartDate : today;
+            }
+
+            quota.Status = QuotaStatus.Ended;
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

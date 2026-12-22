@@ -11,14 +11,24 @@ using CarLedger.Application.Legal.UseCases.ListObligations;
 using CarLedger.Application.Legal.UseCases.RecordObligationPayment;
 using CarLedger.Application.Movements;
 using CarLedger.Application.Movements.Rules;
+using CarLedger.Application.Movements.UseCases.AddQuotaEntry;
+using CarLedger.Application.Movements.UseCases.ChangeFixedQuota;
 using CarLedger.Application.Movements.UseCases.CreateExpense;
+using CarLedger.Application.Movements.UseCases.CreateFixedQuota;
 using CarLedger.Application.Movements.UseCases.CreateFuelLog;
+using CarLedger.Application.Movements.UseCases.CreateIncome;
 using CarLedger.Application.Movements.UseCases.DeleteExpense;
 using CarLedger.Application.Movements.UseCases.DeleteFuelLog;
+using CarLedger.Application.Movements.UseCases.DeleteIncome;
+using CarLedger.Application.Movements.UseCases.GetFixedQuotaPeriods;
+using CarLedger.Application.Movements.UseCases.GetPersonQuotaSummary;
 using CarLedger.Application.Movements.UseCases.GetReceiptFile;
 using CarLedger.Application.Movements.UseCases.GetVehicleHistory;
+using CarLedger.Application.Movements.UseCases.ListVehicleFixedQuotas;
 using CarLedger.Application.Movements.UseCases.UpdateExpense;
+using CarLedger.Application.Movements.UseCases.UpdateFixedQuota;
 using CarLedger.Application.Movements.UseCases.UpdateFuelLog;
+using CarLedger.Application.Movements.UseCases.UpdateIncome;
 using CarLedger.Application.Movements.UseCases.UploadReceipt;
 using CarLedger.Application.People;
 using CarLedger.Application.People.UseCases.ActivatePerson;
@@ -87,6 +97,8 @@ public static class DependencyInjection
         services.AddScoped<FuelLogReader>();
         services.AddScoped<ExpenseReader>();
         services.AddScoped<ReceiptOwner>();
+        services.AddScoped<IncomeReader>();
+        services.AddScoped<FixedQuotaReader>();
 
         services.AddScoped<GetVehicleTypesUseCase>();
         services.AddScoped<SearchMunicipalitiesUseCase>();
@@ -144,6 +156,16 @@ public static class DependencyInjection
         services.AddScoped<UploadReceiptUseCase>();
         services.AddScoped<GetReceiptFileUseCase>();
         services.AddScoped<GetVehicleHistoryUseCase>();
+        services.AddScoped<CreateIncomeUseCase>();
+        services.AddScoped<UpdateIncomeUseCase>();
+        services.AddScoped<DeleteIncomeUseCase>();
+        services.AddScoped<CreateFixedQuotaUseCase>();
+        services.AddScoped<ListVehicleFixedQuotasUseCase>();
+        services.AddScoped<UpdateFixedQuotaUseCase>();
+        services.AddScoped<ChangeFixedQuotaUseCase>();
+        services.AddScoped<AddQuotaEntryUseCase>();
+        services.AddScoped<GetFixedQuotaPeriodsUseCase>();
+        services.AddScoped<GetPersonQuotaSummaryUseCase>();
 
         return services;
     }

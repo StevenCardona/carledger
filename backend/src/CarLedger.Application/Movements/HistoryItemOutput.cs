@@ -1,7 +1,8 @@
 namespace CarLedger.Application.Movements;
 
 /// <summary>
-/// One line of the history: a fuel log or an expense, with the full movement in its own field.
+/// One line of the history, with the full movement in the field of its kind. Assumed-paid quotas are not lines
+/// (nothing was recorded); they count in the month totals.
 /// </summary>
 public record HistoryItemOutput(
     HistoryItemKind Kind,
@@ -9,4 +10,6 @@ public record HistoryItemOutput(
     DateOnly Date,
     decimal Amount,
     FuelLogOutput? FuelLog,
-    ExpenseOutput? Expense);
+    ExpenseOutput? Expense,
+    IncomeOutput? Income,
+    QuotaEntryHistoryOutput? QuotaEntry);

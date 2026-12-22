@@ -1,5 +1,5 @@
 {
-  "source": "KB §4.1, §4.2, §5.2; licence categories: normativa §15",
+  "source": "KB §4.1, §4.2, §5.2; licence categories: normativa §15; suggestedQuota: KB §7.3",
   "mustMatch": {
     "mustBeRead": ["plate", "vehicleClass", "service", "brand", "line", "year"],
     "whenRead": ["displacementCc", "fuel"]
@@ -31,62 +31,62 @@
   ],
   "modalities": [
     {
-      "code": "PersonalUse", "name": "Uso personal o familiar", "service": "Private",
+      "code": "PersonalUse", "name": "Uso personal o familiar", "service": "Private", "suggestedQuota": "None",
       "types": ["Motorcycle", "MotorTricycle", "Car", "Pickup", "Van", "Minibus", "Bus", "Truck", "DoubleAxleTruck", "DumpTruck"],
       "extraData": []
     },
     {
-      "code": "RideHailing", "name": "Plataforma de transporte", "service": "Private",
+      "code": "RideHailing", "name": "Plataforma de transporte", "service": "Private", "suggestedQuota": "DriverDailyOrWeekly",
       "types": ["Motorcycle", "Car", "Pickup"],
       "extraData": ["platforms"]
     },
     {
-      "code": "Delivery", "name": "Domicilios o reparto", "service": "Private",
+      "code": "Delivery", "name": "Domicilios o reparto", "service": "Private", "suggestedQuota": "DriverDailyOrWeekly",
       "types": ["Motorcycle", "MotorTricycle", "Car", "Pickup"],
       "extraData": ["platforms"]
     },
     {
-      "code": "SelfDriveRental", "name": "Alquiler sin conductor", "service": "Private",
+      "code": "SelfDriveRental", "name": "Alquiler sin conductor", "service": "Private", "suggestedQuota": "RentalByDays",
       "types": ["Motorcycle", "Car", "Pickup", "Van"],
       "extraData": []
     },
     {
-      "code": "OwnCargo", "name": "Carga propia", "service": "Private",
+      "code": "OwnCargo", "name": "Carga propia", "service": "Private", "suggestedQuota": "OneOffIncomes",
       "types": ["MotorTricycle", "Pickup", "Truck", "DoubleAxleTruck", "DumpTruck"],
       "extraData": []
     },
     {
-      "code": "Taxi", "name": "Taxi", "service": "Public",
+      "code": "Taxi", "name": "Taxi", "service": "Public", "suggestedQuota": "DriverDailyOrWeekly",
       "types": ["Taxi"],
       "extraData": ["company", "internalNumber", "operationCardNumber"]
     },
     {
-      "code": "UrbanCollective", "name": "Colectivo urbano", "service": "Public",
+      "code": "UrbanCollective", "name": "Colectivo urbano", "service": "Public", "suggestedQuota": "DriverDailyOrWeekly",
       "types": ["Van", "Minibus", "Bus"],
       "extraData": ["company", "route", "internalNumber", "operationCardNumber"]
     },
     {
-      "code": "Intercity", "name": "Intermunicipal", "service": "Public",
+      "code": "Intercity", "name": "Intermunicipal", "service": "Public", "suggestedQuota": "OneOffIncomes",
       "types": ["Van", "Minibus", "Bus"],
       "extraData": ["company", "operationCardNumber"]
     },
     {
-      "code": "SpecialSchool", "name": "Especial: escolar", "service": "Public",
+      "code": "SpecialSchool", "name": "Especial: escolar", "service": "Public", "suggestedQuota": "MonthlyPerClient",
       "types": ["Van", "Minibus", "Bus"],
       "extraData": ["company", "operationCardNumber", "clients"]
     },
     {
-      "code": "SpecialCorporate", "name": "Especial: empresarial", "service": "Public",
+      "code": "SpecialCorporate", "name": "Especial: empresarial", "service": "Public", "suggestedQuota": "MonthlyPerClient",
       "types": ["Van", "Minibus", "Bus"],
       "extraData": ["company", "operationCardNumber", "clients"]
     },
     {
-      "code": "SpecialTourism", "name": "Especial: turismo", "service": "Public",
+      "code": "SpecialTourism", "name": "Especial: turismo", "service": "Public", "suggestedQuota": "OneOffIncomes",
       "types": ["Van", "Minibus", "Bus"],
       "extraData": ["company", "operationCardNumber"]
     },
     {
-      "code": "PublicCargo", "name": "Carga", "service": "Public",
+      "code": "PublicCargo", "name": "Carga", "service": "Public", "suggestedQuota": "OneOffIncomes",
       "types": ["Pickup", "Truck", "DoubleAxleTruck", "DumpTruck"],
       "extraData": ["company"]
     }

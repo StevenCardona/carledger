@@ -17,4 +17,22 @@ public class ModalityRule
     public List<VehicleType> Types { get; set; } = [];
 
     public List<string> ExtraData { get; set; } = [];
+
+    /// <summary>
+    /// What to suggest recording (KB §7.3).
+    /// </summary>
+    public QuotaSuggestion SuggestedQuota { get; set; }
+
+    /// <summary>
+    /// Public service also suggests the quota the user pays for rodamiento (KB §7.3).
+    /// </summary>
+    public bool SuggestsRodamiento
+    {
+        get
+        {
+            bool suggests = Service == ServiceType.Public;
+
+            return suggests;
+        }
+    }
 }

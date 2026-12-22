@@ -1,7 +1,9 @@
+using CarLedger.Application.Movements;
 using CarLedger.Application.People.Rules;
 using CarLedger.Application.Shared.Paging;
 using CarLedger.Application.Shared.Time;
 using CarLedger.Database.Shared.Repositories;
+using CarLedger.Models.Movements;
 using CarLedger.Models.People;
 using CarLedger.Models.Profile;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +16,8 @@ namespace CarLedger.Application.People.UseCases.ListPeople;
 public class ListPeopleUseCase(
     IReadOnlyRepository<Person> people,
     IReadOnlyRepository<DriverAssignment> assignments,
-    IReadOnlyRepository<User> users)
+    IReadOnlyRepository<User> users,
+    FixedQuotaReader quotaReader)
 {
     private const int MaxPageSize = 50;
 
@@ -51,6 +54,13 @@ public class ListPeopleUseCase(
             .Where(assignment => personIds.Contains(assignment.PersonId) && assignment.ValidTo == null)
             .ToListAsync(cancellationToken);
 
+        List<FixedQuotaWithStanding> quotas = await quotaReader.ReadAsync(
+            actorId,
+            query => query.Where(quota => quota.PersonId != null
+                && personIds.Contains(quota.PersonId.Value)
+                && quota.Direction == QuotaDirection.Incoming),
+            cancellationToken);
+
         User user = (await users.GetByIdAsync(actorId, cancellationToken))!;
         DateOnly today = BogotaClock.Today();
 
@@ -62,6 +72,9 @@ public class ListPeopleUseCase(
                 .Select(assignment => new CurrentVehicleOutput(assignment.VehicleId, assignment.Vehicle!.Plate, assignment.Role))
                 .ToList();
             LicenceState licenceState = CalculateLicenceState.Calculate(person.LicenceCategories ?? [], today, user.AlertLeadDays);
+            List<FixedQuotaWithStanding> personQuotas = quotas.Where(quota => quota.Quota.PersonId == person.Id).ToList();
+            PersonCurrentQuotaOutput? currentQuota = CurrentQuotaOf(personQuotas);
+            decimal quotaBalance = personQuotas.Sum(quota => quota.Standing.Balance);
             items.Add(new PersonListItemOutput(
                 person.Id,
                 person.FullName,
@@ -70,10 +83,32 @@ public class ListPeopleUseCase(
                 person.IsGenericClient,
                 vehicles,
                 licenceState.Status,
-                licenceState.NextExpiry));
+                licenceState.NextExpiry,
+                currentQuota,
+                quotaBalance));
         }
 
         PagedOutput<PersonListItemOutput> output = new(items, page, pageSize, total);
+
+        return output;
+    }
+
+    /// <summary>
+    /// The person's current quota: the oldest one that is neither ended nor past its end date.
+    /// </summary>
+    private static PersonCurrentQuotaOutput? CurrentQuotaOf(List<FixedQuotaWithStanding> personQuotas)
+    {
+        FixedQuotaOutput? current = personQuotas
+            .Select(FixedQuotaReader.ToOutput)
+            .Where(quota => quota.Status != QuotaStatus.Ended)
+            .OrderBy(quota => quota.StartDate)
+            .FirstOrDefault();
+        if (current is null)
+        {
+            return null;
+        }
+
+        PersonCurrentQuotaOutput output = new(current.Id, current.VehicleId, current.Plate, current.CurrentAmount, current.Frequency);
 
         return output;
     }

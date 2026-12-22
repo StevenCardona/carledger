@@ -1,3 +1,4 @@
+using CarLedger.Application.Movements;
 using CarLedger.Application.People;
 using CarLedger.Application.People.UseCases.ActivatePerson;
 using CarLedger.Application.People.UseCases.AssignPerson;
@@ -13,6 +14,7 @@ using CarLedger.Application.Shared.Time;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Catalog;
 using CarLedger.Models.Legal;
+using CarLedger.Models.Movements;
 using CarLedger.Models.People;
 using CarLedger.Models.Profile;
 using CarLedger.Models.Vehicles;
@@ -211,7 +213,11 @@ public class PeopleUseCasesTests
         public Task<Result<PersonDetailOutput>> InactivateAsync(Guid personId)
         {
             InactivatePersonUseCase useCase = new(
-                new Repository<Person>(Context), new Repository<DriverAssignment>(Context), new UnitOfWork(Context), DetailReader());
+                new Repository<Person>(Context),
+                new Repository<DriverAssignment>(Context),
+                new Repository<FixedQuota>(Context),
+                new UnitOfWork(Context),
+                DetailReader());
 
             return useCase.ExecuteAsync(userId, personId, CancellationToken.None);
         }
@@ -252,7 +258,11 @@ public class PeopleUseCasesTests
 
         public Task<PagedOutput<PersonListItemOutput>> ListAsync(ListPeopleInput input)
         {
-            ListPeopleUseCase useCase = new(new Repository<Person>(Context), new Repository<DriverAssignment>(Context), new Repository<User>(Context));
+            ListPeopleUseCase useCase = new(
+                new Repository<Person>(Context),
+                new Repository<DriverAssignment>(Context),
+                new Repository<User>(Context),
+                new FixedQuotaReader(new Repository<FixedQuota>(Context), new Repository<FixedQuotaEntry>(Context)));
 
             return useCase.ExecuteAsync(userId, input, CancellationToken.None);
         }

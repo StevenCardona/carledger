@@ -22,6 +22,13 @@ public static class MovementErrors
         return error;
     }
 
+    public static Error IncomeNotFound()
+    {
+        Error error = Error.NotFound("income.not_found", "No encontramos ese ingreso.");
+
+        return error;
+    }
+
     public static Error InvalidAmount()
     {
         Error error = Error.Validation("movement.invalid_amount", "Escribe cuánto fue.", new { field = "amount" });

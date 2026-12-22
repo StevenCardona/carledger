@@ -56,7 +56,7 @@ Each layer only uses the layers below it. WebApi references Database and Infrast
 | `Catalog` | Departments/municipalities (DIVIPOLA), vehicle classes, makes and models, expense concepts, maintenance types |
 | `Vehicles` | Vehicles, photos, odometer readings, registration-card reading |
 | `Legal` | Legal rules (loaded from JSON), obligations per vehicle, legal monthly cost, pico y placa |
-| `Movements` | Fuel logs, expenses, incomes |
+| `Movements` | Fuel logs, expenses, incomes, fixed quotas |
 | `Maintenance` | Records, workshops, plan items, projections, workshop comparison |
 | `People` | Drivers and helpers, assignments, licences |
 | `Dashboard` | Read-only figures that need several contexts: dashboard, vehicle figures and summary, upcoming ("Pendientes"), tips |
@@ -92,7 +92,7 @@ CarLedger.Application/
 
 ## Fixed quotas (recurring payments)
 
-Incomes and expenses that repeat (`FixedQuota`, direction in/out). Expected quotas are **computed on read** from amount, frequency, days and from/to — no row per day. Only exceptions are stored (`FixedQuotaEntry`: not paid, partial, not applicable, payment of debt, write-off). Balances and monthly paid amounts are pure functions in `Application/Movements/Rules/` with unit tests.
+Incomes and expenses that repeat (`FixedQuota`, direction in/out). Expected quotas are **computed on read** from amount, frequency, days and from/to — no row per day. Only exceptions and changes are stored (`FixedQuotaEntry`: not paid, partial, not applicable, payment of debt, write-off, and amount change, pause and resume from a date). Balances and monthly paid amounts are pure functions in `Application/Movements/Rules/` with unit tests.
 
 ## Documents
 

@@ -11,4 +11,6 @@ public record PersonListItemOutput(
     bool IsGenericClient,
     IReadOnlyList<CurrentVehicleOutput> CurrentVehicles,
     ObligationStatus LicenceStatus,
-    DateOnly? NextLicenceExpiry);
+    DateOnly? NextLicenceExpiry,
+    PersonCurrentQuotaOutput? CurrentQuota,
+    decimal QuotaBalance);
