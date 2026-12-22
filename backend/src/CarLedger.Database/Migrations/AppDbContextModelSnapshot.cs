@@ -502,6 +502,14 @@ namespace CarLedger.Database.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<DateOnly?>("LastDoneDate")
+                        .HasColumnType("date")
+                        .HasColumnName("last_done_date");
+
+                    b.Property<int?>("LastDoneKm")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_done_km");
+
                     b.Property<Guid>("MaintenanceTypeId")
                         .HasColumnType("uuid")
                         .HasColumnName("maintenance_type_id");

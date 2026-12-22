@@ -1,5 +1,6 @@
 using CarLedger.Application.Catalog.UseCases.GetVehicleTypes;
 using CarLedger.Application.Catalog.UseCases.ListExpenseConcepts;
+using CarLedger.Application.Catalog.UseCases.ListMaintenanceTypes;
 using CarLedger.Application.Catalog.UseCases.SearchMakeModels;
 using CarLedger.Application.Catalog.UseCases.SearchMakes;
 using CarLedger.Application.Catalog.UseCases.SearchMunicipalities;
@@ -9,6 +10,15 @@ using CarLedger.Application.Legal.UseCases.GetDrivingRestriction;
 using CarLedger.Application.Legal.UseCases.ListObligationHelp;
 using CarLedger.Application.Legal.UseCases.ListObligations;
 using CarLedger.Application.Legal.UseCases.RecordObligationPayment;
+using CarLedger.Application.Maintenance;
+using CarLedger.Application.Maintenance.Rules;
+using CarLedger.Application.Maintenance.UseCases.CreateMaintenanceRecord;
+using CarLedger.Application.Maintenance.UseCases.DeleteMaintenanceRecord;
+using CarLedger.Application.Maintenance.UseCases.GetMaintenancePlan;
+using CarLedger.Application.Maintenance.UseCases.ListWorkshopComparisons;
+using CarLedger.Application.Maintenance.UseCases.SearchWorkshops;
+using CarLedger.Application.Maintenance.UseCases.UpdateMaintenancePlanItem;
+using CarLedger.Application.Maintenance.UseCases.UpdateMaintenanceRecord;
 using CarLedger.Application.Movements;
 using CarLedger.Application.Movements.Rules;
 using CarLedger.Application.Movements.UseCases.AddQuotaEntry;
@@ -79,13 +89,14 @@ public static class DependencyInjection
     /// <summary>
     /// Registers the use cases. Each one is a concrete class injected straight into its controller.
     /// </summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings, VehicleRules vehicleRules, DepreciationRules depreciationRules, LegalRules legalRules, MovementWarningRules movementWarningRules)
+    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings, VehicleRules vehicleRules, DepreciationRules depreciationRules, LegalRules legalRules, MovementWarningRules movementWarningRules, MaintenanceRules maintenanceRules)
     {
         services.AddSingleton(promptSettings);
         services.AddSingleton(vehicleRules);
         services.AddSingleton(depreciationRules);
         services.AddSingleton(legalRules);
         services.AddSingleton(movementWarningRules);
+        services.AddSingleton(maintenanceRules);
         services.AddSingleton<AiJson>();
         services.AddScoped<DocumentFilePreparer>();
         services.AddScoped<IdentityCardReader>();
@@ -99,6 +110,8 @@ public static class DependencyInjection
         services.AddScoped<ReceiptOwner>();
         services.AddScoped<IncomeReader>();
         services.AddScoped<FixedQuotaReader>();
+        services.AddScoped<MaintenanceRecordReader>();
+        services.AddScoped<MaintenancePlanReader>();
 
         services.AddScoped<GetVehicleTypesUseCase>();
         services.AddScoped<SearchMunicipalitiesUseCase>();
@@ -166,6 +179,14 @@ public static class DependencyInjection
         services.AddScoped<AddQuotaEntryUseCase>();
         services.AddScoped<GetFixedQuotaPeriodsUseCase>();
         services.AddScoped<GetPersonQuotaSummaryUseCase>();
+        services.AddScoped<ListMaintenanceTypesUseCase>();
+        services.AddScoped<CreateMaintenanceRecordUseCase>();
+        services.AddScoped<UpdateMaintenanceRecordUseCase>();
+        services.AddScoped<DeleteMaintenanceRecordUseCase>();
+        services.AddScoped<GetMaintenancePlanUseCase>();
+        services.AddScoped<UpdateMaintenancePlanItemUseCase>();
+        services.AddScoped<SearchWorkshopsUseCase>();
+        services.AddScoped<ListWorkshopComparisonsUseCase>();
 
         return services;
     }

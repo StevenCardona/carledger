@@ -1,3 +1,4 @@
+using CarLedger.Application.Maintenance;
 using CarLedger.Application.Shared.Documents;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Database.Shared.Repositories;
@@ -30,9 +31,12 @@ public class UploadReceiptUseCase(
         bool ownerExists = await receiptOwner.ExistsAsync(actorId, vehicleId, ownerType, ownerId, cancellationToken);
         if (!ownerExists)
         {
-            Error notFound = ownerType == AttachmentOwnerType.FuelLog
-                ? MovementErrors.FuelLogNotFound()
-                : MovementErrors.ExpenseNotFound();
+            Error notFound = ownerType switch
+            {
+                AttachmentOwnerType.FuelLog => MovementErrors.FuelLogNotFound(),
+                AttachmentOwnerType.MaintenanceRecord => MaintenanceErrors.NotFound(),
+                _ => MovementErrors.ExpenseNotFound()
+            };
 
             return Result<ReceiptOutput>.Failure(notFound);
         }

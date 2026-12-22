@@ -1,19 +1,20 @@
-using System.Text.Json.Serialization;
 using CarLedger.Application;
+using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Maintenance.Rules;
+using CarLedger.Application.Movements.Rules;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Shared.Ai;
-using CarLedger.Application.Legal.Rules;
-using CarLedger.Application.Movements.Rules;
 using CarLedger.Application.Vehicles.Rules;
+using CarLedger.Database;
+using CarLedger.Database.Seeding;
 using CarLedger.Infrastructure;
 using CarLedger.Infrastructure.Ai;
 using CarLedger.Infrastructure.Files;
-using CarLedger.Database;
-using CarLedger.Database.Seeding;
 using CarLedger.WebApi.Shared.Auth;
 using CarLedger.WebApi.Shared.Security;
 using DotNetEnv;
 using Serilog;
+using System.Text.Json.Serialization;
 
 // The repo-root .env holds the local secrets; TraversePath finds it from backend/src/CarLedger.WebApi.
 Env.TraversePath().Load();
@@ -48,7 +49,10 @@ LegalRules legalRules = LegalRulesLoader.Load(legalRulesFolder);
 string movementWarningRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "movement-warnings.json");
 MovementWarningRules movementWarningRules = MovementWarningRulesLoader.Load(movementWarningRulesPath);
 
-builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules, legalRules, movementWarningRules);
+string maintenanceRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "maintenance.json");
+MaintenanceRules maintenanceRules = MaintenanceRulesLoader.Load(maintenanceRulesPath);
+
+builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules, legalRules, movementWarningRules, maintenanceRules);
 builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
 builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
 builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));

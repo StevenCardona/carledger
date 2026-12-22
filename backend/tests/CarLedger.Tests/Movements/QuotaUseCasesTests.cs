@@ -1,3 +1,4 @@
+using CarLedger.Application.Maintenance;
 using CarLedger.Application.Movements;
 using CarLedger.Application.Movements.UseCases.AddQuotaEntry;
 using CarLedger.Application.Movements.UseCases.ChangeFixedQuota;
@@ -12,6 +13,7 @@ using CarLedger.Application.Shared.Time;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Catalog;
 using CarLedger.Models.Legal;
+using CarLedger.Models.Maintenance;
 using CarLedger.Models.Movements;
 using CarLedger.Models.People;
 using CarLedger.Models.Profile;
@@ -291,10 +293,12 @@ public class QuotaUseCasesTests
                 new Repository<Expense>(context),
                 new Repository<Income>(context),
                 new Repository<FixedQuotaEntry>(context),
+                new Repository<MaintenanceRecord>(context),
                 new FuelLogReader(new Repository<FuelLog>(context), new Repository<Attachment>(context)),
                 new ExpenseReader(new Repository<Expense>(context), new Repository<Attachment>(context)),
                 new IncomeReader(new Repository<Income>(context)),
-                QuotaReader());
+                QuotaReader(),
+                new MaintenanceRecordReader(new Repository<MaintenanceRecord>(context), new Repository<MaintenanceRecordItem>(context), new Repository<Attachment>(context)));
 
             return useCase.ExecuteAsync(userId, vehicleId, new GetVehicleHistoryInput(filter, 1, 20), CancellationToken.None);
         }

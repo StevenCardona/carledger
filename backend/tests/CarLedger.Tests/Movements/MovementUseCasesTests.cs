@@ -1,3 +1,4 @@
+using CarLedger.Application.Maintenance;
 using CarLedger.Application.Movements;
 using CarLedger.Application.Movements.UseCases.CreateExpense;
 using CarLedger.Application.Movements.UseCases.CreateFuelLog;
@@ -12,6 +13,7 @@ using CarLedger.Application.Shared.Time;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Catalog;
 using CarLedger.Models.Legal;
+using CarLedger.Models.Maintenance;
 using CarLedger.Models.Movements;
 using CarLedger.Models.People;
 using CarLedger.Models.Profile;
@@ -426,10 +428,12 @@ public class MovementUseCasesTests
                 new Repository<Expense>(Context),
                 new Repository<Income>(Context),
                 new Repository<FixedQuotaEntry>(Context),
+                new Repository<MaintenanceRecord>(Context),
                 FuelReader(),
                 ExpenseReader(),
                 new IncomeReader(new Repository<Income>(Context)),
-                new FixedQuotaReader(new Repository<FixedQuota>(Context), new Repository<FixedQuotaEntry>(Context)));
+                new FixedQuotaReader(new Repository<FixedQuota>(Context), new Repository<FixedQuotaEntry>(Context)),
+                new MaintenanceRecordReader(new Repository<MaintenanceRecord>(Context), new Repository<MaintenanceRecordItem>(Context), new Repository<Attachment>(Context)));
 
             return useCase.ExecuteAsync(userId, vehicleId, new GetVehicleHistoryInput(filter, page, 20), CancellationToken.None);
         }

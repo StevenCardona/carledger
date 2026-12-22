@@ -1,6 +1,8 @@
+using CarLedger.Application.Maintenance;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Application.Vehicles;
 using CarLedger.Database.Shared.Repositories;
+using CarLedger.Models.Maintenance;
 using CarLedger.Models.Movements;
 using CarLedger.Models.Vehicles;
 using Microsoft.EntityFrameworkCore;
@@ -17,10 +19,12 @@ public class GetVehicleHistoryUseCase(
     IReadOnlyRepository<Expense> expenses,
     IReadOnlyRepository<Income> incomes,
     IReadOnlyRepository<FixedQuotaEntry> quotaEntries,
+    IReadOnlyRepository<MaintenanceRecord> maintenanceRecords,
     FuelLogReader fuelLogReader,
     ExpenseReader expenseReader,
     IncomeReader incomeReader,
-    FixedQuotaReader quotaReader)
+    FixedQuotaReader quotaReader,
+    MaintenanceRecordReader maintenanceReader)
 {
     public const int DefaultPageSize = 20;
     public const int MaxPageSize = 50;
@@ -50,7 +54,8 @@ public class GetVehicleHistoryUseCase(
         IQueryable<Expense>? expenseQuery = ExpensesFor(vehicleId, filter);
         IQueryable<Income>? incomeQuery = IncomesFor(vehicleId, filter);
         IQueryable<FixedQuotaEntry>? entryQuery = QuotaEntriesFor(vehicleId, filter);
-        IQueryable<HistoryKey>? keys = Keys(fuelQuery, expenseQuery, incomeQuery, entryQuery);
+        IQueryable<MaintenanceRecord>? maintenanceQuery = MaintenanceFor(vehicleId, filter);
+        IQueryable<HistoryKey>? keys = Keys(fuelQuery, expenseQuery, incomeQuery, entryQuery, maintenanceQuery);
         if (keys is null)
         {
             HistoryOutput empty = new([], page, pageSize, 0, []);
@@ -67,7 +72,7 @@ public class GetVehicleHistoryUseCase(
             .ToListAsync(cancellationToken);
 
         List<HistoryItemOutput> items = await ItemsAsync(vehicleId, pageKeys, cancellationToken);
-        List<HistoryMonthOutput> months = await MonthsAsync(actorId, vehicleId, filter, pageKeys, fuelQuery, expenseQuery, incomeQuery, cancellationToken);
+        List<HistoryMonthOutput> months = await MonthsAsync(actorId, vehicleId, filter, pageKeys, fuelQuery, expenseQuery, incomeQuery, maintenanceQuery, cancellationToken);
         HistoryOutput output = new(items, page, pageSize, total, months);
 
         return Result<HistoryOutput>.Success(output);
@@ -141,11 +146,25 @@ public class GetVehicleHistoryUseCase(
         return query;
     }
 
+    private IQueryable<MaintenanceRecord>? MaintenanceFor(Guid vehicleId, HistoryFilter filter)
+    {
+        bool includesMaintenance = filter is HistoryFilter.All or HistoryFilter.Maintenance;
+        if (!includesMaintenance)
+        {
+            return null;
+        }
+
+        IQueryable<MaintenanceRecord> query = maintenanceRecords.Query().Where(record => record.VehicleId == vehicleId);
+
+        return query;
+    }
+
     private static IQueryable<HistoryKey>? Keys(
         IQueryable<FuelLog>? fuelQuery,
         IQueryable<Expense>? expenseQuery,
         IQueryable<Income>? incomeQuery,
-        IQueryable<FixedQuotaEntry>? entryQuery)
+        IQueryable<FixedQuotaEntry>? entryQuery,
+        IQueryable<MaintenanceRecord>? maintenanceQuery)
     {
         List<IQueryable<HistoryKey>> parts = [];
         if (fuelQuery is not null)
@@ -192,6 +211,17 @@ public class GetVehicleHistoryUseCase(
             }));
         }
 
+        if (maintenanceQuery is not null)
+        {
+            parts.Add(maintenanceQuery.Select(record => new HistoryKey
+            {
+                Id = record.Id,
+                Kind = (int)HistoryItemKind.Maintenance,
+                Date = record.Date,
+                CreatedAt = record.CreatedAt
+            }));
+        }
+
         if (parts.Count == 0)
         {
             return null;
@@ -212,10 +242,12 @@ public class GetVehicleHistoryUseCase(
         List<Guid> expenseIds = IdsOf(pageKeys, HistoryItemKind.Expense);
         List<Guid> incomeIds = IdsOf(pageKeys, HistoryItemKind.Income);
         List<Guid> entryIds = IdsOf(pageKeys, HistoryItemKind.QuotaEntry);
+        List<Guid> maintenanceIds = IdsOf(pageKeys, HistoryItemKind.Maintenance);
         Dictionary<Guid, FuelLogOutput> fuelOutputs = await fuelLogReader.ReadManyAsync(vehicleId, fuelLogIds, cancellationToken);
         Dictionary<Guid, ExpenseOutput> expenseOutputs = await expenseReader.ReadManyAsync(vehicleId, expenseIds, cancellationToken);
         Dictionary<Guid, IncomeOutput> incomeOutputs = await incomeReader.ReadManyAsync(vehicleId, incomeIds, cancellationToken);
         Dictionary<Guid, QuotaEntryHistoryOutput> entryOutputs = await QuotaEntriesAsync(entryIds, cancellationToken);
+        Dictionary<Guid, MaintenanceRecordOutput> maintenanceOutputs = await maintenanceReader.ReadManyAsync(vehicleId, maintenanceIds, cancellationToken);
 
         List<HistoryItemOutput> items = [];
         foreach (HistoryKey key in pageKeys)
@@ -225,6 +257,7 @@ public class GetVehicleHistoryUseCase(
                 HistoryItemKind.FuelLog => FromFuelLog(fuelOutputs[key.Id]),
                 HistoryItemKind.Expense => FromExpense(expenseOutputs[key.Id]),
                 HistoryItemKind.Income => FromIncome(incomeOutputs[key.Id]),
+                HistoryItemKind.Maintenance => FromMaintenance(maintenanceOutputs[key.Id]),
                 _ => FromQuotaEntry(entryOutputs[key.Id])
             };
             items.Add(item);
@@ -268,22 +301,27 @@ public class GetVehicleHistoryUseCase(
 
     private static HistoryItemOutput FromFuelLog(FuelLogOutput fuelLog)
     {
-        return new HistoryItemOutput(HistoryItemKind.FuelLog, fuelLog.Id, fuelLog.Date, fuelLog.Amount, fuelLog, null, null, null);
+        return new HistoryItemOutput(HistoryItemKind.FuelLog, fuelLog.Id, fuelLog.Date, fuelLog.Amount, fuelLog, null, null, null, null);
     }
 
     private static HistoryItemOutput FromExpense(ExpenseOutput expense)
     {
-        return new HistoryItemOutput(HistoryItemKind.Expense, expense.Id, expense.Date, expense.Amount, null, expense, null, null);
+        return new HistoryItemOutput(HistoryItemKind.Expense, expense.Id, expense.Date, expense.Amount, null, expense, null, null, null);
     }
 
     private static HistoryItemOutput FromIncome(IncomeOutput income)
     {
-        return new HistoryItemOutput(HistoryItemKind.Income, income.Id, income.Date, income.Amount, null, null, income, null);
+        return new HistoryItemOutput(HistoryItemKind.Income, income.Id, income.Date, income.Amount, null, null, income, null, null);
     }
 
     private static HistoryItemOutput FromQuotaEntry(QuotaEntryHistoryOutput entry)
     {
-        return new HistoryItemOutput(HistoryItemKind.QuotaEntry, entry.Id, entry.Date, entry.Amount ?? 0, null, null, null, entry);
+        return new HistoryItemOutput(HistoryItemKind.QuotaEntry, entry.Id, entry.Date, entry.Amount ?? 0, null, null, null, entry, null);
+    }
+
+    private static HistoryItemOutput FromMaintenance(MaintenanceRecordOutput record)
+    {
+        return new HistoryItemOutput(HistoryItemKind.Maintenance, record.Id, record.Date, record.TotalCost, null, null, null, null, record);
     }
 
     private async Task<List<HistoryMonthOutput>> MonthsAsync(
@@ -294,6 +332,7 @@ public class GetVehicleHistoryUseCase(
         IQueryable<FuelLog>? fuelQuery,
         IQueryable<Expense>? expenseQuery,
         IQueryable<Income>? incomeQuery,
+        IQueryable<MaintenanceRecord>? maintenanceQuery,
         CancellationToken cancellationToken)
     {
         if (pageKeys.Count == 0)
@@ -323,6 +362,15 @@ public class GetVehicleHistoryUseCase(
                 .Where(expense => expense.Date >= from && expense.Date < to)
                 .GroupBy(expense => new { expense.Date.Year, expense.Date.Month })
                 .Select(group => new MonthTotal { Year = group.Key.Year, Month = group.Key.Month, Total = group.Sum(expense => expense.Amount) })
+                .ToListAsync(cancellationToken));
+        }
+
+        if (maintenanceQuery is not null)
+        {
+            spent.AddRange(await maintenanceQuery
+                .Where(record => record.Date >= from && record.Date < to)
+                .GroupBy(record => new { record.Date.Year, record.Date.Month })
+                .Select(group => new MonthTotal { Year = group.Key.Year, Month = group.Key.Month, Total = group.Sum(record => record.TotalCost) })
                 .ToListAsync(cancellationToken));
         }
 

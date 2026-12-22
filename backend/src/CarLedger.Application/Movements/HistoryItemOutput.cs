@@ -1,3 +1,5 @@
+using CarLedger.Application.Maintenance;
+
 namespace CarLedger.Application.Movements;
 
 /// <summary>
@@ -12,4 +14,5 @@ public record HistoryItemOutput(
     FuelLogOutput? FuelLog,
     ExpenseOutput? Expense,
     IncomeOutput? Income,
-    QuotaEntryHistoryOutput? QuotaEntry);
+    QuotaEntryHistoryOutput? QuotaEntry,
+    MaintenanceRecordOutput? Maintenance);
