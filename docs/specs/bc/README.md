@@ -13,7 +13,7 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 07 | [Legal rules & obligations](./BC-07-legal-rules-and-obligations.md) | Done | JSON rules for 4 cities, resolver with fixtures, documents per vehicle, payments, legal monthly cost, pico y placa, help texts |
 | 08 | [People & assignments](./BC-08-people-and-assignments.md) | Done | Drivers and helpers, optional ID card or licence with AI, assignments with history, licence checks |
 | 09 | [Fuel logs & expenses](./BC-09-fuel-and-expenses.md) | Done | Fuel and expenses, km per gallon, cost per km, receipts, vehicle history paged in SQL |
-| 10 | [Incomes & fixed quotas](./BC-10-incomes-and-fixed-quotas.md) | In progress | One-off incomes; fixed quotas in and out with exceptions and balances; monthly result by use; quota figures per person |
+| 10 | [Incomes & fixed quotas](./BC-10-incomes-and-fixed-quotas.md) | Done | One-off incomes; fixed quotas in and out with exceptions and balances; monthly result by use; quota figures per person |
 | 11 | [Maintenance](./BC-11-maintenance.md) | Draft | Records, workshops, plan, "te quedan X km (fecha)", workshop comparison |
 | 12 | [Dashboard, vehicle figures & pendientes](./BC-12-dashboard-and-upcoming.md) | Draft | Focused dashboard endpoints, vehicle card figures and summary, Pendientes (overdue and soon by default), one tip at a time |
 | 13 | [Security baseline, account deletion & docs](./BC-13-security-baseline-and-docs.md) | Draft | OWASP tests, account deletion with anonymisation, api-reference matches the code |

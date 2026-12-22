@@ -99,6 +99,28 @@ Error-code catalog (each spec adds its own):
 | `expense.from_document` | 409 | The expense is a document payment (BC-07): it cannot be changed or deleted here |
 | `receipt.invalid_file` | 400 | Not a JPG, PNG, WebP or PDF, or over 5 MB |
 | `receipt.not_found` | 404 | The movement has no receipt, or is not the user's |
+| `income.not_found` | 404 | The income does not exist or is not the user's |
+| `income.type_required` | 400 | Income without a type |
+| `income.invalid_rental_dates` | 400 | Rental returned before it left |
+| `quota.not_found` | 404 | The fixed quota does not exist or is not the user's |
+| `quota.direction_required` | 400 | No `direction` |
+| `quota.person_required` | 400 | Incoming quota without an active person |
+| `quota.counterparty_required` | 400 | Outgoing quota with neither a person nor a counterparty name (or a name over 150 characters) |
+| `quota.concept_required` | 400 | Outgoing quota without a selectable expense concept |
+| `quota.frequency_required` | 400 | No `frequency` |
+| `quota.days_required` | 400 | Daily quota with no applicable day |
+| `quota.invalid_end_date` | 400 | End date before the start |
+| `quota.invalid_total` | 400 | Number of quotas outside 1 – 1 000 |
+| `quota.invalid_date` | 400 | Date in the future or before the quota starts |
+| `quota.ended` | 409 | The quota ended: only debt payments and forgiveness are allowed |
+| `quota.already_paused` / `quota.not_paused` | 409 | Pause twice, or resume a quota that is not paused |
+| `quota.not_due` | 400 | No quota was due that day |
+| `quota.entry_exists` | 409 | That quota already has an exception (not paid, partial or not applicable) |
+| `quota.invalid_partial` | 400 | Partial payment not above 0 and below the quota |
+| `quota.no_debt` | 409 | Debt payment or forgiveness with nothing owed |
+| `quota.payment_exceeds_debt` | 400 | Debt payment or forgiveness above what is owed |
+| `quota.invalid_entry_type` | 400 | Missing type, or one that is not an exception (`AmountChange`, `Pause`, `Resume` have their own routes) |
+| `person.invalid_month` | 400 | `month` is not `yyyy-MM` |
 | `ai.unavailable` | 503 | The AI provider did not answer (no connection, no credit, timeout): the user can retry or type the data |
 | `ai.invalid_response` | 400 | The AI answered something unusable (empty or wrong shape) after retries: ask for a clearer picture |
 
@@ -236,7 +258,7 @@ Drivers and helpers of the account. Nobody is deleted: a person is inactivated a
 
 `PersonDetail`: `{ id, fullName, documentType, documentNumber, phone, role, licenceNumber, licenceCategories: [{ category, expiryDate, status }], licenceStatus, note, status, isGenericClient, assignments: [{ assignmentId, vehicleId, plate, makeName, lineName, role, validFrom, validTo }], documents: [{ documentId, type, uploadedAt, isCurrent }] }`. `status`: `Active`, `Inactive`. Licence `status` / `licenceStatus` use the values of `Obligation.status` with the user's `alertLeadDays`; `licenceStatus` is the most urgent category (`NoData` without dates).
 
-`PersonListItem`: `{ id, fullName, role, status, isGenericClient, currentVehicles: [{ vehicleId, plate, role }], licenceStatus, nextLicenceExpiry }`.
+`PersonListItem`: `{ id, fullName, role, status, isGenericClient, currentVehicles: [{ vehicleId, plate, role }], licenceStatus, nextLicenceExpiry, currentQuota, quotaBalance }` — `currentQuota`: `{ fixedQuotaId, vehicleId, plate, amount, frequency }` of the oldest incoming quota that has not ended (`null` without one), with today's amount; `quotaBalance`: what the person owes on all their quotas (BC-10).
 
 | Method | Route | Body | Answer |
 | --- | --- | --- | --- |
@@ -244,7 +266,7 @@ Drivers and helpers of the account. Nobody is deleted: a person is inactivated a
 | GET | `/api/people?query=&status=&page=&pageSize=` | — | Paged `PersonListItem`s: "Cliente ocasional" first, then by name; `query` searches the name |
 | GET | `/api/people/{id}` | — | `PersonDetail` |
 | PUT | `/api/people/{id}` | `PersonInput` | `PersonDetail` |
-| POST | `/api/people/{id}/inactivate` | — | `PersonDetail`; current assignments end today |
+| POST | `/api/people/{id}/inactivate` | — | `PersonDetail`; current assignments and fixed quotas end today (the debt stays) |
 | POST | `/api/people/{id}/activate` | — | `PersonDetail` |
 | POST | `/api/people/{id}/document` | `multipart/form-data`: `type` (`IdentityCard` or `DrivingLicence`), `front` (required), `back` (optional). Rate limit `ai` | `201 { document: { documentId, type, uploadedAt, isCurrent }, differences: [{ field, typedValue, readValue }], person: PersonDetail }` |
 | GET | `/api/people/{id}/documents/{documentId}/front` and `/back` | — | The picture (`Cache-Control: private, no-store`) |
@@ -277,9 +299,41 @@ Amounts are whole pesos (1 – 999 999 999). A movement's km becomes an odometer
 | DELETE | `/api/vehicles/{id}/expenses/{expenseId}` | — | `204` |
 | POST | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt` and `/expenses/{expenseId}/receipt` | `multipart/form-data` with `file` (JPG, PNG, WebP or PDF, up to 5 MB) | `201 { receiptId, contentType }`; a new one replaces the old one |
 | GET | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt` and `/expenses/{expenseId}/receipt` | — | The file (`Cache-Control: private, no-store`) |
-| GET | `/api/vehicles/{id}/history?type=&page=&pageSize=` | — | `{ items: [{ kind, id, date, amount, fuelLog, expense }], page, pageSize, total, months: [{ year, month, spent, received }] }` |
+| GET | `/api/vehicles/{id}/history?type=&page=&pageSize=` | — | `{ items: [{ kind, id, date, amount, fuelLog, expense, income, quotaEntry }], page, pageSize, total, months: [{ year, month, spent, received }] }` |
 
-History: newest first (date, then when it was saved), paged in SQL (one `UNION ALL` query); `pageSize` defaults to 20, at most 50. `kind`: `FuelLog` (with `fuelLog`) or `Expense` (with `expense`). `type`: `All` (default), `Fuel`, `Documents` (expenses of "Documentos e impuestos"), `Maintenance` and `Income` (empty until BC-11 and BC-10). `months` has the totals, with the same filter, of each month on the page ("Entró · Salió", wireframe 06); `received` is 0 until incomes (BC-10).
+History: newest first (date, then when it was saved), paged in SQL (one `UNION ALL` query); `pageSize` defaults to 20, at most 50. `kind`: `FuelLog` (with `fuelLog`), `Expense` (with `expense`), `Income` (with `income`) or `QuotaEntry` (with `quotaEntry`: a quota exception — not paid, partial, not applicable, debt payment or forgiveness). `type`: `All` (default), `Fuel`, `Documents` (expenses of "Documentos e impuestos"), `Maintenance` (empty until BC-11) and `Income` (incomes and the exceptions of incoming quotas). `months` has the totals, with the same filter, of each month on the page ("Entró · Salió", wireframe 06): `spent` adds what outgoing quotas paid and `received` incomes plus what incoming quotas paid — quotas count as paid without any record (BC-10).
+
+### Incomes and fixed quotas (BC-10)
+
+Amounts are whole pesos (1 – 999 999 999). Another user's vehicle, income, quota or person is a `404`.
+
+`Income`: `{ id, vehicleId, type, amount, date, rentedFrom, rentedTo, personId, personName, km, note }` — `type`: `Takings` ("producido"), `TripOrFreight`, `Rental`, `Other`. Without `personId`, `Takings` takes the current main driver; the other types take nobody. A km becomes an odometer reading (same rules as fuel logs). Deleting hides it.
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/vehicles/{id}/incomes` | `{ type, amount, date?, rentedFrom?, rentedTo?, personId?, km?, note? }` (`date` defaults to today; rental dates only for `Rental`) | `201 Income` |
+| PUT | `/api/vehicles/{id}/incomes/{incomeId}` | `{ type, amount, date?, rentedFrom?, rentedTo?, personId?, note? }` — replaces every field but the km | `Income` |
+| DELETE | `/api/vehicles/{id}/incomes/{incomeId}` | — | `204` |
+
+A fixed quota is configured once and every quota is assumed paid; only exceptions are recorded (KB §7.3). `direction`: `Incoming` (a person pays the user: `personId` required) or `Outgoing` (the user pays: `personId` or `counterpartyName`, plus `expenseConceptId`). `frequency`: `Daily` (on `applicableDays`, default Monday – Saturday; flags as `"Monday, Tuesday"`), `Weekly` and `Biweekly` (every 7 or 14 days from `startDate`), `Monthly` (the start day each month, or the month's last day). Each quota is due on the first day of its period. `totalQuotas` (1 – 1 000) ends it after that many counted quotas (a loan). Frequency, days and start cannot change: end the quota and create another.
+
+`FixedQuota`: `{ id, vehicleId, plate, direction, personId, personName, counterpartyName, expenseConceptId, expenseConceptName, startingAmount, currentAmount, frequency, applicableDays, startDate, endDate, totalQuotas, quotasCounted, isComplete, status, balance, owedDates }` — `status`: `Active`, `Paused`, `Ended` (also once `endDate` has passed); `balance`: what is owed today; `owedDates`: the due dates still owed, oldest first.
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/vehicles/{id}/fixed-quotas` | `{ direction, personId?, counterpartyName?, expenseConceptId?, amount, frequency, applicableDays?, startDate?, endDate?, totalQuotas? }` (`startDate` defaults to today) | `201 FixedQuota` |
+| GET | `/api/vehicles/{id}/fixed-quotas` | — | `[FixedQuota]`, newest first |
+| PUT | `/api/fixed-quotas/{quotaId}` | `{ personId?, counterpartyName?, expenseConceptId?, totalQuotas? }` | `FixedQuota` |
+| POST | `/api/fixed-quotas/{quotaId}/amount` | `{ amount, date? }` | `FixedQuota`; the new amount applies from `date` (default today), earlier quotas keep theirs |
+| POST | `/api/fixed-quotas/{quotaId}/pause` and `/resume` | `{ date? }` | `FixedQuota`; paused quotas are not due |
+| POST | `/api/fixed-quotas/{quotaId}/end` | `{ date? }` | `FixedQuota`; the debt stays |
+| POST | `/api/fixed-quotas/{quotaId}/entries` | `{ type, date?, toDate?, amount?, note? }` | `201 FixedQuota` |
+| GET | `/api/fixed-quotas/{quotaId}/periods?from=&to=` | — | `{ quota: FixedQuota, from, to, periods: [{ dueDate, number, amount, paid, owed, state }], events: [{ id, date, type, amount, note }] }` (default: the last 90 days) |
+| GET | `/api/people/{id}/summary?month=yyyy-MM` | — | `{ personId, year, month, deliveredAmount, quotasDue, quotasMet, owesAmount, owedDates, deliveredThisYear, quotas: [FixedQuota] }` (default: this month; D-35) |
+
+Exception `type`: `NotPaid` and `NotApplicable` (`date`, or `date`–`toDate` for every quota due in the range), `PartialPayment` (`amount` above 0 and below the quota), `DebtPayment` (`amount` up to what is owed) and `Forgiveness` (`amount`, or none to forgive the whole balance). Debt payments and forgiveness pay the oldest owed quota first. Period `state`: `Paid`, `PartlyPaid`, `NotPaid`, `NotApplicable`, `Paused`.
+
+The modalities of `GET /api/catalog/vehicle-types` carry `suggestedQuota` (`None`, `DriverDailyOrWeekly`, `MonthlyPerClient`, `OneOffIncomes`, `RentalByDays`) and `suggestsRodamiento` (public service), so the app can propose the usual quota.
 
 ### Legal documents (BC-07)
 
