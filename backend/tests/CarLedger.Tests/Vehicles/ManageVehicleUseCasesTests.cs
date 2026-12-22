@@ -161,14 +161,16 @@ public class ManageVehicleUseCasesTests
 
         public Task<Result<VehicleDetailOutput>> Get(Guid actorId, Guid vehicleId)
         {
-            GetVehicleUseCase useCase = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
+            GetVehicleUseCase useCase = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules(),
+                TestRules.CreateObligationsReader(context));
 
             return useCase.ExecuteAsync(actorId, vehicleId, CancellationToken.None);
         }
 
         public Task<Result<VehicleDetailOutput>> Update(Guid actorId, Guid vehicleId, UpdateVehicleInput input)
         {
-            GetVehicleUseCase getVehicle = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
+            GetVehicleUseCase getVehicle = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules(),
+                TestRules.CreateObligationsReader(context));
             UpdateVehicleUseCase useCase = new(new Repository<Vehicle>(context), new UnitOfWork(context), getVehicle);
 
             return useCase.ExecuteAsync(actorId, vehicleId, input, CancellationToken.None);

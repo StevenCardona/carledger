@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CarLedger legal rules (national.json, departments/<DANE>.json, municipalities/<DANE>.json)",
+  "description": "Helps editors. The API checks the same things at startup (LegalRulesLoader). Within one file the first rule that matches a vehicle wins, so put the specific rules first.",
+  "type": "object",
+  "required": ["name", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "rule": {
+      "type": "object",
+      "required": ["id", "obligation", "filters", "effect", "source", "verifiedOn", "appliesTo", "help"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9.-]+$", "maxLength": 100 },
+        "obligation": {
+          "enum": ["Soat", "TechnicalInspection", "VehicleTax", "CirculationTax", "TrafficLights", "LiabilityPolicies", "OperationCard", "PreventiveReview", "UsefulLife"]
+        },
+        "filters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "groups": { "type": "array", "items": { "enum": ["Moto", "Liviano", "Pasajeros", "Carga"] } },
+            "vehicleTypes": {
+              "type": "array",
+              "items": { "enum": ["Motorcycle", "MotorTricycle", "Car", "Pickup", "Taxi", "Van", "Minibus", "Bus", "Truck", "DoubleAxleTruck", "DumpTruck"] }
+            },
+            "services": { "type": "array", "items": { "enum": ["Private", "Public"] } },
+            "modalities": {
+              "type": "array",
+              "items": {
+                "enum": ["PersonalUse", "RideHailing", "Delivery", "SelfDriveRental", "OwnCargo", "Taxi", "UrbanCollective", "Intercity", "SpecialSchool", "SpecialCorporate", "SpecialTourism", "PublicCargo"]
+              }
+            },
+            "minDisplacementCc": { "type": "integer", "minimum": 1 },
+            "registeredBefore": { "$ref": "#/$defs/date" }
+          }
+        },
+        "effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "periodMonths": { "type": "integer", "minimum": 1, "maximum": 120 },
+            "firstDueAfterYears": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "firstDueRegisteredFrom": { "$ref": "#/$defs/date" },
+            "usefulLifeYears": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "annualAmount": { "type": "number", "minimum": 0 }
+          }
+        },
+        "validFrom": { "$ref": "#/$defs/date" },
+        "validTo": { "$ref": "#/$defs/date" },
+        "source": { "type": "string", "minLength": 1 },
+        "sourceUrl": { "type": "string", "format": "uri" },
+        "verifiedOn": { "$ref": "#/$defs/date" },
+        "appliesTo": { "type": "string", "minLength": 1 },
+        "help": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    }
+  }
+}

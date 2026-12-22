@@ -2,6 +2,12 @@ using CarLedger.Application.Catalog.UseCases.GetVehicleTypes;
 using CarLedger.Application.Catalog.UseCases.SearchMakeModels;
 using CarLedger.Application.Catalog.UseCases.SearchMakes;
 using CarLedger.Application.Catalog.UseCases.SearchMunicipalities;
+using CarLedger.Application.Legal;
+using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Legal.UseCases.GetDrivingRestriction;
+using CarLedger.Application.Legal.UseCases.ListObligationHelp;
+using CarLedger.Application.Legal.UseCases.ListObligations;
+using CarLedger.Application.Legal.UseCases.RecordObligationPayment;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Profile.UseCases.AcceptConsent;
 using CarLedger.Application.Profile.UseCases.ConfirmIdCard;
@@ -39,16 +45,18 @@ public static class DependencyInjection
     /// <summary>
     /// Registers the use cases. Each one is a concrete class injected straight into its controller.
     /// </summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings, VehicleRules vehicleRules, DepreciationRules depreciationRules)
+    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings, VehicleRules vehicleRules, DepreciationRules depreciationRules, LegalRules legalRules)
     {
         services.AddSingleton(promptSettings);
         services.AddSingleton(vehicleRules);
         services.AddSingleton(depreciationRules);
+        services.AddSingleton(legalRules);
         services.AddSingleton<AiJson>();
         services.AddScoped<DocumentFilePreparer>();
         services.AddScoped<IdentityCardReader>();
         services.AddScoped<RegistrationCardReader>();
         services.AddScoped<VehicleCatalogLookup>();
+        services.AddScoped<VehicleObligationsReader>();
 
         services.AddScoped<GetVehicleTypesUseCase>();
         services.AddScoped<SearchMunicipalitiesUseCase>();
@@ -78,6 +86,11 @@ public static class DependencyInjection
         services.AddScoped<ReplaceRegistrationCardUseCase>();
         services.AddScoped<ListVehicleDocumentsUseCase>();
         services.AddScoped<GetVehicleDocumentFileUseCase>();
+
+        services.AddScoped<ListObligationsUseCase>();
+        services.AddScoped<RecordObligationPaymentUseCase>();
+        services.AddScoped<GetDrivingRestrictionUseCase>();
+        services.AddScoped<ListObligationHelpUseCase>();
 
         return services;
     }

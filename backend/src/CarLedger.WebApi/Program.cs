@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using CarLedger.Application;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Shared.Ai;
+using CarLedger.Application.Legal.Rules;
 using CarLedger.Application.Vehicles.Rules;
 using CarLedger.Infrastructure;
 using CarLedger.Infrastructure.Ai;
@@ -40,7 +41,10 @@ VehicleRules vehicleRules = VehicleRulesLoader.Load(vehicleRulesPath);
 string depreciationRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "depreciation.json");
 DepreciationRules depreciationRules = DepreciationRulesLoader.Load(depreciationRulesPath);
 
-builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules);
+string legalRulesFolder = Path.Combine(builder.Environment.ContentRootPath, "rules");
+LegalRules legalRules = LegalRulesLoader.Load(legalRulesFolder);
+
+builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules, legalRules);
 builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
 builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
 builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));

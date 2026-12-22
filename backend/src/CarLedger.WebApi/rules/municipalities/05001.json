@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/legal-rules.schema.json",
+  "name": "Medellín",
+  "rules": [
+    {
+      "id": "medellin.circulation-tax",
+      "obligation": "CirculationTax",
+      "filters": { "vehicleTypes": ["Taxi", "Minibus", "Bus"], "services": ["Public"] },
+      "effect": { "periodMonths": 12 },
+      "source": "normativa §4.4 (Alcaldía de Medellín; Ministerio de Hacienda, concepto 23437 de 2021; tarifa 2027 por confirmar)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Taxis, buses y busetas de servicio público matriculados en Medellín.",
+      "help": "Impuesto municipal que Medellín cobra cada año a los vehículos de servicio público matriculados allí, en lugar del impuesto vehicular."
+    }
+  ]
+}
