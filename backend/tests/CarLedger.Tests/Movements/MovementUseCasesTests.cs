@@ -424,8 +424,12 @@ public class MovementUseCasesTests
                 new Repository<Vehicle>(Context),
                 new Repository<FuelLog>(Context),
                 new Repository<Expense>(Context),
+                new Repository<Income>(Context),
+                new Repository<FixedQuotaEntry>(Context),
                 FuelReader(),
-                ExpenseReader());
+                ExpenseReader(),
+                new IncomeReader(new Repository<Income>(Context)),
+                new FixedQuotaReader(new Repository<FixedQuota>(Context), new Repository<FixedQuotaEntry>(Context)));
 
             return useCase.ExecuteAsync(userId, vehicleId, new GetVehicleHistoryInput(filter, page, 20), CancellationToken.None);
         }
