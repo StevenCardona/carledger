@@ -8,6 +8,18 @@ using CarLedger.Application.Legal.UseCases.GetDrivingRestriction;
 using CarLedger.Application.Legal.UseCases.ListObligationHelp;
 using CarLedger.Application.Legal.UseCases.ListObligations;
 using CarLedger.Application.Legal.UseCases.RecordObligationPayment;
+using CarLedger.Application.People;
+using CarLedger.Application.People.UseCases.ActivatePerson;
+using CarLedger.Application.People.UseCases.AssignPerson;
+using CarLedger.Application.People.UseCases.CreatePerson;
+using CarLedger.Application.People.UseCases.EndAssignment;
+using CarLedger.Application.People.UseCases.GetPerson;
+using CarLedger.Application.People.UseCases.GetPersonDocumentFile;
+using CarLedger.Application.People.UseCases.InactivatePerson;
+using CarLedger.Application.People.UseCases.ListPeople;
+using CarLedger.Application.People.UseCases.ListVehicleAssignments;
+using CarLedger.Application.People.UseCases.UpdatePerson;
+using CarLedger.Application.People.UseCases.UploadPersonDocument;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Profile.UseCases.AcceptConsent;
 using CarLedger.Application.Profile.UseCases.ConfirmIdCard;
@@ -54,6 +66,8 @@ public static class DependencyInjection
         services.AddSingleton<AiJson>();
         services.AddScoped<DocumentFilePreparer>();
         services.AddScoped<IdentityCardReader>();
+        services.AddScoped<DrivingLicenceReader>();
+        services.AddScoped<PersonDetailReader>();
         services.AddScoped<RegistrationCardReader>();
         services.AddScoped<VehicleCatalogLookup>();
         services.AddScoped<VehicleObligationsReader>();
@@ -91,6 +105,18 @@ public static class DependencyInjection
         services.AddScoped<RecordObligationPaymentUseCase>();
         services.AddScoped<GetDrivingRestrictionUseCase>();
         services.AddScoped<ListObligationHelpUseCase>();
+
+        services.AddScoped<CreatePersonUseCase>();
+        services.AddScoped<UpdatePersonUseCase>();
+        services.AddScoped<ListPeopleUseCase>();
+        services.AddScoped<GetPersonUseCase>();
+        services.AddScoped<InactivatePersonUseCase>();
+        services.AddScoped<ActivatePersonUseCase>();
+        services.AddScoped<UploadPersonDocumentUseCase>();
+        services.AddScoped<GetPersonDocumentFileUseCase>();
+        services.AddScoped<AssignPersonUseCase>();
+        services.AddScoped<EndAssignmentUseCase>();
+        services.AddScoped<ListVehicleAssignmentsUseCase>();
 
         return services;
     }

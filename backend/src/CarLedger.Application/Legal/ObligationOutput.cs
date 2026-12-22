@@ -1,4 +1,5 @@
 using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Shared.Alerts;
 using CarLedger.Models.Legal;
 
 namespace CarLedger.Application.Legal;

@@ -1,4 +1,4 @@
-namespace CarLedger.Application.Legal.Rules;
+namespace CarLedger.Application.Shared.Alerts;
 
 /// <summary>
 /// Vencido / Por vencer / Al día (KB §11): "Por vencer" when the due date falls within the user's alert lead days.

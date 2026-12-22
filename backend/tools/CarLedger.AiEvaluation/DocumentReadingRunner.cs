@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using CarLedger.Application.People;
 using CarLedger.Application.Profile;
+using CarLedger.Application.Shared.Documents;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Application.Vehicles;
 using CarLedger.Infrastructure.Ai;

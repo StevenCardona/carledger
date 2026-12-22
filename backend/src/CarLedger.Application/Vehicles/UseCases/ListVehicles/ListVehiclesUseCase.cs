@@ -1,3 +1,4 @@
+using CarLedger.Models.People;
 using CarLedger.Application.Shared.Paging;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Vehicles;
@@ -10,7 +11,8 @@ namespace CarLedger.Application.Vehicles.UseCases.ListVehicles;
 /// </summary>
 public class ListVehiclesUseCase(
     IReadOnlyRepository<Vehicle> vehicles,
-    IReadOnlyRepository<OdometerReading> odometerReadings)
+    IReadOnlyRepository<OdometerReading> odometerReadings,
+    IReadOnlyRepository<DriverAssignment> assignments)
 {
     private const int MaxPageSize = 50;
 
@@ -63,10 +65,18 @@ public class ListVehiclesUseCase(
                 vehicle.Photos
                     .OrderBy(photo => photo.SortOrder)
                     .Select(photo => photo.Id)
-                    .ToList()))
+                    .ToList(),
+                new List<VehicleAssignedPersonOutput>()))
             .ToListAsync(cancellationToken);
 
-        PagedOutput<VehicleListItemOutput> output = new(items, page, pageSize, total);
+        List<Guid> vehicleIds = items.Select(item => item.Id).ToList();
+        Dictionary<Guid, List<VehicleAssignedPersonOutput>> assignedPeople =
+            await AssignmentLookup.CurrentByVehicleAsync(assignments, vehicleIds, cancellationToken);
+        List<VehicleListItemOutput> itemsWithPeople = items
+            .Select(item => item with { AssignedPeople = assignedPeople.GetValueOrDefault(item.Id) ?? [] })
+            .ToList();
+
+        PagedOutput<VehicleListItemOutput> output = new(itemsWithPeople, page, pageSize, total);
 
         return output;
     }

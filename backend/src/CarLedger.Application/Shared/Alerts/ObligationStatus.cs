@@ -1,4 +1,4 @@
-namespace CarLedger.Application.Legal.Rules;
+namespace CarLedger.Application.Shared.Alerts;
 
 /// <summary>
 /// State of a document today. NoData: no due date is known yet ("Sin datos").
