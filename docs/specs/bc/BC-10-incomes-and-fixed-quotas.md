@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/bc-10-incomes-and-fixed-quotas` |
 | Depends on | BC-08, BC-09 |
 
@@ -27,6 +27,15 @@ The user records one-off incomes and configures fixed quotas — what they are p
 - `api-reference.md`.
 
 **Out:** dashboard totals and vehicle figures (BC-12).
+
+## Decisions (2026-12-21)
+
+1. An amount change, a pause and a resume are entries of the quota (`AmountChange`, `Pause`, `Resume`, stored as text: no migration). `FixedQuota.Amount` keeps the starting amount; the amount of a period is the last change on or before it.
+2. Due dates: daily = each applicable day; weekly and biweekly = every 7 or 14 days from the start date; monthly = the same day each month (the last day when the month is shorter). A quota is due on the first day of its period.
+3. "Not paid" and "not applicable" accept from–to and create one entry per due date in the range. Forgiving without an amount forgives the whole balance on that date.
+4. Frequency, applicable days and start date are not edited (they would change the past): end the quota and create another. The amount changes "from a date".
+5. A new income takes the current main driver only for "producido" (`Takings`); other types take nobody unless given.
+6. Deleting an exception recorded by mistake is not in this spec (follow-up).
 
 ## Tasks
 
