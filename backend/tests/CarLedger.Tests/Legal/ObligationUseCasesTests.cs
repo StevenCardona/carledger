@@ -1,5 +1,6 @@
 using CarLedger.Application.Legal;
 using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Shared.Alerts;
 using CarLedger.Application.Legal.UseCases.ListObligations;
 using CarLedger.Application.Legal.UseCases.RecordObligationPayment;
 using CarLedger.Application.Shared.Results;

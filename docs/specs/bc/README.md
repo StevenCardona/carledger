@@ -11,7 +11,7 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 05 | [Vehicle registration with verified card](./BC-05-vehicle-registration.md) | Done | Card → AI reading → form → field-by-field verification, no override; owner vs cédula; drafts; catalogs |
 | 06 | [Vehicles: manage & odometer](./BC-06-vehicles-and-odometer.md) | Done | List, detail, edit what is editable, photos, modality history, card history, odometer, informative value |
 | 07 | [Legal rules & obligations](./BC-07-legal-rules-and-obligations.md) | Done | JSON rules for 4 cities, resolver with fixtures, documents per vehicle, payments, legal monthly cost, pico y placa, help texts |
-| 08 | [People & assignments](./BC-08-people-and-assignments.md) | Draft | Drivers and helpers, optional ID card or licence with AI, assignments with history, licence checks |
+| 08 | [People & assignments](./BC-08-people-and-assignments.md) | Done | Drivers and helpers, optional ID card or licence with AI, assignments with history, licence checks |
 | 09 | [Fuel logs & expenses](./BC-09-fuel-and-expenses.md) | Draft | Fuel and expenses, km per gallon, cost per km, receipts, vehicle history paged in SQL |
 | 10 | [Incomes & fixed quotas](./BC-10-incomes-and-fixed-quotas.md) | Draft | One-off incomes; fixed quotas in and out with exceptions and balances; monthly result by use; quota figures per person |
 | 11 | [Maintenance](./BC-11-maintenance.md) | Draft | Records, workshops, plan, "te quedan X km (fecha)", workshop comparison |

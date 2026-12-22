@@ -19,4 +19,5 @@ public record VehicleListItemOutput(
     VehicleStatus Status,
     bool? IsInUserName,
     Guid? CoverPhotoId,
-    IReadOnlyList<Guid> PhotoIds);
+    IReadOnlyList<Guid> PhotoIds,
+    IReadOnlyList<VehicleAssignedPersonOutput> AssignedPeople);

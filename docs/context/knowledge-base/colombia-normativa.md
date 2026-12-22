@@ -191,6 +191,7 @@ Todo vehículo de servicio público debe estar **vinculado a una empresa habilit
 - Categorías (Resolución 20223040045295 de 2022, compilatoria de tránsito), solo las de v1:
   - Particular: **A1** motos hasta 125 cc; **A2** motos de más de 125 cc; **B1** automóviles, motocarros, camperos, camionetas y microbuses; **B2** camiones rígidos, busetas y buses.
   - Público: **C1** automóviles, camperos, camionetas y microbuses; **C2** camiones rígidos, busetas y buses.
+  - Una licencia A2 también sirve para motos de hasta 125 cc `[por confirmar]` (práctica común; la app no advierte en ese caso).
 - Vigencia (Decreto 019 de 2012): particular 10 años (< 60), 5 años (60–80), 1 año (> 80); público 3 años (< 60), 1 año (> 60) `[por confirmar contra la compilatoria vigente]`.
 - **Modelo:** la app guarda las categorías y vencimientos leídos de la licencia; alerta 30 días antes; advierte si la categoría no corresponde al vehículo asignado.
 

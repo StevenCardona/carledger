@@ -2,7 +2,7 @@
 
 The contract between `backend/` and `web/`. The frontend never calls an endpoint or reads a field that is not here. Each BC spec adds its endpoints when it is done; every route, field and error code here must exist in the code and nothing else.
 
-**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05), managing vehicles, photos, cards, modality and odometer (BC-06), legal documents, payments, restrictions and help (BC-07).
+**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05), managing vehicles, photos, cards, modality and odometer (BC-06), legal documents, payments, restrictions and help (BC-07), people, their documents and assignments (BC-08).
 
 ---
 
@@ -68,6 +68,21 @@ Error-code catalog (each spec adds its own):
 | `obligation.invalid_paid_on` | 400 | Payment date missing or in the future |
 | `obligation.invalid_valid_until` | 400 | `validUntil` is not after the payment date |
 | `obligation.valid_until_required` | 400 | The rule does not say how long a payment lasts: send `validUntil` |
+| `person.not_found` | 404 | The person does not exist or is not the user's |
+| `person.generic_locked` | 409 | "Cliente ocasional" cannot be edited, inactivated, activated or get documents |
+| `person.document_taken` | 409 | Another person of the account has the same document type and number |
+| `person.name_required` | 400 | Empty name |
+| `person.name_too_long` | 400 | Name over 200 characters |
+| `person.document_incomplete` | 400 | Document type without number or number without type |
+| `person.field_too_long` | 400 | Document or licence number over 30, phone over 30 or note over 500 characters |
+| `person.invalid_licence_category` | 400 | A licence category that does not exist (A1, A2, B1, B2, B3, C1, C2, C3) |
+| `person.inactive` | 400 | The person is inactive: activate them before assigning |
+| `document.invalid_type` | 400 | A person's document must be `IdentityCard` or `DrivingLicence` |
+| `assignment.not_found` | 404 | The assignment does not exist or its vehicle is not the user's |
+| `assignment.role_required` | 400 | `role` missing |
+| `assignment.invalid_date` | 400 | Start date in the future, or end date before the start or in the future |
+| `assignment.already_assigned` | 409 | The person already has a current assignment in that vehicle |
+| `assignment.already_ended` | 409 | The assignment already has an end date |
 | `catalog.make_not_found` | 404 | Unknown make id |
 | `ai.unavailable` | 503 | The AI provider did not answer (no connection, no credit, timeout): the user can retry or type the data |
 | `ai.invalid_response` | 400 | The AI answered something unusable (empty or wrong shape) after retries: ask for a clearer picture |
@@ -161,9 +176,9 @@ Errors: `vehicle.card_mismatch` and `vehicle.card_unreadable` (with `fields`), `
 
 Every route needs a token; a vehicle or photo of another user is a `404`. Only `Active` vehicles exist for now (selling or removing a vehicle is not built).
 
-`VehicleListItem`: `{ id, makeName, lineName, year, plate, municipalityName, type, service, modality, currentKm, status, isInUserName, coverPhotoId, photoIds }`.
+`VehicleListItem`: `{ id, makeName, lineName, year, plate, municipalityName, type, service, modality, currentKm, status, isInUserName, coverPhotoId, photoIds, assignedPeople }`. `assignedPeople`: `[{ personId, fullName, role }]`, the current assignments, main driver first (BC-08).
 
-`VehicleDetail`: the same plus `modalityDetails`, `vehicleClass`, `fuel`, `displacementCc`, `color`, `bodyType`, `capacity`, `axles`, `engineNumber`, `vin`, `serialNumber`, `chassisNumber`, `transitLicenceNumber`, `transitAuthority`, `registrationDate`, `purchaseDate`, `purchasePrice`, `taxAppraisal`, `estimatedValue` and `monthlyLegalCost`. The card owner is never returned. `currentKm` is the last reading (not the highest). `estimatedValue` is informative only (straight line from `rules/depreciation.json`, today 10 % a year) and `null` without purchase price and date. `monthlyLegalCost` (KB §6.3): per document, what the user paid in the last 12 months (a 2-year payment spread over 2 years), else the rule estimate; sum ÷ 12 rounded to thousands; `null` when no document has a known cost ("Sin datos").
+`VehicleDetail`: the same plus `modalityDetails`, `vehicleClass`, `fuel`, `displacementCc`, `color`, `bodyType`, `capacity`, `axles`, `engineNumber`, `vin`, `serialNumber`, `chassisNumber`, `transitLicenceNumber`, `transitAuthority`, `registrationDate`, `purchaseDate`, `purchasePrice`, `taxAppraisal`, `estimatedValue`, `monthlyLegalCost` and `assignedPeople`. The card owner is never returned. `currentKm` is the last reading (not the highest). `estimatedValue` is informative only (straight line from `rules/depreciation.json`, today 10 % a year) and `null` without purchase price and date. `monthlyLegalCost` (KB §6.3): per document, what the user paid in the last 12 months (a 2-year payment spread over 2 years), else the rule estimate; sum ÷ 12 rounded to thousands; `null` when no document has a known cost ("Sin datos").
 
 | Method | Route | Body | Answer |
 | --- | --- | --- | --- |
@@ -196,6 +211,37 @@ Every route needs a token; a vehicle or photo of another user is a `404`. Only `
 | --- | --- | --- | --- |
 | POST | `/api/vehicles/{id}/odometer` | `{ km, readingDate?, isCorrection, reason? }` (`readingDate` defaults to today; `km` 0 – 3 000 000) | `201 OdometerReading`. Lower than the last reading → `odometer.regression`, unless `isCorrection` is `true` with a `reason` (the dashboard was changed): saved and flagged |
 | GET | `/api/vehicles/{id}/odometer?page=&pageSize=` | — | Paged `OdometerReading`s, newest first |
+
+### People and assignments (BC-08)
+
+Drivers and helpers of the account. Nobody is deleted: a person is inactivated and the history stays. Every account has "Cliente ocasional" (`isGenericClient: true`), listed first and locked (`person.generic_locked`). Another user's person, vehicle, assignment or document is a `404`.
+
+`PersonInput`: `{ fullName, documentType?, documentNumber?, phone?, role, licenceNumber?, licenceCategories: [{ category, expiryDate? }], note? }` — `documentType`: `CitizenshipCard`, `ForeignerCard`, `Passport`, `TaxId`; `role`: `Driver`, `Helper`. Editing replaces every field.
+
+`PersonDetail`: `{ id, fullName, documentType, documentNumber, phone, role, licenceNumber, licenceCategories: [{ category, expiryDate, status }], licenceStatus, note, status, isGenericClient, assignments: [{ assignmentId, vehicleId, plate, makeName, lineName, role, validFrom, validTo }], documents: [{ documentId, type, uploadedAt, isCurrent }] }`. `status`: `Active`, `Inactive`. Licence `status` / `licenceStatus` use the values of `Obligation.status` with the user's `alertLeadDays`; `licenceStatus` is the most urgent category (`NoData` without dates).
+
+`PersonListItem`: `{ id, fullName, role, status, isGenericClient, currentVehicles: [{ vehicleId, plate, role }], licenceStatus, nextLicenceExpiry }`.
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/people` | `PersonInput` | `201 PersonDetail` |
+| GET | `/api/people?query=&status=&page=&pageSize=` | — | Paged `PersonListItem`s: "Cliente ocasional" first, then by name; `query` searches the name |
+| GET | `/api/people/{id}` | — | `PersonDetail` |
+| PUT | `/api/people/{id}` | `PersonInput` | `PersonDetail` |
+| POST | `/api/people/{id}/inactivate` | — | `PersonDetail`; current assignments end today |
+| POST | `/api/people/{id}/activate` | — | `PersonDetail` |
+| POST | `/api/people/{id}/document` | `multipart/form-data`: `type` (`IdentityCard` or `DrivingLicence`), `front` (required), `back` (optional). Rate limit `ai` | `201 { document: { documentId, type, uploadedAt, isCurrent }, differences: [{ field, typedValue, readValue }], person: PersonDetail }` |
+| GET | `/api/people/{id}/documents/{documentId}/front` and `/back` | — | The picture (`Cache-Control: private, no-store`) |
+
+A person's document is applied in one step and never blocks: empty document and licence numbers are filled from it; licence categories and due dates always come from the licence; a field that differs keeps the typed value and is listed in `differences` (`fullName`, `documentNumber`, `licenceNumber`, `licenceCategories`). The new document becomes the current one of its type.
+
+`Assignment`: `{ id, vehicleId, plate, personId, personName, role, validFrom, validTo, warnings: [{ code, detail }] }` — `role`: `MainDriver`, `RelayDriver`, `Helper`; `validTo` `null` = current. Warnings never block and only apply to current drivers: `assignment.licence_category` (the licence has no category for the vehicle's type and service, normativa §15, e.g. B1 in a public buseta) and `assignment.driver_elsewhere` (already the current driver of another vehicle).
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/vehicles/{id}/assignments` | `{ personId, role, validFrom? }` (`validFrom` defaults to today) | `201 Assignment` |
+| GET | `/api/vehicles/{id}/assignments` | — | `{ current: [Assignment], history: [Assignment] }`, newest first |
+| POST | `/api/assignments/{assignmentId}/end` | `{ validTo? }` (defaults to today) | `Assignment`. Moving someone = end and assign again |
 
 ### Legal documents (BC-07)
 

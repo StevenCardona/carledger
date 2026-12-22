@@ -1,4 +1,5 @@
 using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Shared.Alerts;
 using CarLedger.Models.Legal;
 using CarLedger.Models.Vehicles;
 using CarLedger.Tests.Shared;

@@ -16,6 +16,23 @@ public class VehicleRules
 
     public List<ModalityRule> Modalities { get; set; } = [];
 
+    public List<LicenceCategoryRule> LicenceCategories { get; set; } = [];
+
+    /// <summary>
+    /// Licence categories that allow driving a vehicle of this type and service. Empty when the rules do not say (the check is skipped).
+    /// A vehicle without a known displacement accepts every moto category.
+    /// </summary>
+    public List<string> FindLicenceCategories(VehicleType type, ServiceType service, int? displacementCc)
+    {
+        List<string> categories = LicenceCategories
+            .Where(rule => rule.Service == service && rule.Types.Contains(type))
+            .Where(rule => rule.MaxDisplacementCc is null || displacementCc is null || displacementCc <= rule.MaxDisplacementCc)
+            .Select(rule => rule.Category)
+            .ToList();
+
+        return categories;
+    }
+
     /// <summary>
     /// Types a card can be, given its class and service: usually one (an automobile in public service is a taxi),
     /// two for a truck (the user says how many axles). Empty when the class is not one of v1.

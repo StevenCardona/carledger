@@ -1,5 +1,5 @@
 {
-  "source": "KB §4.1, §4.2, §5.2",
+  "source": "KB §4.1, §4.2, §5.2; licence categories: normativa §15",
   "mustMatch": {
     "mustBeRead": ["plate", "vehicleClass", "service", "brand", "line", "year"],
     "whenRead": ["displacementCc", "fuel"]
@@ -7,6 +7,14 @@
   "unsupportedClasses": [
     "TRACTOCAMION", "REMOLQUE", "SEMIREMOLQUE", "MAQUINARIA", "TRACTOR", "CUATRIMOTO", "MOTOTRICICLO",
     "CICLOMOTOR", "CHIVA", "MIXTO", "TRICIMOTO"
+  ],
+  "licenceCategories": [
+    { "category": "A1", "service": "Private", "types": ["Motorcycle"], "maxDisplacementCc": 125 },
+    { "category": "A2", "service": "Private", "types": ["Motorcycle"] },
+    { "category": "B1", "service": "Private", "types": ["MotorTricycle", "Car", "Pickup", "Van"] },
+    { "category": "B2", "service": "Private", "types": ["Truck", "DoubleAxleTruck", "DumpTruck", "Minibus", "Bus"] },
+    { "category": "C1", "service": "Public", "types": ["Pickup", "Taxi", "Van"] },
+    { "category": "C2", "service": "Public", "types": ["Truck", "DoubleAxleTruck", "DumpTruck", "Minibus", "Bus"] }
   ],
   "types": [
     { "code": "Motorcycle", "name": "Moto", "group": "Moto", "classes": ["MOTOCICLETA"], "services": ["Private"] },

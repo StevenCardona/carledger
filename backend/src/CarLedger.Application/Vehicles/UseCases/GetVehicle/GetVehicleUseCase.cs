@@ -1,3 +1,4 @@
+using CarLedger.Models.People;
 using CarLedger.Application.Legal;
 using CarLedger.Application.Legal.Rules;
 using CarLedger.Application.Shared.Results;
@@ -14,7 +15,8 @@ public class GetVehicleUseCase(
     IReadOnlyRepository<VehicleModality> vehicleModalities,
     IReadOnlyRepository<OdometerReading> odometerReadings,
     DepreciationRules depreciationRules,
-    VehicleObligationsReader obligationsReader)
+    VehicleObligationsReader obligationsReader,
+    IReadOnlyRepository<DriverAssignment> assignments)
 {
     public async Task<Result<VehicleDetailOutput>> ExecuteAsync(Guid actorId, Guid vehicleId, CancellationToken cancellationToken)
     {
@@ -43,7 +45,11 @@ public class GetVehicleUseCase(
             .ToList();
         decimal? monthlyLegalCost = CalculateLegalMonthlyCost.Calculate(costItems, today);
 
-        VehicleDetailOutput output = VehicleDetailMapper.From(vehicle, currentModality, currentKm, estimatedValue, monthlyLegalCost);
+        Dictionary<Guid, List<VehicleAssignedPersonOutput>> assignedPeople =
+            await AssignmentLookup.CurrentByVehicleAsync(assignments, [vehicleId], cancellationToken);
+        List<VehicleAssignedPersonOutput> vehiclePeople = assignedPeople.GetValueOrDefault(vehicleId) ?? [];
+
+        VehicleDetailOutput output = VehicleDetailMapper.From(vehicle, currentModality, currentKm, estimatedValue, monthlyLegalCost, vehiclePeople);
 
         return Result<VehicleDetailOutput>.Success(output);
     }

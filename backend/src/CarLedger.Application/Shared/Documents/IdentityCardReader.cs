@@ -2,7 +2,7 @@ using CarLedger.Application.Shared.Ai;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Infrastructure.Ai;
 
-namespace CarLedger.Application.Profile;
+namespace CarLedger.Application.Shared.Documents;
 
 /// <summary>
 /// Reads a cédula de ciudadanía from its pictures (KB §5.1, §13).

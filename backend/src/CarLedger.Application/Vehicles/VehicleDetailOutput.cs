@@ -39,4 +39,5 @@ public record VehicleDetailOutput(
     decimal? PurchasePrice,
     decimal? TaxAppraisal,
     decimal? EstimatedValue,
-    decimal? MonthlyLegalCost);
+    decimal? MonthlyLegalCost,
+    IReadOnlyList<VehicleAssignedPersonOutput> AssignedPeople);

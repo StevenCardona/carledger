@@ -8,6 +8,7 @@ using CarLedger.Application.Vehicles.UseCases.ListVehicles;
 using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Catalog;
+using CarLedger.Models.People;
 using CarLedger.Models.Profile;
 using CarLedger.Models.Vehicles;
 using CarLedger.Tests.Shared;
@@ -154,7 +155,8 @@ public class ManageVehicleUseCasesTests
 
         public Task<PagedOutput<VehicleListItemOutput>> List(Guid actorId, ListVehiclesInput input)
         {
-            ListVehiclesUseCase useCase = new(new Repository<Vehicle>(context), new Repository<OdometerReading>(context));
+            ListVehiclesUseCase useCase = new(
+                new Repository<Vehicle>(context), new Repository<OdometerReading>(context), new Repository<DriverAssignment>(context));
 
             return useCase.ExecuteAsync(actorId, input, CancellationToken.None);
         }
@@ -162,7 +164,8 @@ public class ManageVehicleUseCasesTests
         public Task<Result<VehicleDetailOutput>> Get(Guid actorId, Guid vehicleId)
         {
             GetVehicleUseCase useCase = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules(),
-                TestRules.CreateObligationsReader(context));
+                TestRules.CreateObligationsReader(context),
+                new Repository<DriverAssignment>(context));
 
             return useCase.ExecuteAsync(actorId, vehicleId, CancellationToken.None);
         }
@@ -170,7 +173,8 @@ public class ManageVehicleUseCasesTests
         public Task<Result<VehicleDetailOutput>> Update(Guid actorId, Guid vehicleId, UpdateVehicleInput input)
         {
             GetVehicleUseCase getVehicle = new(new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules(),
-                TestRules.CreateObligationsReader(context));
+                TestRules.CreateObligationsReader(context),
+                new Repository<DriverAssignment>(context));
             UpdateVehicleUseCase useCase = new(new Repository<Vehicle>(context), new UnitOfWork(context), getVehicle);
 
             return useCase.ExecuteAsync(actorId, vehicleId, input, CancellationToken.None);

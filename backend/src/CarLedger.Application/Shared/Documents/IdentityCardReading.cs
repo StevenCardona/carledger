@@ -1,4 +1,4 @@
-namespace CarLedger.Application.Profile;
+namespace CarLedger.Application.Shared.Documents;
 
 /// <summary>
 /// What the AI reads from a cédula de ciudadanía, front and back (KB §5.4). Text exactly as printed, or null.

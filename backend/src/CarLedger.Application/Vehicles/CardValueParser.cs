@@ -60,12 +60,7 @@ public static class CardValueParser
     /// </summary>
     public static DateOnly? ParseDate(string? text)
     {
-        string[] formats = ["d/M/yyyy", "dd/MM/yyyy", "d-M-yyyy", "dd-MM-yyyy", "yyyy-MM-dd", "yyyy/MM/dd", "d.M.yyyy"];
-        bool isDate = DateOnly.TryParseExact(text?.Trim(), formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateOnly date);
-        if (!isDate)
-        {
-            return null;
-        }
+        DateOnly? date = ReadDateParser.Parse(text);
 
         return date;
     }

@@ -70,6 +70,26 @@ public static class VehicleRulesLoader
             }
         }
 
+        foreach (LicenceCategoryRule licence in rules.LicenceCategories)
+        {
+            bool isKnownCategory = LicenceCategoryCodes.All.Contains(licence.Category);
+            if (!isKnownCategory)
+            {
+                throw new InvalidOperationException($"{filePath}: licence category \"{licence.Category}\" is not a Colombian category.");
+            }
+
+            foreach (VehicleType type in licence.Types)
+            {
+                VehicleTypeRule? typeRule = rules.Types.FirstOrDefault(rule => rule.Code == type);
+                bool typeAllowsService = typeRule is not null && typeRule.Services.Contains(licence.Service);
+                if (!typeAllowsService)
+                {
+                    throw new InvalidOperationException(
+                        $"{filePath}: licence category {licence.Category} lists {type}, which cannot have the {licence.Service} service.");
+                }
+            }
+        }
+
         foreach (VehicleTypeRule type in rules.Types)
         {
             bool hasModality = rules.Modalities.Any(modality => modality.Types.Contains(type.Code));
