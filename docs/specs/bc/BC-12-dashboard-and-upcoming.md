@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/bc-12-dashboard-and-upcoming` |
 | Depends on | BC-07, BC-08, BC-09, BC-10, BC-11 |
 
@@ -30,6 +30,13 @@ Inicio, the vehicle cards, the vehicle summary and "Pendientes" get their number
 
 - Several small endpoints instead of one dashboard call (D-35): each card group loads and caches on its own, and changing the month reloads only `summary` (and the vehicle figures).
 - Forecast window: 30 days, in `appsettings.json` (`Dashboard:ForecastDays`).
+- (2026-12-22) Por vencer by km = 500 km or less (`Upcoming:SoonKm`, KB §11 `[por confirmar]`), also in the maintenance plan: it replaces the 10 % of the interval of BC-11 decision 5.
+- (2026-12-22) Dismissed tips are stored in a new table `dismissed_tips` (user, tip key, date): one small migration.
+- (2026-12-22) A tip key names its situation (e.g. `soat-soon:{vehicleId}:{dueDate}`): a dismissed tip never comes back for that situation, and a new situation is a new tip.
+- (2026-12-22) Fuel logs, expenses, incomes and maintenance are summed in SQL; fixed quotas are computed with the BC-10 rule (assumed quotas are not rows).
+- (2026-12-22) Ownership cost per month = legal monthly cost (BC-07) + voluntary insurance and loan or leasing instalments of the last 12 months ÷ 12. Usage cost per month = average of fuel, maintenance, operation and other expenses of the last 3 complete months with data (KB §10). Fines count in neither.
+- (2026-12-22) Overdue quotas in Pendientes: incoming and outgoing quotas with a balance above 0, always Vencido.
+- (2026-12-22) AC5 is measured on a temporary Neon branch made from `dev`, filled by a versioned SQL script and deleted afterwards.
 
 ## Tasks
 
