@@ -8,5 +8,6 @@ public enum HistoryItemKind
     FuelLog = 0,
     Expense = 1,
     Income = 2,
-    QuotaEntry = 3
+    QuotaEntry = 3,
+    Maintenance = 4
 }

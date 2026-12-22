@@ -22,4 +22,14 @@ public class MaintenancePlanItem : AuditableEntity
     public int? IntervalMonths { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// When the last one was done, entered by the user when there is no record of it ("¿Cuándo fue el último?").
+    /// </summary>
+    public DateOnly? LastDoneDate { get; set; }
+
+    /// <summary>
+    /// The km of the last one, entered by the user with <see cref="LastDoneDate"/>.
+    /// </summary>
+    public int? LastDoneKm { get; set; }
 }

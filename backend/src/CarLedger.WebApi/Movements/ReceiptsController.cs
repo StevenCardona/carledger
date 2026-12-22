@@ -56,6 +56,23 @@ public class ReceiptsController(
         return response;
     }
 
+    [HttpPost("maintenance/{recordId:guid}/receipt")]
+    [RequestSizeLimit(MaxUploadBytes)]
+    public async Task<IActionResult> UploadMaintenanceReceipt(Guid vehicleId, Guid recordId, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    {
+        IActionResult response = await UploadAsync(vehicleId, AttachmentOwnerType.MaintenanceRecord, recordId, file, cancellationToken);
+
+        return response;
+    }
+
+    [HttpGet("maintenance/{recordId:guid}/receipt")]
+    public async Task<IActionResult> GetMaintenanceReceipt(Guid vehicleId, Guid recordId, CancellationToken cancellationToken)
+    {
+        IActionResult response = await GetAsync(vehicleId, AttachmentOwnerType.MaintenanceRecord, recordId, cancellationToken);
+
+        return response;
+    }
+
     private async Task<IActionResult> UploadAsync(
         Guid vehicleId,
         AttachmentOwnerType ownerType,

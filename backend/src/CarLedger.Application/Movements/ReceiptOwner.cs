@@ -1,5 +1,6 @@
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Legal;
+using CarLedger.Models.Maintenance;
 using CarLedger.Models.Movements;
 using CarLedger.Models.Vehicles;
 
@@ -11,7 +12,8 @@ namespace CarLedger.Application.Movements;
 public class ReceiptOwner(
     IReadOnlyRepository<Vehicle> vehicles,
     IReadOnlyRepository<FuelLog> fuelLogs,
-    IReadOnlyRepository<Expense> expenses)
+    IReadOnlyRepository<Expense> expenses,
+    IReadOnlyRepository<MaintenanceRecord> maintenanceRecords)
 {
     public async Task<bool> ExistsAsync(
         Guid actorId,
@@ -35,6 +37,9 @@ public class ReceiptOwner(
                 cancellationToken),
             AttachmentOwnerType.Expense => await expenses.AnyAsync(
                 expense => expense.Id == ownerId && expense.VehicleId == vehicleId,
+                cancellationToken),
+            AttachmentOwnerType.MaintenanceRecord => await maintenanceRecords.AnyAsync(
+                record => record.Id == ownerId && record.VehicleId == vehicleId,
                 cancellationToken),
             _ => false
         };
