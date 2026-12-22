@@ -1,5 +1,6 @@
 using CarLedger.Application.Legal;
 using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Movements.Rules;
 using CarLedger.Application.Vehicles.Rules;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Legal;
@@ -17,6 +18,8 @@ public static class TestRules
     public static readonly VehicleRules Vehicle = VehicleRulesLoader.Load(Path.Combine(Folder, "vehicle-types.json"));
 
     public static readonly LegalRules Legal = LegalRulesLoader.Load(Folder);
+
+    public static readonly MovementWarningRules MovementWarnings = MovementWarningRulesLoader.Load(Path.Combine(Folder, "movement-warnings.json"));
 
     public static VehicleObligationsReader CreateObligationsReader(TestDbContext context)
     {

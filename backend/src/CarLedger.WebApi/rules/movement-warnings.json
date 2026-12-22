@@ -1,0 +1,11 @@
+{
+  "source": "KB §11 (km por galón por grupo) y §14 (avisos suaves)",
+  "pricePerGallon": { "min": 5000, "max": 40000 },
+  "kmPerGallon": [
+    { "group": "Moto", "min": 60, "max": 300 },
+    { "group": "Liviano", "min": 10, "max": 90 },
+    { "group": "Pasajeros", "min": 3, "max": 40 },
+    { "group": "Carga", "min": 3, "max": 40 }
+  ],
+  "outlierExpense": { "factor": 10, "minPreviousExpenses": 3 }
+}

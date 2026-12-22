@@ -24,4 +24,24 @@ public static class OdometerQueries
 
         return lastKm;
     }
+
+    /// <summary>
+    /// The current kilometres as they were on a date: the last reading on or before it. A movement dated in the past
+    /// is checked against this, not against today's kilometres.
+    /// </summary>
+    public static async Task<int?> LastKmOnOrBeforeAsync(
+        IReadOnlyRepository<OdometerReading> odometerReadings,
+        Guid vehicleId,
+        DateOnly date,
+        CancellationToken cancellationToken)
+    {
+        int? lastKm = await odometerReadings.Query()
+            .Where(reading => reading.VehicleId == vehicleId && reading.ReadingDate <= date)
+            .OrderByDescending(reading => reading.ReadingDate)
+            .ThenByDescending(reading => reading.CreatedAt)
+            .Select(reading => (int?)reading.Km)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return lastKm;
+    }
 }

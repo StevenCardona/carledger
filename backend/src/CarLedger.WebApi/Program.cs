@@ -3,6 +3,7 @@ using CarLedger.Application;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Shared.Ai;
 using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Movements.Rules;
 using CarLedger.Application.Vehicles.Rules;
 using CarLedger.Infrastructure;
 using CarLedger.Infrastructure.Ai;
@@ -44,7 +45,10 @@ DepreciationRules depreciationRules = DepreciationRulesLoader.Load(depreciationR
 string legalRulesFolder = Path.Combine(builder.Environment.ContentRootPath, "rules");
 LegalRules legalRules = LegalRulesLoader.Load(legalRulesFolder);
 
-builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules, legalRules);
+string movementWarningRulesPath = Path.Combine(builder.Environment.ContentRootPath, "rules", "movement-warnings.json");
+MovementWarningRules movementWarningRules = MovementWarningRulesLoader.Load(movementWarningRulesPath);
+
+builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules, legalRules, movementWarningRules);
 builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
 builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
 builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));

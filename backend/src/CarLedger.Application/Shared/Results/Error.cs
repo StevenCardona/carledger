@@ -27,6 +27,11 @@ public sealed record Error(ErrorType Type, string Code, string Detail, object? F
         return new Error(ErrorType.Conflict, code, detail);
     }
 
+    public static Error Conflict(string code, string detail, object fields)
+    {
+        return new Error(ErrorType.Conflict, code, detail, fields);
+    }
+
     public static Error Busy(string code, string detail)
     {
         return new Error(ErrorType.Busy, code, detail);

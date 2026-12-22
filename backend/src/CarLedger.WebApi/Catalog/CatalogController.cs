@@ -1,5 +1,6 @@
 using CarLedger.Application.Catalog;
 using CarLedger.Application.Catalog.UseCases.GetVehicleTypes;
+using CarLedger.Application.Catalog.UseCases.ListExpenseConcepts;
 using CarLedger.Application.Catalog.UseCases.SearchMakeModels;
 using CarLedger.Application.Catalog.UseCases.SearchMakes;
 using CarLedger.Application.Catalog.UseCases.SearchMunicipalities;
@@ -18,8 +19,17 @@ public class CatalogController(
     GetVehicleTypesUseCase getVehicleTypes,
     SearchMunicipalitiesUseCase searchMunicipalities,
     SearchMakesUseCase searchMakes,
-    SearchMakeModelsUseCase searchMakeModels) : ApiController
+    SearchMakeModelsUseCase searchMakeModels,
+    ListExpenseConceptsUseCase listExpenseConcepts) : ApiController
 {
+    [HttpGet("expense-concepts")]
+    public async Task<IActionResult> GetExpenseConcepts(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ExpenseCategoryOutput> categories = await listExpenseConcepts.ExecuteAsync(cancellationToken);
+
+        return Ok(categories);
+    }
+
     [HttpGet("vehicle-types")]
     public IActionResult GetVehicleTypes()
     {
