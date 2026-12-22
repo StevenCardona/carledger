@@ -24,10 +24,29 @@ public static class RateLimiting
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(AiPolicy, httpContext => CreatePartition(httpContext, settings.Ai));
             options.AddPolicy(UploadsPolicy, httpContext => CreatePartition(httpContext, settings.Uploads));
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext => CreateWritesPartition(httpContext, settings.Writes));
             options.OnRejected = WriteRejectionAsync;
         });
 
         return services;
+    }
+
+    /// <summary>
+    /// The writes limit: reads are not limited here.
+    /// </summary>
+    private static RateLimitPartition<string> CreateWritesPartition(HttpContext httpContext, RateLimitPolicySettings policy)
+    {
+        bool isWrite = HttpMethods.IsPost(httpContext.Request.Method)
+            || HttpMethods.IsPut(httpContext.Request.Method)
+            || HttpMethods.IsDelete(httpContext.Request.Method);
+        if (!isWrite)
+        {
+            return RateLimitPartition.GetNoLimiter("reads");
+        }
+
+        RateLimitPartition<string> partition = CreatePartition(httpContext, policy);
+
+        return partition;
     }
 
     private static RateLimitPartition<string> CreatePartition(HttpContext httpContext, RateLimitPolicySettings policy)

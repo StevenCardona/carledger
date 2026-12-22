@@ -1,5 +1,6 @@
 using CarLedger.Application.Profile;
 using CarLedger.Application.Profile.UseCases.AcceptConsent;
+using CarLedger.Application.Profile.UseCases.DeleteAccount;
 using CarLedger.Application.Profile.UseCases.GetProfile;
 using CarLedger.Application.Profile.UseCases.UpdateProfile;
 using CarLedger.Application.Shared.Results;
@@ -12,8 +13,21 @@ namespace CarLedger.WebApi.Profile;
 public class ProfileController(
     GetProfileUseCase getProfile,
     UpdateProfileUseCase updateProfile,
-    AcceptConsentUseCase acceptConsent) : ApiController
+    AcceptConsentUseCase acceptConsent,
+    DeleteAccountUseCase deleteAccount) : ApiController
 {
+    /// <summary>
+    /// Deletes the account: everything is hidden at once; files and personal data are erased after
+    /// AccountDeletion:RetentionDays. The app signs the user out afterwards.
+    /// </summary>
+    [HttpDelete]
+    public async Task<IActionResult> Delete(CancellationToken cancellationToken)
+    {
+        await deleteAccount.ExecuteAsync(CurrentUserId, cancellationToken);
+
+        return NoContent();
+    }
+
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {

@@ -63,7 +63,9 @@ using CarLedger.Application.People.UseCases.UpdatePerson;
 using CarLedger.Application.People.UseCases.UploadPersonDocument;
 using CarLedger.Application.Profile;
 using CarLedger.Application.Profile.UseCases.AcceptConsent;
+using CarLedger.Application.Profile.UseCases.AnonymizeDeletedAccounts;
 using CarLedger.Application.Profile.UseCases.ConfirmIdCard;
+using CarLedger.Application.Profile.UseCases.DeleteAccount;
 using CarLedger.Application.Profile.UseCases.GetIdCard;
 using CarLedger.Application.Profile.UseCases.GetIdCardFile;
 using CarLedger.Application.Profile.UseCases.GetOrCreateCurrentUser;
@@ -134,6 +136,8 @@ public static class DependencyInjection
         services.AddScoped<ListExpenseConceptsUseCase>();
 
         services.AddScoped<GetOrCreateCurrentUserUseCase>();
+        services.AddScoped<DeleteAccountUseCase>();
+        services.AddScoped<AnonymizeDeletedAccountsUseCase>();
         services.AddScoped<GetProfileUseCase>();
         services.AddScoped<UpdateProfileUseCase>();
         services.AddScoped<AcceptConsentUseCase>();

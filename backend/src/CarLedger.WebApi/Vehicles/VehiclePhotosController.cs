@@ -6,7 +6,9 @@ using CarLedger.Application.Vehicles.UseCases.DeleteVehiclePhoto;
 using CarLedger.Application.Vehicles.UseCases.GetVehiclePhotoFile;
 using CarLedger.Application.Vehicles.UseCases.SetCoverPhoto;
 using CarLedger.WebApi.Shared;
+using CarLedger.WebApi.Shared.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CarLedger.WebApi.Vehicles;
 
@@ -26,8 +28,9 @@ public class VehiclePhotosController(
     private const long MaxUploadBytes = 7 * 1024 * 1024;
 
     [HttpPost]
+    [EnableRateLimiting(RateLimiting.UploadsPolicy)]
     [RequestSizeLimit(MaxUploadBytes)]
-    public async Task<IActionResult> Add(Guid vehicleId, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<IActionResult> Add(Guid vehicleId, IFormFile? file, CancellationToken cancellationToken)
     {
         UploadedFile? uploadedFile = await UploadedFileReader.ReadAsync(file, cancellationToken);
         AddVehiclePhotoInput input = new(uploadedFile);
