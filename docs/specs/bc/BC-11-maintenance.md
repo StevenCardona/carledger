@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/bc-11-maintenance` |
 | Depends on | BC-09 |
 
@@ -23,6 +23,14 @@ The user records what was done to the vehicle, where, how much it cost and how l
 - Workshop comparison for the same type (≥ 15 % difference; message in pesos).
 - History includes maintenance.
 - `api-reference.md`.
+
+## Decisions (agreed 2026-12-21)
+
+1. `rules/maintenance.json` carries common reference intervals per group, marked as a reference ("Revisa el manual de tu vehículo"), with no official source; they are not legal facts. Public service adds the preventive review (`general_check`) with no interval (normativa §8.5 `[por confirmar]`).
+2. The plan is computed from the JSON on read and nothing is written on a GET; a `maintenance_plan_items` row is stored only when the user changes an interval, removes an item or says when the last one was.
+3. "¿Cuándo fue el último?" is stored in two optional plan columns (`last_done_date`, `last_done_km`): one small migration. No fake $0 maintenance.
+4. The workshop comparison uses only records with a single type (a total cannot be split per type), the latest price per workshop on the same vehicle; threshold 15 % in the JSON.
+5. Item status: Overdue (0 km or less left, or the date passed); DueSoon (the due or estimated date within the user's alert days, or 10 % of the interval or less left); UpToDate; NoData (no record and no last date: counted from today, or no interval).
 
 ## Tasks
 
