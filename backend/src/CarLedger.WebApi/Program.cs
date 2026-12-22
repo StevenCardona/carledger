@@ -1,5 +1,6 @@
 using CarLedger.Application;
 using CarLedger.Application.Legal.Rules;
+using CarLedger.Application.Dashboard;
 using CarLedger.Application.Maintenance.Rules;
 using CarLedger.Application.Movements.Rules;
 using CarLedger.Application.Profile;
@@ -56,6 +57,8 @@ builder.Services.AddApplication(promptSettings, vehicleRules, depreciationRules,
 builder.Services.AddInfrastructure(aiSettings, builder.Environment.ContentRootPath);
 builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
 builder.Services.Configure<ProfileSettings>(builder.Configuration.GetSection(ProfileSettings.SectionName));
+builder.Services.Configure<UpcomingSettings>(builder.Configuration.GetSection(UpcomingSettings.SectionName));
+builder.Services.Configure<DashboardSettings>(builder.Configuration.GetSection(DashboardSettings.SectionName));
 builder.AddApiSecurity();
 builder.Services.AddClerkAuth(builder.Configuration);
 

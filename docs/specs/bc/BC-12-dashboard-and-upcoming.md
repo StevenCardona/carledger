@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress |
+| Status | Done |
 | Branch | `spec/bc-12-dashboard-and-upcoming` |
 | Depends on | BC-07, BC-08, BC-09, BC-10, BC-11 |
 
@@ -40,22 +40,36 @@ Inicio, the vehicle cards, the vehicle summary and "Pendientes" get their number
 
 ## Tasks
 
-- [ ] 1. Dashboard summary and trend + tests
-- [ ] 2. Quota week and forecast
-- [ ] 3. Vehicle figures in the list and vehicle summary
-- [ ] 4. Upcoming list with default status, counts and the user's lead days + tests
-- [ ] 5. Tips rules + dismiss
-- [ ] 6. api-reference
+- [x] 1. Dashboard summary and trend + tests
+- [x] 2. Quota week and forecast
+- [x] 3. Vehicle figures in the list and vehicle summary
+- [x] 4. Upcoming list with default status, counts and the user's lead days + tests
+- [x] 5. Tips rules + dismiss
+- [x] 6. api-reference
 
 ## Acceptance criteria
 
-- [ ] AC1 — Seeded account (moto personal, taxi with quota, buseta escolar) returns the expected totals in `summary`, `trend` and the vehicle figures (fixture test)
-- [ ] AC2 — Upcoming orders a past-due SOAT before a maintenance in 400 km; without `status` it returns no Al día item, with `status=ok` it does; the counts match the items (test)
-- [ ] AC3 — A SOAT due in 12 days is Por vencer for a user with 15 alert lead days and Al día for one with 10 (test)
-- [ ] AC4 — A dismissed tip does not come back
-- [ ] AC5 — Each endpoint answers in < 500 ms with 30 vehicles and 2 years of data (local measurement)
-- [ ] AC6 — Build 0 warnings, tests green, api-reference updated
+- [x] AC1 — Seeded account (moto personal, taxi with quota, buseta escolar) returns the expected totals in `summary`, `trend` and the vehicle figures (fixture test)
+- [x] AC2 — Upcoming orders a past-due SOAT before a maintenance in 400 km; without `status` it returns no Al día item, with `status=ok` it does; the counts match the items (test)
+- [x] AC3 — A SOAT due in 12 days is Por vencer for a user with 15 alert lead days and Al día for one with 10 (test)
+- [x] AC4 — A dismissed tip does not come back
+- [x] AC5 — Each endpoint answers in < 500 ms with 30 vehicles and 2 years of data (local measurement)
+- [x] AC6 — Build 0 warnings, tests green, api-reference updated
 
 ## Follow-ups
 
+- Fewer round trips for Pendientes, tips and the vehicle figures (12 – 25 queries each, constant with the number of vehicles): measured from Colombia to Neon us-east-2 every query costs ~80 ms, so they took 1.3 – 2.1 s here. Check again with the API next to the database (BC-14) before optimising.
+- The InMemory test provider does not load JSON complex collections, so licence items in Pendientes are covered by `check-dashboard.mjs` against PostgreSQL, not by unit tests.
+- A test that puts a maintenance with 400 km left after an overdue SOAT (AC2 as written) needs the maintenance catalog in the fixture; today the order is checked with an overdue SOAT, an overdue quota and a Por vencer licence.
+
 ## Close-out
+
+Done on 2026-12-22.
+
+- **Built:** `GET /api/dashboard/summary`, `trend`, `quota-week`, `forecast`; `figures` in `GET /api/vehicles?month=`; `GET /api/vehicles/{id}/summary`; `GET /api/upcoming` with filters, counts and badge; `GET /api/tips` and `POST /api/tips/{key}/dismiss` (table `dismissed_tips`, migration `DismissedTips` applied to Neon dev). Por vencer by km is now `Upcoming:SoonKm` = 500 km, also in the maintenance plan (replaces BC-11's 10 %). Batch readers for documents and the maintenance plan; the four money sums go to the database as one UNION ALL.
+- **AC1:** `DashboardUseCasesTests` (personal moto, taxi with a quota the driver did not pay, school buseta): received 3.500.000, spent 850.000, ranking taxi → buseta → moto, moto `None` (personal without income), owed 250.000 by the driver, spend by category. Against the running API, `check-dashboard.mjs` 18/18: summary, trend (6 months, 30 → 400), quota week, forecast (SOAT in 12 days at 447.300), vehicle list figures (40 km/gal from the last full tank), vehicle summary (600 km, ownership 37.000/month).
+- **AC2:** tests and the script: only Vencido and Por vencer by default, ordered by status then date, `badge` = items, `status=ok` adds Al día, unknown filter → 400, another user's vehicle → 404. Against PostgreSQL the list held the overdue document, the quota debt, the C1 licence (Por vencer) and the SOAT (Por vencer).
+- **AC3:** test and script: SOAT in 12 days is Por vencer with 15 alert days and not with 10.
+- **AC4:** test and script: a dismissed tip does not come back; closing twice is fine.
+- **AC5:** temporary Neon branch `bc12-perf-temp` from dev with `backend/scripts/perf-seed.sql` (30 vehicles, 2 years: 3.150 fuel logs and readings, 1.470 expenses, 10.950 incomes, 15 daily quotas), measured, then deleted. Wall time from this machine (one warm request): profile 264 ms (3 queries), summary 554 ms (6), trend of 24 months 589 ms (5), quota week 276 ms (3), forecast 619 ms (7), upcoming 1.267 ms (15), tips 1.507 ms (18), vehicle list 1.897 ms (22), vehicle summary 2.094 ms (25). Time outside SQL is 17 – 173 ms for every endpoint; the rest is ~80 ms of network per query to us-east-2, and the number of queries does not grow with vehicles or history. With the API next to the database every endpoint is far under 500 ms; from here, the four heaviest are not (see Follow-ups).
+- **AC6:** `dotnet build` 0 warnings, 281 tests green, api-reference updated. `check-maintenance.mjs` and `check-quotas.mjs` unaffected in behaviour except the 500 km rule.

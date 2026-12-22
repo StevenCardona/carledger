@@ -4,6 +4,15 @@ using CarLedger.Application.Catalog.UseCases.ListMaintenanceTypes;
 using CarLedger.Application.Catalog.UseCases.SearchMakeModels;
 using CarLedger.Application.Catalog.UseCases.SearchMakes;
 using CarLedger.Application.Catalog.UseCases.SearchMunicipalities;
+using CarLedger.Application.Dashboard;
+using CarLedger.Application.Dashboard.UseCases.DismissTip;
+using CarLedger.Application.Dashboard.UseCases.GetDashboardSummary;
+using CarLedger.Application.Dashboard.UseCases.GetDashboardTrend;
+using CarLedger.Application.Dashboard.UseCases.GetForecast;
+using CarLedger.Application.Dashboard.UseCases.GetQuotaWeek;
+using CarLedger.Application.Dashboard.UseCases.GetTip;
+using CarLedger.Application.Dashboard.UseCases.GetVehicleSummary;
+using CarLedger.Application.Dashboard.UseCases.ListUpcoming;
 using CarLedger.Application.Legal;
 using CarLedger.Application.Legal.Rules;
 using CarLedger.Application.Legal.UseCases.GetDrivingRestriction;
@@ -112,6 +121,11 @@ public static class DependencyInjection
         services.AddScoped<FixedQuotaReader>();
         services.AddScoped<MaintenanceRecordReader>();
         services.AddScoped<MaintenancePlanReader>();
+        services.AddScoped<DashboardVehicleReader>();
+        services.AddScoped<VehicleMoneyReader>();
+        services.AddScoped<FuelEfficiencyReader>();
+        services.AddScoped<UpcomingReader>();
+        services.AddScoped<VehicleFiguresReader>();
 
         services.AddScoped<GetVehicleTypesUseCase>();
         services.AddScoped<SearchMunicipalitiesUseCase>();
@@ -187,6 +201,14 @@ public static class DependencyInjection
         services.AddScoped<UpdateMaintenancePlanItemUseCase>();
         services.AddScoped<SearchWorkshopsUseCase>();
         services.AddScoped<ListWorkshopComparisonsUseCase>();
+        services.AddScoped<GetDashboardSummaryUseCase>();
+        services.AddScoped<GetDashboardTrendUseCase>();
+        services.AddScoped<GetQuotaWeekUseCase>();
+        services.AddScoped<GetForecastUseCase>();
+        services.AddScoped<GetVehicleSummaryUseCase>();
+        services.AddScoped<ListUpcomingUseCase>();
+        services.AddScoped<GetTipUseCase>();
+        services.AddScoped<DismissTipUseCase>();
 
         return services;
     }

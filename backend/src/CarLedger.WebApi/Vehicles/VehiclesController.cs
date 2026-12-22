@@ -6,9 +6,9 @@ using CarLedger.Application.Vehicles.UseCases.ChangeModality;
 using CarLedger.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.Application.Vehicles.UseCases.GetVehicle;
 using CarLedger.Application.Vehicles.UseCases.ListVehicles;
+using CarLedger.Application.Vehicles.UseCases.ReadRegistrationCard;
 using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
 using CarLedger.Models.Vehicles;
-using CarLedger.Application.Vehicles.UseCases.ReadRegistrationCard;
 using CarLedger.WebApi.Shared;
 using CarLedger.WebApi.Shared.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -56,13 +56,14 @@ public class VehiclesController(
         [FromQuery] VehicleType? type,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
+        [FromQuery] string? month = null,
         CancellationToken cancellationToken = default)
     {
-        ListVehiclesInput input = new(status, type, page, pageSize);
+        ListVehiclesInput input = new(status, type, page, pageSize, month);
 
-        PagedOutput<VehicleListItemOutput> output = await listVehicles.ExecuteAsync(CurrentUserId, input, cancellationToken);
+        Result<PagedOutput<VehicleListItemOutput>> result = await listVehicles.ExecuteAsync(CurrentUserId, input, cancellationToken);
 
-        return Ok(output);
+        return FromResult(result);
     }
 
     [HttpGet("{vehicleId:guid}")]

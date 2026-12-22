@@ -13,7 +13,7 @@ public class MaintenanceRulesTests
     [Fact]
     public void OilEvery5000_LastAt20000_Now24700_Driving25KmADay_Leaves300KmAbout12Days()
     {
-        MaintenanceDueInput input = new(5000, null, Today.AddDays(-150), 20_000, 24_700, 25m, Today, 15);
+        MaintenanceDueInput input = new(5000, null, Today.AddDays(-150), 20_000, 24_700, 25m, Today, 15, 500);
 
         MaintenanceDue due = CalculateMaintenanceDue.For(input);
 
@@ -27,7 +27,7 @@ public class MaintenanceRulesTests
     [Fact]
     public void WithoutUsage_OnlyTheKmLeftAreShown()
     {
-        MaintenanceDueInput input = new(5000, null, Today.AddDays(-30), 20_000, 21_000, null, Today, 15);
+        MaintenanceDueInput input = new(5000, null, Today.AddDays(-30), 20_000, 21_000, null, Today, 15, 500);
 
         MaintenanceDue due = CalculateMaintenanceDue.For(input);
 
@@ -54,8 +54,8 @@ public class MaintenanceRulesTests
     [Fact]
     public void ByMonths_TheEarlierDateCounts_AndAPastDateIsOverdue()
     {
-        MaintenanceDueInput byMonths = new(10_000, 6, Today.AddMonths(-5), 20_000, 21_000, 10m, Today, 15);
-        MaintenanceDueInput pastDate = new(null, 12, Today.AddMonths(-13), null, 21_000, null, Today, 15);
+        MaintenanceDueInput byMonths = new(10_000, 6, Today.AddMonths(-5), 20_000, 21_000, 10m, Today, 15, 500);
+        MaintenanceDueInput pastDate = new(null, 12, Today.AddMonths(-13), null, 21_000, null, Today, 15, 500);
 
         MaintenanceDue earlier = CalculateMaintenanceDue.For(byMonths);
         MaintenanceDue overdue = CalculateMaintenanceDue.For(pastDate);
@@ -69,7 +69,7 @@ public class MaintenanceRulesTests
     [Fact]
     public void NoKmLeft_IsOverdue()
     {
-        MaintenanceDueInput input = new(5000, null, null, 20_000, 25_200, 25m, Today, 15);
+        MaintenanceDueInput input = new(5000, null, null, 20_000, 25_200, 25m, Today, 15, 500);
 
         MaintenanceDue due = CalculateMaintenanceDue.For(input);
 
@@ -81,8 +81,8 @@ public class MaintenanceRulesTests
     [Fact]
     public void NothingKnownAboutTheLastOne_CountsFromToday_WithNoData_AndNoIntervalIsNoData()
     {
-        MaintenanceDueInput unknown = new(5000, 6, null, null, 30_000, null, Today, 15);
-        MaintenanceDueInput noInterval = new(null, null, Today.AddDays(-10), 29_000, 30_000, 25m, Today, 15);
+        MaintenanceDueInput unknown = new(5000, 6, null, null, 30_000, null, Today, 15, 500);
+        MaintenanceDueInput noInterval = new(null, null, Today.AddDays(-10), 29_000, 30_000, 25m, Today, 15, 500);
 
         MaintenanceDue fromToday = CalculateMaintenanceDue.For(unknown);
         MaintenanceDue none = CalculateMaintenanceDue.For(noInterval);
