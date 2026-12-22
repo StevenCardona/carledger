@@ -1,15 +1,8 @@
 import { z } from 'zod'
 import { limits } from '@/shared/constants/limits'
+import { optionalWholeNumber } from './optionalWholeNumber'
 
 const digitsPattern = /^\d+$/
-
-/** An optional whole number typed in a text field: empty, or only digits. */
-const optionalWholeNumber = z.string().refine(
-  (text) => {
-    return text.trim() === '' || digitsPattern.test(text.trim())
-  },
-  { error: 'wholeNumberInvalid' },
-)
 
 /**
  * Datos del vehículo (wireframe 05b). Numbers stay as the typed text and become numbers in `toNewVehicle`.

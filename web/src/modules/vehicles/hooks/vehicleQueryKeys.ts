@@ -1,8 +1,29 @@
-/** React Query keys of the vehicles module; `all` is invalidated when a vehicle is created. */
+import type { DocumentSide } from '../models/vehicleDocument'
+import type { HistoryFilter } from '../models/vehicleHistory'
+
+/** React Query keys of the vehicles module; `all` is invalidated when a vehicle changes. */
 export const vehicleQueryKeys = {
   all: ['vehicles'] as const,
   list: (type: string | null) => {
     return ['vehicles', 'list', type] as const
+  },
+  detail: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'detail'] as const
+  },
+  summary: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'summary'] as const
+  },
+  trend: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'trend'] as const
+  },
+  history: (vehicleId: string, filter: HistoryFilter) => {
+    return ['vehicles', vehicleId, 'history', filter] as const
+  },
+  documents: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'documents'] as const
+  },
+  documentImage: (vehicleId: string, documentId: string, side: DocumentSide) => {
+    return ['vehicles', vehicleId, 'documents', documentId, side] as const
   },
   photo: (vehicleId: string, photoId: string) => {
     return ['vehicles', vehicleId, 'photos', photoId] as const

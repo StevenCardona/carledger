@@ -1,7 +1,8 @@
 import type { CardReading } from '../models/cardReading'
 import type { VehicleCatalog } from '../models/vehicleCatalog'
-import type { ModalityDetails, NewVehicle } from '../models/newVehicle'
+import type { NewVehicle } from '../models/newVehicle'
 import type { VehicleFormValues } from '../schemas/vehicleFormSchema'
+import { toModalityDetails } from './toModalityDetails'
 
 /** The body of `POST /api/vehicles` from the checked form; only the details the modality asks for are sent. */
 export function toNewVehicle(
@@ -10,7 +11,10 @@ export function toNewVehicle(
   vehicleCatalog: VehicleCatalog,
   isInMyName: boolean,
 ): NewVehicle {
-  const modalityDetails = toModalityDetails(formValues, vehicleCatalog)
+  const modality = vehicleCatalog.modalities.find((entry) => {
+    return entry.code === formValues.modality
+  })
+  const modalityDetails = toModalityDetails(formValues, modality)
 
   return {
     cardReadingId: cardReading.readingId,
@@ -35,29 +39,6 @@ export function toNewVehicle(
   }
 }
 
-function toModalityDetails(formValues: VehicleFormValues, vehicleCatalog: VehicleCatalog): ModalityDetails | null {
-  const modality = vehicleCatalog.modalities.find((entry) => {
-    return entry.code === formValues.modality
-  })
-  if (modality === undefined || modality.extraData.length === 0) {
-    return null
-  }
-  const asks = (detailName: string) => {
-    return modality.extraData.some((extraDataName) => {
-      return extraDataName === detailName
-    })
-  }
-
-  return {
-    platforms: asks('platforms') ? toList(formValues.platforms) : [],
-    company: asks('company') ? toNullableText(formValues.company) : null,
-    internalNumber: asks('internalNumber') ? toNullableText(formValues.internalNumber) : null,
-    operationCardNumber: asks('operationCardNumber') ? toNullableText(formValues.operationCardNumber) : null,
-    route: asks('route') ? toNullableText(formValues.route) : null,
-    clients: asks('clients') ? toList(formValues.clients) : [],
-  }
-}
-
 function toNullableText(text: string): string | null {
   const trimmed = text.trim()
   if (trimmed === '') {
@@ -72,16 +53,4 @@ function toNullableNumber(text: string): number | null {
     return null
   }
   return Number(trimmed)
-}
-
-function toList(text: string): string[] {
-  const items = text
-    .split(',')
-    .map((item) => {
-      return item.trim()
-    })
-    .filter((item) => {
-      return item !== ''
-    })
-  return items
 }

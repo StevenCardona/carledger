@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { ApiError } from '@/shared/api/ApiError'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { IdCardDialog } from '@/shared/components/IdCardDialog/IdCardDialog'
@@ -17,6 +18,7 @@ import { VehicleFormStep } from '../components/AddVehicleWizard/VehicleFormStep'
 import { VehiclePreview } from '../components/AddVehicleWizard/VehiclePreview'
 import { useAddVehicleFlow, type AddVehicleStep } from '../hooks/addVehicle/useAddVehicleFlow'
 import { useVehicleCatalog } from '../hooks/useVehicleCatalog'
+import { useVehicle } from '../hooks/vehicleDetail/useVehicle'
 import type { VehicleCatalog } from '../models/vehicleCatalog'
 
 const stepIndexes: Record<AddVehicleStep, number> = {
@@ -26,41 +28,62 @@ const stepIndexes: Record<AddVehicleStep, number> = {
   differences: 2,
 }
 
-/** Agregar vehículo (wireframes 05a–05d): card photo → data → "¿Está a tu nombre?" → created (KB §5.2, D-38). */
-export function AddVehicleScreen() {
+interface AddVehicleScreenProps {
+  /** Subir tarjeta nueva: the vehicle whose card is replaced; null adds a new vehicle. */
+  replacedVehicleId: string | null
+}
+
+/**
+ * Agregar vehículo (wireframes 05a–05d): card photo → data → "¿Está a tu nombre?" → created (KB §5.2, D-38).
+ * The same steps upload a new card for an existing vehicle (D-34).
+ */
+export function AddVehicleScreen({ replacedVehicleId }: AddVehicleScreenProps) {
   const t = useTranslations()
   const apiErrorMessage = useApiErrorMessage()
   const catalogQuery = useVehicleCatalog()
-  const flow = useAddVehicleFlow()
+  const replacedVehicleQuery = useVehicle(replacedVehicleId)
+  const replacedVehicle = replacedVehicleQuery.data ?? null
+  const flow = useAddVehicleFlow(replacedVehicle)
   const idCardFlow = useIdCardFlow()
   const router = useRouter()
 
-  /** Saved: straight to the new vehicle with its "¡Listo!" dialog (Mis vehículos until FE-04 adds the detail). */
+  const isCardReplacement = replacedVehicleId !== null
+  const title = isCardReplacement ? t('pages.newCard.title') : t('pages.addVehicle.title')
+  const subtitle = isCardReplacement ? t('pages.newCard.subtitle') : t('pages.addVehicle.subtitle')
+
+  /** Saved: straight to the vehicle, with its "¡Listo!" dialog when it is new. */
   const saveVehicle = async (vehicleCatalog: VehicleCatalog) => {
-    const createdVehicle = await flow.save(vehicleCatalog)
-    if (createdVehicle === null) {
+    const savedVehicleId = await flow.save(vehicleCatalog)
+    if (savedVehicleId === null) {
       return
     }
-    router.replace(`/vehicles?created=${createdVehicle.id}`)
+    if (isCardReplacement) {
+      toast.success(t('vehicleDetail.card.saved'))
+      router.replace(`/vehicles/${savedVehicleId}`)
+      return
+    }
+    router.replace(`/vehicles/${savedVehicleId}?created=1`)
   }
 
-  if (catalogQuery.isPending) {
+  if (catalogQuery.isPending || (isCardReplacement && replacedVehicleQuery.isPending)) {
     return (
       <>
-        <PageHeader title={t('pages.addVehicle.title')} subtitle={t('pages.addVehicle.subtitle')} />
+        <PageHeader title={title} subtitle={subtitle} />
         <LoadingState cardCount={1} />
       </>
     )
   }
 
-  if (catalogQuery.isError) {
+  if (catalogQuery.isError || replacedVehicleQuery.isError) {
+    const error = catalogQuery.error ?? replacedVehicleQuery.error
     return (
       <>
-        <PageHeader title={t('pages.addVehicle.title')} subtitle={t('pages.addVehicle.subtitle')} />
+        <PageHeader title={title} subtitle={subtitle} />
         <ErrorState
-          message={apiErrorMessage(catalogQuery.error)}
+          message={apiErrorMessage(error)}
           onRetry={() => {
             void catalogQuery.refetch()
+            void replacedVehicleQuery.refetch()
           }}
         />
       </>
@@ -100,7 +123,7 @@ export function AddVehicleScreen() {
   return (
     <>
       {/* The wizard has no page header (wireframes 05a–05d): the steps lead. */}
-      <h1 className="sr-only">{t('pages.addVehicle.title')}</h1>
+      <h1 className="sr-only">{title}</h1>
       <div className="flex flex-col gap-6">
         <AddVehicleSteps currentStepIndex={stepIndex} />
 
@@ -126,6 +149,7 @@ export function AddVehicleScreen() {
             defaultValues={flow.formValues}
             onSubmit={flow.submitForm}
             onRetakePhotos={flow.retakePhotos}
+            isCardReplacement={isCardReplacement}
           />
         )}
 

@@ -20,6 +20,10 @@ export function useValidationMessage(): (key: string | undefined) => string | un
     if (!isValidationKey(key)) {
       return key
     }
-    return t(key, { max: limits.fullNameMaxLength, maxKm: formatKm(limits.odometerMaxKm) })
+    return t(key, {
+      max: limits.fullNameMaxLength,
+      maxKm: formatKm(limits.odometerMaxKm),
+      maxReason: limits.odometerReasonMaxLength,
+    })
   }
 }

@@ -8,7 +8,7 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 01 | [Frontend foundation](./FE-01-frontend-foundation.md) | Done | `web/` with the PrepWise layout, Clerk in Spanish, httpClient, copy in `messages/es.json`, ⓘ help tip (hover, focus, tap), page header, app shell |
 | 02 | [Onboarding & profile](./FE-02-onboarding-and-profile.md) | Done | Sign up → onboarding (name, alert lead days, consent) → first vehicle; profile with lead days and the user's cédula |
 | 03 | [Vehicles: list & add with verified card](./FE-03-vehicles-list-and-add.md) | Done | Vehicle cards with photos; card photo → prefilled form → differences one by one until it matches; drafts |
-| 04 | [Vehicle detail & hoja de vida](./FE-04-vehicle-detail.md) | Draft | Tabs, summary, history, photos, "⋯" actions (edit what is editable, km, new card, sell or remove), value tooltip |
+| 04 | [Vehicle detail & hoja de vida](./FE-04-vehicle-detail.md) | Done | Tabs, summary, history, photos, "⋯" actions (edit what is editable, km, new card, sell or remove), value tooltip |
 | 05 | [Documentos](./FE-05-documents.md) | Draft | Documents with status, estimate, source and help; record payment; card history; legal monthly cost; pico y placa |
 | 06 | [Conductores](./FE-06-people.md) | Draft | People with optional document photo; assignments and history; "Cliente ocasional" |
 | 07 | [Capture: fuel, expenses, incomes & fixed quotas](./FE-07-capture-and-fixed-quotas.md) | Draft | Quick forms; fixed quotas with one-tap exceptions; te deben / debes; quota figures on the person page |

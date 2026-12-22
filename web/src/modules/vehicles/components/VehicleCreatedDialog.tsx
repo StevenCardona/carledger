@@ -11,10 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import type { VehicleListItem } from '../models/vehicleListItem'
 
 interface VehicleCreatedDialogProps {
-  vehicle: VehicleListItem
+  vehicle: { lineName: string; isInUserName: boolean | null }
   onAddAnother: () => void
   onClose: () => void
 }
@@ -38,7 +37,7 @@ export function VehicleCreatedDialog({ vehicle, onAddAnother, onClose }: Vehicle
           <DialogTitle>{t('title', { vehicle: vehicle.lineName })}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
-        {!vehicle.isInUserName && (
+        {vehicle.isInUserName === false && (
           <p className="rounded-xl bg-info-soft p-4 text-caption text-info-text">{t('transferTip')}</p>
         )}
         <DialogFooter>

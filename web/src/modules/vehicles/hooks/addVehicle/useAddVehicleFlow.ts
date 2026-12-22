@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { ApiError } from '@/shared/api/ApiError'
 import type { CardReading } from '../../models/cardReading'
-import type { CardDifference, CreatedVehicle } from '../../models/newVehicle'
+import type { CardDifference } from '../../models/newVehicle'
+import type { VehicleDetail } from '../../models/vehicleDetail'
 import type { VehicleCatalog } from '../../models/vehicleCatalog'
 import type { VehicleFormValues } from '../../schemas/vehicleFormSchema'
 import { readCardDifferences } from '../../utils/readCardErrorFields'
+import { toCardReplacement } from '../../utils/toCardReplacement'
+import { toCardReplacementFormValues } from '../../utils/toCardReplacementFormValues'
 import { toNewVehicle } from '../../utils/toNewVehicle'
 import { toVehicleFormValues } from '../../utils/toVehicleFormValues'
 import { useCreateVehicle } from './useCreateVehicle'
+import { useReplaceRegistrationCard } from './useReplaceRegistrationCard'
 import { useReadRegistrationCard } from './useReadRegistrationCard'
 
 export type AddVehicleStep = 'capture' | 'form' | 'confirm' | 'differences'
@@ -15,8 +19,9 @@ export type AddVehicleStep = 'capture' | 'form' | 'confirm' | 'differences'
 /**
  * Agregar vehículo (KB §5.2, D-38): card photos → AI reading → form → "¿Está a tu nombre?" → created.
  * There are no drafts: leaving the page loses the reading, and nothing exists until the API creates it.
+ * With `replacedVehicle` the same steps save a new registration card for that vehicle (D-34).
  */
-export function useAddVehicleFlow() {
+export function useAddVehicleFlow(replacedVehicle: VehicleDetail | null) {
   const [step, setStep] = useState<AddVehicleStep>('capture')
   const [front, setFront] = useState<File | null>(null)
   const [back, setBack] = useState<File | null>(null)
@@ -27,6 +32,8 @@ export function useAddVehicleFlow() {
   const [isIdCardNeeded, setIsIdCardNeeded] = useState(false)
   const readMutation = useReadRegistrationCard()
   const createMutation = useCreateVehicle()
+  const replaceMutation = useReplaceRegistrationCard()
+  const saveMutation = replacedVehicle === null ? createMutation : replaceMutation
 
   const read = async () => {
     if (front === null) {
@@ -34,7 +41,9 @@ export function useAddVehicleFlow() {
     }
     const reading = await readMutation.mutateAsync({ front, back })
     setCardReading(reading)
-    setFormValues(toVehicleFormValues(reading))
+    const readValues =
+      replacedVehicle === null ? toVehicleFormValues(reading) : toCardReplacementFormValues(reading, replacedVehicle)
+    setFormValues(readValues)
     setStep('form')
   }
 
@@ -47,30 +56,35 @@ export function useAddVehicleFlow() {
     setIsInMyName(null)
     setDifferences([])
     readMutation.reset()
-    createMutation.reset()
+    saveMutation.reset()
     setStep('capture')
   }
 
   const submitForm = (checkedValues: VehicleFormValues) => {
     setFormValues(checkedValues)
-    createMutation.reset()
+    saveMutation.reset()
     setStep('confirm')
   }
 
   const backToForm = () => {
-    createMutation.reset()
+    saveMutation.reset()
     setStep('form')
   }
 
-  /** The created vehicle, or null when the API refused it (the error is in `saveError`). */
-  const save = async (vehicleCatalog: VehicleCatalog): Promise<CreatedVehicle | null> => {
+  /** The saved vehicle's id, or null when the API refused it (the error is in `saveError`). */
+  const save = async (vehicleCatalog: VehicleCatalog): Promise<string | null> => {
     if (cardReading === null || formValues === null || isInMyName === null) {
       return null
     }
     const newVehicle = toNewVehicle(cardReading, formValues, vehicleCatalog, isInMyName)
     try {
+      if (replacedVehicle !== null) {
+        const replacement = toCardReplacement(newVehicle)
+        await replaceMutation.mutateAsync({ vehicleId: replacedVehicle.id, replacement })
+        return replacedVehicle.id
+      }
       const vehicle = await createMutation.mutateAsync(newVehicle)
-      return vehicle
+      return vehicle.id
     } catch (error) {
       handleSaveError(error)
       return null
@@ -102,7 +116,7 @@ export function useAddVehicleFlow() {
     })
     setDifferences(remainingDifferences)
     if (remainingDifferences.length === 0) {
-      createMutation.reset()
+      saveMutation.reset()
       setStep('confirm')
     }
   }
@@ -128,7 +142,7 @@ export function useAddVehicleFlow() {
     applyCardValue,
     isReading: readMutation.isPending,
     readError: readMutation.error,
-    isSaving: createMutation.isPending,
-    saveError: createMutation.error,
+    isSaving: saveMutation.isPending,
+    saveError: saveMutation.error,
   }
 }
