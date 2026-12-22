@@ -66,6 +66,10 @@
     "addVehicle": {
       "title": "Agregar vehículo",
       "subtitle": "Con la foto de la tarjeta de propiedad"
+    },
+    "newCard": {
+      "title": "Subir tarjeta nueva",
+      "subtitle": "Con la foto de la tarjeta de propiedad nueva"
     }
   },
   "auth": {
@@ -86,7 +90,10 @@
     "municipalityRequired": "Elige la ciudad de matrícula.",
     "kmRequired": "Escribe el kilometraje de hoy, solo números.",
     "kmTooHigh": "Ese kilometraje es muy alto: máximo {maxKm}.",
-    "modalityRequired": "Elige a qué se dedica."
+    "modalityRequired": "Elige a qué se dedica.",
+    "futureDate": "La fecha no puede ser futura.",
+    "reasonRequired": "Cuéntanos por qué lo corriges.",
+    "reasonTooLong": "Máximo {maxReason} caracteres."
   },
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
@@ -285,7 +292,7 @@
     },
     "done": {
       "title": "¡Listo! Tu {vehicle} ya está en CarLedger",
-      "description": "Ya está en tu lista. Cuando quieras, agrega otro.",
+      "description": "Ya está en tu lista. Aquí ves todo lo de este vehículo; cuando quieras, agrega otro.",
       "transferTip": "Como la tarjeta está a nombre de otra persona, recuerda hacer el traspaso cuando puedas: así los documentos y las multas quedan a tu nombre.",
       "addAnother": "Agregar otro vehículo",
       "close": "Cerrar"
@@ -298,6 +305,251 @@
       "year": "Año",
       "municipality": "Ciudad",
       "km": "Kilometraje"
+    }
+  },
+  "obligationTypes": {
+    "Soat": "SOAT",
+    "TechnicalInspection": "Técnico-mecánica",
+    "VehicleTax": "Impuesto vehicular",
+    "CirculationTax": "Impuesto de circulación",
+    "TrafficLights": "Semaforización",
+    "LiabilityPolicies": "Pólizas de responsabilidad civil",
+    "OperationCard": "Tarjeta de operación",
+    "PreventiveReview": "Revisión preventiva",
+    "UsefulLife": "Vida útil",
+    "FireExtinguisher": "Extintor",
+    "DrivingLicence": "Licencia de conducción"
+  },
+  "assignmentRoles": {
+    "MainDriver": "Conductor principal",
+    "RelayDriver": "Conductor de relevo",
+    "Helper": "Ayudante"
+  },
+  "vehicleDetail": {
+    "back": "Volver a Mis vehículos",
+    "notFoundTitle": "No encontramos este vehículo",
+    "notFoundDescription": "Puede que lo hayas quitado o que el enlace esté mal.",
+    "menu": {
+      "label": "Más acciones del vehículo",
+      "edit": "Editar datos",
+      "odometer": "Actualizar kilometraje",
+      "photos": "Editar fotos",
+      "newCard": "Subir tarjeta nueva"
+    },
+    "facts": {
+      "year": "Modelo",
+      "km": "Kilometraje",
+      "driver": "Conductor",
+      "noDriver": "Sin asignar",
+      "modality": "¿A qué se dedica?",
+      "modalityHelp": "Lo eliges tú: uso personal, plataforma, taxi, carga… Con eso sabemos qué documentos le aplican y qué ingresos sugerirte.",
+      "service": "Servicio",
+      "serviceHelp": "Lo dice la tarjeta: particular o público. Junto con la ciudad de matrícula decide qué documentos le pide la ley.",
+      "fuel": "Combustible",
+      "owner": "Propietario",
+      "ownerHelp": "Comparamos el dueño que aparece en la tarjeta con tu cédula. Si está a nombre de otra persona, igual lo puedes registrar.",
+      "inUserName": "A tu nombre",
+      "notInUserName": "A nombre de otra persona",
+      "unknown": "Sin datos",
+      "purchase": "Compra",
+      "purchaseHelp": "Lo compraste en {price} en {date}. Hoy valdría más o menos {value}. Es un cálculo contable: el precio real depende del mercado.",
+      "purchaseHelpNoValue": "Con la fecha y el precio de compra calculamos cuánto valdría hoy, más o menos. Es un cálculo contable: el precio real depende del mercado.",
+      "noPurchase": "Sin datos"
+    },
+    "gallery": {
+      "editPhotos": "Editar fotos",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "addPhotos": "Agregar fotos"
+    },
+    "month": {
+      "compared": "Comparado con {month}",
+      "spent": "Gastaste",
+      "profit": "Te dejó (ganancia)",
+      "loss": "Perdiste",
+      "netCost": "Te costó (neto)",
+      "received": "Entró",
+      "less": "{amount} menos",
+      "more": "{amount} más",
+      "same": "Igual que el mes pasado",
+      "kmPerUnit": "Km por galón",
+      "kmPerUnitHelp": "Cuántos km anda con un galón. Sale de dos tanqueos seguidos con el tanque lleno.",
+      "kmPerUnitUnit": "km por galón",
+      "kmPerUnitEmpty": "Con dos tanqueos de tanque lleno lo calculamos.",
+      "lastFullTank": "Último tanque lleno",
+      "costPerKm": "Costo por km",
+      "costPerKmHelp": "Todo lo que gastaste en el mes dividido por los km que anduvo.",
+      "costPerKmUnit": "por km",
+      "costPerKmFoot": "Combustible, arreglos y documentos",
+      "costPerKmEmpty": "Actualiza el kilometraje para calcularlo.",
+      "noData": "—",
+      "monthKm": "Km este mes",
+      "monthKmFoot": "Según tus lecturas del kilometraje",
+      "kmPerUnitLabel": "Rendimiento",
+      "kmPerUnitUnitCubicMeter": "km por m³",
+      "kmPerUnitUnitKilowattHour": "km por kWh"
+    },
+    "tabs": {
+      "label": "Secciones del vehículo",
+      "summary": "Resumen",
+      "history": "Historial",
+      "quotas": "Cuotas",
+      "maintenance": "Mantenimiento",
+      "documents": "Documentos"
+    },
+    "summary": {
+      "title": "Resumen de {month}",
+      "subtitle": "Cómo va este vehículo este mes y lo que tiene pendiente",
+      "chartTitle": "Lo que entra y lo que sale · últimos 6 meses",
+      "income": "Ingresos",
+      "expenses": "Gastos",
+      "chartLabel": "Ingresos y gastos por mes. En {month} entraron {received} y salieron {spent}.",
+      "chartEmpty": "Cuando registres gastos o ingresos los verás aquí, mes a mes.",
+      "lastMovements": "Últimos movimientos",
+      "seeHistory": "Ver historial",
+      "noMovements": "Todavía no hay movimientos con este vehículo.",
+      "pendingTitle": "Pendiente con este vehículo",
+      "nothingPending": "Nada vencido ni por vencer. ¡Vas al día!",
+      "ownershipTitle": "Tenerlo y usarlo",
+      "ownershipHelp": "Tenerlo: lo que cuesta aunque no ande (SOAT, impuesto, técnico-mecánica…), repartido por mes. Usarlo: gasolina, arreglos, peajes… promedio de 3 meses.",
+      "perMonth": "Por mes",
+      "ownership": "Tenerlo · {percent}%",
+      "ownershipDetail": "SOAT, impuesto y técnico-mecánica, repartidos por mes",
+      "usage": "Usarlo · {percent}%",
+      "usageDetail": "Gasolina, arreglos, parqueadero y peajes",
+      "ownershipLabel": "Por mes: tenerlo cuesta {ownership} ({ownershipPercent}%) y usarlo {usage} ({usagePercent}%)",
+      "ownershipEmpty": "Con tus documentos y gastos calculamos cuánto cuesta tenerlo y usarlo cada mes.",
+      "completeTitle": "Completa tu ficha",
+      "completeCount": "{count, plural, one {# dato} other {# datos}}",
+      "completeDescription": "Con estos datos tus cálculos salen más exactos.",
+      "add": "Agregar",
+      "missing": {
+        "taxAppraisal": "Avalúo",
+        "taxAppraisalHint": "Sale en el recibo del impuesto",
+        "purchasePrice": "Precio de compra",
+        "purchasePriceHint": "Para saber cuánto vale hoy",
+        "purchaseDate": "Fecha de compra",
+        "purchaseDateHint": "Para saber cuánto vale hoy"
+      }
+    },
+    "upcoming": {
+      "dueOn": "Vence el {date}",
+      "expiredOn": "Venció el {date}",
+      "kmLeft": "Faltan {km}",
+      "kmOver": "Se pasó por {km}",
+      "owesYou": "{name} te debe",
+      "youOwe": "Le debes a {name}",
+      "since": "Desde el {date}",
+      "overdue": "Vencido",
+      "soon": "Pronto",
+      "days": "{count, plural, one {# día} other {# días}}",
+      "today": "Hoy"
+    },
+    "history": {
+      "title": "Historial",
+      "subtitle": "Todo lo que ha entrado y salido con este vehículo, mes a mes",
+      "filterLabel": "Filtrar movimientos",
+      "filters": {
+        "All": "Todos",
+        "Fuel": "Combustible",
+        "Maintenance": "Mantenimiento",
+        "Documents": "Documentos",
+        "Income": "Ingresos"
+      },
+      "monthTotals": "Entró {received} · Salió {spent}",
+      "empty": "No hay movimientos de este tipo todavía.",
+      "loadMore": "Ver más",
+      "whereTitle": "¿En qué se fue la plata?",
+      "whereLabel": "Gastos de {month}: {parts}",
+      "spentCaption": "gastos",
+      "noSpending": "Este mes todavía no hay gastos.",
+      "received": "Entró",
+      "spent": "Salió",
+      "leftOver": "Te quedó en {month}",
+      "others": "Otros"
+    },
+    "movements": {
+      "fuelFull": "Tanqueo · tanque lleno",
+      "fuelPartial": "Tanqueo",
+      "expense": "{concept}",
+      "maintenance": "{names}",
+      "incomeTakings": "Producido",
+      "incomeTripOrFreight": "Viaje o flete",
+      "incomeRental": "Alquiler",
+      "incomeOther": "Otro ingreso",
+      "quotaNotPaid": "Cuota no pagada",
+      "quotaPartialPayment": "Abono a la cuota",
+      "quotaNotApplicable": "Día sin cuota",
+      "quotaDebtPayment": "Pago de deuda",
+      "quotaForgiveness": "Deuda perdonada",
+      "unknown": "Movimiento"
+    },
+    "comingSoon": {
+      "quotasTitle": "Cuotas, muy pronto",
+      "quotasDescription": "Aquí vas a ver lo que te pagan o pagas cada día, semana o mes por este vehículo.",
+      "maintenanceTitle": "Mantenimiento, muy pronto",
+      "maintenanceDescription": "Aquí vas a ver el plan de arreglos de este vehículo y lo que ya le hiciste.",
+      "legalTitle": "Documentos legales, muy pronto",
+      "legalDescription": "SOAT, técnico-mecánica e impuestos con sus fechas: los verás aquí."
+    },
+    "card": {
+      "title": "Tarjeta de propiedad",
+      "help": "El documento del vehículo. Si algo de la tarjeta cambia (por ejemplo, el color), sube la nueva: la anterior queda en el historial.",
+      "current": "Vigente",
+      "previous": "Anterior",
+      "uploadedOn": "Subida el {date}",
+      "view": "Ver",
+      "front": "Frente",
+      "back": "Reverso",
+      "noBack": "Sin foto del reverso.",
+      "imageError": "No pudimos cargar esta foto.",
+      "dialogTitle": "Tarjeta de propiedad",
+      "empty": "Todavía no hay tarjeta guardada.",
+      "saved": "Listo: guardamos la tarjeta nueva. La anterior queda en el historial."
+    },
+    "edit": {
+      "title": "Editar datos del vehículo",
+      "modality": "¿A qué se dedica?",
+      "modalityHelp": "Si cambia (por ejemplo, deja la plataforma), guardamos desde cuándo. Lo anterior queda en su historia.",
+      "since": "¿Desde cuándo?",
+      "sinceHint": "Solo si cambias a qué se dedica. Si lo dejas vacío, desde hoy.",
+      "purchaseDate": "Fecha de compra",
+      "purchasePrice": "Precio de compra",
+      "taxAppraisal": "Avalúo",
+      "taxAppraisalHelp": "El valor con el que se calcula el impuesto. Sale en el recibo del impuesto de cada año.",
+      "lockedTitle": "Datos de la tarjeta",
+      "lockedDescription": "Placa, tipo, servicio, marca, línea, modelo, ciudad de matrícula, combustible, cilindraje, color y números del motor y chasis salen de la tarjeta. Solo cambian si subes una tarjeta nueva.",
+      "plate": "Placa",
+      "city": "Ciudad de matrícula",
+      "uploadCard": "Subir tarjeta nueva",
+      "kmNote": "El kilometraje se cambia con \"Actualizar kilometraje\" o con cada tanqueo y arreglo. Las fotos, con \"Editar fotos\".",
+      "save": "Guardar cambios",
+      "saved": "Listo: guardamos los cambios."
+    },
+    "photos": {
+      "title": "Fotos del vehículo",
+      "description": "Hasta {max} fotos. Elige cuál sale de portada en tus listas. Solo tú las ves.",
+      "drop": "Arrastra tus fotos aquí",
+      "or": "o",
+      "choose": "Elegir fotos",
+      "remove": "Quitar foto {number}",
+      "cover": "Portada",
+      "makeCover": "Usar la foto {number} de portada",
+      "optional": "Las fotos son opcionales: el vehículo puede quedar sin fotos.",
+      "tooMany": "Puedes tener hasta {max} fotos.",
+      "wrongType": "Solo fotos JPG, PNG o WebP.",
+      "tooBig": "Cada foto puede pesar hasta 5 MB.",
+      "save": "Guardar fotos",
+      "saved": "Listo: guardamos las fotos."
+    },
+    "odometer": {
+      "title": "¿Cuántos km tiene hoy?",
+      "km": "Kilometraje",
+      "correct": "¿Le cambiaron el tablero? Corregir el kilometraje",
+      "correction": "Es una corrección",
+      "reason": "¿Por qué lo corriges?",
+      "reasonPlaceholder": "Ej.: le cambiaron el tablero",
+      "saved": "Listo: kilometraje actualizado."
     }
   }
 }

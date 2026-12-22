@@ -2,15 +2,17 @@
 
 import { Building2, FileBadge, Hash, Route, Smartphone, UsersRound, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { UseFormRegister } from 'react-hook-form'
+import type { UseFormRegisterReturn } from 'react-hook-form'
 import { TextField } from '@/shared/components/TextField'
 import type { ModalityDetailName } from '../../models/vehicleCatalog'
-import type { VehicleFormValues } from '../../schemas/vehicleFormSchema'
 
 interface ModalityDetailsFieldsProps {
   /** The optional details the chosen modality asks for (catalog `extraData`). */
   detailNames: ModalityDetailName[]
-  register: UseFormRegister<VehicleFormValues>
+  /** `form.register` of the field with that name, in whatever form holds the details. */
+  registerDetail: (detailName: ModalityDetailName) => UseFormRegisterReturn
+  /** Keeps ids unique when the fields appear in more than one form. */
+  idPrefix: string
 }
 
 const detailIcons: Record<ModalityDetailName, LucideIcon> = {
@@ -23,7 +25,7 @@ const detailIcons: Record<ModalityDetailName, LucideIcon> = {
 }
 
 /** Platforms, company, route… only what the modality asks for; all optional. */
-export function ModalityDetailsFields({ detailNames, register }: ModalityDetailsFieldsProps) {
+export function ModalityDetailsFields({ detailNames, registerDetail, idPrefix }: ModalityDetailsFieldsProps) {
   const t = useTranslations('addVehicle.form')
 
   if (detailNames.length === 0) {
@@ -33,7 +35,7 @@ export function ModalityDetailsFields({ detailNames, register }: ModalityDetails
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {detailNames.map((detailName) => {
-        const id = `vehicle-${detailName}`
+        const id = `${idPrefix}-${detailName}`
         const hint = readHint(detailName, t)
         return (
           <TextField
@@ -42,7 +44,7 @@ export function ModalityDetailsFields({ detailNames, register }: ModalityDetails
             label={t(detailName)}
             icon={detailIcons[detailName]}
             placeholder={hint}
-            {...register(detailName)}
+            {...registerDetail(detailName)}
           />
         )
       })}

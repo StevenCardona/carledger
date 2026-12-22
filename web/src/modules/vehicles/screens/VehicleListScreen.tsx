@@ -2,7 +2,6 @@
 
 import { CarFront, Plus } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -14,7 +13,6 @@ import { PageHeader } from '@/shared/components/PageHeader'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { AddVehicleCard } from '../components/AddVehicleCard'
 import { VehicleCard } from '../components/VehicleCard'
-import { VehicleCreatedDialog } from '../components/VehicleCreatedDialog'
 import { useVehicleCatalog } from '../hooks/useVehicleCatalog'
 import { useVehicles } from '../hooks/useVehicles'
 import type { VehicleCatalog } from '../models/vehicleCatalog'
@@ -22,13 +20,8 @@ import type { VehicleListItem } from '../models/vehicleListItem'
 
 const allTypes = 'all'
 
-interface VehicleListScreenProps {
-  /** The vehicle just saved from Agregar vehículo: its "¡Listo!" dialog opens over the list. */
-  createdVehicleId: string | null
-}
-
 /** Mis vehículos (wireframe 04): the user's vehicles, filtered by type in the server. */
-export function VehicleListScreen({ createdVehicleId }: VehicleListScreenProps) {
+export function VehicleListScreen() {
   const t = useTranslations()
   const apiErrorMessage = useApiErrorMessage()
   const [selectedType, setSelectedType] = useState<string>(allTypes)
@@ -36,7 +29,6 @@ export function VehicleListScreen({ createdVehicleId }: VehicleListScreenProps) 
   const allVehiclesQuery = useVehicles(null)
   const vehiclesQuery = useVehicles(typeFilter)
   const catalogQuery = useVehicleCatalog()
-  const router = useRouter()
 
   const addButton = (
     <Button asChild>
@@ -81,20 +73,6 @@ export function VehicleListScreen({ createdVehicleId }: VehicleListScreenProps) 
     firstPage?.items ?? [],
     catalogQuery.data,
     t('vehicles.all', { count: totalCount }),
-  )
-  const createdVehicle = allVehiclesQuery.data?.pages[0].items.find((vehicle) => {
-    return vehicle.id === createdVehicleId
-  })
-  const createdDialog = createdVehicle !== undefined && (
-    <VehicleCreatedDialog
-      vehicle={createdVehicle}
-      onAddAnother={() => {
-        router.push('/vehicles/new')
-      }}
-      onClose={() => {
-        router.replace('/vehicles')
-      }}
-    />
   )
   const title = totalCount > 0 ? t('vehicles.count', { count: totalCount }) : t('pages.vehicles.title')
 
@@ -151,7 +129,6 @@ export function VehicleListScreen({ createdVehicleId }: VehicleListScreenProps) 
           <AddVehicleCard />
         </div>
       )}
-      {createdDialog}
       {vehiclesQuery.hasNextPage && (
         <div className="mt-6 flex justify-center">
           <Button

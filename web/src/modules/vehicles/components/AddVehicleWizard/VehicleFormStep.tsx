@@ -59,6 +59,8 @@ interface VehicleFormStepProps {
   defaultValues: VehicleFormValues
   onSubmit: (checkedValues: CheckedVehicleFormValues) => void
   onRetakePhotos: () => void
+  /** A new card for an existing vehicle: km and purchase are not asked (they do not change with the card). */
+  isCardReplacement: boolean
 }
 
 /** Step 2 (wireframe 05b): what the card says (locked) and what only the user knows, with the live preview. */
@@ -68,6 +70,7 @@ export function VehicleFormStep({
   defaultValues,
   onSubmit,
   onRetakePhotos,
+  isCardReplacement,
 }: VehicleFormStepProps) {
   const t = useTranslations()
   const validationMessage = useValidationMessage()
@@ -134,31 +137,33 @@ export function VehicleFormStep({
             className="font-mono uppercase"
             {...form.register('plate')}
           />
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-1">
-              <Label htmlFor="vehicle-km">{t('addVehicle.form.km')}</Label>
-              <HelpTip text={t('addVehicle.form.kmHelp')} topic={t('addVehicle.form.km')} />
+          {!isCardReplacement && (
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-1">
+                <Label htmlFor="vehicle-km">{t('addVehicle.form.km')}</Label>
+                <HelpTip text={t('addVehicle.form.kmHelp')} topic={t('addVehicle.form.km')} />
+              </div>
+              <Controller
+                control={form.control}
+                name="km"
+                render={({ field }) => {
+                  return (
+                    <GroupedNumberInput
+                      id="vehicle-km"
+                      icon={Gauge}
+                      suffix="km"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      aria-invalid={errors.km !== undefined}
+                      aria-describedby="vehicle-km-error"
+                    />
+                  )
+                }}
+              />
+              <FieldError id="vehicle-km-error" message={validationMessage(errors.km?.message)} />
             </div>
-            <Controller
-              control={form.control}
-              name="km"
-              render={({ field }) => {
-                return (
-                  <GroupedNumberInput
-                    id="vehicle-km"
-                    icon={Gauge}
-                    suffix="km"
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    aria-invalid={errors.km !== undefined}
-                    aria-describedby="vehicle-km-error"
-                  />
-                )
-              }}
-            />
-            <FieldError id="vehicle-km-error" message={validationMessage(errors.km?.message)} />
-          </div>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -366,31 +371,41 @@ export function VehicleFormStep({
             <h2 className="font-semibold">{t('addVehicle.form.detailsTitle')}</h2>
             <p className="text-caption text-muted-foreground">{t('addVehicle.form.detailsHint')}</p>
           </div>
-          <ModalityDetailsFields detailNames={chosenModality?.extraData ?? []} register={form.register} />
+          <ModalityDetailsFields
+            detailNames={chosenModality?.extraData ?? []}
+            idPrefix="vehicle"
+            registerDetail={(detailName) => {
+              return form.register(detailName)
+            }}
+          />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <TextField
-              id="vehicle-purchase-date"
-              label={t('addVehicle.form.purchaseDate')}
-              icon={CalendarDays}
-              type="date"
-              {...form.register('purchaseDate')}
-            />
-            <MoneyField
-              id="vehicle-purchase-price"
-              label={t('addVehicle.form.purchasePrice')}
-              control={form.control}
-              name="purchasePrice"
-              icon={Banknote}
-              errorMessage={validationMessage(errors.purchasePrice?.message)}
-            />
-            <MoneyField
-              id="vehicle-tax-appraisal"
-              label={t('addVehicle.form.taxAppraisal')}
-              control={form.control}
-              name="taxAppraisal"
-              icon={Landmark}
-              errorMessage={validationMessage(errors.taxAppraisal?.message)}
-            />
+            {!isCardReplacement && (
+              <>
+                <TextField
+                  id="vehicle-purchase-date"
+                  label={t('addVehicle.form.purchaseDate')}
+                  icon={CalendarDays}
+                  type="date"
+                  {...form.register('purchaseDate')}
+                />
+                <MoneyField
+                  id="vehicle-purchase-price"
+                  label={t('addVehicle.form.purchasePrice')}
+                  control={form.control}
+                  name="purchasePrice"
+                  icon={Banknote}
+                  errorMessage={validationMessage(errors.purchasePrice?.message)}
+                />
+                <MoneyField
+                  id="vehicle-tax-appraisal"
+                  label={t('addVehicle.form.taxAppraisal')}
+                  control={form.control}
+                  name="taxAppraisal"
+                  icon={Landmark}
+                  errorMessage={validationMessage(errors.taxAppraisal?.message)}
+                />
+              </>
+            )}
             {isCargo && (
               <TextField
                 id="vehicle-axles"

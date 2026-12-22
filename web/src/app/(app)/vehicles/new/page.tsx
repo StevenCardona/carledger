@@ -1,5 +1,5 @@
 import { AddVehicleScreen } from '@/modules/vehicles/screens/AddVehicleScreen'
 
 export default function AddVehiclePage() {
-  return <AddVehicleScreen />
+  return <AddVehicleScreen replacedVehicleId={null} />
 }
