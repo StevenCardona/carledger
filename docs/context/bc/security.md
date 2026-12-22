@@ -37,8 +37,10 @@ CORS: closed by default; the Next.js rewrites keep one origin.
 | Policy | Key | Default |
 | --- | --- | --- |
 | `ai` (read registration card, ID card or driving licence) | user | 10 / 60 s |
-| `uploads` (attachments) | user | 30 / 60 s |
-| `writes` (any POST/PUT/DELETE) | user | 120 / 60 s |
+| `uploads` (vehicle photos and receipts) | user | 30 / 60 s |
+| `writes` (any POST/PUT/DELETE, global limiter on top of the route policy) | user | 120 / 60 s |
+
+Checked against the running API by `backend/scripts/check-security.mjs`: 401 without a token on every Swagger route, headers, 413, 429 with `Retry-After`, account deletion, and `api-reference.md` = Swagger.
 
 ## Secrets
 
@@ -46,4 +48,4 @@ CORS: closed by default; the Next.js rewrites keep one origin.
 
 ## Personal data (Ley 1581)
 
-The account stores the user's ID card and third-party data (drivers' ID cards or licences, owners named on registration cards). Document images, document numbers and phones are shown only to the account owner and never logged. Documents and sensitive columns are encrypted by the app; document history is kept while the account exists and deleted when the account is anonymised. With a cloud AI provider the image leaves the server at reading time. The capture screens show no notice about it (user decision, 2026-12-20, with LM-Kit running locally); review this before switching to a cloud provider.
+The account stores the user's ID card and third-party data (drivers' ID cards or licences, owners named on registration cards). Document images, document numbers and phones are shown only to the account owner and never logged. Documents and sensitive columns are encrypted by the app; document history is kept while the account exists and deleted when the account is anonymised. Deleting the account (`DELETE /api/profile`) soft-deletes the user and frees its Clerk id at once, so everything disappears; `AccountAnonymizerJob` (every `AccountDeletion:CheckIntervalHours`) then, after `AccountDeletion:RetentionDays` (30), deletes its documents, receipts and vehicle photos and clears the personal columns of the user, their people and their vehicles. Free text the user typed in movements (provider, notes) is kept. With a cloud AI provider the image leaves the server at reading time. The capture screens show no notice about it (user decision, 2026-12-20, with LM-Kit running locally); review this before switching to a cloud provider.

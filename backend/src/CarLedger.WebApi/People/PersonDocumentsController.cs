@@ -33,8 +33,8 @@ public class PersonDocumentsController(
     public async Task<IActionResult> Upload(
         Guid personId,
         [FromForm] DocumentType? type,
-        [FromForm] IFormFile? front,
-        [FromForm] IFormFile? back,
+        IFormFile? front,
+        IFormFile? back,
         CancellationToken cancellationToken)
     {
         UploadedFile? frontFile = await UploadedFileReader.ReadAsync(front, cancellationToken);

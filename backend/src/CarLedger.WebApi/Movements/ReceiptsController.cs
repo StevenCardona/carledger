@@ -5,7 +5,9 @@ using CarLedger.Application.Shared.Documents;
 using CarLedger.Application.Shared.Results;
 using CarLedger.Models.Legal;
 using CarLedger.WebApi.Shared;
+using CarLedger.WebApi.Shared.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CarLedger.WebApi.Movements;
 
@@ -23,8 +25,9 @@ public class ReceiptsController(
     private const long MaxUploadBytes = 7 * 1024 * 1024;
 
     [HttpPost("fuel-logs/{fuelLogId:guid}/receipt")]
+    [EnableRateLimiting(RateLimiting.UploadsPolicy)]
     [RequestSizeLimit(MaxUploadBytes)]
-    public async Task<IActionResult> UploadFuelLogReceipt(Guid vehicleId, Guid fuelLogId, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadFuelLogReceipt(Guid vehicleId, Guid fuelLogId, IFormFile? file, CancellationToken cancellationToken)
     {
         IActionResult response = await UploadAsync(vehicleId, AttachmentOwnerType.FuelLog, fuelLogId, file, cancellationToken);
 
@@ -40,8 +43,9 @@ public class ReceiptsController(
     }
 
     [HttpPost("expenses/{expenseId:guid}/receipt")]
+    [EnableRateLimiting(RateLimiting.UploadsPolicy)]
     [RequestSizeLimit(MaxUploadBytes)]
-    public async Task<IActionResult> UploadExpenseReceipt(Guid vehicleId, Guid expenseId, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadExpenseReceipt(Guid vehicleId, Guid expenseId, IFormFile? file, CancellationToken cancellationToken)
     {
         IActionResult response = await UploadAsync(vehicleId, AttachmentOwnerType.Expense, expenseId, file, cancellationToken);
 
@@ -57,8 +61,9 @@ public class ReceiptsController(
     }
 
     [HttpPost("maintenance/{recordId:guid}/receipt")]
+    [EnableRateLimiting(RateLimiting.UploadsPolicy)]
     [RequestSizeLimit(MaxUploadBytes)]
-    public async Task<IActionResult> UploadMaintenanceReceipt(Guid vehicleId, Guid recordId, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadMaintenanceReceipt(Guid vehicleId, Guid recordId, IFormFile? file, CancellationToken cancellationToken)
     {
         IActionResult response = await UploadAsync(vehicleId, AttachmentOwnerType.MaintenanceRecord, recordId, file, cancellationToken);
 

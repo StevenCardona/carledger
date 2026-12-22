@@ -154,6 +154,7 @@ The first authenticated call creates the user (and its fixed person "Cliente oca
 | Method | Route | Body | Answer |
 | --- | --- | --- | --- |
 | GET | `/api/profile` | — | `ProfileOutput` |
+| DELETE | `/api/profile` | — | `204`. Deletes the account (BC-13): everything disappears at once and signing in again starts an empty account; after `AccountDeletion:RetentionDays` (30) a background job deletes its files and clears its personal data. The app signs the user out afterwards |
 | PUT | `/api/profile` | `{ fullName, alertLeadDays }` (5, 10, 15 or 20) | `ProfileOutput` |
 | POST | `/api/profile/consent` | `{ version }` — the current consent version (`Profile:ConsentVersion`, today `2026-12-20`) | `ProfileOutput` |
 

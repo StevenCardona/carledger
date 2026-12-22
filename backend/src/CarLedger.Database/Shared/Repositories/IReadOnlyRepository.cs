@@ -21,4 +21,9 @@ public interface IReadOnlyRepository<TEntity>
     /// EF translates all of it to SQL; never bring a table into memory to filter it there.
     /// </summary>
     IQueryable<TEntity> Query();
+
+    /// <summary>
+    /// Like <see cref="Query"/>, soft-deleted rows included. Only for the jobs that clean up deleted data.
+    /// </summary>
+    IQueryable<TEntity> QueryIncludingDeleted();
 }

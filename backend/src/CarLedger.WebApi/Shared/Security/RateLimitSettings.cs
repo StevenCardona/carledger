@@ -16,4 +16,9 @@ public class RateLimitSettings
     /// Uploading files.
     /// </summary>
     public RateLimitPolicySettings Uploads { get; set; } = new() { PermitLimit = 30, WindowSeconds = 60 };
+
+    /// <summary>
+    /// Every POST, PUT and DELETE of one user, on top of the policy of the route.
+    /// </summary>
+    public RateLimitPolicySettings Writes { get; set; } = new() { PermitLimit = 120, WindowSeconds = 60 };
 }
