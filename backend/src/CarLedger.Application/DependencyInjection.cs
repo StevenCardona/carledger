@@ -1,4 +1,5 @@
 using CarLedger.Application.Catalog.UseCases.GetVehicleTypes;
+using CarLedger.Application.Catalog.UseCases.ListExpenseConcepts;
 using CarLedger.Application.Catalog.UseCases.SearchMakeModels;
 using CarLedger.Application.Catalog.UseCases.SearchMakes;
 using CarLedger.Application.Catalog.UseCases.SearchMunicipalities;
@@ -8,6 +9,17 @@ using CarLedger.Application.Legal.UseCases.GetDrivingRestriction;
 using CarLedger.Application.Legal.UseCases.ListObligationHelp;
 using CarLedger.Application.Legal.UseCases.ListObligations;
 using CarLedger.Application.Legal.UseCases.RecordObligationPayment;
+using CarLedger.Application.Movements;
+using CarLedger.Application.Movements.Rules;
+using CarLedger.Application.Movements.UseCases.CreateExpense;
+using CarLedger.Application.Movements.UseCases.CreateFuelLog;
+using CarLedger.Application.Movements.UseCases.DeleteExpense;
+using CarLedger.Application.Movements.UseCases.DeleteFuelLog;
+using CarLedger.Application.Movements.UseCases.GetReceiptFile;
+using CarLedger.Application.Movements.UseCases.GetVehicleHistory;
+using CarLedger.Application.Movements.UseCases.UpdateExpense;
+using CarLedger.Application.Movements.UseCases.UpdateFuelLog;
+using CarLedger.Application.Movements.UseCases.UploadReceipt;
 using CarLedger.Application.People;
 using CarLedger.Application.People.UseCases.ActivatePerson;
 using CarLedger.Application.People.UseCases.AssignPerson;
@@ -25,6 +37,9 @@ using CarLedger.Application.Profile.UseCases.AcceptConsent;
 using CarLedger.Application.Profile.UseCases.ConfirmIdCard;
 using CarLedger.Application.Profile.UseCases.GetIdCard;
 using CarLedger.Application.Profile.UseCases.GetIdCardFile;
+using CarLedger.Application.Profile.UseCases.GetOrCreateCurrentUser;
+using CarLedger.Application.Profile.UseCases.GetProfile;
+using CarLedger.Application.Profile.UseCases.UpdateProfile;
 using CarLedger.Application.Profile.UseCases.UploadIdCard;
 using CarLedger.Application.Shared.Ai;
 using CarLedger.Application.Shared.Documents;
@@ -35,19 +50,16 @@ using CarLedger.Application.Vehicles.UseCases.AddVehiclePhoto;
 using CarLedger.Application.Vehicles.UseCases.ChangeModality;
 using CarLedger.Application.Vehicles.UseCases.CreateVehicle;
 using CarLedger.Application.Vehicles.UseCases.DeleteVehiclePhoto;
-using CarLedger.Application.Vehicles.UseCases.GetVehiclePhotoFile;
-using CarLedger.Application.Vehicles.UseCases.SetCoverPhoto;
 using CarLedger.Application.Vehicles.UseCases.GetVehicle;
 using CarLedger.Application.Vehicles.UseCases.GetVehicleDocumentFile;
+using CarLedger.Application.Vehicles.UseCases.GetVehiclePhotoFile;
 using CarLedger.Application.Vehicles.UseCases.ListOdometerReadings;
 using CarLedger.Application.Vehicles.UseCases.ListVehicleDocuments;
-using CarLedger.Application.Vehicles.UseCases.ReplaceRegistrationCard;
 using CarLedger.Application.Vehicles.UseCases.ListVehicles;
-using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
 using CarLedger.Application.Vehicles.UseCases.ReadRegistrationCard;
-using CarLedger.Application.Profile.UseCases.GetOrCreateCurrentUser;
-using CarLedger.Application.Profile.UseCases.GetProfile;
-using CarLedger.Application.Profile.UseCases.UpdateProfile;
+using CarLedger.Application.Vehicles.UseCases.ReplaceRegistrationCard;
+using CarLedger.Application.Vehicles.UseCases.SetCoverPhoto;
+using CarLedger.Application.Vehicles.UseCases.UpdateVehicle;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CarLedger.Application;
@@ -57,12 +69,13 @@ public static class DependencyInjection
     /// <summary>
     /// Registers the use cases. Each one is a concrete class injected straight into its controller.
     /// </summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings, VehicleRules vehicleRules, DepreciationRules depreciationRules, LegalRules legalRules)
+    public static IServiceCollection AddApplication(this IServiceCollection services, PromptSettings promptSettings, VehicleRules vehicleRules, DepreciationRules depreciationRules, LegalRules legalRules, MovementWarningRules movementWarningRules)
     {
         services.AddSingleton(promptSettings);
         services.AddSingleton(vehicleRules);
         services.AddSingleton(depreciationRules);
         services.AddSingleton(legalRules);
+        services.AddSingleton(movementWarningRules);
         services.AddSingleton<AiJson>();
         services.AddScoped<DocumentFilePreparer>();
         services.AddScoped<IdentityCardReader>();
@@ -71,11 +84,15 @@ public static class DependencyInjection
         services.AddScoped<RegistrationCardReader>();
         services.AddScoped<VehicleCatalogLookup>();
         services.AddScoped<VehicleObligationsReader>();
+        services.AddScoped<FuelLogReader>();
+        services.AddScoped<ExpenseReader>();
+        services.AddScoped<ReceiptOwner>();
 
         services.AddScoped<GetVehicleTypesUseCase>();
         services.AddScoped<SearchMunicipalitiesUseCase>();
         services.AddScoped<SearchMakesUseCase>();
         services.AddScoped<SearchMakeModelsUseCase>();
+        services.AddScoped<ListExpenseConceptsUseCase>();
 
         services.AddScoped<GetOrCreateCurrentUserUseCase>();
         services.AddScoped<GetProfileUseCase>();
@@ -117,6 +134,16 @@ public static class DependencyInjection
         services.AddScoped<AssignPersonUseCase>();
         services.AddScoped<EndAssignmentUseCase>();
         services.AddScoped<ListVehicleAssignmentsUseCase>();
+
+        services.AddScoped<CreateFuelLogUseCase>();
+        services.AddScoped<UpdateFuelLogUseCase>();
+        services.AddScoped<DeleteFuelLogUseCase>();
+        services.AddScoped<CreateExpenseUseCase>();
+        services.AddScoped<UpdateExpenseUseCase>();
+        services.AddScoped<DeleteExpenseUseCase>();
+        services.AddScoped<UploadReceiptUseCase>();
+        services.AddScoped<GetReceiptFileUseCase>();
+        services.AddScoped<GetVehicleHistoryUseCase>();
 
         return services;
     }

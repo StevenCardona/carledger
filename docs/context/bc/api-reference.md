@@ -2,7 +2,7 @@
 
 The contract between `backend/` and `web/`. The frontend never calls an endpoint or reads a field that is not here. Each BC spec adds its endpoints when it is done; every route, field and error code here must exist in the code and nothing else.
 
-**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05), managing vehicles, photos, cards, modality and odometer (BC-06), legal documents, payments, restrictions and help (BC-07), people, their documents and assignments (BC-08).
+**Status:** `/health` (BC-01), the profile endpoints (BC-04), the catalogs and vehicle creation (BC-05), managing vehicles, photos, cards, modality and odometer (BC-06), legal documents, payments, restrictions and help (BC-07), people, their documents and assignments (BC-08), fuel logs, expenses, receipts and the vehicle history (BC-09).
 
 ---
 
@@ -84,6 +84,21 @@ Error-code catalog (each spec adds its own):
 | `assignment.already_assigned` | 409 | The person already has a current assignment in that vehicle |
 | `assignment.already_ended` | 409 | The assignment already has an end date |
 | `catalog.make_not_found` | 404 | Unknown make id |
+| `movement.invalid_amount` | 400 | Amount missing, not a whole number, or outside 1 – 999 999 999 |
+| `movement.invalid_date` | 400 | Date in the future |
+| `movement.date_locked` | 400 | Changing the date of a movement with km (its km is an odometer reading) |
+| `movement.invalid_km` | 400 | Km missing (fuel log) or outside 0 – 3 000 000 |
+| `movement.field_too_long` | 400 | Station or provider over 120, description over 500 characters (`fields.field` names it) |
+| `movement.needs_confirmation` | 409 | Soft warnings (KB §14): nothing saved; `fields` is `[{ code, detail }]`; send again with `acceptWarnings: true` to save |
+| `fuel_log.not_found` | 404 | The fuel log does not exist or is not of that vehicle |
+| `fuel_log.invalid_quantity` | 400 | Quantity missing or outside 0,1 – 300 |
+| `fuel_log.unit_required` | 400 | `unit` missing |
+| `expense.not_found` | 404 | The expense does not exist or is not of that vehicle |
+| `expense.invalid_concept` | 400 | Unknown concept, or fuel / maintenance (they have their own forms) |
+| `expense.description_required` | 400 | "Otro gasto" without a description |
+| `expense.from_document` | 409 | The expense is a document payment (BC-07): it cannot be changed or deleted here |
+| `receipt.invalid_file` | 400 | Not a JPG, PNG, WebP or PDF, or over 5 MB |
+| `receipt.not_found` | 404 | The movement has no receipt, or is not the user's |
 | `ai.unavailable` | 503 | The AI provider did not answer (no connection, no credit, timeout): the user can retry or type the data |
 | `ai.invalid_response` | 400 | The AI answered something unusable (empty or wrong shape) after retries: ask for a clearer picture |
 
@@ -129,6 +144,7 @@ All need a token. Lists are short and not paged.
 | GET | `/api/catalog/municipalities?query=` | up to 20 `{ id, name, departmentName }`, ignoring accents and capitals |
 | GET | `/api/catalog/makes?query=` | up to 20 `{ id, name }` |
 | GET | `/api/catalog/makes/{makeId}/models?query=&group=` | up to 50 `{ id, name, group }`; `group` is `Moto`, `Liviano`, `Pasajeros` or `Carga` (optional) |
+| GET | `/api/catalog/expense-concepts` | `[{ code, name, concepts: [{ id, code, name, requiresDescription }] }]`: the concepts a user can pick, by category in catalog order (KB §7.2); fuel and maintenance are not there (BC-09) |
 
 ### Create a vehicle (BC-05)
 
@@ -242,6 +258,28 @@ A person's document is applied in one step and never blocks: empty document and 
 | POST | `/api/vehicles/{id}/assignments` | `{ personId, role, validFrom? }` (`validFrom` defaults to today) | `201 Assignment` |
 | GET | `/api/vehicles/{id}/assignments` | — | `{ current: [Assignment], history: [Assignment] }`, newest first |
 | POST | `/api/assignments/{assignmentId}/end` | `{ validTo? }` (defaults to today) | `Assignment`. Moving someone = end and assign again |
+
+### Fuel logs, expenses and history (BC-09)
+
+Amounts are whole pesos (1 – 999 999 999). A movement's km becomes an odometer reading (`source` `FuelLog` or `Expense`) and cannot be lower than the last reading on or before its date (`odometer.regression`, with `fields.lastKm`). Editing never changes the km, and the date of a movement with km stays (`movement.date_locked`): a wrong km is fixed by deleting the movement and recording it again, or with an odometer correction. Deleting hides the movement (soft delete); its reading stays. Soft warnings (KB §14, limits in `rules/movement-warnings.json`) answer `409 movement.needs_confirmation` with `fields: [{ code, detail }]` and save nothing; the same request with `acceptWarnings: true` saves it ("Guardar de todos modos"). Warning codes: `fuel.price_out_of_range` (price per gallon outside 5 000 – 40 000), `fuel.efficiency_out_of_range` (km per gallon outside the vehicle group's range), `expense.outlier` (more than 10 times the vehicle's average expense, with at least 3 earlier expenses). Gallons only; m³ and kWh have no ranges yet. Another user's vehicle, movement or person is a `404`.
+
+`FuelLog`: `{ id, vehicleId, date, km, amount, quantity, unit, isFullTank, station, personId, personName, kmPerUnit, hasReceipt }` — `unit`: `Gallon`, `CubicMeter`, `KilowattHour`; `kmPerUnit`: km since the previous full tank of the same unit ÷ what was put in since then (partial fills included), only on a full tank with an earlier one; `null` otherwise.
+
+`Expense`: `{ id, vehicleId, conceptId, conceptCode, conceptName, categoryCode, categoryName, amount, date, km, provider, description, personId, personName, isFromDocument, hasReceipt }` — `isFromDocument`: a document payment (BC-07), locked here.
+
+| Method | Route | Body | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/vehicles/{id}/fuel-logs` | `{ amount, quantity, unit, km, isFullTank?, date?, station?, personId?, acceptWarnings? }` (`isFullTank` defaults to `true`, `date` to today, the person to the current main driver) | `201 FuelLog` |
+| PUT | `/api/vehicles/{id}/fuel-logs/{fuelLogId}` | `{ amount, quantity, unit, isFullTank, date?, station?, personId?, acceptWarnings? }` — replaces every field but the km; no `personId` = none | `FuelLog` |
+| DELETE | `/api/vehicles/{id}/fuel-logs/{fuelLogId}` | — | `204` |
+| POST | `/api/vehicles/{id}/expenses` | `{ conceptId, amount, date?, km?, provider?, description?, personId?, acceptWarnings? }` (`date` defaults to today, the person to the current main driver) | `201 Expense` |
+| PUT | `/api/vehicles/{id}/expenses/{expenseId}` | `{ conceptId, amount, date?, provider?, description?, personId?, acceptWarnings? }` — replaces every field but the km | `Expense` |
+| DELETE | `/api/vehicles/{id}/expenses/{expenseId}` | — | `204` |
+| POST | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt` and `/expenses/{expenseId}/receipt` | `multipart/form-data` with `file` (JPG, PNG, WebP or PDF, up to 5 MB) | `201 { receiptId, contentType }`; a new one replaces the old one |
+| GET | `/api/vehicles/{id}/fuel-logs/{fuelLogId}/receipt` and `/expenses/{expenseId}/receipt` | — | The file (`Cache-Control: private, no-store`) |
+| GET | `/api/vehicles/{id}/history?type=&page=&pageSize=` | — | `{ items: [{ kind, id, date, amount, fuelLog, expense }], page, pageSize, total, months: [{ year, month, spent, received }] }` |
+
+History: newest first (date, then when it was saved), paged in SQL (one `UNION ALL` query); `pageSize` defaults to 20, at most 50. `kind`: `FuelLog` (with `fuelLog`) or `Expense` (with `expense`). `type`: `All` (default), `Fuel`, `Documents` (expenses of "Documentos e impuestos"), `Maintenance` and `Income` (empty until BC-11 and BC-10). `months` has the totals, with the same filter, of each month on the page ("Entró · Salió", wireframe 06); `received` is 0 until incomes (BC-10).
 
 ### Legal documents (BC-07)
 
