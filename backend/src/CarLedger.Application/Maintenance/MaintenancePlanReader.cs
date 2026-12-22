@@ -1,3 +1,4 @@
+using CarLedger.Application.Dashboard;
 using CarLedger.Application.Maintenance.Rules;
 using CarLedger.Application.Shared.Alerts;
 using CarLedger.Application.Shared.Time;
@@ -9,6 +10,7 @@ using CarLedger.Models.Maintenance;
 using CarLedger.Models.Profile;
 using CarLedger.Models.Vehicles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CarLedger.Application.Maintenance;
 
@@ -23,32 +25,81 @@ public class MaintenancePlanReader(
     IReadOnlyRepository<OdometerReading> odometerReadings,
     IReadOnlyRepository<User> users,
     VehicleRules vehicleRules,
-    MaintenanceRules maintenanceRules)
+    MaintenanceRules maintenanceRules,
+    IOptions<UpcomingSettings> upcomingSettings)
 {
     public async Task<MaintenancePlanOutput> ReadAsync(Guid actorId, Vehicle vehicle, CancellationToken cancellationToken)
     {
+        Dictionary<Guid, MaintenancePlanOutput> byVehicle = await ReadManyAsync(actorId, [vehicle], cancellationToken);
+
+        return byVehicle[vehicle.Id];
+    }
+
+    /// <summary>
+    /// The plans of several vehicles of the acting user with a fixed number of queries.
+    /// </summary>
+    public async Task<Dictionary<Guid, MaintenancePlanOutput>> ReadManyAsync(
+        Guid actorId,
+        IReadOnlyCollection<Vehicle> wantedVehicles,
+        CancellationToken cancellationToken)
+    {
         DateOnly today = BogotaClock.Today();
+        List<Guid> vehicleIds = wantedVehicles.Select(vehicle => vehicle.Id).ToList();
         List<MaintenanceType> types = await maintenanceTypes.Query().ToListAsync(cancellationToken);
+        List<MaintenancePlanItem> stored = await planItems.Query()
+            .Where(item => vehicleIds.Contains(item.VehicleId))
+            .ToListAsync(cancellationToken);
+        Dictionary<Guid, Dictionary<Guid, (DateOnly Date, int Km)>> lastRecords = await LastRecordsAsync(vehicleIds, cancellationToken);
+        DateOnly windowStart = today.AddDays(-CalculateKmPerDay.WindowDays);
+        List<(Guid VehicleId, KmReading Reading)> recentReadings = (await odometerReadings.Query()
+            .Where(reading => vehicleIds.Contains(reading.VehicleId) && reading.ReadingDate >= windowStart)
+            .Select(reading => new { reading.VehicleId, reading.ReadingDate, reading.Km })
+            .ToListAsync(cancellationToken))
+            .Select(reading => (reading.VehicleId, new KmReading(reading.ReadingDate, reading.Km)))
+            .ToList();
+        Dictionary<Guid, int> currentKms = await CurrentKmsAsync(vehicleIds, cancellationToken);
+        int alertLeadDays = await users.Query()
+            .Where(user => user.Id == actorId)
+            .Select(user => user.AlertLeadDays)
+            .FirstAsync(cancellationToken);
+
+        Dictionary<Guid, MaintenancePlanOutput> byVehicle = [];
+        foreach (Vehicle vehicle in wantedVehicles)
+        {
+            int? currentKm = currentKms.TryGetValue(vehicle.Id, out int km) ? km : null;
+            decimal? kmPerDay = CalculateKmPerDay.From(recentReadings.Where(item => item.VehicleId == vehicle.Id).Select(item => item.Reading), today);
+            byVehicle[vehicle.Id] = Build(
+                vehicle,
+                types,
+                stored.Where(item => item.VehicleId == vehicle.Id).ToList(),
+                lastRecords.GetValueOrDefault(vehicle.Id) ?? [],
+                currentKm,
+                kmPerDay,
+                today,
+                alertLeadDays);
+        }
+
+        return byVehicle;
+    }
+
+    private MaintenancePlanOutput Build(
+        Vehicle vehicle,
+        List<MaintenanceType> types,
+        List<MaintenancePlanItem> stored,
+        Dictionary<Guid, (DateOnly Date, int Km)> lastRecords,
+        int? currentKm,
+        decimal? kmPerDay,
+        DateOnly today,
+        int alertLeadDays)
+    {
         Dictionary<string, MaintenanceType> typesByCode = types.ToDictionary(type => type.Code);
         Dictionary<Guid, MaintenanceType> typesById = types.ToDictionary(type => type.Id);
-
-        List<MaintenancePlanItem> stored = await planItems.Query()
-            .Where(item => item.VehicleId == vehicle.Id)
-            .ToListAsync(cancellationToken);
         Dictionary<Guid, MaintenancePlanItem> storedByType = stored.ToDictionary(item => item.MaintenanceTypeId);
 
         VehicleGroup group = vehicleRules.Types.First(type => type.Code == vehicle.Type).Group;
         Dictionary<Guid, MaintenanceInterval> references = maintenanceRules.For(group, vehicle.Service)
             .Where(reference => typesByCode.ContainsKey(reference.Type))
             .ToDictionary(reference => typesByCode[reference.Type].Id);
-
-        Dictionary<Guid, (DateOnly Date, int Km)> lastRecords = await LastRecordsAsync(vehicle.Id, cancellationToken);
-        int? currentKm = await OdometerQueries.LastKmAsync(odometerReadings, vehicle.Id, cancellationToken);
-        decimal? kmPerDay = await KmPerDayAsync(vehicle.Id, today, cancellationToken);
-        int alertLeadDays = await users.Query()
-            .Where(user => user.Id == actorId)
-            .Select(user => user.AlertLeadDays)
-            .FirstAsync(cancellationToken);
 
         List<MaintenancePlanItemOutput> items = [];
         IEnumerable<Guid> typeIds = references.Keys.Union(storedByType.Keys);
@@ -79,7 +130,7 @@ public class MaintenancePlanReader(
 
             MaintenanceDue due = isActive
                 ? CalculateMaintenanceDue.For(new MaintenanceDueInput(
-                    intervalKm, intervalMonths, lastDate, lastKm, currentKm, kmPerDay, today, alertLeadDays))
+                    intervalKm, intervalMonths, lastDate, lastKm, currentKm, kmPerDay, today, alertLeadDays, upcomingSettings.Value.SoonKm))
                 : new MaintenanceDue(null, null, null, null, null, ObligationStatus.NoData);
 
             items.Add(new MaintenancePlanItemOutput(
@@ -113,39 +164,56 @@ public class MaintenancePlanReader(
     }
 
     /// <summary>
-    /// The latest record of each type on the vehicle (by date, then km).
+    /// The latest record of each type on each vehicle (by date, then km).
     /// </summary>
-    private async Task<Dictionary<Guid, (DateOnly Date, int Km)>> LastRecordsAsync(Guid vehicleId, CancellationToken cancellationToken)
+    private async Task<Dictionary<Guid, Dictionary<Guid, (DateOnly Date, int Km)>>> LastRecordsAsync(
+        List<Guid> vehicleIds,
+        CancellationToken cancellationToken)
     {
         var done = await records.Query()
-            .Where(record => record.VehicleId == vehicleId)
-            .SelectMany(record => record.Items.Select(item => new { item.MaintenanceTypeId, record.Date, record.Km }))
+            .Where(record => vehicleIds.Contains(record.VehicleId))
+            .SelectMany(record => record.Items.Select(item => new { record.VehicleId, item.MaintenanceTypeId, record.Date, record.Km }))
             .ToListAsync(cancellationToken);
 
-        Dictionary<Guid, (DateOnly Date, int Km)> lastByType = done
-            .GroupBy(item => item.MaintenanceTypeId)
+        Dictionary<Guid, Dictionary<Guid, (DateOnly Date, int Km)>> lastByVehicle = done
+            .GroupBy(item => item.VehicleId)
             .ToDictionary(
-                sameType => sameType.Key,
-                sameType =>
-                {
-                    var last = sameType.OrderByDescending(item => item.Date).ThenByDescending(item => item.Km).First();
+                sameVehicle => sameVehicle.Key,
+                sameVehicle => sameVehicle
+                    .GroupBy(item => item.MaintenanceTypeId)
+                    .ToDictionary(
+                        sameType => sameType.Key,
+                        sameType =>
+                        {
+                            var last = sameType.OrderByDescending(item => item.Date).ThenByDescending(item => item.Km).First();
 
-                    return (last.Date, last.Km);
-                });
+                            return (last.Date, last.Km);
+                        }));
 
-        return lastByType;
+        return lastByVehicle;
     }
 
-    private async Task<decimal?> KmPerDayAsync(Guid vehicleId, DateOnly today, CancellationToken cancellationToken)
+    /// <summary>
+    /// The current km of each vehicle: its last reading by date, then by when it was saved.
+    /// </summary>
+    private async Task<Dictionary<Guid, int>> CurrentKmsAsync(List<Guid> vehicleIds, CancellationToken cancellationToken)
     {
-        DateOnly windowStart = today.AddDays(-CalculateKmPerDay.WindowDays);
-        List<KmReading> readings = await odometerReadings.Query()
-            .Where(reading => reading.VehicleId == vehicleId && reading.ReadingDate >= windowStart)
-            .Select(reading => new KmReading(reading.ReadingDate, reading.Km))
+        var lastReadings = await odometerReadings.Query()
+            .Where(reading => vehicleIds.Contains(reading.VehicleId))
+            .GroupBy(reading => reading.VehicleId)
+            .Select(sameVehicle => new
+            {
+                VehicleId = sameVehicle.Key,
+                Km = sameVehicle
+                    .OrderByDescending(reading => reading.ReadingDate)
+                    .ThenByDescending(reading => reading.CreatedAt)
+                    .Select(reading => reading.Km)
+                    .First()
+            })
             .ToListAsync(cancellationToken);
 
-        decimal? kmPerDay = CalculateKmPerDay.From(readings, today);
+        Dictionary<Guid, int> currentKms = lastReadings.ToDictionary(reading => reading.VehicleId, reading => reading.Km);
 
-        return kmPerDay;
+        return currentKms;
     }
 }

@@ -299,14 +299,7 @@ public class MaintenanceUseCasesTests
 
         private MaintenancePlanReader PlanReader()
         {
-            MaintenancePlanReader reader = new(
-                new Repository<MaintenanceType>(context),
-                new Repository<MaintenancePlanItem>(context),
-                new Repository<MaintenanceRecord>(context),
-                new Repository<OdometerReading>(context),
-                new Repository<User>(context),
-                TestRules.Vehicle,
-                TestRules.Maintenance);
+            MaintenancePlanReader reader = TestReaders.CreatePlanReader(context);
 
             return reader;
         }

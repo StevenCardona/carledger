@@ -5,13 +5,11 @@ namespace CarLedger.Application.Maintenance.Rules;
 /// <summary>
 /// The next maintenance of a plan item (KB §8.2): last done + interval, in km and/or months; the estimated date is
 /// today + km left ÷ km per day (rounded down); whichever comes first counts.
-/// Overdue: no km left or the date passed. Due soon: the date within the alert days, or 10 % of the km interval or
-/// less left. No data: no interval, or nothing known about the last one.
+/// Overdue: no km left or the date passed. Due soon: the date within the alert days, or <c>SoonKm</c> km or fewer
+/// left. No data: no interval, or nothing known about the last one.
 /// </summary>
 public static class CalculateMaintenanceDue
 {
-    public const decimal DueSoonShareOfInterval = 0.10m;
-
     public static MaintenanceDue For(MaintenanceDueInput input)
     {
         bool hasInterval = input.IntervalKm is not null || input.IntervalMonths is not null;
@@ -73,9 +71,7 @@ public static class CalculateMaintenanceDue
         }
 
         bool isDateSoon = nextDate is not null && nextDate.Value <= input.Today.AddDays(input.AlertLeadDays);
-        bool isKmSoon = remainingKm is not null
-            && input.IntervalKm is not null
-            && remainingKm.Value <= input.IntervalKm.Value * DueSoonShareOfInterval;
+        bool isKmSoon = remainingKm is not null && remainingKm.Value <= input.SoonKm;
         if (isDateSoon || isKmSoon)
         {
             return ObligationStatus.DueSoon;

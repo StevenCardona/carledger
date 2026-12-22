@@ -153,12 +153,17 @@ public class ManageVehicleUseCasesTests
             return vehicle;
         }
 
-        public Task<PagedOutput<VehicleListItemOutput>> List(Guid actorId, ListVehiclesInput input)
+        public async Task<PagedOutput<VehicleListItemOutput>> List(Guid actorId, ListVehiclesInput input)
         {
             ListVehiclesUseCase useCase = new(
-                new Repository<Vehicle>(context), new Repository<OdometerReading>(context), new Repository<DriverAssignment>(context));
+                new Repository<Vehicle>(context),
+                new Repository<OdometerReading>(context),
+                new Repository<DriverAssignment>(context),
+                TestReaders.CreateFiguresReader(context));
 
-            return useCase.ExecuteAsync(actorId, input, CancellationToken.None);
+            Result<PagedOutput<VehicleListItemOutput>> result = await useCase.ExecuteAsync(actorId, input, CancellationToken.None);
+
+            return result.Value!;
         }
 
         public Task<Result<VehicleDetailOutput>> Get(Guid actorId, Guid vehicleId)
