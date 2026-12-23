@@ -8,10 +8,16 @@ import { splitOwnershipUsage } from '../../utils/splitOwnershipUsage'
 interface OwnershipUsageCardProps {
   ownershipMonthlyCost: number | null
   usageMonthlyCost: number | null
+  /** The legal documents part of owning it (KB §6.3); null = "Sin datos". */
+  monthlyLegalCost: number | null
 }
 
 /** "Tenerlo y usarlo" (KB §6.3): what it costs to own and to use, per month, as one split bar. */
-export function OwnershipUsageCard({ ownershipMonthlyCost, usageMonthlyCost }: OwnershipUsageCardProps) {
+export function OwnershipUsageCard({
+  ownershipMonthlyCost,
+  usageMonthlyCost,
+  monthlyLegalCost,
+}: OwnershipUsageCardProps) {
   const t = useTranslations('vehicleDetail.summary')
   const split = splitOwnershipUsage(ownershipMonthlyCost, usageMonthlyCost)
 
@@ -45,7 +51,11 @@ export function OwnershipUsageCard({ ownershipMonthlyCost, usageMonthlyCost }: O
               dotClassName="bg-primary"
               caption={t('ownership', { percent: split.ownershipPercent })}
               amount={formatCop(split.ownership)}
-              detail={t('ownershipDetail')}
+              detail={
+                monthlyLegalCost === null
+                  ? t('ownershipDetail')
+                  : t('ownershipLegalDetail', { amount: formatCop(monthlyLegalCost) })
+              }
             />
             <SplitLegendItem
               dotClassName="bg-brand-secondary"

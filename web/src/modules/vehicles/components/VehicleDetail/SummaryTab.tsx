@@ -75,6 +75,7 @@ export function SummaryTab({ vehicle, summary, onShowHistory, onEdit }: SummaryT
               <OwnershipUsageCard
                 ownershipMonthlyCost={summary.ownershipMonthlyCost}
                 usageMonthlyCost={summary.usageMonthlyCost}
+                monthlyLegalCost={vehicle.monthlyLegalCost}
               />
             </>
           )}
