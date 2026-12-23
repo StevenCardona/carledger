@@ -19,6 +19,12 @@ export const vehicleQueryKeys = {
   history: (vehicleId: string, filter: HistoryFilter) => {
     return ['vehicles', vehicleId, 'history', filter] as const
   },
+  obligations: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'obligations'] as const
+  },
+  restriction: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'restriction'] as const
+  },
   documents: (vehicleId: string) => {
     return ['vehicles', vehicleId, 'documents'] as const
   },

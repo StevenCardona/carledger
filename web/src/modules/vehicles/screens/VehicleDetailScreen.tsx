@@ -86,6 +86,9 @@ export function VehicleDetailScreen({ vehicleId, isJustCreated }: VehicleDetailS
   const modality = vehicleCatalog.modalities.find((entry) => {
     return entry.code === vehicle.modality
   })
+  const vehicleType = vehicleCatalog.types.find((entry) => {
+    return entry.code === vehicle.type
+  })
   const photoIds = orderCoverFirst(vehicle.photoIds, vehicle.coverPhotoId)
   const openEdit = () => {
     setOpenDialog('edit')
@@ -147,7 +150,7 @@ export function VehicleDetailScreen({ vehicleId, isJustCreated }: VehicleDetailS
               description={t('comingSoon.maintenanceDescription')}
             />
           )}
-          {activeTab === 'documents' && <DocumentsTab vehicleId={vehicle.id} />}
+          {activeTab === 'documents' && <DocumentsTab vehicle={vehicle} vehicleTypeName={vehicleType?.name ?? ''} />}
         </div>
       </div>
       {openDialog === 'edit' && (

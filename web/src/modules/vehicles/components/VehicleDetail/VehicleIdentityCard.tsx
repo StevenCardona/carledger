@@ -21,6 +21,7 @@ import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { VehiclePlate } from '../VehiclePlate'
 import { MetaItem } from './MetaItem'
+import { RestrictionBadge } from './RestrictionBadge'
 import { VehicleActionsMenu } from './VehicleActionsMenu'
 
 interface VehicleIdentityCardProps {
@@ -71,6 +72,7 @@ export function VehicleIdentityCard({
           size="md"
         />
         <div className="ml-auto flex items-center gap-2">
+          <RestrictionBadge vehicleId={vehicle.id} />
           <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info-text">
             <BadgeCheck className="size-3.5" aria-hidden="true" />
             {t('vehicles.verified')}

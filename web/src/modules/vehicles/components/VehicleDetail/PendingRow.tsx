@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatDate } from '@/shared/utils/formatDate'
 import { formatKm } from '@/shared/utils/formatKm'
-import { toBusinessDate } from '@/shared/utils/toBusinessDate'
+import { countDays } from '@/shared/utils/countDays'
+import { readToday } from '@/shared/utils/readToday'
 import type { UpcomingItem } from '../../models/vehicleSummary'
 import type { MovementCategory } from '../../utils/describeHistoryItem'
 import { MovementIcon } from './MovementIcon'
@@ -111,17 +112,10 @@ function readBadge(item: UpcomingItem, t: Translate): string {
   if (item.dueDate === null) {
     return t('soon')
   }
-  const today = toBusinessDate(new Date().toISOString())
+  const today = readToday()
   const dayCount = countDays(today, item.dueDate)
   if (dayCount <= 0) {
     return t('today')
   }
   return t('days', { count: dayCount })
-}
-
-function countDays(fromDate: string, toDate: string): number {
-  const millisecondsPerDay = 24 * 60 * 60 * 1000
-  const fromTime = Date.parse(`${fromDate}T00:00:00Z`)
-  const toTime = Date.parse(`${toDate}T00:00:00Z`)
-  return Math.round((toTime - fromTime) / millisecondsPerDay)
 }

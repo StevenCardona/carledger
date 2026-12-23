@@ -1,4 +1,4 @@
-// Checks FE-04 (vehicle page) end to end: every call the page makes, through the Next.js proxy as the browser does.
+// Checks FE-04 and FE-05 (vehicle page and its Documentos) end to end: every call the page makes, through the Next.js proxy as the browser does.
 // Usage (API on 5346 and `npm run dev` on 3001, model available): API_URL=http://localhost:3001 node backend/scripts/check-vehicle-detail.mjs
 // Needs front.jpeg and back.jpeg (a registration card) in docs/documents (gitignored). Never prints values read from it.
 import { readFileSync } from "node:fs";
@@ -94,6 +94,24 @@ const documents = await send(main.jwt, "GET", `${base}/documents`);
 check("card history: the new card is current, the first one stays", documents.status === 200 && documents.body.length === 2 && documents.body[0].isCurrent && !documents.body[1].isCurrent, `cards ${documents.body.length}`);
 const front = await download(`${base}/documents/${documents.body[1].documentId}/front`, main.jwt);
 check("card picture of the previous card loads", front.status === 200 && front.bytes.length > 0, `status ${front.status}`);
+
+// --- Documentos (FE-05) ---
+main = await getTestToken(mainEmail);
+const obligations = await send(main.jwt, "GET", `${base}/obligations`);
+const obligationFields = ["type", "status", "nextDueDate", "lastPaidAmount", "estimatedAnnualAmount", "periodMonths", "isPayable", "source", "help"];
+check("Documentos: every card field, SOAT among them",
+  obligations.status === 200 && obligations.body.some((obligation) => obligation.type === "Soat") && obligations.body.every((obligation) => obligationFields.every((field) => field in obligation)),
+  obligations.body.map?.((obligation) => obligation.type).join(", "));
+const legalBefore = (await send(main.jwt, "GET", base)).body.monthlyLegalCost;
+const today = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+const soatPayment = await send(main.jwt, "POST", `${base}/obligations/Soat/payment`, { amount: 620000, paidOn: today });
+check("Registrar pago SOAT: up to date with its next due date", soatPayment.status === 201 && soatPayment.body.status === "UpToDate" && soatPayment.body.nextDueDate > today && soatPayment.body.lastPaidAmount === 620000, `status ${soatPayment.status} ${soatPayment.body.code ?? ""}`);
+const legalAfter = (await send(main.jwt, "GET", base)).body.monthlyLegalCost;
+check("monthly legal cost reflects the payment", legalAfter !== null && legalAfter !== legalBefore, `${legalBefore} → ${legalAfter}`);
+const paidHistory = await send(main.jwt, "GET", `${base}/history?type=Documents&page=1&pageSize=20`);
+check("the payment shows in Historial under Documentos", paidHistory.status === 200 && paidHistory.body.items.some((item) => item.expense?.isFromDocument), `items ${paidHistory.body.items?.length}`);
+const restriction = await send(main.jwt, "GET", `${base}/restrictions/today`);
+check("pico y placa: no rule in force → the badge stays hidden", restriction.status === 200 && restriction.body.hasRule === false, JSON.stringify(restriction.body));
 
 // --- another user ---
 const other = await getTestToken(`carledger-detail-other-${runId}@example.com`);

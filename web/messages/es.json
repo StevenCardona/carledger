@@ -93,7 +93,11 @@
     "modalityRequired": "Elige a qué se dedica.",
     "futureDate": "La fecha no puede ser futura.",
     "reasonRequired": "Cuéntanos por qué lo corriges.",
-    "reasonTooLong": "Máximo {maxReason} caracteres."
+    "reasonTooLong": "Máximo {maxReason} caracteres.",
+    "amountRequired": "Escribe cuánto pagaste, solo números.",
+    "paidOnInvalid": "Elige una fecha de hoy o de antes.",
+    "validUntilRequired": "Escribe hasta cuándo es válido.",
+    "validUntilBeforePaidOn": "Debe ser después de la fecha del pago."
   },
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
@@ -430,7 +434,8 @@
         "purchasePriceHint": "Para saber cuánto vale hoy",
         "purchaseDate": "Fecha de compra",
         "purchaseDateHint": "Para saber cuánto vale hoy"
-      }
+      },
+      "ownershipLegalDetail": "Documentos: {amount} por mes, más seguros y financiación"
     },
     "upcoming": {
       "dueOn": "Vence el {date}",
@@ -488,9 +493,7 @@
       "quotasTitle": "Cuotas, muy pronto",
       "quotasDescription": "Aquí vas a ver lo que te pagan o pagas cada día, semana o mes por este vehículo.",
       "maintenanceTitle": "Mantenimiento, muy pronto",
-      "maintenanceDescription": "Aquí vas a ver el plan de arreglos de este vehículo y lo que ya le hiciste.",
-      "legalTitle": "Documentos legales, muy pronto",
-      "legalDescription": "SOAT, técnico-mecánica e impuestos con sus fechas: los verás aquí."
+      "maintenanceDescription": "Aquí vas a ver el plan de arreglos de este vehículo y lo que ya le hiciste."
     },
     "card": {
       "title": "Tarjeta de propiedad",
@@ -504,8 +507,13 @@
       "noBack": "Sin foto del reverso.",
       "imageError": "No pudimos cargar esta foto.",
       "dialogTitle": "Tarjeta de propiedad",
-      "empty": "Todavía no hay tarjeta guardada.",
-      "saved": "Listo: guardamos la tarjeta nueva. La anterior queda en el historial."
+      "saved": "Listo: guardamos la tarjeta nueva. La anterior queda en el historial.",
+      "verified": "Verificada",
+      "since": "Desde el {date}",
+      "history": "Ver historial",
+      "historyTitle": "Historial de la tarjeta",
+      "uploadNew": "Subir nueva",
+      "empty": "Todavía no hay tarjeta guardada."
     },
     "edit": {
       "title": "Editar datos del vehículo",
@@ -550,6 +558,44 @@
       "reason": "¿Por qué lo corriges?",
       "reasonPlaceholder": "Ej.: le cambiaron el tablero",
       "saved": "Listo: kilometraje actualizado."
+    },
+    "documents": {
+      "title": "Documentos",
+      "subtitle": "Los que pide la ley para un {type} {service} matriculado en {city}",
+      "noDate": "Sin fecha todavía",
+      "expiredOn": "Venció el {date}",
+      "dueIn": "{count, plural, =0 {Vence hoy} one {Vence en # día} other {Vence en # días}}",
+      "until": "Hasta {date}",
+      "daysLeft": "{count, plural, =0 {Vence hoy} one {Falta # día} other {Faltan # días}}",
+      "lastPaid": "último pago {amount}",
+      "estimated": "estimado {amount} al año",
+      "noCost": "costo: sin datos para tu ciudad",
+      "whereFrom": "de dónde sale",
+      "recordPayment": "Registrar pago",
+      "noRulesTitle": "Sin datos para tu ciudad",
+      "noRulesDescription": "Todavía no tenemos las reglas de documentos para este vehículo y su ciudad. Las estamos revisando."
+    },
+    "payment": {
+      "title": "Registrar pago del {document}",
+      "amount": "¿Cuánto pagaste?",
+      "paidOn": "¿Cuándo?",
+      "validUntil": "¿Hasta cuándo es válido?",
+      "validUntilOptional": "¿Hasta cuándo es válido? (opcional)",
+      "validUntilHelp": "Si no lo sabes, lo calculamos con la fecha del pago.",
+      "validUntilHelpRequired": "Este documento no tiene una vigencia fija: escribe la fecha que dice el recibo o el documento.",
+      "save": "Guardar pago",
+      "saved": "Listo: guardamos el pago."
+    },
+    "restriction": {
+      "today": "Hoy no circula",
+      "topic": "Pico y placa",
+      "help": "Según la regla de pico y placa de su ciudad para hoy. Solo lo mostramos cuando hay una regla vigente."
     }
+  },
+  "obligationStatus": {
+    "Overdue": "Vencido",
+    "DueSoon": "Por vencer",
+    "UpToDate": "Al día",
+    "NoData": "Sin datos"
   }
 }
