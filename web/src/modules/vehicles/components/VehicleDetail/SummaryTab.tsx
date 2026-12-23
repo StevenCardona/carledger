@@ -15,6 +15,7 @@ import { ChartLegend } from './ChartLegend'
 import { CompleteProfileCard } from './CompleteProfileCard'
 import { IncomeExpenseChart } from './IncomeExpenseChart'
 import { MovementRow } from './MovementRow'
+import { DriversCard } from './DriversCard'
 import { OwnershipUsageCard } from './OwnershipUsageCard'
 import { PendingCard } from './PendingCard'
 
@@ -79,6 +80,7 @@ export function SummaryTab({ vehicle, summary, onShowHistory, onEdit }: SummaryT
               />
             </>
           )}
+          <DriversCard vehicle={vehicle} />
           <CompleteProfileCard missingFacts={findMissingFacts(vehicle)} onAdd={onEdit} />
         </aside>
       </div>

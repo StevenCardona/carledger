@@ -97,7 +97,8 @@
     "amountRequired": "Escribe cuánto pagaste, solo números.",
     "paidOnInvalid": "Elige una fecha de hoy o de antes.",
     "validUntilRequired": "Escribe hasta cuándo es válido.",
-    "validUntilBeforePaidOn": "Debe ser después de la fecha del pago."
+    "validUntilBeforePaidOn": "Debe ser después de la fecha del pago.",
+    "personNameRequired": "Escribe su nombre."
   },
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
@@ -590,6 +591,28 @@
       "today": "Hoy no circula",
       "topic": "Pico y placa",
       "help": "Según la regla de pico y placa de su ciudad para hoy. Solo lo mostramos cuando hay una regla vigente."
+    },
+    "drivers": {
+      "title": "Quién lo maneja",
+      "assign": "+ Asignar",
+      "none": "Nadie asignado todavía.",
+      "since": "{role} · desde {date}",
+      "end": "Quitar",
+      "endLabel": "Quitar a {name}",
+      "ended": "Listo: ya no está asignado a este vehículo.",
+      "period": "{name}, de {from} a {to}",
+      "before": "Antes: {periods}."
+    },
+    "assign": {
+      "title": "¿Quién maneja el {line}?",
+      "person": "Persona",
+      "pickPerson": "Elige una persona",
+      "noPeople": "Aún no tienes conductores ni ayudantes.",
+      "addPeople": "Agregar en Conductores",
+      "role": "¿Qué hace en este vehículo?",
+      "from": "Desde",
+      "submit": "Asignar",
+      "saved": "{name} quedó asignado."
     }
   },
   "obligationStatus": {
@@ -597,5 +620,149 @@
     "DueSoon": "Por vencer",
     "UpToDate": "Al día",
     "NoData": "Sin datos"
+  },
+  "people": {
+    "add": "Agregar persona",
+    "count": "Conductores y ayudantes ({count})",
+    "filterLabel": "Mostrar",
+    "filters": {
+      "Active": "Activos",
+      "Inactive": "Inactivos"
+    },
+    "emptyTitle": "Aún no hay nadie aquí",
+    "emptyDescription": "Agrega a quien maneja o ayuda en tus vehículos para saber quién tiene cada uno y cuándo vence su licencia.",
+    "genericClient": "Cliente ocasional",
+    "genericClientCaption": "Para usos sueltos",
+    "genericClientHelp": "Para cuando no vale la pena registrar a alguien: el alquiler de un día, un préstamo, un viaje suelto. No se puede borrar.",
+    "anyVehicle": "Cualquier vehículo",
+    "noVehicle": "Sin vehículo asignado",
+    "moreVehicles": "+{count}",
+    "quota": "cuota {amount} {frequency}",
+    "roles": {
+      "Driver": "Conductor",
+      "Helper": "Ayudante"
+    },
+    "statuses": {
+      "Active": "Activo",
+      "Inactive": "Inactivo"
+    },
+    "badges": {
+      "inactive": "Inhabilitado",
+      "owes": "Te debe {amount}",
+      "licenceExpired": "Licencia vencida",
+      "licenceSoon": "{count, plural, =0 {Licencia vence hoy} one {Licencia vence en # día} other {Licencia vence en # días}}"
+    },
+    "since": "contigo desde {date}",
+    "back": "Volver a Conductores",
+    "notFoundTitle": "No encontramos a esta persona",
+    "notFoundDescription": "Puede que el enlace esté mal o que no sea de tu cuenta.",
+    "inactiveNote": "Está inhabilitada: ya no aparece para asignar ni para registrar entregas. Su historial se conserva.",
+    "inactivated": "Persona inhabilitada. Sus asignaciones terminaron hoy.",
+    "activated": "Persona habilitada de nuevo.",
+    "menu": {
+      "label": "Opciones de la persona",
+      "edit": "Editar datos",
+      "upload": "Subir cédula o licencia",
+      "inactivate": "Inhabilitar",
+      "activate": "Habilitar de nuevo"
+    },
+    "form": {
+      "addTitle": "Agregar persona",
+      "editTitle": "Editar datos",
+      "photoTitle": "¿Tienes su cédula o su licencia?",
+      "photoDescription": "Tómale una foto y llenamos los datos por ti. Es opcional.",
+      "takePhoto": "Tomar foto",
+      "photoFailed": "Guardamos los datos, pero no pudimos leer la foto: {reason}",
+      "fullName": "Nombre completo",
+      "fullNamePlaceholder": "Como aparece en su cédula",
+      "role": "¿Qué hace?",
+      "roles": {
+        "Driver": "Conductor",
+        "Helper": "Ayudante"
+      },
+      "phone": "Teléfono",
+      "optional": "Opcional",
+      "details": "Agregar detalles (documento, licencia y vencimientos, nota)",
+      "documentType": "Tipo de documento",
+      "noDocumentType": "Sin documento",
+      "documentTypes": {
+        "CitizenshipCard": "Cédula de ciudadanía",
+        "ForeignerCard": "Cédula de extranjería",
+        "Passport": "Pasaporte",
+        "TaxId": "NIT"
+      },
+      "documentNumber": "Número de documento",
+      "licenceNumber": "Número de licencia",
+      "licenceCategories": "Categorías de la licencia y su vencimiento",
+      "category": "Categoría",
+      "expiryDate": "Vence el",
+      "addCategory": "Agregar categoría",
+      "removeCategory": "Quitar categoría",
+      "note": "Nota",
+      "save": "Guardar persona",
+      "reading": "Leyendo la foto…",
+      "saved": "Persona guardada."
+    },
+    "photo": {
+      "title": "Subir cédula o licencia",
+      "which": "¿Qué documento es?",
+      "IdentityCard": "Cédula",
+      "DrivingLicence": "Licencia de conducción",
+      "upload": "Subir y leer",
+      "reading": "Leyendo la foto…",
+      "saved": "Documento guardado."
+    },
+    "differences": {
+      "title": "La foto dice algo distinto",
+      "description": "Dejamos lo que escribiste. Si la foto tiene razón, corrígelo en \"Editar datos\".",
+      "values": "Escribiste: {typed} · La foto dice: {read}",
+      "fields": {
+        "fullName": "Nombre",
+        "documentNumber": "Número de documento",
+        "licenceNumber": "Número de licencia",
+        "licenceCategories": "Categorías de la licencia"
+      }
+    },
+    "documents": {
+      "title": "Documentos",
+      "subtitle": "Lo que {name} necesita para manejar",
+      "types": {
+        "IdentityCard": "Cédula",
+        "DrivingLicence": "Licencia de conducción"
+      },
+      "noNumber": "Sin número",
+      "verified": "Verificada",
+      "viewPhoto": "Ver foto",
+      "upload": "Subir foto",
+      "uploadNew": "Subir nueva",
+      "licenceHelp": "Revisamos que esté vigente y que su categoría sirva para el vehículo que maneja.",
+      "noCategories": "Sin categorías",
+      "categoryUntil": "{category} · hasta {date}",
+      "licenceStatus": {
+        "Overdue": "Vencida",
+        "DueSoon": "Por vencer",
+        "UpToDate": "Vigente",
+        "NoData": "Sin datos"
+      },
+      "history": "Fotos anteriores",
+      "uploadedOn": "Subida el {date}",
+      "front": "Frente",
+      "back": "Reverso",
+      "noBack": "No se subió el reverso.",
+      "imageError": "No pudimos cargar la foto."
+    },
+    "vehicles": {
+      "title": "Vehículos",
+      "none": "No tiene vehículos asignados. Asígnalo desde la página del vehículo.",
+      "since": "{role} · desde {date}",
+      "before": "Antes",
+      "between": "{role} · de {from} a {to}"
+    },
+    "frequencies": {
+      "Daily": "diaria",
+      "Weekly": "semanal",
+      "Biweekly": "quincenal",
+      "Monthly": "mensual"
+    }
   }
 }

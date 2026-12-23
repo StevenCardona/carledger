@@ -24,7 +24,8 @@ The app is checked with the people it is for: at least five owners or drivers (s
 ## Tasks
 
 To refine with the user before it starts (who the testers are and where).
-- [ ] Review by eye at 360 px and desktop the screens built without a browser check (FE-04 vehicle page and new card, FE-05 Documentos and payment dialog)
+- [ ] Review by eye at 360 px and desktop the screens built without a browser check (FE-04 vehicle page and new card, FE-05 Documentos and payment dialog, FE-06 Conductores, person page and "Quién lo maneja")
+- [ ] Upload a real driving licence on a person and check that its categories and due dates fill in (FE-06 AC2)
 
 ## Acceptance criteria
 

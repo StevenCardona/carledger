@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { Assignment } from '../models/assignment'
+import { describePastAssignments } from '../utils/describePastAssignments'
 import { formatDayMonth } from '@/shared/utils/formatDayMonth'
 import { formatMonthYear, formatShortMonth } from '@/shared/utils/formatMonthYear'
 import type { VehicleDetail } from '../models/vehicleDetail'
@@ -305,5 +307,32 @@ describe('month and day formats', () => {
     expect(formatMonthYear(2026, 6)).toBe('Junio 2026')
     expect(formatShortMonth(2026, 6)).toBe('Jun')
     expect(formatDayMonth('2026-06-12')).toBe('12 jun')
+  })
+})
+
+describe('describePastAssignments', () => {
+  it('lists only ended assignments with their months, newest first as the API sends them', () => {
+    const base: Assignment = {
+      id: 'current',
+      vehicleId: 'vehicle-1',
+      plate: 'ABC123',
+      personId: 'person-1',
+      personName: 'Carlos Ramírez',
+      role: 'MainDriver',
+      validFrom: '2026-01-10',
+      validTo: null,
+      warnings: [],
+    }
+    const ended: Assignment = {
+      ...base,
+      id: 'ended',
+      personName: 'Andrés Gil',
+      validFrom: '2025-03-01',
+      validTo: '2025-12-31',
+    }
+
+    const periods = describePastAssignments([base, ended])
+
+    expect(periods).toEqual([{ assignmentId: 'ended', name: 'Andrés Gil', from: 'marzo 2025', to: 'diciembre 2025' }])
   })
 })

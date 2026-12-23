@@ -25,6 +25,9 @@ export const vehicleQueryKeys = {
   restriction: (vehicleId: string) => {
     return ['vehicles', vehicleId, 'restriction'] as const
   },
+  assignments: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'assignments'] as const
+  },
   documents: (vehicleId: string) => {
     return ['vehicles', vehicleId, 'documents'] as const
   },
