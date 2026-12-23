@@ -38,7 +38,7 @@ Each vehicle has its page (wireframe 06): summary, history, and the tabs that la
 
 ## Follow-ups
 
-- **Sell or remove** (menu "⋯" and its dialog in wireframe 11): the API has no route for it (api-reference, Manage vehicles: "selling or removing a vehicle is not built"). Needs a backend spec first.
+- **Sell or remove** (menu "⋯" and its dialog in wireframe 11): replaced by an ownership transfer to another registered user that keeps the history (user, 2026-12-22); not designed yet, recorded in [`future/README.md` §9](../../context/future/README.md#9-ownership-transfer).
 - **"Hoy no circula"** (pico y placa badge): no rule or endpoint exists yet.
 - **"Agregar gasto" / "Registrar tanqueo"** under the month card and "Agregar" in Historial: with the capture dialogs (FE-07). **"Quién lo maneja"** card: FE-06. Cuotas, Mantenimiento and the legal documents of Documentos keep their "muy pronto" states until FE-07, FE-08 and FE-05.
 - The metric sparklines of the wireframe are left out: the month card shows the figures and the difference with the previous month.
