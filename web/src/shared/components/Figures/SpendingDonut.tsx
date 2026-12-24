@@ -48,7 +48,7 @@ export function SpendingDonut({ monthName, byCategory }: SpendingDonutProps) {
       >
         <div className="flex size-20 flex-col items-center justify-center rounded-full bg-card text-center">
           <strong className="text-caption tabular-nums">{formatCop(total)}</strong>
-          <span className="text-xs text-muted-foreground">{t('spentCaption')}</span>
+          <span className="text-caption text-muted-foreground">{t('spentCaption')}</span>
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-2 text-caption">

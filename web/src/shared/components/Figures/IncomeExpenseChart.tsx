@@ -51,7 +51,7 @@ export function IncomeExpenseChart({ trend }: IncomeExpenseChartProps) {
                 title={`${t('expenses')} ${formatCop(bar.spent)}`}
               />
             </div>
-            <span className={cn('text-xs text-muted-foreground', isCurrent && 'font-bold text-foreground')}>
+            <span className={cn('text-caption text-muted-foreground', isCurrent && 'font-bold text-foreground')}>
               {formatShortMonth(bar.year, bar.month)}
             </span>
           </div>

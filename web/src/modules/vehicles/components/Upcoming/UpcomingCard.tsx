@@ -51,14 +51,14 @@ export function UpcomingCard({ item, action }: UpcomingCardProps) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">{readWhen(item, today, t)}</span>
-        <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', badgeColours[item.status])}>
+        <span className={cn('rounded-full px-2.5 py-0.5 text-caption font-semibold', badgeColours[item.status])}>
           {readBadge(item, t)}
         </span>
       </div>
       {item.kind === 'Licence' && (
         <div className="flex items-center gap-2">
           <span
-            className="flex size-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-hover"
+            className="flex size-7 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-hover"
             aria-hidden="true"
           >
             {getInitials(item.personName ?? '')}

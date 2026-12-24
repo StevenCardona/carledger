@@ -240,7 +240,9 @@
       "soon": "Pronto",
       "days": "{count, plural, =0 {hoy} one {# día} other {# días}}",
       "owesYou": "{name} te debe"
-    }
+    },
+    "previousPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente"
   },
   "addVehicle": {
     "steps": {
@@ -626,7 +628,13 @@
       "endLabel": "Quitar a {name}",
       "ended": "Listo: ya no está asignado a este vehículo.",
       "period": "{name}, de {from} a {to}",
-      "before": "Antes: {periods}."
+      "before": "Antes: {periods}.",
+      "endConfirm": {
+        "title": "¿Quitar a {name} de este vehículo?",
+        "description": "Deja de estar asignado desde hoy. Lo que ya pasó se conserva y lo puedes volver a asignar cuando quieras.",
+        "cancel": "No, dejarlo",
+        "confirm": "Sí, quitar"
+      }
     },
     "assign": {
       "title": "¿Quién maneja el {line}?",

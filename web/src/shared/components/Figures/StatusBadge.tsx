@@ -20,7 +20,9 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   const t = useTranslations('obligationStatus')
 
   return (
-    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', statusColours[status])}>
+    <span
+      className={cn('rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap', statusColours[status])}
+    >
       {t(status)}
     </span>
   )

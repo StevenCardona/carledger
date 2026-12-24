@@ -20,7 +20,7 @@ export function RestrictionBadge({ vehicleId }: RestrictionBadgeProps) {
 
   return (
     <span className="inline-flex items-center gap-1">
-      <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-text">
+      <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-semibold text-warning-text">
         {t('today')}
       </span>
       <HelpTip text={t('help')} topic={t('topic')} />

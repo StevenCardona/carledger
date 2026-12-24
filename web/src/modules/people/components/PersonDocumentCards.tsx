@@ -63,7 +63,7 @@ export function PersonDocumentCards({ person, onUpload }: PersonDocumentCardsPro
               {person.documentNumber === null ? t('noNumber') : maskDocumentNumber(person.documentNumber)}
             </span>
             {currentIdentityCard !== undefined && (
-              <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info-text">
+              <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-caption font-semibold text-info-text">
                 {t('verified')}
               </span>
             )}
@@ -107,7 +107,7 @@ export function PersonDocumentCards({ person, onUpload }: PersonDocumentCardsPro
             <span className="font-semibold">{licenceText === '' ? t('noCategories') : licenceText}</span>
             <span
               className={cn(
-                'rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+                'rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap',
                 licenceColours[person.licenceStatus],
               )}
             >

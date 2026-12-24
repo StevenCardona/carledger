@@ -107,7 +107,7 @@ function WeekDayBox({ day }: WeekDayBoxProps) {
     <span
       title={`${tQuotas(`weekDayNames.${weekDay}`)} ${formatDayMonth(day.date)}: ${stateText}`}
       className={cn(
-        'flex size-9 items-center justify-center rounded-[10px] border text-xs font-bold',
+        'flex size-9 items-center justify-center rounded-[10px] border text-caption font-bold',
         dayColours[day.state],
         isToday && 'ring-2 ring-primary',
       )}

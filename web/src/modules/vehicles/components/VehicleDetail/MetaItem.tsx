@@ -17,7 +17,7 @@ export function MetaItem({ icon: Icon, label, value, help }: MetaItemProps) {
         <Icon className="size-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1 text-caption text-muted-foreground">
           {label}
           {help !== undefined && <HelpTip text={help} topic={label} />}
         </span>

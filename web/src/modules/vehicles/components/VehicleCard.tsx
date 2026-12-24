@@ -63,7 +63,7 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
           </span>
         )}
         {!vehicle.isInUserName && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-text">
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-caption font-semibold text-warning-text">
             <UserRound className="size-3.5" aria-hidden="true" />
             {t('vehicles.notInUserName')}
           </span>

@@ -5,6 +5,14 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { formatDate } from '@/shared/utils/formatDate'
@@ -27,10 +35,12 @@ export function DriversCard({ vehicle }: DriversCardProps) {
   const assignmentsQuery = useVehicleAssignments(vehicle.id)
   const changeMutation = useChangeAssignment(vehicle.id)
   const [isAssignOpen, setIsAssignOpen] = useState(false)
+  const [toEnd, setToEnd] = useState<{ assignmentId: string; personName: string } | null>(null)
 
   const end = async (assignmentId: string) => {
     try {
       await changeMutation.mutateAsync({ kind: 'end', assignmentId })
+      setToEnd(null)
       toast.success(t('ended'))
     } catch (error) {
       toast.error(apiErrorMessage(error))
@@ -90,7 +100,7 @@ export function DriversCard({ vehicle }: DriversCardProps) {
               disabled={changeMutation.isPending}
               aria-label={t('endLabel', { name: assignment.personName })}
               onClick={() => {
-                void end(assignment.id)
+                setToEnd({ assignmentId: assignment.id, personName: assignment.personName })
               }}
             >
               {t('end')}
@@ -100,6 +110,44 @@ export function DriversCard({ vehicle }: DriversCardProps) {
       })}
       {pastText !== '' && (
         <p className="mt-2 text-caption text-muted-foreground">{t('before', { periods: pastText })}</p>
+      )}
+      {toEnd !== null && (
+        <Dialog
+          open
+          onOpenChange={(isOpen) => {
+            if (!isOpen) {
+              setToEnd(null)
+            }
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t('endConfirm.title', { name: toEnd.personName })}</DialogTitle>
+              <DialogDescription>{t('endConfirm.description')}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setToEnd(null)
+                }}
+              >
+                {t('endConfirm.cancel')}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={changeMutation.isPending}
+                onClick={() => {
+                  void end(toEnd.assignmentId)
+                }}
+              >
+                {t('endConfirm.confirm')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
       {isAssignOpen && (
         <AssignPersonDialog

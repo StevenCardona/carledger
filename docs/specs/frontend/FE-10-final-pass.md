@@ -36,9 +36,6 @@ To refine with the user before it starts (who the testers are and where).
 
 ## Follow-ups
 
-- **To decide (KB §14 vs DESIGN):** KB asks secondary text ≥ 14 px, but DESIGN's approved badges are 12 px (`.badge`) and so are the bottom bar labels; kept as designed until the user decides.
-- Photo dots on the vehicle cards are 24 px; on a phone the target is smaller than 44 px. Options: bigger dots or tap left / right half of the photo.
-- "Quitar" a driver ends the assignment at once (history is kept, it can be assigned again); KB §14 asks destructive actions in "⋯" with confirmation. Decide if ending an assignment counts as destructive.
 
 ## Close-out
 
@@ -49,4 +46,6 @@ To refine with the user before it starts (who the testers are and where).
 - Glossary: "Rendimiento" → "Km por galón", "Te costó" → "Costo neto", "Licencia de conducción" → "Pase o licencia" in short labels.
 - Ganancia / Pérdida with word and colour: the Inicio "Resultado" card now says the word.
 - Already right: numeric keyboard on every amount and km (`inputMode`), one column in forms, money format, no internal values on screen.
-- Still open for AC2: the items in Follow-ups and the check in a real browser with a screen reader.
+- User decisions (2026-12-23): secondary text at 14 px everywhere, badges and bottom bar labels included (KB §14 wins over DESIGN's 12 px badges); on a vehicle card, tapping the left or right half of the photo changes photo (the dots only show where you are); "Quitar" a driver asks for confirmation.
+- Kept small on purpose: the city printed inside the plate graphic.
+- Still open for AC2: the check in a real browser with a screen reader.

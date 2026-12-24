@@ -40,7 +40,7 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
         </div>
       )}
       {alert === undefined && (
-        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-primary shadow-sm">
+        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-caption font-semibold text-primary shadow-sm">
           <BadgeCheck className="size-3.5" aria-hidden="true" />
           {t('verified')}
         </span>
@@ -48,35 +48,48 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
       {alert !== undefined && (
         <span
           className={cn(
-            'absolute top-2 right-2 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm',
+            'absolute top-2 right-2 rounded-full px-2 py-0.5 text-caption font-semibold shadow-sm',
             alert.isOverdue ? 'bg-destructive-soft text-destructive-text' : 'bg-warning-soft text-warning-text',
           )}
         >
           {alert.text}
         </span>
       )}
-      <span className="absolute bottom-2 left-2 leading-none">
+      <span className="pointer-events-none absolute bottom-2 left-2 z-10 leading-none">
         <VehiclePlate plate={plate} city={city} isPublic={isPublic} />
       </span>
       {hasSeveralPhotos && (
-        <div className="absolute bottom-1 left-1/2 flex -translate-x-1/2">
-          {photoIds.map((dotPhotoId, dotIndex) => {
-            return (
-              <button
-                key={dotPhotoId}
-                type="button"
-                aria-label={t('photoNumber', { number: dotIndex + 1 })}
-                aria-pressed={dotIndex === photoIndex}
-                onClick={() => {
-                  setPhotoIndex(dotIndex)
-                }}
-                className="flex size-6 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className={cn('size-1.5 rounded-full', dotIndex === photoIndex ? 'bg-white' : 'bg-white/60')} />
-              </button>
-            )
-          })}
-        </div>
+        <>
+          <button
+            type="button"
+            aria-label={t('previousPhoto')}
+            onClick={() => {
+              setPhotoIndex((photoIndex - 1 + photoIds.length) % photoIds.length)
+            }}
+            className="absolute inset-y-0 left-0 w-1/2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          />
+          <button
+            type="button"
+            aria-label={t('nextPhoto')}
+            onClick={() => {
+              setPhotoIndex((photoIndex + 1) % photoIds.length)
+            }}
+            className="absolute inset-y-0 right-0 w-1/2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          />
+          <div
+            className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5"
+            aria-hidden="true"
+          >
+            {photoIds.map((dotPhotoId, dotIndex) => {
+              return (
+                <span
+                  key={dotPhotoId}
+                  className={cn('size-1.5 rounded-full', dotIndex === photoIndex ? 'bg-white' : 'bg-white/60')}
+                />
+              )
+            })}
+          </div>
+        </>
       )}
     </div>
   )

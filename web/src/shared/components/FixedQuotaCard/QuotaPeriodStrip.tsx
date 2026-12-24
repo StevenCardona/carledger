@@ -85,7 +85,7 @@ export function QuotaDay({ period, label, isToday }: QuotaDayProps) {
     <span
       title={t('strip.dayTitle', { date: formatDayMonth(period.dueDate), state: t(`periodStates.${period.state}`) })}
       className={cn(
-        'flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-xs font-bold',
+        'flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-caption font-bold',
         stateColours[period.state],
         isToday && 'ring-2 ring-primary ring-offset-1',
       )}

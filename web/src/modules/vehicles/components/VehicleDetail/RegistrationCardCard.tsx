@@ -42,7 +42,7 @@ export function RegistrationCardCard({ vehicleId }: RegistrationCardCardProps) {
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">{t('current')}</span>
-            <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info-text">
+            <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-caption font-semibold text-info-text">
               {t('verified')}
             </span>
           </div>

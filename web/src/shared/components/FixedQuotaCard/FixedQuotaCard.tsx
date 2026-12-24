@@ -101,7 +101,7 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
         </div>
         <span
           className={cn(
-            'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+            'shrink-0 rounded-full px-2.5 py-0.5 text-caption font-semibold',
             isIncoming ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
           )}
         >
