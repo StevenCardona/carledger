@@ -46,7 +46,7 @@ export function WeekDeliveries({ quotas }: WeekDeliveriesProps) {
           <>
             <span className="flex min-w-0 items-center gap-2 font-semibold">
               <span
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-hover"
                 aria-hidden="true"
               >
                 {getInitials(name)}
@@ -107,7 +107,7 @@ function WeekDayBox({ day }: WeekDayBoxProps) {
     <span
       title={`${tQuotas(`weekDayNames.${weekDay}`)} ${formatDayMonth(day.date)}: ${stateText}`}
       className={cn(
-        'flex size-9 items-center justify-center rounded-[10px] border text-xs font-bold',
+        'flex size-9 items-center justify-center rounded-[10px] border text-caption font-bold',
         dayColours[day.state],
         isToday && 'ring-2 ring-primary',
       )}

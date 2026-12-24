@@ -95,7 +95,9 @@ function PersonBadgeTag({ badge }: PersonBadgeTagProps) {
   }
   const text = readBadgeText(badge, t)
   return (
-    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', colours[badge.kind])}>
+    <span
+      className={cn('rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap', colours[badge.kind])}
+    >
       {text}
     </span>
   )

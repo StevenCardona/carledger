@@ -84,14 +84,14 @@ export function CaptureTile({ label, isOptional, file, onFileChange, disabled = 
           {isOptional && <span className="font-normal text-muted-foreground"> ({t('optional')})</span>}
         </span>
         {hasFile && (
-          <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-success-text">
+          <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-card px-2 py-0.5 text-caption font-semibold text-success-text">
             <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">
               {t('ready')} · {file.name}
             </span>
           </span>
         )}
-        {!hasFile && <span className="hidden text-xs desktop:block">{t('dropHint')}</span>}
+        {!hasFile && <span className="hidden text-caption desktop:block">{t('dropHint')}</span>}
         <span className="rounded-lg border border-primary bg-card px-3 py-1.5 text-caption font-semibold text-primary">
           {hasFile ? t('change') : t('pick')}
         </span>

@@ -115,7 +115,7 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
           <div className="ml-auto flex items-center gap-2">
             <span
               className={cn(
-                'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                'rounded-full px-2.5 py-0.5 text-caption font-semibold',
                 isActive ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
               )}
             >

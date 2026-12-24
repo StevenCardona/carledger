@@ -37,7 +37,7 @@ export function BottomNav({ action }: BottomNavProps) {
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex min-h-11 min-w-16 flex-col items-center justify-center gap-0.5 text-xs font-medium',
+                'flex min-h-11 min-w-16 flex-col items-center justify-center gap-0.5 text-caption font-medium',
                 isActive && 'text-primary',
                 !isActive && 'text-muted-foreground',
               )}
@@ -47,7 +47,7 @@ export function BottomNav({ action }: BottomNavProps) {
                 {item.href === '/upcoming' && (
                   <UpcomingBadge
                     count={upcomingCount}
-                    className="absolute -top-2 left-3 min-w-4 px-1 text-[0.65rem] leading-4"
+                    className="absolute -top-2 left-3 min-w-5 px-1 text-caption leading-5"
                   />
                 )}
               </span>

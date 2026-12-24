@@ -71,7 +71,7 @@ export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
           )}
         >
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-hover"
             aria-hidden="true"
           >
             {getInitials(userName)}

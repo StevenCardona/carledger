@@ -19,10 +19,10 @@ const buttonVariants = cva(
       },
       size: {
         default: 'min-h-11 gap-2 px-4',
-        sm: "min-h-9 gap-1.5 px-3 text-caption [&_svg:not([class*='size-'])]:size-4",
+        sm: "min-h-9 gap-1.5 pointer-coarse:min-h-11 px-3 text-caption [&_svg:not([class*='size-'])]:size-4",
         lg: 'min-h-12 gap-2 px-5',
         icon: 'size-11',
-        'icon-sm': 'size-9',
+        'icon-sm': 'size-9 pointer-coarse:size-11',
       },
     },
     defaultVariants: {

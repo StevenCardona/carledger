@@ -41,7 +41,7 @@ export function PendingRow({ item }: PendingRowProps) {
       {item.kind !== 'Quota' && (
         <span
           className={cn(
-            'rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+            'rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap',
             item.status === 'Overdue'
               ? 'bg-destructive-soft text-destructive-text'
               : 'bg-warning-soft text-warning-text',

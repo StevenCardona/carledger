@@ -34,7 +34,7 @@ export function AddVehicleSteps({ currentStepIndex }: AddVehicleStepsProps) {
               className={cn(
                 'relative z-10 flex size-[34px] items-center justify-center rounded-full border-2 text-caption font-bold',
                 isCurrent && 'border-primary bg-primary text-primary-foreground ring-4 ring-primary-soft',
-                isDone && 'border-success bg-success text-white',
+                isDone && 'border-success-text bg-success-text text-primary-foreground',
                 !isCurrent && !isDone && 'border-border bg-card text-muted-foreground',
               )}
             >

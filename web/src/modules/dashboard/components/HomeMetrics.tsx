@@ -66,7 +66,14 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
         help={t('resultHelp')}
         value={formatCop(summary.leftOver, { signed: true })}
         valueClassName={isPositive ? 'text-success-text' : 'text-destructive-text'}
-        foot={<span>{t('resultFoot')}</span>}
+        foot={
+          <>
+            <span className={isPositive ? 'font-semibold text-success-text' : 'font-semibold text-destructive-text'}>
+              {t(`resultWords.${summary.result.kind}`)}
+            </span>
+            <span>{t('resultFoot')}</span>
+          </>
+        }
       />
       <MetricCard
         icon={HandCoins}

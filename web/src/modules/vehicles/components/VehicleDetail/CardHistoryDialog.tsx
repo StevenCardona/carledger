@@ -55,7 +55,7 @@ export function CardHistoryDialog({ vehicleId, documents, onClose }: CardHistory
                 <div className="min-w-0 flex-1">
                   <span
                     className={cn(
-                      'rounded-full px-2 py-0.5 text-xs font-semibold',
+                      'rounded-full px-2 py-0.5 text-caption font-semibold',
                       document.isCurrent ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
                     )}
                   >

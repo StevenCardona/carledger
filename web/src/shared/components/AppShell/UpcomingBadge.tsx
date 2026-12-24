@@ -14,7 +14,7 @@ export function UpcomingBadge({ count, className }: UpcomingBadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-primary-foreground tabular-nums',
+        'inline-flex min-w-5 items-center justify-center rounded-full bg-destructive-text px-1.5 text-caption leading-5 font-bold text-primary-foreground tabular-nums',
         className,
       )}
     >

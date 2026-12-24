@@ -14,7 +14,7 @@ export function PersonAvatar({ fullName, isGenericClient, size }: PersonAvatarPr
     <span
       aria-hidden="true"
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-primary-soft font-bold text-primary',
+        'flex shrink-0 items-center justify-center rounded-full bg-primary-soft font-bold text-primary-hover',
         size === 'md' ? 'size-12 text-base' : 'size-16 text-xl',
       )}
     >

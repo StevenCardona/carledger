@@ -70,9 +70,9 @@ interface QuotaDayProps {
 }
 
 const stateColours = {
-  Paid: 'bg-success text-primary-foreground',
-  PartlyPaid: 'bg-warning text-primary-foreground',
-  NotPaid: 'bg-destructive text-primary-foreground',
+  Paid: 'bg-success-soft text-success-text',
+  PartlyPaid: 'bg-warning-soft text-warning-text',
+  NotPaid: 'bg-destructive-soft text-destructive-text',
   NotApplicable: 'bg-muted text-muted-foreground',
   Paused: 'bg-muted text-muted-foreground',
 }
@@ -85,7 +85,7 @@ export function QuotaDay({ period, label, isToday }: QuotaDayProps) {
     <span
       title={t('strip.dayTitle', { date: formatDayMonth(period.dueDate), state: t(`periodStates.${period.state}`) })}
       className={cn(
-        'flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-xs font-bold',
+        'flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-caption font-bold',
         stateColours[period.state],
         isToday && 'ring-2 ring-primary ring-offset-1',
       )}

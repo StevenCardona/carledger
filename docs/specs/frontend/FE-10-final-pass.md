@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | In progress |
 | Branch | `spec/fe-10-final-pass` |
 | Depends on | FE-09, BC-13 |
 
@@ -36,4 +36,16 @@ To refine with the user before it starts (who the testers are and where).
 
 ## Follow-ups
 
+
 ## Close-out
+
+**Accessibility pass by code (AC2, 2026-12-23):** checked every screen against KB §14 and DESIGN §4.
+
+- Contrast (computed from the tokens): white text on the bright success / warning / error fills was 2.2–3.8:1 → quota day squares use the soft fill and dark text (as wireframe 07b), the menu badge and the finished wizard step use the dark shades (≥ 5:1); initials on the soft blue use the darker blue (≥ 4.5:1). Body, muted and coloured texts on their backgrounds were already ≥ 4.5:1.
+- Touch targets: small buttons and small icon buttons grow to 44 px on touch screens (`pointer-coarse`); with a mouse they keep DESIGN's 36 px.
+- Glossary: "Rendimiento" → "Km por galón", "Te costó" → "Costo neto", "Licencia de conducción" → "Pase o licencia" in short labels.
+- Ganancia / Pérdida with word and colour: the Inicio "Resultado" card now says the word.
+- Already right: numeric keyboard on every amount and km (`inputMode`), one column in forms, money format, no internal values on screen.
+- User decisions (2026-12-23): secondary text at 14 px everywhere, badges and bottom bar labels included (KB §14 wins over DESIGN's 12 px badges); on a vehicle card, tapping the left or right half of the photo changes photo (the dots only show where you are); "Quitar" a driver asks for confirmation.
+- Kept small on purpose: the city printed inside the plate graphic.
+- Still open for AC2: the check in a real browser with a screen reader.

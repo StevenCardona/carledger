@@ -84,7 +84,7 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-hover"
         >
           {getInitials(partyName)}
         </span>
@@ -101,7 +101,7 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
         </div>
         <span
           className={cn(
-            'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+            'shrink-0 rounded-full px-2.5 py-0.5 text-caption font-semibold',
             isIncoming ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
           )}
         >

@@ -228,7 +228,7 @@ function PhotoDraftTile({ vehicleId, draft, number, isCover, onRemove, onMakeCov
         aria-pressed={isCover}
         onClick={onMakeCover}
         className={cn(
-          'absolute bottom-1.5 left-1.5 inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-xs font-semibold shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          'absolute bottom-1.5 left-1.5 inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-caption font-semibold shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           isCover ? 'bg-primary text-primary-foreground' : 'bg-card/95 text-muted-foreground',
         )}
       >

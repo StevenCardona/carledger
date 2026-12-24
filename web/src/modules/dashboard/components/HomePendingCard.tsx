@@ -21,7 +21,7 @@ export function HomePendingCard() {
         <h2 className="flex items-center gap-2 text-h3">
           {t('title')}
           {upcoming !== undefined && upcoming.badge > 0 && (
-            <span className="rounded-full bg-destructive-soft px-2 py-0.5 text-xs font-bold text-destructive-text">
+            <span className="rounded-full bg-destructive-soft px-2 py-0.5 text-caption font-bold text-destructive-text">
               {upcoming.badge}
             </span>
           )}
