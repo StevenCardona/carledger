@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarClock, CarFront, Wrench } from 'lucide-react'
+import { CarFront, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -18,6 +18,7 @@ import { EditVehicleDialog } from '../components/VehicleDetail/EditVehicleDialog
 import { HistoryTab } from '../components/VehicleDetail/HistoryTab'
 import { OdometerDialog } from '../components/VehicleDetail/OdometerDialog'
 import { PhotosDialog } from '../components/VehicleDetail/PhotosDialog'
+import { QuotasTab } from '../components/VehicleDetail/QuotasTab'
 import { SummaryTab } from '../components/VehicleDetail/SummaryTab'
 import { VehicleGallery } from '../components/VehicleDetail/VehicleGallery'
 import { VehicleIdentityCard } from '../components/VehicleDetail/VehicleIdentityCard'
@@ -135,14 +136,8 @@ export function VehicleDetailScreen({ vehicleId, isJustCreated }: VehicleDetailS
               onEdit={openEdit}
             />
           )}
-          {activeTab === 'history' && <HistoryTab vehicleId={vehicle.id} summary={summaryQuery.data} />}
-          {activeTab === 'quotas' && (
-            <EmptyState
-              icon={CalendarClock}
-              title={t('comingSoon.quotasTitle')}
-              description={t('comingSoon.quotasDescription')}
-            />
-          )}
+          {activeTab === 'history' && <HistoryTab vehicle={vehicle} summary={summaryQuery.data} />}
+          {activeTab === 'quotas' && <QuotasTab vehicle={vehicle} modality={modality} />}
           {activeTab === 'maintenance' && (
             <EmptyState
               icon={Wrench}

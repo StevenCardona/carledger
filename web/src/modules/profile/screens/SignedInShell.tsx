@@ -11,6 +11,9 @@ import { useProfile } from '../hooks/useProfile'
 import { useSignOut } from '../hooks/useSignOut'
 
 interface SignedInShellProps {
+  /** The global "+" (FE-07), given by the route layout because it belongs to another module. */
+  sidebarAction: ReactNode
+  bottomBarAction: ReactNode
   children: ReactNode
 }
 
@@ -19,7 +22,7 @@ interface SignedInShellProps {
  * sends an unfinished profile to /onboarding and shows the app shell with the user's name.
  * If the profile cannot load it says so, with a way to retry, instead of showing a page without data.
  */
-export function SignedInShell({ children }: SignedInShellProps) {
+export function SignedInShell({ sidebarAction, bottomBarAction, children }: SignedInShellProps) {
   const t = useTranslations('nav')
   const router = useRouter()
   const profileQuery = useProfile()
@@ -57,7 +60,12 @@ export function SignedInShell({ children }: SignedInShellProps) {
   }
 
   return (
-    <AppShell userName={userName} onSignOut={handleSignOut}>
+    <AppShell
+      userName={userName}
+      onSignOut={handleSignOut}
+      sidebarAction={sidebarAction}
+      bottomBarAction={bottomBarAction}
+    >
       {renderContent()}
     </AppShell>
   )

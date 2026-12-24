@@ -25,7 +25,9 @@ import { PersonDocumentCards } from '../components/PersonDocumentCards'
 import { PersonDocumentDialog } from '../components/PersonDocumentDialog'
 import { PersonFormDialog } from '../components/PersonFormDialog'
 import { PersonVehiclesCard } from '../components/PersonVehiclesCard'
+import { PersonQuotaSection } from '../components/PersonQuotaSection'
 import { usePerson } from '../hooks/usePerson'
+import { usePersonSummary } from '../hooks/usePersonSummary'
 import { useSetPersonStatus } from '../hooks/useSetPersonStatus'
 import type { UploadedDocumentType } from '../models/personDetail'
 import { findFirstAssignmentDate } from '../utils/splitAssignments'
@@ -39,6 +41,7 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   const t = useTranslations('people')
   const apiErrorMessage = useApiErrorMessage()
   const personQuery = usePerson(personId)
+  const summaryQuery = usePersonSummary(personId)
   const statusMutation = useSetPersonStatus(personId)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [uploadType, setUploadType] = useState<UploadedDocumentType | null>(null)
@@ -160,7 +163,9 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
         </div>
         {!isActive && <p className="mt-3 text-caption text-muted-foreground">{t('inactiveNote')}</p>}
       </section>
-      {/* The quota metrics, deliveries and "Cuota fija" of wireframe 07b arrive with FE-07 (BC-10). */}
+      {(summaryQuery.data?.quotas.length ?? 0) > 0 && (
+        <PersonQuotaSection summary={summaryQuery.data} firstName={person.fullName.split(' ')[0]} />
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         {person.isGenericClient && (
           <EmptyState icon={UserRound} title={t('genericClient')} description={t('genericClientHelp')} />

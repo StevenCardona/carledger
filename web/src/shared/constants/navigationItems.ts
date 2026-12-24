@@ -16,7 +16,7 @@ export const sidebarItems: NavigationItem[] = [
   { href: '/help', labelKey: 'help', icon: CircleHelp },
 ]
 
-/** Mobile bottom bar (DESIGN §6.8). The centre "+" quick add arrives with the capture dialogs (FE-07). */
+/** Mobile bottom bar (DESIGN §6.8); the round "+" quick add sits in the middle. */
 export const bottomBarItems: NavigationItem[] = [
   { href: '/', labelKey: 'home', icon: House },
   { href: '/vehicles', labelKey: 'vehiclesShort', icon: CarFront },

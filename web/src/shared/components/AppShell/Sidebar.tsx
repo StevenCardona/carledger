@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { sidebarItems } from '@/shared/constants/navigationItems'
 import { getInitials } from '@/shared/utils/getInitials'
@@ -13,10 +14,11 @@ import { isActivePath } from '@/shared/utils/isActivePath'
 interface SidebarProps {
   userName: string
   onSignOut: () => void
+  action: ReactNode
 }
 
 /** Desktop menu (DESIGN §6.8): wordmark on a white plate, the sections, then who is signed in and Cerrar sesión. */
-export function Sidebar({ userName, onSignOut }: SidebarProps) {
+export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
   const t = useTranslations()
   const currentPath = usePathname()
   const isProfileActive = isActivePath(currentPath, '/profile')
@@ -31,6 +33,7 @@ export function Sidebar({ userName, onSignOut }: SidebarProps) {
         <Image src="/logo-wordmark.png" alt={t('app.name')} width={176} height={39} priority />
       </Link>
 
+      {action}
       <nav aria-label={t('nav.mainMenu')} className="flex flex-1 flex-col gap-0.5">
         {sidebarItems.map((item) => {
           const isActive = isActivePath(currentPath, item.href)

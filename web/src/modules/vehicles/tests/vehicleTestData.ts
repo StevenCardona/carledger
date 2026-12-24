@@ -53,6 +53,8 @@ export const vehicleCatalog: VehicleCatalog = {
       service: 'Private',
       types: ['Car', 'Truck'],
       extraData: [],
+      suggestedQuota: 'None',
+      suggestsRodamiento: false,
     },
     {
       code: 'RideHailing',
@@ -60,6 +62,8 @@ export const vehicleCatalog: VehicleCatalog = {
       service: 'Private',
       types: ['Car'],
       extraData: ['platforms'],
+      suggestedQuota: 'DriverDailyOrWeekly',
+      suggestsRodamiento: false,
     },
     {
       code: 'Taxi',
@@ -67,6 +71,8 @@ export const vehicleCatalog: VehicleCatalog = {
       service: 'Public',
       types: ['Taxi'],
       extraData: ['company', 'internalNumber', 'operationCardNumber'],
+      suggestedQuota: 'DriverDailyOrWeekly',
+      suggestsRodamiento: true,
     },
   ],
 }

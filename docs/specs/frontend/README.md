@@ -11,7 +11,7 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 04 | [Vehicle detail & hoja de vida](./FE-04-vehicle-detail.md) | Done | Tabs, summary, history, photos, "⋯" actions (edit what is editable, km, new card, sell or remove), value tooltip |
 | 05 | [Documentos](./FE-05-documents.md) | Done | Documents with status, estimate, source and help; record payment; card history; legal monthly cost; pico y placa |
 | 06 | [Conductores](./FE-06-people.md) | Done | People with optional document photo; assignments and history; "Cliente ocasional" |
-| 07 | [Capture: fuel, expenses, incomes & fixed quotas](./FE-07-capture-and-fixed-quotas.md) | Draft | Quick forms; fixed quotas with one-tap exceptions; te deben / debes; quota figures on the person page |
+| 07 | [Capture: fuel, expenses, incomes & fixed quotas](./FE-07-capture-and-fixed-quotas.md) | Done | Quick forms; fixed quotas with one-tap exceptions; te deben / debes; quota figures on the person page |
 | 08 | [Mantenimiento](./FE-08-maintenance.md) | Draft | Plan with "te quedan X km (fecha)", record maintenance, workshop comparison |
 | 09 | [Inicio, pendientes & ayuda](./FE-09-home-upcoming-and-help.md) | Draft | Month at a glance, Pendientes (overdue and soon by default), vehicle figures, tips, help page |
 | 10 | [Final pass with real users](./FE-10-final-pass.md) | Draft | Usability with 5 users (50+), accessibility, copy, low-end phone |
