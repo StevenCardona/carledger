@@ -1,0 +1,52 @@
+# Build, test, lint and audit on every push and pull request (AGENTS.md §8). No secret is needed:
+# backend tests use the in-memory database and the web build uses placeholder Clerk keys.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (warnings are errors)
+        run: dotnet build backend/CarLedger.slnx -c Release
+      - name: Test
+        run: dotnet test backend/CarLedger.slnx -c Release --no-build
+      - name: Vulnerable packages
+        run: |
+          dotnet list backend/CarLedger.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            exit 1
+          fi
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # Placeholders: the build needs a well-formed Clerk key, never a real one.
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2ktcGxhY2Vob2xkZXIuY2xlcmsuYWNjb3VudHMuZGV2JA==
+      CLERK_SECRET_KEY: sk_test_ci_placeholder
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Audit (no high or critical)
+        run: npm audit --audit-level=high

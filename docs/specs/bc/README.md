@@ -17,7 +17,7 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 11 | [Maintenance](./BC-11-maintenance.md) | Done | Records, workshops, plan, "te quedan X km (fecha)", workshop comparison |
 | 12 | [Dashboard, vehicle figures & pendientes](./BC-12-dashboard-and-upcoming.md) | Done | Focused dashboard endpoints, vehicle card figures and summary, Pendientes (overdue and soon by default), one tip at a time |
 | 13 | [Security baseline, account deletion & docs](./BC-13-security-baseline-and-docs.md) | Done | OWASP tests, account deletion with anonymisation, api-reference matches the code |
-| 14 | [Deployment](./BC-14-deployment.md) | Draft | Production: hosting, Neon branch, Clerk, storage, AI, rules update procedure |
+| 14 | [Deployment](./BC-14-deployment.md) | In progress | Production: hosting, Neon branch, Clerk, storage, AI, rules update procedure |
 
 Track:
 
