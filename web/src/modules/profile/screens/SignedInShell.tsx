@@ -7,7 +7,7 @@ import { AppShell } from '@/shared/components/AppShell/AppShell'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { LoadingState } from '@/shared/components/LoadingState'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
-import { useProfile } from '../hooks/useProfile'
+import { useProfile } from '@/shared/hooks/useProfile'
 import { useSignOut } from '../hooks/useSignOut'
 
 interface SignedInShellProps {

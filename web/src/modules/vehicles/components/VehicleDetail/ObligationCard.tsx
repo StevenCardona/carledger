@@ -8,7 +8,7 @@ import { formatCop } from '@/shared/utils/formatCop'
 import { formatDate } from '@/shared/utils/formatDate'
 import type { Obligation } from '../../models/obligation'
 import { describeObligation, type ObligationCost, type ObligationWhen } from '../../utils/describeObligation'
-import { StatusBadge } from './StatusBadge'
+import { StatusBadge } from '@/shared/components/Figures/StatusBadge'
 
 interface ObligationCardProps {
   obligation: Obligation

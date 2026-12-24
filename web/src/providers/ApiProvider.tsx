@@ -4,6 +4,8 @@ import { useAuth, useClerk } from '@clerk/nextjs'
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { setSessionTokenProvider } from '@/shared/api/httpClient'
+import { dashboardQueryKeys } from '@/shared/hooks/dashboardQueryKeys'
+import { upcomingQueryKeys } from '@/shared/hooks/upcomingQueryKeys'
 import { isUnauthorizedError } from '@/shared/utils/isUnauthorizedError'
 
 interface ApiProviderProps {
@@ -31,7 +33,14 @@ export function ApiProvider({ children }: ApiProviderProps) {
     }
     const client = new QueryClient({
       queryCache: new QueryCache({ onError: signOutOnUnauthorized }),
-      mutationCache: new MutationCache({ onError: signOutOnUnauthorized }),
+      mutationCache: new MutationCache({
+        onError: signOutOnUnauthorized,
+        // Inicio and Pendientes add up everything, so any saved change refreshes them.
+        onSuccess: () => {
+          void client.invalidateQueries({ queryKey: upcomingQueryKeys.all })
+          void client.invalidateQueries({ queryKey: dashboardQueryKeys.all })
+        },
+      }),
       defaultOptions: {
         queries: {
           // A failed request shows its error at once (a 401 goes straight to sign-in) instead of retrying three times.

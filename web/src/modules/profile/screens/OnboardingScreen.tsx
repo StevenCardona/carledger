@@ -12,7 +12,7 @@ import { OnboardingForm } from '../components/OnboardingForm'
 import { PolicyDialog } from '../components/PolicyDialog'
 import { useAcceptConsent } from '../hooks/useAcceptConsent'
 import { useAccountEmail } from '../hooks/useAccountEmail'
-import { useProfile } from '../hooks/useProfile'
+import { useProfile } from '@/shared/hooks/useProfile'
 import { useSaveProfile } from '../hooks/useSaveProfile'
 import type { OnboardingValues } from '../schemas/onboardingSchema'
 

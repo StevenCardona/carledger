@@ -7,8 +7,8 @@ import { formatDate } from '@/shared/utils/formatDate'
 import { formatKm } from '@/shared/utils/formatKm'
 import { countDays } from '@/shared/utils/countDays'
 import { readToday } from '@/shared/utils/readToday'
-import type { UpcomingItem } from '../../models/vehicleSummary'
-import type { MovementCategory } from '../../utils/describeHistoryItem'
+import type { UpcomingItem } from '@/shared/models/monthFigures'
+import type { MovementCategory } from '@/shared/models/movementCategory'
 import { MovementIcon } from './MovementIcon'
 
 interface PendingRowProps {

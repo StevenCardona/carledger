@@ -21,7 +21,7 @@ import { ProfileSummaryCard } from '../components/ProfileSummaryCard'
 import { useAccountEmail } from '../hooks/useAccountEmail'
 import { useIdCardFlow } from '@/shared/hooks/idCard/useIdCardFlow'
 import { useIdCards } from '@/shared/hooks/idCard/useIdCards'
-import { useProfile } from '../hooks/useProfile'
+import { useProfile } from '@/shared/hooks/useProfile'
 import { useSaveProfile } from '../hooks/useSaveProfile'
 import { useSignOut } from '../hooks/useSignOut'
 

@@ -1,4 +1,4 @@
-import type { TrendMonth } from '../models/vehicleSummary'
+import type { TrendMonth } from '@/shared/models/monthFigures'
 
 export interface TrendBar {
   year: number

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { formatCop } from '@/shared/utils/formatCop'
-import type { CategoryAmount } from '../../models/vehicleSummary'
+import type { CategoryAmount } from '@/shared/models/monthFigures'
 
 interface SpendingDonutProps {
   monthName: string

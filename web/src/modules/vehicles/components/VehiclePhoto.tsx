@@ -16,10 +16,12 @@ interface VehiclePhotoProps {
   plate: string
   city: string
   isPublic: boolean
+  /** The most urgent pending item ("SOAT · 12 días"); it takes the place of "Verificado". */
+  alert?: { text: string; isOverdue: boolean }
 }
 
 /** The top of a vehicle card (wireframe 04): photos with dots, "Verificado" on the right and the plate on the left. */
-export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, isPublic }: VehiclePhotoProps) {
+export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, isPublic, alert }: VehiclePhotoProps) {
   const t = useTranslations('vehicles')
   const [photoIndex, setPhotoIndex] = useState(0)
   const photoId = photoIds.length > 0 ? photoIds[photoIndex] : null
@@ -37,10 +39,22 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
           <span className="sr-only">{t('noPhotos')}</span>
         </div>
       )}
-      <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-primary shadow-sm">
-        <BadgeCheck className="size-3.5" aria-hidden="true" />
-        {t('verified')}
-      </span>
+      {alert === undefined && (
+        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-primary shadow-sm">
+          <BadgeCheck className="size-3.5" aria-hidden="true" />
+          {t('verified')}
+        </span>
+      )}
+      {alert !== undefined && (
+        <span
+          className={cn(
+            'absolute top-2 right-2 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm',
+            alert.isOverdue ? 'bg-destructive-soft text-destructive-text' : 'bg-warning-soft text-warning-text',
+          )}
+        >
+          {alert.text}
+        </span>
+      )}
       <span className="absolute bottom-2 left-2 leading-none">
         <VehiclePlate plate={plate} city={city} isPublic={isPublic} />
       </span>

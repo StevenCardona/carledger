@@ -8,8 +8,10 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { sidebarItems } from '@/shared/constants/navigationItems'
+import { useUpcomingBadge } from '@/shared/hooks/useUpcoming'
 import { getInitials } from '@/shared/utils/getInitials'
 import { isActivePath } from '@/shared/utils/isActivePath'
+import { UpcomingBadge } from './UpcomingBadge'
 
 interface SidebarProps {
   userName: string
@@ -22,6 +24,7 @@ export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
   const t = useTranslations()
   const currentPath = usePathname()
   const isProfileActive = isActivePath(currentPath, '/profile')
+  const upcomingCount = useUpcomingBadge()
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col bg-sidebar px-4 py-6 text-sidebar-foreground desktop:flex xl:w-65">
@@ -51,6 +54,7 @@ export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
             >
               <Icon className="size-4" aria-hidden="true" />
               {t(`nav.${item.labelKey}`)}
+              {item.href === '/upcoming' && <UpcomingBadge count={upcomingCount} className="ml-auto" />}
             </Link>
           )
         })}

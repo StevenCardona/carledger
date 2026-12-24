@@ -8,8 +8,8 @@ import { formatKm } from '@/shared/utils/formatKm'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { FuelType } from '../../models/cardReading'
 import type { VehicleSummary } from '../../models/vehicleSummary'
-import { DifferenceText } from './DifferenceText'
-import { MetricCard } from './MetricCard'
+import { DifferenceText } from '@/shared/components/Figures/DifferenceText'
+import { MetricCard } from '@/shared/components/Figures/MetricCard'
 
 interface VehicleMonthCardProps {
   summary: VehicleSummary | undefined

@@ -1,4 +1,4 @@
-import { UpcomingScreen } from '@/modules/dashboard/screens/UpcomingScreen'
+import { UpcomingScreen } from '@/modules/vehicles/screens/UpcomingScreen'
 
 export default function UpcomingPage() {
   return <UpcomingScreen />

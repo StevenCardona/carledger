@@ -1,9 +1,11 @@
 'use client'
 
-import { Gauge, UserRound } from 'lucide-react'
+import { Fuel, Gauge, UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { formatKm } from '@/shared/utils/formatKm'
+import { useVehicleAlert } from '../hooks/useVehicleAlert'
 import type { VehicleListItem } from '../models/vehicleListItem'
+import { VehicleMonthFigures } from './VehicleMonthFigures'
 import { VehiclePhoto } from './VehiclePhoto'
 
 interface VehicleCardProps {
@@ -12,14 +14,15 @@ interface VehicleCardProps {
   modalityName: string
 }
 
-/**
- * A vehicle in Mis vehículos (wireframe 04). Driver (FE-06), km per gallon and the month figures (FE-09)
- * take their place in the card when their specs land.
- */
+/** A vehicle in Mis vehículos (wireframe 04): photo, facts, driver, km per gallon and this month's figures. */
 export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
   const t = useTranslations()
   const vehicleName = `${vehicle.makeName} ${vehicle.lineName}`
   const photoIds = orderCoverFirst(vehicle.photoIds, vehicle.coverPhotoId)
+  const figures = vehicle.figures
+  const mostUrgent = figures?.mostUrgent ?? null
+  const mainDriver = vehicle.assignedPeople.at(0)
+  const alert = useVehicleAlert(mostUrgent)
 
   return (
     <article className="flex flex-col gap-2.5 rounded-2xl bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -30,6 +33,7 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
         plate={vehicle.plate}
         city={vehicle.municipalityName}
         isPublic={vehicle.service === 'Public'}
+        alert={alert}
       />
       <div className="flex flex-wrap items-baseline gap-2">
         <h2 className="text-[1.05rem] font-semibold">{vehicleName}</h2>
@@ -40,12 +44,24 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
         <dd className="truncate font-semibold">{t(`serviceTypes.${vehicle.service}`)}</dd>
         <dt className="text-muted-foreground">{t('vehicles.modality')}</dt>
         <dd className="truncate font-semibold">{modalityName}</dd>
+        {mainDriver !== undefined && (
+          <>
+            <dt className="text-muted-foreground">{t('vehicles.driver')}</dt>
+            <dd className="truncate font-semibold">{mainDriver.fullName}</dd>
+          </>
+        )}
       </dl>
       <div className="flex flex-wrap items-center gap-6 text-caption text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Gauge className="size-4" aria-hidden="true" />
           {formatKm(vehicle.currentKm)}
         </span>
+        {figures !== null && figures.kmPerUnit !== null && (
+          <span className="flex items-center gap-1.5">
+            <Fuel className="size-4" aria-hidden="true" />
+            {t('vehicles.kmPerUnit', { value: kmPerUnitFormat.format(figures.kmPerUnit) })}
+          </span>
+        )}
         {!vehicle.isInUserName && (
           <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-text">
             <UserRound className="size-3.5" aria-hidden="true" />
@@ -53,9 +69,12 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
           </span>
         )}
       </div>
+      {figures !== null && <VehicleMonthFigures figures={figures} />}
     </article>
   )
 }
+
+const kmPerUnitFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
 
 function orderCoverFirst(photoIds: string[], coverPhotoId: string | null): string[] {
   if (coverPhotoId === null) {

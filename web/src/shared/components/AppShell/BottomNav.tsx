@@ -6,7 +6,9 @@ import { useTranslations } from 'next-intl'
 import { Fragment, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { bottomBarItems } from '@/shared/constants/navigationItems'
+import { useUpcomingBadge } from '@/shared/hooks/useUpcoming'
 import { isActivePath } from '@/shared/utils/isActivePath'
+import { UpcomingBadge } from './UpcomingBadge'
 
 /** Phone menu fixed at the bottom (DESIGN §6.8): big touch targets, the active section in brand blue. */
 interface BottomNavProps {
@@ -17,6 +19,7 @@ interface BottomNavProps {
 export function BottomNav({ action }: BottomNavProps) {
   const t = useTranslations('nav')
   const currentPath = usePathname()
+  const upcomingCount = useUpcomingBadge()
 
   return (
     <nav
@@ -39,7 +42,15 @@ export function BottomNav({ action }: BottomNavProps) {
                 !isActive && 'text-muted-foreground',
               )}
             >
-              <Icon className="size-5" aria-hidden="true" />
+              <span className="relative">
+                <Icon className="size-5" aria-hidden="true" />
+                {item.href === '/upcoming' && (
+                  <UpcomingBadge
+                    count={upcomingCount}
+                    className="absolute -top-2 left-3 min-w-4 px-1 text-[0.65rem] leading-4"
+                  />
+                )}
+              </span>
               {t(item.labelKey)}
             </Link>
           </Fragment>

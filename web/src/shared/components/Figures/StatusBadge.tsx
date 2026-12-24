@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
-import type { UpcomingItem } from '../../models/vehicleSummary'
+import type { UpcomingItem } from '@/shared/models/monthFigures'
 
 interface StatusBadgeProps {
   status: UpcomingItem['status']
