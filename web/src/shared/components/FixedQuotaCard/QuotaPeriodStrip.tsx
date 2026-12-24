@@ -70,9 +70,9 @@ interface QuotaDayProps {
 }
 
 const stateColours = {
-  Paid: 'bg-success text-primary-foreground',
-  PartlyPaid: 'bg-warning text-primary-foreground',
-  NotPaid: 'bg-destructive text-primary-foreground',
+  Paid: 'bg-success-soft text-success-text',
+  PartlyPaid: 'bg-warning-soft text-warning-text',
+  NotPaid: 'bg-destructive-soft text-destructive-text',
   NotApplicable: 'bg-muted text-muted-foreground',
   Paused: 'bg-muted text-muted-foreground',
 }

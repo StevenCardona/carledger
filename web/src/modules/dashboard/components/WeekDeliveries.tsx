@@ -46,7 +46,7 @@ export function WeekDeliveries({ quotas }: WeekDeliveriesProps) {
           <>
             <span className="flex min-w-0 items-center gap-2 font-semibold">
               <span
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-hover"
                 aria-hidden="true"
               >
                 {getInitials(name)}

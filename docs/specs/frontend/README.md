@@ -14,6 +14,6 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 07 | [Capture: fuel, expenses, incomes & fixed quotas](./FE-07-capture-and-fixed-quotas.md) | Done | Quick forms; fixed quotas with one-tap exceptions; te deben / debes; quota figures on the person page |
 | 08 | [Mantenimiento](./FE-08-maintenance.md) | Done | Plan with "te quedan X km (fecha)", record maintenance, workshop comparison |
 | 09 | [Inicio, pendientes & ayuda](./FE-09-home-upcoming-and-help.md) | Done | Month at a glance, Pendientes (overdue and soon by default), vehicle figures, tips, help page |
-| 10 | [Final pass with real users](./FE-10-final-pass.md) | Draft | Usability with 5 users (50+), accessibility, copy, low-end phone |
+| 10 | [Final pass with real users](./FE-10-final-pass.md) | In progress | Usability with 5 users (50+), accessibility, copy, low-end phone |
 
 `Draft` specs are refined and promoted to `Ready` with the user right before they start.

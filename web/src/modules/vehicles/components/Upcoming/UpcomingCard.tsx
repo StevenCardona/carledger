@@ -58,7 +58,7 @@ export function UpcomingCard({ item, action }: UpcomingCardProps) {
       {item.kind === 'Licence' && (
         <div className="flex items-center gap-2">
           <span
-            className="flex size-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary"
+            className="flex size-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-hover"
             aria-hidden="true"
           >
             {getInitials(item.personName ?? '')}

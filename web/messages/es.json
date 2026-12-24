@@ -233,7 +233,7 @@
       "spent": "Gasto del mes",
       "profit": "Ganancia",
       "loss": "Pérdida",
-      "netCost": "Te costó"
+      "netCost": "Costo neto"
     },
     "alert": {
       "overdue": "Vencido",
@@ -352,7 +352,7 @@
     "PreventiveReview": "Revisión preventiva",
     "UsefulLife": "Vida útil",
     "FireExtinguisher": "Extintor",
-    "DrivingLicence": "Licencia de conducción"
+    "DrivingLicence": "Pase o licencia"
   },
   "assignmentRoles": {
     "MainDriver": "Conductor principal",
@@ -401,7 +401,7 @@
       "spent": "Gastaste",
       "profit": "Te dejó (ganancia)",
       "loss": "Perdiste",
-      "netCost": "Te costó (neto)",
+      "netCost": "Costo neto",
       "received": "Entró",
       "less": "{amount} menos",
       "more": "{amount} más",
@@ -419,7 +419,7 @@
       "noData": "—",
       "monthKm": "Km este mes",
       "monthKmFoot": "Según tus lecturas del kilometraje",
-      "kmPerUnitLabel": "Rendimiento",
+      "kmPerUnitLabel": "Km por galón",
       "kmPerUnitUnitCubicMeter": "km por m³",
       "kmPerUnitUnitKilowattHour": "km por kWh",
       "lessThan": "{amount} menos que en {month}",
@@ -790,7 +790,7 @@
       "title": "Subir cédula o licencia",
       "which": "¿Qué documento es?",
       "IdentityCard": "Cédula",
-      "DrivingLicence": "Licencia de conducción",
+      "DrivingLicence": "Pase o licencia",
       "upload": "Subir y leer",
       "reading": "Leyendo la foto…",
       "saved": "Documento guardado."
@@ -811,7 +811,7 @@
       "subtitle": "Lo que {name} necesita para manejar",
       "types": {
         "IdentityCard": "Cédula",
-        "DrivingLicence": "Licencia de conducción"
+        "DrivingLicence": "Pase o licencia"
       },
       "noNumber": "Sin número",
       "verified": "Verificada",
@@ -1199,7 +1199,13 @@
       "owedToYou": "Te deben",
       "owedToYouHelp": "Cuotas fijas que no te pagaron completas. No se suman a lo que entró hasta que te las paguen.",
       "nobodyOwes": "Nadie te debe",
-      "youOwe": "Debes <strong>{amount}</strong>"
+      "youOwe": "Debes <strong>{amount}</strong>",
+      "resultWords": {
+        "Profit": "Ganancia",
+        "Loss": "Pérdida",
+        "NetCost": "Costo neto",
+        "None": "Sin movimientos"
+      }
     },
     "tip": {
       "title": "Consejo",
@@ -1214,7 +1220,7 @@
       "seeVehicles": "Ver mis vehículos",
       "profit": "Ganancia",
       "loss": "Pérdida",
-      "netCost": "Te costó",
+      "netCost": "Costo neto",
       "none": "Sin movimientos"
     },
     "week": {

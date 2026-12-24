@@ -70,7 +70,7 @@ export function DriversCard({ vehicle }: DriversCardProps) {
           <div key={assignment.id} className="flex items-center gap-3 border-t py-3 first-of-type:border-t-0">
             <span
               aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-hover"
             >
               {getInitials(assignment.personName)}
             </span>
