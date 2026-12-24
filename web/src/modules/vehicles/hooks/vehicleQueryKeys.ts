@@ -29,6 +29,16 @@ export const vehicleQueryKeys = {
     return ['vehicles', vehicleId, 'quotas'] as const
   },
   expenseConcepts: ['catalog', 'expense-concepts'] as const,
+  maintenanceTypes: ['catalog', 'maintenance-types'] as const,
+  maintenancePlan: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'maintenance-plan'] as const
+  },
+  workshopComparisons: (vehicleId: string) => {
+    return ['vehicles', vehicleId, 'workshop-comparisons'] as const
+  },
+  workshops: (query: string) => {
+    return ['vehicles', 'workshops', query] as const
+  },
   assignments: (vehicleId: string) => {
     return ['vehicles', vehicleId, 'assignments'] as const
   },

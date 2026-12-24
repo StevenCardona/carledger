@@ -109,7 +109,10 @@
     "quotaPersonRequired": "Elige quién te paga.",
     "counterpartyRequired": "Elige a la persona o escribe a quién le pagas.",
     "daysRequired": "Elige al menos un día.",
-    "endBeforeStart": "La fecha final no puede ser antes del inicio."
+    "endBeforeStart": "La fecha final no puede ser antes del inicio.",
+    "maintenanceTypeRequired": "Elige qué se le hizo.",
+    "maintenanceTooMany": "Máximo 10 arreglos en un mismo registro.",
+    "hoursInvalid": "Escribe las horas con números, por ejemplo 2 o 1,5."
   },
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
@@ -501,10 +504,6 @@
       "quotaForgiveness": "Deuda perdonada",
       "unknown": "Movimiento"
     },
-    "comingSoon": {
-      "maintenanceTitle": "Mantenimiento, muy pronto",
-      "maintenanceDescription": "Aquí vas a ver el plan de arreglos de este vehículo y lo que ya le hiciste."
-    },
     "card": {
       "title": "Tarjeta de propiedad",
       "help": "El documento del vehículo. Si algo de la tarjeta cambia (por ejemplo, el color), sube la nueva: la anterior queda en el historial.",
@@ -879,7 +878,8 @@
     "kinds": {
       "fuel": "Tanqueo",
       "expense": "Gasto",
-      "income": "Ingreso"
+      "income": "Ingreso",
+      "maintenance": "Mantenimiento"
     },
     "warningsTitle": "Revisa antes de guardar",
     "saveAnyway": "Guardar de todos modos",
@@ -1084,6 +1084,82 @@
       "label": "Nuevo monto",
       "required": "Escribe el monto, solo números.",
       "saved": "Monto actualizado."
+    }
+  },
+  "maintenance": {
+    "title": "Mantenimiento",
+    "subtitle": "Calculado con tu uso de los últimos 90 días",
+    "subtitleNoUsage": "Con más registros de kilometraje calculamos fechas aproximadas",
+    "plan": {
+      "title": "Plan de mantenimiento",
+      "help": "Cada arreglo se repite cada tantos km o meses. Ajústalo a lo que diga el manual de tu vehículo.",
+      "doneOn": "Hecho el {date}",
+      "kmLeft": "faltan {km}",
+      "kmOver": "pasado por {km}",
+      "about": "más o menos el {date}",
+      "noRecord": "Sin registro: ¿cuándo fue el último?",
+      "addData": "Agregar dato",
+      "adjust": "Ajustar",
+      "inactive": "{count, plural, one {# fuera del plan} other {# fuera del plan}}"
+    },
+    "recent": {
+      "title": "Últimos arreglos",
+      "year": "{amount} en {year}",
+      "emptyTitle": "Sin arreglos registrados",
+      "emptyDescription": "Cuando registres un mantenimiento, el plan cuenta desde ahí."
+    },
+    "facts": {
+      "title": "Datos clave",
+      "spent": "Gastado en arreglos este año",
+      "trusted": "Taller de confianza",
+      "noWorkshop": "Aún no hay talleres registrados",
+      "visits": "{name} · {count, plural, one {# visita} other {# visitas}}"
+    },
+    "comparison": {
+      "title": "Comparando talleres",
+      "message": "Tu último {type} en {expensive} costó {difference} más que en {cheap}."
+    },
+    "record": {
+      "open": "Registrar mantenimiento",
+      "title": "Registrar mantenimiento",
+      "what": "¿Qué se le hizo?",
+      "otherDescription": "¿Qué fue exactamente?",
+      "total": "¿Cuánto costó?",
+      "km": "Kilometraje",
+      "corrective": "¿Fue por una falla?",
+      "preventive": "Preventivo",
+      "correctiveOption": "Correctivo",
+      "details": "Agregar detalles (fecha, taller, repuestos y mano de obra, tiempo en el taller, nota o factura)",
+      "date": "Fecha",
+      "workshop": "Taller",
+      "workshopPlaceholder": "Escribe o elige uno que ya usaste",
+      "parts": "Repuestos",
+      "labor": "Mano de obra",
+      "hours": "Tiempo en el taller (horas)",
+      "hoursPlaceholder": "Opcional",
+      "note": "Nota",
+      "receipt": "Foto de la factura (opcional)",
+      "save": "Guardar mantenimiento",
+      "saved": "Mantenimiento guardado. El plan ya cuenta desde aquí.",
+      "receiptFailed": "Guardamos el mantenimiento, pero no pudimos subir la factura."
+    },
+    "planItem": {
+      "description": "Ajusta este arreglo a tu vehículo. Los intervalos son de referencia: lo que diga el manual siempre gana.",
+      "lastTitle": "¿Cuándo fue el último?",
+      "lastDate": "Fecha",
+      "lastKm": "Kilometraje",
+      "fromRecord": "El último sale de tus registros de mantenimiento.",
+      "intervalTitle": "Cada cuánto se hace",
+      "intervalKm": "Cada (km)",
+      "intervalMonths": "Cada (meses)",
+      "remove": "Quitar del plan",
+      "saved": "Plan actualizado.",
+      "removed": "Lo quitamos del plan.",
+      "errors": {
+        "numbersOnly": "Escribe solo números; los intervalos deben ser mayores que 0.",
+        "intervalRequired": "Escribe cada cuántos km o meses se hace.",
+        "futureDate": "La fecha no puede estar en el futuro."
+      }
     }
   }
 }
