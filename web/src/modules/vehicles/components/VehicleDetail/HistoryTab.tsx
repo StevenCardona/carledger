@@ -13,24 +13,26 @@ import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import { historyPageSize } from '../../constants/historyPageSize'
 import { useVehicleHistory } from '../../hooks/vehicleDetail/useVehicleHistory'
 import type { HistoryFilter } from '../../models/vehicleHistory'
+import type { VehicleDetail } from '../../models/vehicleDetail'
 import type { VehicleSummary } from '../../models/vehicleSummary'
 import { groupHistoryByMonth } from '../../utils/groupHistoryByMonth'
+import { AddMovementMenu } from '../Capture/AddMovementMenu'
 import { MovementRow } from './MovementRow'
 import { SpendingDonut } from './SpendingDonut'
 
 interface HistoryTabProps {
-  vehicleId: string
+  vehicle: VehicleDetail
   summary: VehicleSummary | undefined
 }
 
 const historyFilters: HistoryFilter[] = ['All', 'Fuel', 'Maintenance', 'Documents', 'Income']
 
 /** Historial (wireframe 06): every movement, month by month, filtered by type in the server. */
-export function HistoryTab({ vehicleId, summary }: HistoryTabProps) {
+export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
   const t = useTranslations('vehicleDetail.history')
   const apiErrorMessage = useApiErrorMessage()
   const [filter, setFilter] = useState<HistoryFilter>('All')
-  const historyQuery = useVehicleHistory(vehicleId, filter, historyPageSize)
+  const historyQuery = useVehicleHistory(vehicle.id, filter, historyPageSize)
   const filterOptions: ChoiceChipOption<HistoryFilter>[] = historyFilters.map((historyFilter) => {
     return { value: historyFilter, label: t(`filters.${historyFilter}`) }
   })
@@ -50,7 +52,7 @@ export function HistoryTab({ vehicleId, summary }: HistoryTabProps) {
           <h2 className="text-h3">{t('title')}</h2>
           <span className="text-caption text-muted-foreground">{t('subtitle')}</span>
         </div>
-        {/* Agregar (gasto, tanqueo, ingreso) arrives with FE-07. */}
+        <AddMovementMenu vehicle={vehicle} />
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">

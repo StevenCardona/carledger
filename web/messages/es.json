@@ -98,7 +98,18 @@
     "paidOnInvalid": "Elige una fecha de hoy o de antes.",
     "validUntilRequired": "Escribe hasta cuándo es válido.",
     "validUntilBeforePaidOn": "Debe ser después de la fecha del pago.",
-    "personNameRequired": "Escribe su nombre."
+    "personNameRequired": "Escribe su nombre.",
+    "quantityRequired": "Escribe cuánto echaste, por ejemplo 10,5.",
+    "kmInvalid": "Escribe el kilometraje solo con números.",
+    "textTooLong": "Es muy largo: acórtalo un poco.",
+    "conceptRequired": "Elige qué fue.",
+    "descriptionRequired": "Cuéntanos qué fue.",
+    "rentalDatesInvalid": "La devolución no puede ser antes de la salida.",
+    "totalQuotasInvalid": "Escribe un número de cuotas entre 1 y 1.000.",
+    "quotaPersonRequired": "Elige quién te paga.",
+    "counterpartyRequired": "Elige a la persona o escribe a quién le pagas.",
+    "daysRequired": "Elige al menos un día.",
+    "endBeforeStart": "La fecha final no puede ser antes del inicio."
   },
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
@@ -491,8 +502,6 @@
       "unknown": "Movimiento"
     },
     "comingSoon": {
-      "quotasTitle": "Cuotas, muy pronto",
-      "quotasDescription": "Aquí vas a ver lo que te pagan o pagas cada día, semana o mes por este vehículo.",
       "maintenanceTitle": "Mantenimiento, muy pronto",
       "maintenanceDescription": "Aquí vas a ver el plan de arreglos de este vehículo y lo que ya le hiciste."
     },
@@ -613,6 +622,64 @@
       "from": "Desde",
       "submit": "Asignar",
       "saved": "{name} quedó asignado."
+    },
+    "quotas": {
+      "title": "Cuotas fijas",
+      "help": "Lo que te pagan o pagas cada día, semana o mes. Se da por pagado solo; tú anotas solo lo que salió distinto.",
+      "subtitle": "Lo que te pagan o lo que pagas cada día, semana o mes",
+      "new": "Nueva cuota fija",
+      "emptyTitle": "Sin cuotas fijas",
+      "emptyDescription": "Si alguien te entrega una cuota por este vehículo, o tú pagas algo fijo, regístralo una vez y nosotros llevamos la cuenta.",
+      "useSuggestion": "Crearla",
+      "suggestions": {
+        "driverQuota": "Lo usual en este tipo de vehículo: el conductor te entrega una cuota diaria o semanal.",
+        "monthlyClient": "Lo usual en este tipo de vehículo: cada cliente te paga una cuota al mes.",
+        "rentalIncomes": "Para alquileres por días, registra cada alquiler como un ingreso desde Historial.",
+        "oneOffIncomes": "Para viajes o fletes sueltos, registra cada uno como un ingreso desde Historial.",
+        "rodamiento": "Al ser de servicio público, es usual pagar administración o rodamiento a la empresa afiliadora."
+      },
+      "showEnded": "{count, plural, one {Ver # cuota terminada} other {Ver # cuotas terminadas}}",
+      "hideEnded": "Ocultar las terminadas"
+    },
+    "quotaForm": {
+      "title": "Nueva cuota fija",
+      "direction": "¿Te pagan o pagas?",
+      "incoming": "Te pagan",
+      "outgoing": "Pagas",
+      "whoPays": "¿Quién te paga?",
+      "whoYouPay": "¿A quién le pagas?",
+      "pickPerson": "Elige una persona",
+      "notAPerson": "No es una de tus personas",
+      "counterparty": "Nombre de a quién le pagas",
+      "counterpartyPlaceholder": "Ej.: Parqueadero Calle 100",
+      "concept": "¿Qué pagas?",
+      "pickConcept": "Elige un concepto",
+      "amount": "¿Cuánto?",
+      "frequency": "¿Cada cuánto?",
+      "frequencies": {
+        "Daily": "Diario",
+        "Weekly": "Semanal",
+        "Biweekly": "Quincenal",
+        "Monthly": "Mensual"
+      },
+      "daysIncoming": "Días que paga",
+      "daysOutgoing": "Días que pagas",
+      "dayNames": {
+        "Monday": "lunes",
+        "Tuesday": "martes",
+        "Wednesday": "miércoles",
+        "Thursday": "jueves",
+        "Friday": "viernes",
+        "Saturday": "sábado",
+        "Sunday": "domingo"
+      },
+      "details": "Agregar detalles (desde y hasta, número de cuotas)",
+      "startDate": "Desde",
+      "endDate": "Hasta (opcional)",
+      "totalQuotas": "Número de cuotas",
+      "totalQuotasPlaceholder": "Para un préstamo: se termina sola",
+      "save": "Guardar cuota",
+      "saved": "Cuota guardada. Se da por pagada sola; anota solo lo que salga distinto."
     }
   },
   "obligationStatus": {
@@ -763,6 +830,260 @@
       "Weekly": "semanal",
       "Biweekly": "quincenal",
       "Monthly": "mensual"
+    },
+    "metrics": {
+      "delivered": "Te entregó en {month}",
+      "met": "Cuotas cumplidas",
+      "metHelp": "Cuotas que pagó completas, de las que le tocaban este mes. Los días que no se cobran no cuentan.",
+      "of": "de {count}",
+      "owes": "Te debe hoy",
+      "owesHelp": "Cuotas que no pagó o pagó a medias, menos los abonos. Si le perdonas una deuda, sale de aquí.",
+      "owedCount": "{count} cuotas",
+      "year": "Entregado en {year}"
+    },
+    "deliveries": {
+      "title": "Entregas de {month}",
+      "none": "Este mes todavía no le ha tocado ninguna cuota.",
+      "thisWeek": "Esta semana",
+      "owes": "Debe {amount}",
+      "met": "{met} de {due}"
+    },
+    "activity": {
+      "title": "Lo que ha pasado con {name}",
+      "filters": {
+        "all": "Todo",
+        "deliveries": "Entregas",
+        "events": "Novedades"
+      },
+      "none": "Nada que mostrar todavía.",
+      "kinds": {
+        "delivered": "Entregó la cuota",
+        "NotPaid": "No entregó la cuota",
+        "PartialPayment": "Entregó una parte",
+        "NotApplicable": "No se cobró ese día",
+        "DebtPayment": "Abonó a lo que debía",
+        "Forgiveness": "Le perdonaste una deuda",
+        "AmountChange": "Cambió el monto de la cuota",
+        "Pause": "La cuota quedó en pausa",
+        "Resume": "La cuota volvió a correr"
+      }
+    }
+  },
+  "capture": {
+    "add": "Agregar",
+    "quickAdd": "Registrar algo",
+    "pickTitle": "¿Qué quieres registrar?",
+    "vehicle": "Vehículo",
+    "noVehicles": "Primero agrega un vehículo para registrar sus gastos e ingresos.",
+    "addVehicle": "Agregar vehículo",
+    "kinds": {
+      "fuel": "Tanqueo",
+      "expense": "Gasto",
+      "income": "Ingreso"
+    },
+    "warningsTitle": "Revisa antes de guardar",
+    "saveAnyway": "Guardar de todos modos",
+    "fuel": {
+      "title": "Registrar tanqueo",
+      "amount": "¿Cuánto pagaste?",
+      "quantity": "¿Cuánto echaste?",
+      "units": {
+        "Gallon": "Galones",
+        "CubicMeter": "Metros cúbicos (gas)",
+        "KilowattHour": "kWh"
+      },
+      "km": "Kilometraje",
+      "fullTank": "¿Llenaste el tanque?",
+      "fullTankHelp": "Con dos tanqueos seguidos de tanque lleno calculamos cuántos km anda con un galón.",
+      "details": "Agregar detalles (fecha, estación, conductor)",
+      "date": "Fecha",
+      "station": "Estación",
+      "person": "¿Quién tanqueó?",
+      "mainDriver": "El conductor principal",
+      "save": "Guardar tanqueo",
+      "saved": "Tanqueo guardado."
+    },
+    "expense": {
+      "title": "Registrar gasto",
+      "concept": "¿Qué fue?",
+      "pickConcept": "Elige un concepto",
+      "amount": "¿Cuánto fue?",
+      "description": "¿Qué fue exactamente?",
+      "details": "Agregar detalles (fecha, kilometraje, proveedor, nota, conductor)",
+      "date": "Fecha",
+      "km": "Kilometraje",
+      "optional": "Opcional",
+      "provider": "Proveedor",
+      "note": "Nota",
+      "person": "¿Quién lo hizo?",
+      "mainDriver": "El conductor principal",
+      "save": "Guardar gasto",
+      "saved": "Gasto guardado."
+    },
+    "income": {
+      "title": "Registrar ingreso",
+      "amount": "¿Cuánto te entró?",
+      "type": "¿De qué fue?",
+      "types": {
+        "Takings": "Producido del día",
+        "TripOrFreight": "Viaje o flete",
+        "Rental": "Alquiler por días",
+        "Other": "Otro"
+      },
+      "rentedFrom": "Salió el",
+      "rentedTo": "Volvió el",
+      "details": "Agregar detalles (fecha, conductor o cliente, kilometraje, nota)",
+      "date": "Fecha",
+      "person": "¿Quién te pagó?",
+      "mainDriver": "El conductor principal",
+      "nobody": "Nadie en particular",
+      "km": "Kilometraje",
+      "optional": "Opcional",
+      "note": "Nota",
+      "save": "Guardar ingreso",
+      "saved": "Ingreso guardado."
+    }
+  },
+  "quotas": {
+    "noName": "Sin nombre",
+    "incoming": "Te paga",
+    "outgoing": "Le pagas",
+    "every": {
+      "Daily": "{amount} diarios",
+      "Weekly": "{amount} cada semana",
+      "Biweekly": "{amount} cada quincena",
+      "Monthly": "{amount} cada mes"
+    },
+    "days": {
+      "everyDay": "todos los días",
+      "mondayToSaturday": "lunes a sábado"
+    },
+    "weekDayInitials": {
+      "Monday": "L",
+      "Tuesday": "M",
+      "Wednesday": "M",
+      "Thursday": "J",
+      "Friday": "V",
+      "Saturday": "S",
+      "Sunday": "D"
+    },
+    "weekDayNames": {
+      "Monday": "lunes",
+      "Tuesday": "martes",
+      "Wednesday": "miércoles",
+      "Thursday": "jueves",
+      "Friday": "viernes",
+      "Saturday": "sábado",
+      "Sunday": "domingo"
+    },
+    "upToDate": "Al día",
+    "owesYou": "{count, plural, one {Te debe # cuota} other {Te debe # cuotas}}",
+    "youOwe": "{count, plural, one {Debes # cuota} other {Debes # cuotas}}",
+    "quotaOf": "Cuota {counted} de {total}",
+    "statuses": {
+      "Active": "Activa",
+      "Paused": "En pausa",
+      "Ended": "Terminada"
+    },
+    "registerPayment": "Registrar pago",
+    "otherIncoming": "Pagó una parte u otra novedad",
+    "otherOutgoing": "Anotar una novedad",
+    "statusSaved": {
+      "pause": "Cuota en pausa: mientras tanto no se cobra.",
+      "resume": "Cuota activa de nuevo.",
+      "end": "Cuota terminada. Lo que se debía se conserva."
+    },
+    "menu": {
+      "label": "Opciones de la cuota de {name}",
+      "history": "Ver historial",
+      "amount": "Cambiar el monto",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "end": "Terminar"
+    },
+    "end": {
+      "title": "¿Terminar la cuota de {name}?",
+      "description": "Desde hoy ya no se cobra. Lo que se debe hasta hoy se conserva y lo puedes seguir cobrando.",
+      "cancel": "No, dejarla",
+      "confirm": "Sí, terminar"
+    },
+    "strip": {
+      "lastDays": "Últimos días",
+      "lastPeriods": "Últimas cuotas",
+      "dayTitle": "{date}: {state}"
+    },
+    "legend": {
+      "paid": "Pagó",
+      "notPaid": "No pagó",
+      "off": "No se cobra"
+    },
+    "periodStates": {
+      "Paid": "pagó",
+      "PartlyPaid": "pagó una parte",
+      "NotPaid": "no pagó",
+      "NotApplicable": "no se cobra",
+      "Paused": "en pausa"
+    },
+    "eventTypes": {
+      "NotPaid": "No se pagó",
+      "PartialPayment": "Pagó una parte",
+      "NotApplicable": "No aplica",
+      "DebtPayment": "Abono a la deuda",
+      "Forgiveness": "Deuda perdonada",
+      "AmountChange": "Cambio de monto",
+      "Pause": "Pausa",
+      "Resume": "Reanudó"
+    },
+    "entry": {
+      "title": "{name} · novedad de la cuota",
+      "quota": "Cuota de {amount}",
+      "owed": "debe {amount}",
+      "help": "No aplica: ese día no se cobra (descanso, taller). Abono: paga algo de lo que debía. Perdonar: la deuda sale del saldo.",
+      "helpTopic": "Novedades de la cuota",
+      "typeLabel": "¿Qué pasó?",
+      "types": {
+        "NotPaid": "No se pagó",
+        "PartialPayment": "Pagó una parte",
+        "NotApplicable": "No aplica",
+        "DebtPayment": "Abono",
+        "Forgiveness": "Perdonar"
+      },
+      "amountLabel": {
+        "NotPaid": "Monto",
+        "NotApplicable": "Monto",
+        "PartialPayment": "¿Cuánto pagó?",
+        "DebtPayment": "¿Cuánto abonó?",
+        "Forgiveness": "¿Cuánto perdonas? (vacío = todo)"
+      },
+      "date": "¿Qué día?",
+      "errors": {
+        "amountRequired": "Escribe el monto, solo números.",
+        "partialTooHigh": "Una parte es menos que la cuota completa.",
+        "aboveDebt": "Es más de lo que se debe."
+      },
+      "saved": {
+        "NotPaid": "Anotado: no se pagó.",
+        "PartialPayment": "Anotado: pagó una parte.",
+        "NotApplicable": "Anotado: ese día no se cobra.",
+        "DebtPayment": "Abono guardado.",
+        "Forgiveness": "Deuda perdonada."
+      }
+    },
+    "history": {
+      "title": "Historial de la cuota de {name}",
+      "subtitle": "Los últimos {days} días",
+      "periods": "Cuota por cuota",
+      "noPeriods": "Todavía no le ha tocado ninguna cuota.",
+      "owed": "debe {amount}",
+      "events": "Novedades",
+      "noEvents": "Sin novedades: todo se pagó como estaba acordado."
+    },
+    "amount": {
+      "title": "Cambiar el monto",
+      "description": "El nuevo monto cuenta desde hoy. Las cuotas anteriores conservan el suyo.",
+      "label": "Nuevo monto",
+      "required": "Escribe el monto, solo números.",
+      "saved": "Monto actualizado."
     }
   }
 }

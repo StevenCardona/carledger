@@ -23,7 +23,13 @@ export interface ModalityEntry {
   types: string[]
   /** Optional details this modality asks for. */
   extraData: ModalityDetailName[]
+  /** The usual fixed quota of this modality, proposed in Cuotas (BC-10). */
+  suggestedQuota: SuggestedQuota
+  /** Public service: an affiliation fee ("rodamiento") is usual. */
+  suggestsRodamiento: boolean
 }
+
+export type SuggestedQuota = 'None' | 'DriverDailyOrWeekly' | 'MonthlyPerClient' | 'OneOffIncomes' | 'RentalByDays'
 
 export type ModalityDetailName =
   'platforms' | 'company' | 'route' | 'internalNumber' | 'operationCardNumber' | 'clients'
