@@ -18,7 +18,7 @@ import type { VehicleSummary } from '../../models/vehicleSummary'
 import { groupHistoryByMonth } from '../../utils/groupHistoryByMonth'
 import { AddMovementMenu } from '../Capture/AddMovementMenu'
 import { MovementRow } from './MovementRow'
-import { SpendingDonut } from './SpendingDonut'
+import { SpendingDonut } from '@/shared/components/Figures/SpendingDonut'
 
 interface HistoryTabProps {
   vehicle: VehicleDetail

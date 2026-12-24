@@ -16,8 +16,8 @@ import type { MovementKind } from '../../models/movement'
 import { MovementDialog } from './MovementDialog'
 
 interface QuickAddProps {
-  /** `fab`: the round "+" in the phone bottom bar; `sidebar`: "Registrar algo" in the desktop menu. */
-  variant: 'fab' | 'sidebar'
+  /** `fab`: the round "+" in the phone bottom bar; `sidebar`: "Registrar algo" in the desktop menu; `hero`: on Inicio. */
+  variant: 'fab' | 'sidebar' | 'hero'
 }
 
 const kinds: { kind: MovementKind; icon: typeof Fuel }[] = [
@@ -51,6 +51,18 @@ export function QuickAdd({ variant }: QuickAddProps) {
         <Button
           type="button"
           className="mb-4 w-full"
+          onClick={() => {
+            setIsPickerOpen(true)
+          }}
+        >
+          <Plus aria-hidden="true" />
+          {t('quickAdd')}
+        </Button>
+      )}
+      {variant === 'hero' && (
+        <Button
+          type="button"
+          className="bg-card text-primary shadow-md hover:bg-card hover:text-primary-hover"
           onClick={() => {
             setIsPickerOpen(true)
           }}

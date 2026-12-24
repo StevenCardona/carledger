@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatMonthYear, formatShortMonth } from '@/shared/utils/formatMonthYear'
-import type { TrendMonth } from '../../models/vehicleSummary'
-import { scaleTrendBars } from '../../utils/scaleTrendBars'
+import type { TrendMonth } from '@/shared/models/monthFigures'
+import { scaleTrendBars } from '@/shared/utils/scaleTrendBars'
 
 interface IncomeExpenseChartProps {
   trend: TrendMonth[]

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import type { MissingFact } from '../../utils/findMissingFacts'
-import { MovementIcon } from './MovementIcon'
+import { MovementIcon } from '@/shared/components/Figures/MovementIcon'
 
 interface CompleteProfileCardProps {
   missingFacts: MissingFact[]

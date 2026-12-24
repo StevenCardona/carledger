@@ -7,7 +7,7 @@ import { formatDate } from '@/shared/utils/formatDate'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { PersonAssignment } from '../models/personDetail'
 import { splitAssignments } from '../utils/splitAssignments'
-import { PlateTag } from './PlateTag'
+import { PlateTag } from '@/shared/components/PlateTag'
 
 interface PersonVehiclesCardProps {
   assignments: PersonAssignment[]

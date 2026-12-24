@@ -1,6 +1,6 @@
 import { Banknote, FileText, Fuel, Receipt, Wrench, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { MovementCategory } from '../../utils/describeHistoryItem'
+import type { MovementCategory } from '@/shared/models/movementCategory'
 
 interface MovementIconProps {
   category: MovementCategory

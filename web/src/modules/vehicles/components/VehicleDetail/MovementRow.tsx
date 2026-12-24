@@ -7,7 +7,7 @@ import { formatDayMonth } from '@/shared/utils/formatDayMonth'
 import { formatKm } from '@/shared/utils/formatKm'
 import type { HistoryItem } from '../../models/vehicleHistory'
 import { describeHistoryItem } from '../../utils/describeHistoryItem'
-import { MovementIcon } from './MovementIcon'
+import { MovementIcon } from '@/shared/components/Figures/MovementIcon'
 
 interface MovementRowProps {
   item: HistoryItem

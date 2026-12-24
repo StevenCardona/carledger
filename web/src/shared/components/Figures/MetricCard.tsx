@@ -12,6 +12,8 @@ interface MetricCardProps {
   valueClassName?: string
   unit?: string
   foot: ReactNode
+  /** Drawn at the right of the label, like the sparkline of Inicio. */
+  aside?: ReactNode
 }
 
 /** One figure of the month (DESIGN metric card): icon and label, the big number, and a line below. */
@@ -24,6 +26,7 @@ export function MetricCard({
   valueClassName,
   unit,
   foot,
+  aside,
 }: MetricCardProps) {
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-xl border p-3">
@@ -35,6 +38,7 @@ export function MetricCard({
           {label}
           {help !== undefined && <HelpTip text={help} topic={label} />}
         </span>
+        {aside !== undefined && <span className="ml-auto">{aside}</span>}
       </div>
       <div className={cn('truncate text-[1.6rem] leading-tight font-bold tabular-nums', valueClassName)}>
         {value}

@@ -8,7 +8,7 @@ import type { PersonListItem } from '@/shared/models/personListItem'
 import { formatCop } from '@/shared/utils/formatCop'
 import { describePersonBadge, type PersonBadge } from '../utils/describePersonBadge'
 import { PersonAvatar } from './PersonAvatar'
-import { PlateTag } from './PlateTag'
+import { PlateTag } from '@/shared/components/PlateTag'
 
 interface PersonRowProps {
   person: PersonListItem

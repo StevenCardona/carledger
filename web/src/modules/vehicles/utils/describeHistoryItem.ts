@@ -1,6 +1,5 @@
+import type { MovementCategory } from '@/shared/models/movementCategory'
 import type { HistoryIncome, HistoryItem, HistoryQuotaEntry } from '../models/vehicleHistory'
-
-export type MovementCategory = 'fuel' | 'maintenance' | 'legal' | 'money' | 'other'
 
 /** How money moved: in, out, or not at all (a quota not paid, forgiven or not charged). */
 export type MovementDirection = 'income' | 'expense' | 'none'

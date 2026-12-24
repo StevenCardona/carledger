@@ -54,6 +54,8 @@
 
   /* Desktop sidebar: dark navy whatever the theme (DESIGN §3.2, §6.8). */
   --sidebar: #0f172a;
+  /* The Inicio welcome banner (DESIGN gradient.brand). */
+  --gradient-brand: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #10b981 150%);
   --sidebar-foreground: #cbd5e1;
   --sidebar-muted-foreground: #64748b;
   --sidebar-primary: #2563eb;
@@ -158,4 +160,8 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+}
+
+@utility bg-brand-gradient {
+  background-image: var(--gradient-brand);
 }

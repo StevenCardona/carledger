@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { getProfile } from '../apis/profileApi'
-import { profileQueryKeys } from '@/shared/hooks/profileQueryKeys'
+import { getProfile } from '@/shared/api/profileApi'
+import { profileQueryKeys } from './profileQueryKeys'
 
 /** The signed-in user's profile (`GET /api/profile`). */
 export function useProfile() {

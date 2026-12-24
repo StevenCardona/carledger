@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { UpcomingItem } from '../../models/vehicleSummary'
-import { PendingRow } from './PendingRow'
+import { PendingRow } from '@/shared/components/Figures/PendingRow'
 
 interface PendingCardProps {
   items: UpcomingItem[]

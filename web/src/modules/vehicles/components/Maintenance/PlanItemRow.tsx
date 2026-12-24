@@ -8,7 +8,7 @@ import { formatDate } from '@/shared/utils/formatDate'
 import { formatKm } from '@/shared/utils/formatKm'
 import type { MaintenancePlanItem } from '../../models/maintenance'
 import { readPlanProgress } from '../../utils/readPlanProgress'
-import { StatusBadge } from '../VehicleDetail/StatusBadge'
+import { StatusBadge } from '@/shared/components/Figures/StatusBadge'
 
 interface PlanItemRowProps {
   item: MaintenancePlanItem
