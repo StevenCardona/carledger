@@ -51,4 +51,4 @@ export interface ExpenseConceptCategory {
   concepts: { id: string; code: string; name: string; requiresDescription: boolean }[]
 }
 
-export type MovementKind = 'fuel' | 'expense' | 'income'
+export type MovementKind = 'fuel' | 'expense' | 'income' | 'maintenance'

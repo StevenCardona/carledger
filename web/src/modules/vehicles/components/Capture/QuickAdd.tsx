@@ -1,6 +1,6 @@
 'use client'
 
-import { Banknote, CarFront, Fuel, Plus, Receipt } from 'lucide-react'
+import { Banknote, CarFront, Fuel, Plus, Receipt, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -24,6 +24,7 @@ const kinds: { kind: MovementKind; icon: typeof Fuel }[] = [
   { kind: 'fuel', icon: Fuel },
   { kind: 'expense', icon: Receipt },
   { kind: 'income', icon: Banknote },
+  { kind: 'maintenance', icon: Wrench },
 ]
 
 /** The global "+" (wireframe 03): pick what and for which vehicle, then the capture dialog. */
@@ -144,7 +145,7 @@ function QuickAddPicker({ onClose, onChoose }: QuickAddPickerProps) {
                 </NativeSelect>
               </div>
             )}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {kinds.map(({ kind, icon: Icon }) => {
                 return (
                   <button

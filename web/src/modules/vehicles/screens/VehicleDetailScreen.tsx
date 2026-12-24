@@ -1,6 +1,6 @@
 'use client'
 
-import { CarFront, Wrench } from 'lucide-react'
+import { CarFront } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -11,6 +11,7 @@ import { EmptyState } from '@/shared/components/EmptyState'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { LoadingState } from '@/shared/components/LoadingState'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
+import { MaintenanceTab } from '../components/Maintenance/MaintenanceTab'
 import { VehicleCreatedDialog } from '../components/VehicleCreatedDialog'
 import { DetailTabs, type DetailTab } from '../components/VehicleDetail/DetailTabs'
 import { DocumentsTab } from '../components/VehicleDetail/DocumentsTab'
@@ -138,13 +139,7 @@ export function VehicleDetailScreen({ vehicleId, isJustCreated }: VehicleDetailS
           )}
           {activeTab === 'history' && <HistoryTab vehicle={vehicle} summary={summaryQuery.data} />}
           {activeTab === 'quotas' && <QuotasTab vehicle={vehicle} modality={modality} />}
-          {activeTab === 'maintenance' && (
-            <EmptyState
-              icon={Wrench}
-              title={t('comingSoon.maintenanceTitle')}
-              description={t('comingSoon.maintenanceDescription')}
-            />
-          )}
+          {activeTab === 'maintenance' && <MaintenanceTab vehicle={vehicle} />}
           {activeTab === 'documents' && <DocumentsTab vehicle={vehicle} vehicleTypeName={vehicleType?.name ?? ''} />}
         </div>
       </div>
