@@ -272,6 +272,36 @@ namespace CarLedger.Database.Migrations
                     b.ToTable("vehicle_models", (string)null);
                 });
 
+            modelBuilder.Entity("CarLedger.Models.Dashboard.DismissedTip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("TipKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("tip_key");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dismissed_tips");
+
+                    b.HasIndex("UserId", "TipKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_dismissed_tips_user_id_tip_key");
+
+                    b.ToTable("dismissed_tips", (string)null);
+                });
+
             modelBuilder.Entity("CarLedger.Models.Legal.Attachment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -501,6 +531,14 @@ namespace CarLedger.Database.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
+
+                    b.Property<DateOnly?>("LastDoneDate")
+                        .HasColumnType("date")
+                        .HasColumnName("last_done_date");
+
+                    b.Property<int?>("LastDoneKm")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_done_km");
 
                     b.Property<Guid>("MaintenanceTypeId")
                         .HasColumnType("uuid")
@@ -1646,6 +1684,18 @@ namespace CarLedger.Database.Migrations
                         .HasConstraintName("fk_vehicle_models_vehicle_makes_make_id");
 
                     b.Navigation("Make");
+                });
+
+            modelBuilder.Entity("CarLedger.Models.Dashboard.DismissedTip", b =>
+                {
+                    b.HasOne("CarLedger.Models.Profile.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_dismissed_tips_user_user_id");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("CarLedger.Models.Legal.Attachment", b =>

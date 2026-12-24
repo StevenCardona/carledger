@@ -9,4 +9,5 @@ public record ListVehiclesInput(
     VehicleStatus? Status,
     VehicleType? Type,
     int Page = 1,
-    int PageSize = 20);
+    int PageSize = 20,
+    string? Month = null);

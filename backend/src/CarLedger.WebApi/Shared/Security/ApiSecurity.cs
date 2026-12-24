@@ -30,7 +30,12 @@ public static class ApiSecurity
     /// </summary>
     public static WebApplication UseApiSecurityBeforeAuth(this WebApplication app)
     {
-        app.UseExceptionHandler();
+        // A request the server refuses (body over the limit → 413) keeps its status instead of becoming a 500.
+        ExceptionHandlerOptions exceptionHandlerOptions = new()
+        {
+            StatusCodeSelector = exception => exception is BadHttpRequestException badRequest ? badRequest.StatusCode : StatusCodes.Status500InternalServerError
+        };
+        app.UseExceptionHandler(exceptionHandlerOptions);
         app.UseStatusCodePages();
 
         if (!app.Environment.IsDevelopment())

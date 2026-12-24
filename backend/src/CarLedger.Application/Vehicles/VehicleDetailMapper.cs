@@ -7,7 +7,8 @@ namespace CarLedger.Application.Vehicles;
 /// </summary>
 public static class VehicleDetailMapper
 {
-    public static VehicleDetailOutput From(Vehicle vehicle, VehicleModality? currentModality, int? currentKm, decimal? estimatedValue)
+    public static VehicleDetailOutput From(Vehicle vehicle, VehicleModality? currentModality, int? currentKm, decimal? estimatedValue, decimal? monthlyLegalCost,
+        IReadOnlyList<VehicleAssignedPersonOutput> assignedPeople)
     {
         VehiclePhoto? cover = vehicle.Photos.FirstOrDefault(photo => photo.IsCover);
         List<Guid> photoIds = vehicle.Photos
@@ -48,7 +49,9 @@ public static class VehicleDetailMapper
             vehicle.PurchaseDate,
             vehicle.PurchasePrice,
             vehicle.TaxAppraisal,
-            estimatedValue);
+            estimatedValue,
+            monthlyLegalCost,
+            assignedPeople);
 
         return output;
     }

@@ -15,7 +15,7 @@ How the Next.js client is built. Same module pattern as PrepWise. Contract: [`..
 | HTTP | axios, wrapped once in `shared/api/httpClient.ts` | `get/post/put/patch/delete<T>` return data; Bearer token from Clerk; every error → `ApiError` with `code` |
 | Forms | react-hook-form + zod | Every form |
 | Toasts | sonner | Success / error feedback |
-| Copy | `messages/es.json` read through a tiny `t()` helper (or next-intl with one locale) `[decide in FE-01]` | All visible text in one place |
+| Copy | next-intl with one locale: `messages/es.json`, keys type-checked | All visible text in one place |
 | Camera | `<input type="file" accept="image/*" capture="environment">` | Registration-card photos from the phone; no extra library |
 | Tests / quality | Vitest · oxlint · Prettier | Same rules as PrepWise |
 
@@ -51,7 +51,7 @@ Flow: **screen → hooks → apis → `shared/api/httpClient` → `/api/...`**.
 
 ## Session
 
-Clerk middleware protects every route except `/sign-in` and `/sign-up`. After sign-in, `GET /api/profile` decides: profile incomplete → `/onboarding`; otherwise the app. Any `401` from the API → sign out and back to `/sign-in`. Nothing of ours in `localStorage`.
+`proxy.ts` runs `clerkMiddleware()` and the `(app)` layout calls `auth.protect()`, so every route except `/sign-in` and `/sign-up` needs a session. After sign-in, `GET /api/profile` decides: profile incomplete → `/onboarding`; otherwise the app. Any `401` from the API → sign out and back to `/sign-in`. Nothing of ours in `localStorage`.
 
 ## Rules
 

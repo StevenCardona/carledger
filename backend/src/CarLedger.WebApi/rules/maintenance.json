@@ -1,0 +1,65 @@
+{
+  "$schema": "./schema/maintenance.schema.json",
+  "source": "Common reference intervals, not an official source (KB §8.1 [por confirmar valores por grupo]). Always check the vehicle's manual.",
+  "note": "Son intervalos de referencia. Revisa el manual de tu vehículo.",
+  "comparisonMinDifference": 0.15,
+  "groups": [
+    {
+      "group": "Moto",
+      "items": [
+        { "type": "oil_and_filter", "km": 3000, "months": 6 },
+        { "type": "air_filter", "km": 6000, "months": 12 },
+        { "type": "spark_plugs", "km": 8000, "months": 12 },
+        { "type": "brakes", "km": 10000, "months": 12 },
+        { "type": "drive_kit", "km": 15000 },
+        { "type": "tyres", "km": 20000 },
+        { "type": "battery", "months": 24 }
+      ]
+    },
+    {
+      "group": "Liviano",
+      "items": [
+        { "type": "oil_and_filter", "km": 5000, "months": 6 },
+        { "type": "air_filter", "km": 10000, "months": 12 },
+        { "type": "tyre_rotation", "km": 10000 },
+        { "type": "alignment_and_balancing", "km": 10000, "months": 12 },
+        { "type": "brakes", "km": 20000, "months": 24 },
+        { "type": "fuel_filter", "km": 20000, "months": 24 },
+        { "type": "spark_plugs", "km": 30000, "months": 36 },
+        { "type": "coolant", "km": 40000, "months": 24 },
+        { "type": "tyres", "km": 40000, "months": 48 },
+        { "type": "timing_belt", "km": 60000, "months": 60 },
+        { "type": "battery", "months": 36 }
+      ]
+    },
+    {
+      "group": "Pasajeros",
+      "items": [
+        { "type": "oil_and_filter", "km": 7000, "months": 4 },
+        { "type": "air_filter", "km": 15000, "months": 12 },
+        { "type": "fuel_filter", "km": 15000, "months": 12 },
+        { "type": "brakes", "km": 15000, "months": 12 },
+        { "type": "alignment_and_balancing", "km": 15000, "months": 6 },
+        { "type": "coolant", "km": 50000, "months": 24 },
+        { "type": "tyres", "km": 60000 },
+        { "type": "battery", "months": 24 }
+      ]
+    },
+    {
+      "group": "Carga",
+      "items": [
+        { "type": "oil_and_filter", "km": 10000, "months": 4 },
+        { "type": "air_filter", "km": 20000, "months": 12 },
+        { "type": "fuel_filter", "km": 20000, "months": 12 },
+        { "type": "brakes", "km": 20000, "months": 12 },
+        { "type": "alignment_and_balancing", "km": 20000, "months": 6 },
+        { "type": "coolant", "km": 50000, "months": 24 },
+        { "type": "tyres", "km": 80000 },
+        { "type": "battery", "months": 24 }
+      ]
+    }
+  ],
+  "publicService": [
+    { "type": "general_check" }
+  ]
+}

@@ -1,5 +1,8 @@
+using CarLedger.Application.Dashboard;
 using CarLedger.Application.Shared.Paging;
+using CarLedger.Application.Shared.Results;
 using CarLedger.Database.Shared.Repositories;
+using CarLedger.Models.People;
 using CarLedger.Models.Vehicles;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,12 +13,20 @@ namespace CarLedger.Application.Vehicles.UseCases.ListVehicles;
 /// </summary>
 public class ListVehiclesUseCase(
     IReadOnlyRepository<Vehicle> vehicles,
-    IReadOnlyRepository<OdometerReading> odometerReadings)
+    IReadOnlyRepository<OdometerReading> odometerReadings,
+    IReadOnlyRepository<DriverAssignment> assignments,
+    VehicleFiguresReader figuresReader)
 {
     private const int MaxPageSize = 50;
 
-    public async Task<PagedOutput<VehicleListItemOutput>> ExecuteAsync(Guid actorId, ListVehiclesInput input, CancellationToken cancellationToken)
+    public async Task<Result<PagedOutput<VehicleListItemOutput>>> ExecuteAsync(Guid actorId, ListVehiclesInput input, CancellationToken cancellationToken)
     {
+        MonthPeriod? month = MonthPeriod.Parse(input.Month);
+        if (month is null)
+        {
+            return Result<PagedOutput<VehicleListItemOutput>>.Failure(DashboardErrors.InvalidMonth());
+        }
+
         int page = Math.Max(input.Page, 1);
         int pageSize = Math.Clamp(input.PageSize, 1, MaxPageSize);
         VehicleStatus status = input.Status ?? VehicleStatus.Active;
@@ -63,11 +74,25 @@ public class ListVehiclesUseCase(
                 vehicle.Photos
                     .OrderBy(photo => photo.SortOrder)
                     .Select(photo => photo.Id)
-                    .ToList()))
+                    .ToList(),
+                new List<VehicleAssignedPersonOutput>()))
             .ToListAsync(cancellationToken);
 
-        PagedOutput<VehicleListItemOutput> output = new(items, page, pageSize, total);
+        List<Guid> vehicleIds = items.Select(item => item.Id).ToList();
+        Dictionary<Guid, List<VehicleAssignedPersonOutput>> assignedPeople =
+            await AssignmentLookup.CurrentByVehicleAsync(assignments, vehicleIds, cancellationToken);
+        Dictionary<Guid, Modality?> modalities = items.ToDictionary(item => item.Id, item => item.Modality);
+        Dictionary<Guid, VehicleFiguresOutput> figures = await figuresReader.ReadAsync(actorId, modalities, month, cancellationToken);
+        List<VehicleListItemOutput> itemsWithPeople = items
+            .Select(item => item with
+            {
+                AssignedPeople = assignedPeople.GetValueOrDefault(item.Id) ?? [],
+                Figures = figures.GetValueOrDefault(item.Id)
+            })
+            .ToList();
 
-        return output;
+        PagedOutput<VehicleListItemOutput> output = new(itemsWithPeople, page, pageSize, total);
+
+        return Result<PagedOutput<VehicleListItemOutput>>.Success(output);
     }
 }

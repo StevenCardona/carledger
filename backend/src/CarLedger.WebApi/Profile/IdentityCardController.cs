@@ -31,8 +31,8 @@ public class IdentityCardController(
     [EnableRateLimiting(RateLimiting.AiPolicy)]
     [RequestSizeLimit(MaxUploadBytes)]
     public async Task<IActionResult> Upload(
-        [FromForm] IFormFile? front,
-        [FromForm] IFormFile? back,
+        IFormFile? front,
+        IFormFile? back,
         CancellationToken cancellationToken)
     {
         UploadedFile? frontFile = await UploadedFileReader.ReadAsync(front, cancellationToken);

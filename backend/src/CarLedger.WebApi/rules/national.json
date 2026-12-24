@@ -1,0 +1,132 @@
+{
+  "$schema": "./schema/legal-rules.schema.json",
+  "name": "Colombia",
+  "rules": [
+    {
+      "id": "national.soat",
+      "obligation": "Soat",
+      "filters": {},
+      "effect": { "periodMonths": 12 },
+      "source": "normativa §3 (Ley 769 de 2002; Superfinanciera, Circular Externa 022 de 2025)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Todos los vehículos.",
+      "help": "Seguro obligatorio que cubre a las personas heridas en un accidente de tránsito. Dura un año desde que lo compras. Sin él te multan y pueden inmovilizar el vehículo."
+    },
+    {
+      "id": "national.rtm.private",
+      "obligation": "TechnicalInspection",
+      "filters": { "groups": ["Liviano", "Pasajeros", "Carga"], "services": ["Private"] },
+      "effect": { "periodMonths": 12, "firstDueAfterYears": 5, "firstDueRegisteredFrom": "2023-05-19" },
+      "validFrom": "2023-05-19",
+      "source": "normativa §5 (Ley 769 de 2002 art. 51–52, modificado por la Ley 2294 de 2023 art. 179)",
+      "sourceUrl": "https://ambitojuridico.com/sites/default/files/2023-12/Cpto-20231341073011-23.pdf",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Carros, camionetas y camiones particulares.",
+      "help": "Revisión técnico-mecánica y de emisiones en un CDA. La primera es a los 5 años de la matrícula y después cada año. Sin ella te multan y pueden inmovilizar el vehículo."
+    },
+    {
+      "id": "national.rtm.motorcycle",
+      "obligation": "TechnicalInspection",
+      "filters": { "groups": ["Moto"] },
+      "effect": { "periodMonths": 12, "firstDueAfterYears": 2 },
+      "source": "normativa §5 (Ley 769 de 2002 art. 51–52, modificado por la Ley 2294 de 2023 art. 179)",
+      "sourceUrl": "https://ambitojuridico.com/sites/default/files/2023-12/Cpto-20231341073011-23.pdf",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Motos.",
+      "help": "Revisión técnico-mecánica y de emisiones en un CDA. La primera es a los 2 años de la matrícula y después cada año. Sin ella te multan y pueden inmovilizar la moto."
+    },
+    {
+      "id": "national.rtm.public",
+      "obligation": "TechnicalInspection",
+      "filters": { "services": ["Public"] },
+      "effect": { "periodMonths": 12, "firstDueAfterYears": 2 },
+      "source": "normativa §5 (Ley 769 de 2002 art. 51–52, modificado por la Ley 2294 de 2023 art. 179)",
+      "sourceUrl": "https://ambitojuridico.com/sites/default/files/2023-12/Cpto-20231341073011-23.pdf",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Vehículos de servicio público.",
+      "help": "Revisión técnico-mecánica y de emisiones en un CDA. La primera es a los 2 años de la matrícula y después cada año. Sin ella no puedes prestar el servicio."
+    },
+    {
+      "id": "national.vehicle-tax",
+      "obligation": "VehicleTax",
+      "filters": { "groups": ["Liviano", "Pasajeros", "Carga"], "services": ["Private"] },
+      "effect": { "periodMonths": 12 },
+      "source": "normativa §4.1 (Ley 488 de 1998, art. 138 y 141)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Vehículos particulares. Los de servicio público no lo pagan.",
+      "help": "Impuesto que se paga cada año al departamento donde está matriculado el vehículo (en Bogotá, al Distrito). Se calcula con el avalúo del vehículo."
+    },
+    {
+      "id": "national.vehicle-tax.motorcycle",
+      "obligation": "VehicleTax",
+      "filters": { "groups": ["Moto"], "minDisplacementCc": 126 },
+      "effect": { "periodMonths": 12 },
+      "source": "normativa §4.1 (Ley 488 de 1998, art. 141: motos de hasta 125 cc no están gravadas)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Motos de más de 125 cc.",
+      "help": "Impuesto que se paga cada año al departamento donde está matriculada la moto. Las motos de hasta 125 cc no lo pagan."
+    },
+    {
+      "id": "national.liability-policies",
+      "obligation": "LiabilityPolicies",
+      "filters": { "modalities": ["Taxi", "UrbanCollective", "Intercity", "SpecialSchool", "SpecialCorporate", "SpecialTourism"] },
+      "effect": { "periodMonths": 12 },
+      "source": "normativa §8.3 (Decreto 1079 de 2015)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Servicio público de pasajeros.",
+      "help": "Pólizas de responsabilidad civil contractual (pasajeros) y extracontractual (terceros). Normalmente las toma la empresa y tú las pagas a través de ella."
+    },
+    {
+      "id": "national.operation-card.taxi",
+      "obligation": "OperationCard",
+      "filters": { "modalities": ["Taxi"] },
+      "effect": { "periodMonths": 24 },
+      "source": "normativa §8.2 (Decreto 1001 de 2026)",
+      "sourceUrl": "https://www.runt.gov.co/sites/default/files/normas/Decreto%201001%20de%202026.pdf",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Taxis.",
+      "help": "Permiso de la autoridad de transporte para prestar el servicio con una empresa habilitada. Para taxis dura 2 años y no te pueden cobrar por expedirla."
+    },
+    {
+      "id": "national.operation-card",
+      "obligation": "OperationCard",
+      "filters": { "modalities": ["UrbanCollective", "Intercity", "SpecialSchool", "SpecialCorporate", "SpecialTourism"] },
+      "effect": {},
+      "source": "normativa §8.2 (Decreto 1079 de 2015)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Colectivo, intermunicipal y servicio especial.",
+      "help": "Permiso de la autoridad de transporte para prestar el servicio con una empresa habilitada. Escribe hasta cuándo es válida la tuya cuando registres el pago."
+    },
+    {
+      "id": "national.useful-life.collective.law-2198",
+      "obligation": "UsefulLife",
+      "filters": { "modalities": ["UrbanCollective"], "registeredBefore": "2021-01-01" },
+      "effect": { "usefulLifeYears": 24 },
+      "source": "normativa §8.4 (Ley 105 de 1993 art. 6; Ley 2198 de 2022: 4 años más para matriculados antes del 31-dic-2020)",
+      "sourceUrl": "https://cancilleria.gov.co/normograma/compilacion/docs/ley_2198_2022.htm",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Colectivos matriculados antes del 31 de diciembre de 2020.",
+      "help": "Años que puede prestar servicio un colectivo antes de reponerlo: 20 años, más 4 por la Ley 2198 de 2022 para los matriculados antes de 2021."
+    },
+    {
+      "id": "national.useful-life.collective",
+      "obligation": "UsefulLife",
+      "filters": { "modalities": ["UrbanCollective"] },
+      "effect": { "usefulLifeYears": 20 },
+      "source": "normativa §8.4 (Ley 105 de 1993 art. 6, modificado por la Ley 276 de 1996)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Colectivos de pasajeros.",
+      "help": "Años que puede prestar servicio un colectivo antes de reponerlo: 20 años desde su modelo."
+    },
+    {
+      "id": "national.preventive-review",
+      "obligation": "PreventiveReview",
+      "filters": { "modalities": ["UrbanCollective", "Intercity", "SpecialSchool", "SpecialCorporate", "SpecialTourism"] },
+      "effect": {},
+      "source": "normativa §8.5 (Resolución 315 de 2013, modificada por la 378 de 2013)",
+      "verifiedOn": "2026-12-19",
+      "appliesTo": "Colectivo, intermunicipal y servicio especial.",
+      "help": "Mantenimiento preventivo que exige la empresa de transporte, directamente o en un centro especializado. Cada cuánto se hace aún no está confirmado."
+    }
+  ]
+}

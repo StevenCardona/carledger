@@ -56,7 +56,7 @@ Each layer only uses the layers below it. WebApi references Database and Infrast
 | `Catalog` | Departments/municipalities (DIVIPOLA), vehicle classes, makes and models, expense concepts, maintenance types |
 | `Vehicles` | Vehicles, photos, odometer readings, registration-card reading |
 | `Legal` | Legal rules (loaded from JSON), obligations per vehicle, legal monthly cost, pico y placa |
-| `Movements` | Fuel logs, expenses, incomes |
+| `Movements` | Fuel logs, expenses, incomes, fixed quotas |
 | `Maintenance` | Records, workshops, plan items, projections, workshop comparison |
 | `People` | Drivers and helpers, assignments, licences |
 | `Dashboard` | Read-only figures that need several contexts: dashboard, vehicle figures and summary, upcoming ("Pendientes"), tips |
@@ -85,14 +85,14 @@ CarLedger.Application/
 
 ## Legal rules engine
 
-- `WebApi/rules/` holds the JSON files of KB §6.2 (reference values, vehicle types and modalities, national, per department, per municipality, depreciation, maintenance intervals) plus `rules/schema/*.json` (JSON Schema). Loaded and validated at startup; an invalid file stops the API with a clear message. Changing a rule = edit JSON + tests + restart; no code, no migration.
+- `WebApi/rules/` holds the JSON files of KB §6.2 (reference values, vehicle types and modalities, national, per department, per municipality, depreciation, maintenance intervals, soft-warning limits of movements in `movement-warnings.json`) plus `rules/schema/*.json` (JSON Schema for editors; the API checks the same in code). Only files with verified content exist (BC-07: `national.json` and `municipalities/11001.json`, `05001.json`; BC-09: `movement-warnings.json`; BC-11: `maintenance.json`, reference intervals that are not official; no `reference-values.json` or department files yet). Loaded and validated at startup; an invalid file stops the API with a message naming file and field. Changing a rule = edit JSON + tests + restart; no code, no migration.
 - `Application/Legal/Rules/` resolves, for one vehicle and one date, the applicable rule per obligation type: filter by jurisdiction (municipality → department → national, most specific wins), type/group, service, modality, fuel, displacement, age or model year, appraisal range and validity dates.
 - Outputs per obligation: next due date, estimated annual amount (or none), rule `id`, source and validity. Amounts in COP, SMDLV/SMMLV/UVT multiples or % of a base are converted with the yearly reference values.
 - What the user paid always wins over the estimate. A payment stores its real amount and the rule `id`; nothing already recorded is recomputed when rules change (KB §6.4). Tests use rule fixtures per city.
 
 ## Fixed quotas (recurring payments)
 
-Incomes and expenses that repeat (`FixedQuota`, direction in/out). Expected quotas are **computed on read** from amount, frequency, days and from/to — no row per day. Only exceptions are stored (`FixedQuotaEntry`: not paid, partial, not applicable, payment of debt, write-off). Balances and monthly paid amounts are pure functions in `Application/Movements/Rules/` with unit tests.
+Incomes and expenses that repeat (`FixedQuota`, direction in/out). Expected quotas are **computed on read** from amount, frequency, days and from/to — no row per day. Only exceptions and changes are stored (`FixedQuotaEntry`: not paid, partial, not applicable, payment of debt, write-off, and amount change, pause and resume from a date). Balances and monthly paid amounts are pure functions in `Application/Movements/Rules/` with unit tests.
 
 ## Documents
 

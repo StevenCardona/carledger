@@ -1,0 +1,68 @@
+'use client'
+
+import { Lock, type LucideIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import type { ComponentProps } from 'react'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
+import { FieldError } from './FieldError'
+
+interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
+  id: string
+  /** Left out when a label outside the field names it (`aria-labelledby`). */
+  label?: string
+  /** Says at a glance what the field is (KB §16.1: simple, visual). */
+  icon?: LucideIcon
+  /** Read from a document by the AI: shown with a padlock, not editable (D-38). */
+  isLocked?: boolean
+  errorMessage?: string
+}
+
+/** A labelled text field with an optional icon, padlock and error; the same in every form. */
+export function TextField({
+  id,
+  label,
+  icon: Icon,
+  isLocked = false,
+  errorMessage,
+  className,
+  ...inputProps
+}: TextFieldProps) {
+  const t = useTranslations('common')
+  const describedBy = isLocked ? `${id}-locked` : `${id}-error`
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      {label !== undefined && <Label htmlFor={id}>{label}</Label>}
+      <div className="relative">
+        {Icon !== undefined && (
+          <Icon
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+        )}
+        <Input
+          id={id}
+          readOnly={isLocked}
+          aria-invalid={errorMessage !== undefined}
+          aria-describedby={describedBy}
+          className={cn(Icon !== undefined && 'pl-9', isLocked && 'pr-10', className)}
+          {...inputProps}
+        />
+        {isLocked && (
+          <Lock
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+        )}
+      </div>
+      {isLocked && (
+        <span id={`${id}-locked`} className="sr-only">
+          {t('lockedHint')}
+        </span>
+      )}
+      <FieldError id={`${id}-error`} message={errorMessage} />
+    </div>
+  )
+}

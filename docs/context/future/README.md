@@ -18,7 +18,7 @@ Many rows come from the first CarLedger design (October 2026). They were removed
 | 6 | Import the Ministry's official appraisal table (tax base) every year | Legal | M | Idea |
 | 7 | Payment of SOAT/taxes from the app through partners | Legal | L | Not planned |
 | 8 | Public, shareable vehicle history sheet for selling (QR, hidden amounts) | Vehicles | M | Idea |
-| 9 | Ownership transfer keeping the history | Vehicles | M | Idea |
+| 9 | Ownership transfer to another registered user, keeping each owner's history ([section](#9-ownership-transfer)) | Vehicles | M | Idea — replaces "Vender o quitar" (2026-12-22) |
 | 10 | Benchmarks against other users of the same model (anonymous, with consent) | Data | L | Idea |
 | 11 | Fuel price map by station | Data | M | Idea |
 | 12 | Import history from CSV/Excel | Movements | M | Idea |
@@ -31,3 +31,14 @@ Many rows come from the first CarLedger design (October 2026). They were removed
 | 19 | Tractor-trailers and articulated vehicles (B3/C3), cargo manifests | Vehicles | L | Not planned for now (decision D-15) |
 | 20 | More cities with verified local rules | Legal | S per city | Idea — after launch |
 | 21 | Other documents with files and AI reading (SOAT, RTM certificate, policies, operation card) | Documents | M | Idea (v1 stores only the registration card and the driving licence) |
+
+## 9. Ownership transfer
+
+Origin: the user, 2026-12-22, while reviewing FE-04. Not designed yet; recorded so it is not lost.
+
+- **No "sell" or "remove".** A vehicle is never deleted. The owner keeps its whole history, so it stays clear until when they owned it.
+- **Transfer instead of sale.** What changes hands is ownership in the app. The deal between the two people (price, payment) is not CarLedger's business and is not recorded.
+- **The new owner must be a user.** They have an account, can sign in and have accepted the data policy (consent, Ley 1581). The transfer names that user.
+- **After the transfer:** the vehicle leaves the old owner's totals from that date but stays readable in their history up to the transfer; the new owner starts from that date.
+- To decide in its spec: how the new owner is found and accepts (invitation, confirmation), what data passes to them (card, km, maintenance plan; never the old owner's movements or people), what happens to fixed quotas and driver assignments, a vehicle created by mistake (today there is no way to remove it), and the API (today there is no route: api-reference, Manage vehicles).
+- Until then the "⋯" menu of the vehicle page has no "Vender o quitar" item (FE-04 follow-up).

@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc", "nextjs"],
+  "ignorePatterns": [".next/**", "next-env.d.ts"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "curly": ["error", "all"],
+    "typescript/no-explicit-any": "error",
+    "react/no-danger": "error",
+    "no-nested-ternary": "error",
+    "oxc/no-barrel-file": [
+      "error",
+      {
+        "threshold": 0
+      }
+    ]
+  }
+}

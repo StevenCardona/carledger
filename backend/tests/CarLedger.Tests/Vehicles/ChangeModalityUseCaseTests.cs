@@ -5,6 +5,7 @@ using CarLedger.Application.Vehicles.UseCases.ChangeModality;
 using CarLedger.Application.Vehicles.UseCases.GetVehicle;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Catalog;
+using CarLedger.Models.People;
 using CarLedger.Models.Profile;
 using CarLedger.Models.Vehicles;
 using CarLedger.Tests.Shared;
@@ -85,7 +86,9 @@ public class ChangeModalityUseCaseTests
         public Task<Result<VehicleDetailOutput>> ChangeAsync(Guid actorId, ChangeModalityInput input)
         {
             GetVehicleUseCase getVehicle = new(
-                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
+                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules(),
+                TestRules.CreateObligationsReader(context),
+                new Repository<DriverAssignment>(context));
             ChangeModalityUseCase useCase = new(
                 Rules, new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new UnitOfWork(context), getVehicle);
 

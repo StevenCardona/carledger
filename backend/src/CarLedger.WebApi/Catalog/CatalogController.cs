@@ -1,5 +1,7 @@
 using CarLedger.Application.Catalog;
 using CarLedger.Application.Catalog.UseCases.GetVehicleTypes;
+using CarLedger.Application.Catalog.UseCases.ListExpenseConcepts;
+using CarLedger.Application.Catalog.UseCases.ListMaintenanceTypes;
 using CarLedger.Application.Catalog.UseCases.SearchMakeModels;
 using CarLedger.Application.Catalog.UseCases.SearchMakes;
 using CarLedger.Application.Catalog.UseCases.SearchMunicipalities;
@@ -18,8 +20,26 @@ public class CatalogController(
     GetVehicleTypesUseCase getVehicleTypes,
     SearchMunicipalitiesUseCase searchMunicipalities,
     SearchMakesUseCase searchMakes,
-    SearchMakeModelsUseCase searchMakeModels) : ApiController
+    SearchMakeModelsUseCase searchMakeModels,
+    ListExpenseConceptsUseCase listExpenseConcepts,
+    ListMaintenanceTypesUseCase listMaintenanceTypes) : ApiController
 {
+    [HttpGet("maintenance-types")]
+    public async Task<IActionResult> GetMaintenanceTypes(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<MaintenanceTypeOutput> types = await listMaintenanceTypes.ExecuteAsync(cancellationToken);
+
+        return Ok(types);
+    }
+
+    [HttpGet("expense-concepts")]
+    public async Task<IActionResult> GetExpenseConcepts(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ExpenseCategoryOutput> categories = await listExpenseConcepts.ExecuteAsync(cancellationToken);
+
+        return Ok(categories);
+    }
+
     [HttpGet("vehicle-types")]
     public IActionResult GetVehicleTypes()
     {

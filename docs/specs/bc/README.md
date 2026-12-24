@@ -10,14 +10,14 @@ Order is mandatory. Each spec branches from `dev` and merges back into `dev` ([`
 | 04 | [Auth & profile](./BC-04-auth-and-profile.md) | Done | Clerk JWT, user + "Cliente ocasional" on first call, profile with alert lead days, consent, encrypted file storage, the user's cédula |
 | 05 | [Vehicle registration with verified card](./BC-05-vehicle-registration.md) | Done | Card → AI reading → form → field-by-field verification, no override; owner vs cédula; drafts; catalogs |
 | 06 | [Vehicles: manage & odometer](./BC-06-vehicles-and-odometer.md) | Done | List, detail, edit what is editable, photos, modality history, card history, odometer, informative value |
-| 07 | [Legal rules & obligations](./BC-07-legal-rules-and-obligations.md) | Draft | JSON rules for 4 cities, resolver with fixtures, documents per vehicle, payments, legal monthly cost, pico y placa, help texts |
-| 08 | [People & assignments](./BC-08-people-and-assignments.md) | Draft | Drivers and helpers, optional ID card or licence with AI, assignments with history, licence checks |
-| 09 | [Fuel logs & expenses](./BC-09-fuel-and-expenses.md) | Draft | Fuel and expenses, km per gallon, cost per km, receipts, vehicle history paged in SQL |
-| 10 | [Incomes & fixed quotas](./BC-10-incomes-and-fixed-quotas.md) | Draft | One-off incomes; fixed quotas in and out with exceptions and balances; monthly result by use; quota figures per person |
-| 11 | [Maintenance](./BC-11-maintenance.md) | Draft | Records, workshops, plan, "te quedan X km (fecha)", workshop comparison |
-| 12 | [Dashboard, vehicle figures & pendientes](./BC-12-dashboard-and-upcoming.md) | Draft | Focused dashboard endpoints, vehicle card figures and summary, Pendientes (overdue and soon by default), one tip at a time |
-| 13 | [Security baseline, account deletion & docs](./BC-13-security-baseline-and-docs.md) | Draft | OWASP tests, account deletion with anonymisation, api-reference matches the code |
-| 14 | [Deployment](./BC-14-deployment.md) | Draft | Production: hosting, Neon branch, Clerk, storage, AI, rules update procedure |
+| 07 | [Legal rules & obligations](./BC-07-legal-rules-and-obligations.md) | Done | JSON rules for 4 cities, resolver with fixtures, documents per vehicle, payments, legal monthly cost, pico y placa, help texts |
+| 08 | [People & assignments](./BC-08-people-and-assignments.md) | Done | Drivers and helpers, optional ID card or licence with AI, assignments with history, licence checks |
+| 09 | [Fuel logs & expenses](./BC-09-fuel-and-expenses.md) | Done | Fuel and expenses, km per gallon, cost per km, receipts, vehicle history paged in SQL |
+| 10 | [Incomes & fixed quotas](./BC-10-incomes-and-fixed-quotas.md) | Done | One-off incomes; fixed quotas in and out with exceptions and balances; monthly result by use; quota figures per person |
+| 11 | [Maintenance](./BC-11-maintenance.md) | Done | Records, workshops, plan, "te quedan X km (fecha)", workshop comparison |
+| 12 | [Dashboard, vehicle figures & pendientes](./BC-12-dashboard-and-upcoming.md) | Done | Focused dashboard endpoints, vehicle card figures and summary, Pendientes (overdue and soon by default), one tip at a time |
+| 13 | [Security baseline, account deletion & docs](./BC-13-security-baseline-and-docs.md) | Done | OWASP tests, account deletion with anonymisation, api-reference matches the code |
+| 14 | [Deployment](./BC-14-deployment.md) | In progress | Production: hosting, Neon branch, Clerk, storage, AI, rules update procedure |
 
 Track:
 

@@ -160,7 +160,7 @@ El kilometraje sale de lecturas: tanqueos, mantenimientos, gastos con km, ingres
 - **Datos de la tarjeta** (placa, tipo y clase, servicio, marca, línea, modelo, ciudad de matrícula, combustible, cilindraje, color, carrocería, capacidad, ejes, VIN, números de motor, chasis y licencia de tránsito, fecha de matrícula, propietario y "¿a tu nombre?"): **solo cambian con una tarjeta nueva**, que se lee y se verifica igual que al crear (§5.2). La anterior queda en el historial.
 - **Se editan cuando quieras:** a qué se dedica y sus datos (con fecha desde; la anterior queda en la historia, §4.2), fecha y precio de compra, avalúo y fotos.
 - **Kilometraje:** solo con una lectura nueva (§4.5), nunca editando una anterior.
-- **Vender o quitar** (§4.4): desde el menú "⋯" del vehículo, con confirmación.
+- **Vender o quitar** (§4.4): desde el menú "⋯" del vehículo, con confirmación. **[por definir]** El 2026-12-22 el usuario lo replanteó como **traspaso** a otro usuario registrado, sin borrar nunca el vehículo ni su historial ([`future/README.md` §9](../future/README.md#9-ownership-transfer)); no está en v1.
 
 ## 5. Documentos con foto
 

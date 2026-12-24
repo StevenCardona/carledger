@@ -11,12 +11,13 @@ New spec → copy [`_template.md`](./_template.md), name it `<PHASE>-<NN>-<slug>
 
 ## Global order
 
-Risk first: the document reading (BC-02) and the screens (FE-00) are validated before the features that depend on them. Each backend spec is followed by the frontend that uses it, so every merge can be seen working in the browser.
+Risk first: the document reading (BC-02) and the screens (FE-00) are validated before the features that depend on them. Up to FE-03 each backend spec was followed by the frontend that uses it; from there the user chose (2026-12-21) to finish the backend first and then build the remaining screens.
 
 ```text
 BC-01 ─► BC-02 (spike) ─► FE-00 (wireframes) ─► BC-03 ─► BC-04 ─► FE-01 ─► FE-02
-      ─► BC-05 ─► BC-06 ─► FE-03 ─► FE-04 ─► BC-07 ─► FE-05 ─► BC-08 ─► FE-06
-      ─► BC-09 ─► BC-10 ─► FE-07 ─► BC-11 ─► FE-08 ─► BC-12 ─► FE-09 ─► BC-13 ─► FE-10 ─► BC-14
+      ─► BC-05 ─► BC-06 ─► FE-03
+      ─► BC-07 ─► BC-08 ─► BC-09 ─► BC-10 ─► BC-11 ─► BC-12 ─► BC-13
+      ─► FE-04 ─► FE-05 ─► FE-06 ─► FE-07 ─► FE-08 ─► FE-09 ─► FE-10 ─► BC-14
 ```
 
 The order may change only with the user's OK.

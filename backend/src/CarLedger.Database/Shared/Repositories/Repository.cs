@@ -35,6 +35,11 @@ public sealed class Repository<TEntity>(AppDbContext dbContext) : IRepository<TE
         return entities.AsNoTracking();
     }
 
+    public IQueryable<TEntity> QueryIncludingDeleted()
+    {
+        return entities.IgnoreQueryFilters().AsNoTracking();
+    }
+
     public void Add(TEntity entity)
     {
         entities.Add(entity);

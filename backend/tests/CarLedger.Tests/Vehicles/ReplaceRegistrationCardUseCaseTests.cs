@@ -8,6 +8,7 @@ using CarLedger.Application.Vehicles.UseCases.ReplaceRegistrationCard;
 using CarLedger.Database.Shared.Repositories;
 using CarLedger.Models.Catalog;
 using CarLedger.Models.Legal;
+using CarLedger.Models.People;
 using CarLedger.Models.Profile;
 using CarLedger.Models.Vehicles;
 using CarLedger.Tests.Shared;
@@ -222,7 +223,9 @@ public class ReplaceRegistrationCardUseCaseTests
         private Task<Result<VehicleDetailOutput>> Replace(TestDbContext context, Guid actorId, ReplaceRegistrationCardInput input)
         {
             GetVehicleUseCase getVehicle = new(
-                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules());
+                new Repository<Vehicle>(context), new Repository<VehicleModality>(context), new Repository<OdometerReading>(context), new DepreciationRules(),
+                TestRules.CreateObligationsReader(context),
+                new Repository<DriverAssignment>(context));
             ReplaceRegistrationCardUseCase useCase = new(
                 Rules,
                 new VehicleCatalogLookup(new Repository<VehicleMake>(context), new Repository<VehicleModel>(context)),
