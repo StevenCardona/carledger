@@ -49,3 +49,15 @@ To refine with the user before it starts (who the testers are and where).
 - User decisions (2026-12-23): secondary text at 14 px everywhere, badges and bottom bar labels included (KB §14 wins over DESIGN's 12 px badges); on a vehicle card, tapping the left or right half of the photo changes photo (the dots only show where you are); "Quitar" a driver asks for confirmation.
 - Kept small on purpose: the city printed inside the plate graphic.
 - Still open for AC2: the check in a real browser with a screen reader.
+
+**Visual review with the user (2026-12-28, D-40):** fixes from using the running app.
+
+- ⓘ help kept reopening: closing it gave the focus back to the icon, and that focus opened it again. It now opens on hover, keyboard focus or tap, and closes when the mouse leaves.
+- "Sin movimientos" in red with a fuel log saved: personal use without income has no result (KB §10) and Inicio read that as "no movements". Now "Solo gastos", in a neutral colour, on the greeting, the card and the ranking.
+- The greeting said "No tienes pendientes" when Pendientes had not loaded; now it says nothing about it.
+- One plate component with the city; `municipalityName` and `service` added to the dashboard, upcoming and people answers.
+- Vehicle card opens the vehicle page; "Verificado" in green; Ayuda all closed; month picker with arrows and a grid; one short line under every figure.
+- Forms per D-40 (maintenance: 20 types as icon tiles and the fields beside them); every save or load button shows it is working; cards and dialogs that fail to load offer "Intentar de nuevo" instead of loading forever.
+- Phone: the tabs with a side column were 401 px wide on a 360 px screen; now they fit.
+
+Checked in Chrome at 1536×730 and 360 px with a test user, against the API of this branch: ⓘ in and out four times, Tab, Escape and click; every dialog opened, with no text outside its box and the save button visible; "Registrar mantenimiento" without scroll at 1536×730; empty save flags the required fields; "Guardando…" with a 2.5 s delay; failed requests and their retry. The halves of a card photo still change photo and Enter on the name opens the vehicle. A licence photo and a screen reader were not checked in this pass.
