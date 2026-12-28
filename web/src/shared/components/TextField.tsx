@@ -4,14 +4,17 @@ import { Lock, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ComponentProps } from 'react'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import type { FieldRequirement } from '@/shared/models/fieldRequirement'
 import { FieldError } from './FieldError'
+import { FieldLabel } from './FieldLabel'
 
 interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   id: string
   /** Left out when a label outside the field names it (`aria-labelledby`). */
   label?: string
+  /** Marks the label with "*" or "(opcional)"; a locked field shows no mark. */
+  requirement?: FieldRequirement
   /** Says at a glance what the field is (KB §16.1: simple, visual). */
   icon?: LucideIcon
   /** Read from a document by the AI: shown with a padlock, not editable (D-38). */
@@ -23,6 +26,7 @@ interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
 export function TextField({
   id,
   label,
+  requirement,
   icon: Icon,
   isLocked = false,
   errorMessage,
@@ -34,7 +38,11 @@ export function TextField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      {label !== undefined && <Label htmlFor={id}>{label}</Label>}
+      {label !== undefined && (
+        <FieldLabel htmlFor={id} requirement={isLocked ? undefined : requirement}>
+          {label}
+        </FieldLabel>
+      )}
       <div className="relative">
         {Icon !== undefined && (
           <Icon
@@ -45,6 +53,7 @@ export function TextField({
         <Input
           id={id}
           readOnly={isLocked}
+          aria-required={requirement === 'required'}
           aria-invalid={errorMessage !== undefined}
           aria-describedby={describedBy}
           className={cn(Icon !== undefined && 'pl-9', isLocked && 'pr-10', className)}

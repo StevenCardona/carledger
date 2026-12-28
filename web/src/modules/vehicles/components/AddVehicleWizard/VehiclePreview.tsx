@@ -3,8 +3,8 @@
 import { CarFront } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { formatKm } from '@/shared/utils/formatKm'
-import type { ServiceType } from '../../models/vehicleListItem'
-import { VehiclePlate } from '../VehiclePlate'
+import type { ServiceType } from '@/shared/models/serviceType'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
 
 interface VehiclePreviewProps {
   brand: string

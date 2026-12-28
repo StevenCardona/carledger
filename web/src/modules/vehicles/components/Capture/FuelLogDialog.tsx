@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { ApiError } from '@/shared/api/ApiError'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { HelpTip } from '@/shared/components/HelpTip'
+import { MoneyField } from '@/shared/components/MoneyField'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
@@ -21,8 +22,6 @@ import { parseQuantity } from '../../utils/parseQuantity'
 import { readFuelUnit, readFuelUnits } from '../../utils/readFuelUnit'
 import { readMovementWarnings } from '../../utils/readMovementWarnings'
 import { CaptureDialogFrame } from './CaptureDialogFrame'
-import { DetailsToggle } from './DetailsToggle'
-import { MoneyField } from './MoneyField'
 import { PersonSelect } from './PersonSelect'
 
 interface FuelLogDialogProps {
@@ -32,14 +31,13 @@ interface FuelLogDialogProps {
 
 const regressionCode = 'odometer.regression'
 
-/** "Registrar tanqueo" (wireframe 11): amount, quantity and km, full tank on by default; three taps with the defaults. */
+/** "Registrar tanqueo" (wireframe 11): amount, quantity and km, full tank on by default; everything in sight. */
 export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
   const t = useTranslations('capture.fuel')
   const apiErrorMessage = useApiErrorMessage()
   const validationMessage = useValidationMessage()
   const recordMutation = useRecordMovement()
   const [today] = useState(readToday)
-  const [areDetailsOpen, setAreDetailsOpen] = useState(false)
   const [warnings, setWarnings] = useState<MovementWarning[]>([])
   const units = readFuelUnits(vehicle.fuel)
   const form = useForm<FuelLogValues>({
@@ -97,10 +95,16 @@ export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
       warnings={warnings}
       onClose={onClose}
     >
-      <form id="fuel-log-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
+      <form
+        id="fuel-log-form"
+        className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+        onSubmit={form.handleSubmit(save)}
+        noValidate
+      >
         <MoneyField
           id="fuel-amount"
           label={t('amount')}
+          requirement="required"
           control={form.control}
           name="amount"
           errorMessage={validationMessage(errors.amount?.message)}
@@ -110,6 +114,7 @@ export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
           <TextField
             id="fuel-quantity"
             label={t('quantity')}
+            requirement="required"
             icon={Droplets}
             inputMode="decimal"
             placeholder="0"
@@ -139,50 +144,43 @@ export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
         <TextField
           id="fuel-km"
           label={t('km')}
+          requirement="required"
           icon={Gauge}
           inputMode="numeric"
           errorMessage={validationMessage(errors.km?.message)}
           {...form.register('km')}
         />
-        <label className="flex min-h-11 items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3 sm:mt-6.5">
           <input type="checkbox" className="size-5 accent-primary" {...form.register('isFullTank')} />
-          <span className="font-medium">{t('fullTank')}</span>
+          <span className="text-caption font-semibold">{t('fullTank')}</span>
           <HelpTip text={t('fullTankHelp')} topic={t('fullTank')} />
         </label>
-        <DetailsToggle
-          label={t('details')}
-          isOpen={areDetailsOpen}
-          onToggle={() => {
-            setAreDetailsOpen(!areDetailsOpen)
-          }}
+        <TextField
+          id="fuel-date"
+          label={t('date')}
+          requirement="optional"
+          icon={CalendarDays}
+          type="date"
+          max={today}
+          errorMessage={validationMessage(errors.date?.message)}
+          {...form.register('date')}
         />
-        {areDetailsOpen && (
-          <div className="flex flex-col gap-4">
-            <TextField
-              id="fuel-date"
-              label={t('date')}
-              icon={CalendarDays}
-              type="date"
-              max={today}
-              errorMessage={validationMessage(errors.date?.message)}
-              {...form.register('date')}
-            />
-            <TextField
-              id="fuel-station"
-              label={t('station')}
-              icon={Fuel}
-              errorMessage={validationMessage(errors.station?.message)}
-              {...form.register('station')}
-            />
-            <PersonSelect
-              id="fuel-person"
-              label={t('person')}
-              emptyLabel={t('mainDriver')}
-              includesGenericClient={false}
-              registration={form.register('personId')}
-            />
-          </div>
-        )}
+        <TextField
+          id="fuel-station"
+          label={t('station')}
+          requirement="optional"
+          icon={Fuel}
+          errorMessage={validationMessage(errors.station?.message)}
+          {...form.register('station')}
+        />
+        <PersonSelect
+          id="fuel-person"
+          label={t('person')}
+          requirement="optional"
+          emptyLabel={t('mainDriver')}
+          includesGenericClient={false}
+          registration={form.register('personId')}
+        />
       </form>
     </CaptureDialogFrame>
   )

@@ -39,6 +39,7 @@ interface PersonDetailScreenProps {
 /** A person's page (wireframe 07b): who they are, their documents and the vehicles they drive and drove. */
 export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   const t = useTranslations('people')
+  const tCommon = useTranslations('common')
   const apiErrorMessage = useApiErrorMessage()
   const personQuery = usePerson(personId)
   const summaryQuery = usePersonSummary(personId)
@@ -88,11 +89,12 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   }
 
   const changeStatus = async () => {
+    const toastId = toast.loading(tCommon('saving'))
     try {
       await statusMutation.mutateAsync(!isActive)
-      toast.success(isActive ? t('inactivated') : t('activated'))
+      toast.success(isActive ? t('inactivated') : t('activated'), { id: toastId })
     } catch (error) {
-      toast.error(apiErrorMessage(error))
+      toast.error(apiErrorMessage(error), { id: toastId })
     }
   }
 
@@ -166,7 +168,7 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
       {(summaryQuery.data?.quotas.length ?? 0) > 0 && (
         <PersonQuotaSection summary={summaryQuery.data} firstName={person.fullName.split(' ')[0]} />
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         {person.isGenericClient && (
           <EmptyState icon={UserRound} title={t('genericClient')} description={t('genericClientHelp')} />
         )}

@@ -28,7 +28,7 @@ export function CardDifferencesStep({
   const t = useTranslations('addVehicle')
 
   return (
-    <div className="grid items-start gap-6 desktop:grid-cols-[1.7fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-[1.7fr_1fr]">
       <section className="flex flex-col rounded-2xl bg-card p-6 shadow-card">
         <h2 className="text-h2">{t('differences.title')}</h2>
         {differences.map((difference) => {

@@ -5,12 +5,15 @@ import type { ReactNode } from 'react'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { DashboardSummary } from '../models/dashboardSummary'
+import { describeMonthResult } from '../utils/describeMonthResult'
 import type { MonthOption } from '../utils/readMonthOptions'
+import { MonthPicker } from './MonthPicker'
 
 interface HomeHeroProps {
   firstName: string
   summary: DashboardSummary | undefined
-  pendingCount: number
+  /** Undefined while Pendientes has not loaded: then the greeting says nothing about it. */
+  pendingCount: number | undefined
   month: string
   monthOptions: MonthOption[]
   onMonthChange: (month: string) => void
@@ -39,30 +42,12 @@ export function HomeHero({
         <h1 className="text-h2">{firstName === '' ? t('helloNoName') : t('hello', { name: firstName })}</h1>
         {summary !== undefined && (
           <p className="mt-1 text-primary-foreground/85">
-            <MonthSentence summary={summary} /> {t('pending', { count: pendingCount })}
+            <MonthSentence summary={summary} /> {pendingCount !== undefined && t('pending', { count: pendingCount })}
           </p>
         )}
       </div>
       <div className="relative flex flex-wrap items-center gap-3">
-        <label className="sr-only" htmlFor="home-month">
-          {t('monthLabel')}
-        </label>
-        <select
-          id="home-month"
-          value={month}
-          onChange={(event) => {
-            onMonthChange(event.target.value)
-          }}
-          className="min-h-11 rounded-full border border-primary-foreground/40 bg-primary-foreground/15 px-4 font-semibold text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50"
-        >
-          {monthOptions.map((option) => {
-            return (
-              <option key={option.value} value={option.value} className="text-foreground">
-                {formatMonthYear(option.year, option.month)}
-              </option>
-            )
-          })}
-        </select>
+        <MonthPicker value={month} options={monthOptions} onChange={onMonthChange} />
         {registerAction}
       </div>
     </section>
@@ -79,17 +64,18 @@ function MonthSentence({ summary }: MonthSentenceProps) {
   const monthName = formatMonthYear(summary.year, summary.month).split(' ')[0].toLowerCase()
   const vehicleCount = summary.vehicles.length
   const amount = formatCop(Math.abs(summary.leftOver))
-  const kind = summary.result.kind
+  const result = describeMonthResult(summary.received, summary.spent, summary.result.kind)
 
-  if (kind === 'None') {
+  if (result.word === 'NoMovements') {
     return <>{t('noMovements', { month: monthName, count: vehicleCount })}</>
   }
   const sentences = {
     Profit: t.rich('profit', { month: monthName, amount, count: vehicleCount, strong: renderStrong }),
     Loss: t.rich('loss', { month: monthName, amount, count: vehicleCount, strong: renderStrong }),
     NetCost: t.rich('netCost', { month: monthName, amount, count: vehicleCount, strong: renderStrong }),
+    OnlySpending: t.rich('onlySpending', { month: monthName, amount, count: vehicleCount, strong: renderStrong }),
   }
-  return <>{sentences[kind]}</>
+  return <>{sentences[result.word]}</>
 }
 
 function renderStrong(chunks: ReactNode) {

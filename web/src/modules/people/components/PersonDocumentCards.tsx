@@ -63,7 +63,7 @@ export function PersonDocumentCards({ person, onUpload }: PersonDocumentCardsPro
               {person.documentNumber === null ? t('noNumber') : maskDocumentNumber(person.documentNumber)}
             </span>
             {currentIdentityCard !== undefined && (
-              <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-caption font-semibold text-info-text">
+              <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-caption font-semibold text-success-text">
                 {t('verified')}
               </span>
             )}

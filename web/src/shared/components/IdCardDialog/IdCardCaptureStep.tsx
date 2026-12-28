@@ -1,6 +1,5 @@
 'use client'
 
-import { LoaderCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -50,9 +49,14 @@ export function IdCardCaptureStep({
         <Button type="button" variant="outline" onClick={onCancel} disabled={isReading}>
           {t('common.cancel')}
         </Button>
-        <Button type="button" onClick={onRead} disabled={front === null || back === null || isReading}>
-          {isReading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-          {isReading ? t('idCard.reading') : t('idCard.read')}
+        <Button
+          type="button"
+          onClick={onRead}
+          disabled={front === null || back === null}
+          isLoading={isReading}
+          loadingLabel={t('idCard.reading')}
+        >
+          {t('idCard.read')}
         </Button>
       </DialogFooter>
     </>

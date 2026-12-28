@@ -1,4 +1,4 @@
-import type { ServiceType } from './vehicleListItem'
+import type { ServiceType } from '@/shared/models/serviceType'
 
 /** `POST /api/vehicles/card-readings`: what the AI read on the registration card. The owner is never returned. */
 export interface CardReading {

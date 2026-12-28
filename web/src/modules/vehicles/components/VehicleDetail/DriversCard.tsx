@@ -31,6 +31,7 @@ interface DriversCardProps {
 export function DriversCard({ vehicle }: DriversCardProps) {
   const t = useTranslations('vehicleDetail.drivers')
   const tRole = useTranslations('assignmentRoles')
+  const tCommon = useTranslations('common')
   const apiErrorMessage = useApiErrorMessage()
   const assignmentsQuery = useVehicleAssignments(vehicle.id)
   const changeMutation = useChangeAssignment(vehicle.id)
@@ -138,7 +139,8 @@ export function DriversCard({ vehicle }: DriversCardProps) {
               <Button
                 type="button"
                 variant="destructive"
-                disabled={changeMutation.isPending}
+                isLoading={changeMutation.isPending}
+                loadingLabel={tCommon('saving')}
                 onClick={() => {
                   void end(toEnd.assignmentId)
                 }}

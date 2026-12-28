@@ -42,6 +42,7 @@ export function ModalityDetailsFields({ detailNames, registerDetail, idPrefix }:
             key={detailName}
             id={id}
             label={t(detailName)}
+            requirement="optional"
             icon={detailIcons[detailName]}
             placeholder={hint}
             {...registerDetail(detailName)}

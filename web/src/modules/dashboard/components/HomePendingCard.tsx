@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ErrorState } from '@/shared/components/ErrorState'
 import { PendingRow } from '@/shared/components/Figures/PendingRow'
 import { defaultUpcomingStatuses, useUpcoming } from '@/shared/hooks/useUpcoming'
 
@@ -31,7 +32,14 @@ export function HomePendingCard() {
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
-      {upcoming === undefined && <Skeleton className="h-32" />}
+      {upcomingQuery.isPending && <Skeleton className="h-32" />}
+      {upcoming === undefined && upcomingQuery.isError && (
+        <ErrorState
+          onRetry={() => {
+            void upcomingQuery.refetch()
+          }}
+        />
+      )}
       {upcoming !== undefined && upcoming.items.length === 0 && (
         <p className="text-caption text-muted-foreground">{t('nothing')}</p>
       )}

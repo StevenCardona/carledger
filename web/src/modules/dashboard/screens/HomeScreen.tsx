@@ -13,7 +13,7 @@ import { IncomeExpenseChart } from '@/shared/components/Figures/IncomeExpenseCha
 import { SpendingDonut } from '@/shared/components/Figures/SpendingDonut'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useProfile } from '@/shared/hooks/useProfile'
-import { useUpcomingBadge } from '@/shared/hooks/useUpcoming'
+import { defaultUpcomingStatuses, useUpcoming } from '@/shared/hooks/useUpcoming'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import { readToday } from '@/shared/utils/readToday'
 import { ForecastCard } from '../components/ForecastCard'
@@ -47,7 +47,7 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
   const quotaWeekQuery = useQuotaWeek()
   const tipQuery = useTip()
   const profileQuery = useProfile()
-  const pendingCount = useUpcomingBadge()
+  const upcomingQuery = useUpcoming(defaultUpcomingStatuses, [])
   const summary = summaryQuery.data
   const firstName = (profileQuery.data?.fullName ?? '').split(' ')[0]
   const monthName = summary === undefined ? '' : formatMonthYear(summary.year, summary.month).split(' ')[0]
@@ -58,7 +58,7 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
     <HomeHero
       firstName={firstName}
       summary={summary}
-      pendingCount={pendingCount}
+      pendingCount={upcomingQuery.data?.badge}
       month={month}
       monthOptions={monthOptions}
       onMonthChange={setMonth}
@@ -119,7 +119,7 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
       {hero}
       <HomeMetrics summary={summary} trend={trendQuery.data} />
       {tip !== null && <TipAlert tip={tip} />}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           <VehicleRanking vehicles={summary.vehicles} monthName={monthName.toLowerCase()} />
           <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
@@ -127,7 +127,14 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
               <h2 className="text-h3">{t('trendTitle')}</h2>
               <ChartLegend />
             </div>
-            {trendQuery.data === undefined && <Skeleton className="h-48" />}
+            {trendQuery.isPending && <Skeleton className="h-48" />}
+            {trendQuery.data === undefined && trendQuery.isError && (
+              <ErrorState
+                onRetry={() => {
+                  void trendQuery.refetch()
+                }}
+              />
+            )}
             {trendQuery.data !== undefined && <IncomeExpenseChart trend={trendQuery.data} />}
           </section>
           {weekQuotas.length > 0 && <WeekDeliveries quotas={weekQuotas} />}

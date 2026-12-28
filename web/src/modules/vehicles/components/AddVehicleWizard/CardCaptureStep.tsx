@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, LoaderCircle, X } from 'lucide-react'
+import { ArrowRight, X } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
@@ -58,10 +58,15 @@ export function CardCaptureStep({
           </Button>
         }
         end={
-          <Button type="button" onClick={onRead} disabled={front === null} aria-busy={isReading}>
-            {isReading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-            {isReading ? t('addVehicle.capture.reading') : t('addVehicle.capture.read')}
-            {!isReading && <ArrowRight aria-hidden="true" />}
+          <Button
+            type="button"
+            onClick={onRead}
+            disabled={front === null}
+            isLoading={isReading}
+            loadingLabel={t('addVehicle.capture.reading')}
+          >
+            {t('addVehicle.capture.read')}
+            <ArrowRight aria-hidden="true" />
           </Button>
         }
       />

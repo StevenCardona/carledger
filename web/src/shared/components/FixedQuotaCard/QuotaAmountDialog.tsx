@@ -13,9 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { FieldError } from '@/shared/components/FieldError'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
+import { RequiredNote } from '@/shared/components/RequiredNote'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useChangeQuota } from '@/shared/hooks/useChangeQuota'
 import type { FixedQuota } from '@/shared/models/fixedQuota'
@@ -57,15 +58,19 @@ export function QuotaAmountDialog({ quota, onClose }: QuotaAmountDialogProps) {
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
+          <RequiredNote />
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="quota-amount">{t('label')}</Label>
+          <FieldLabel htmlFor="quota-amount" requirement="required">
+            {t('label')}
+          </FieldLabel>
           <GroupedNumberInput
             id="quota-amount"
             icon={Banknote}
             prefix="$"
             value={amount}
             onChange={setAmount}
+            aria-required
             aria-invalid={!isValid}
             aria-describedby="quota-amount-error"
           />
@@ -77,7 +82,9 @@ export function QuotaAmountDialog({ quota, onClose }: QuotaAmountDialogProps) {
           </Button>
           <Button
             type="button"
-            disabled={!isValid || changeMutation.isPending}
+            disabled={!isValid}
+            isLoading={changeMutation.isPending}
+            loadingLabel={tCommon('saving')}
             onClick={() => {
               void save()
             }}

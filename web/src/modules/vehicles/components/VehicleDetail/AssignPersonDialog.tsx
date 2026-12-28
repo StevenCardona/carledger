@@ -6,9 +6,10 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { NativeSelect } from '@/shared/components/NativeSelect'
+import { RequiredNote } from '@/shared/components/RequiredNote'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { usePeople } from '@/shared/hooks/usePeople'
 import { readToday } from '@/shared/utils/readToday'
@@ -74,6 +75,7 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t('title', { line: vehicle.lineName })}</DialogTitle>
+          {saved === null && <RequiredNote />}
         </DialogHeader>
         {saved !== null && (
           <div className="flex flex-col gap-2">
@@ -93,7 +95,9 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
         {saved === null && (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="assign-person">{t('person')}</Label>
+              <FieldLabel htmlFor="assign-person" requirement="required">
+                {t('person')}
+              </FieldLabel>
               <NativeSelect
                 id="assign-person"
                 value={personId}
@@ -102,7 +106,7 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                   setPersonId(event.target.value)
                 }}
               >
-                <option value="">{t('pickPerson')}</option>
+                <option value="">{peopleQuery.isPending ? tCommon('loading') : t('pickPerson')}</option>
                 {people.map((person) => {
                   return (
                     <option key={person.id} value={person.id}>
@@ -111,6 +115,7 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                   )
                 })}
               </NativeSelect>
+              {peopleQuery.isError && <p className="text-caption text-destructive-text">{tCommon('listError')}</p>}
               {peopleQuery.isSuccess && people.length === 0 && (
                 <p className="text-caption text-muted-foreground">
                   {t('noPeople')}{' '}
@@ -121,9 +126,9 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <span id="assign-role" className="text-sm font-medium">
+              <FieldLabel id="assign-role" requirement="required">
                 {t('role')}
-              </span>
+              </FieldLabel>
               <ChoiceChips
                 labelledBy="assign-role"
                 value={role}
@@ -134,7 +139,9 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="assign-from">{t('from')}</Label>
+              <FieldLabel htmlFor="assign-from" requirement="required">
+                {t('from')}
+              </FieldLabel>
               <input
                 id="assign-from"
                 type="date"
@@ -161,7 +168,9 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
               </Button>
               <Button
                 type="button"
-                disabled={personId === '' || validFrom === '' || changeMutation.isPending}
+                disabled={personId === '' || validFrom === ''}
+                isLoading={changeMutation.isPending}
+                loadingLabel={tCommon('saving')}
                 onClick={() => {
                   void assign()
                 }}

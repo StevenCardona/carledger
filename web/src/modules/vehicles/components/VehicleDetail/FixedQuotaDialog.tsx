@@ -6,13 +6,11 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { FieldError } from '@/shared/components/FieldError'
-import { NativeSelect } from '@/shared/components/NativeSelect'
+import { FieldLabel } from '@/shared/components/FieldLabel'
+import { MoneyField } from '@/shared/components/MoneyField'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
@@ -24,8 +22,8 @@ import type { VehicleDetail } from '../../models/vehicleDetail'
 import { fixedQuotaSchema, type FixedQuotaValues } from '../../schemas/fixedQuotaSchema'
 import type { QuotaPreset } from '../../utils/suggestQuota'
 import { toNewFixedQuota } from '../../utils/toNewFixedQuota'
-import { DetailsToggle } from '../Capture/DetailsToggle'
-import { MoneyField } from '../Capture/MoneyField'
+import { CaptureDialogFrame } from '../Capture/CaptureDialogFrame'
+import { ExpenseConceptSelect } from '../Capture/ExpenseConceptSelect'
 import { PersonSelect } from '../Capture/PersonSelect'
 
 interface FixedQuotaDialogProps {
@@ -41,14 +39,12 @@ const mondayToSaturday: string[] = weekDays.slice(0, 6)
 /** "Nueva cuota fija" (wireframe 11): te pagan o pagas, who, how much, how often and which days. */
 export function FixedQuotaDialog({ vehicle, preset, onClose }: FixedQuotaDialogProps) {
   const t = useTranslations('vehicleDetail.quotaForm')
-  const tCommon = useTranslations('common')
   const tDays = useTranslations('quotas.weekDayInitials')
   const apiErrorMessage = useApiErrorMessage()
   const validationMessage = useValidationMessage()
   const createMutation = useCreateFixedQuota(vehicle.id)
   const conceptsQuery = useExpenseConcepts()
   const [today] = useState(readToday)
-  const [areDetailsOpen, setAreDetailsOpen] = useState(false)
   const categories = conceptsQuery.data ?? []
   const presetConceptId =
     categories
@@ -77,6 +73,7 @@ export function FixedQuotaDialog({ vehicle, preset, onClose }: FixedQuotaDialogP
   const errors = form.formState.errors
   const direction = useWatch({ control: form.control, name: 'direction' })
   const frequency = useWatch({ control: form.control, name: 'frequency' })
+  const personId = useWatch({ control: form.control, name: 'personId' })
   const isIncoming = direction === 'Incoming'
 
   const save = async (values: FixedQuotaValues) => {
@@ -90,22 +87,22 @@ export function FixedQuotaDialog({ vehicle, preset, onClose }: FixedQuotaDialogP
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose()
-        }
-      }}
+    <CaptureDialogFrame
+      title={t('title')}
+      vehicle={vehicle}
+      formId="fixed-quota-form"
+      submitLabel={t('save')}
+      isPending={createMutation.isPending}
+      warnings={[]}
+      onClose={onClose}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
-        </DialogHeader>
-        <span className="self-start rounded-full bg-primary px-3 py-1 text-caption font-semibold text-primary-foreground">
-          {vehicle.makeName} {vehicle.lineName} · {vehicle.plate}
-        </span>
-        <form id="fixed-quota-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
+      <form
+        id="fixed-quota-form"
+        className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+        onSubmit={form.handleSubmit(save)}
+        noValidate
+      >
+        <div className="sm:col-span-2">
           <span id="quota-direction" className="sr-only">
             {t('direction')}
           </span>
@@ -126,173 +123,141 @@ export function FixedQuotaDialog({ vehicle, preset, onClose }: FixedQuotaDialogP
               )
             }}
           />
-          <div className="flex flex-col gap-1.5">
-            <PersonSelect
-              id="quota-person"
-              label={isIncoming ? t('whoPays') : t('whoYouPay')}
-              emptyLabel={isIncoming ? t('pickPerson') : t('notAPerson')}
-              includesGenericClient={false}
-              registration={form.register('personId')}
+        </div>
+        <PersonSelect
+          id="quota-person"
+          label={isIncoming ? t('whoPays') : t('whoYouPay')}
+          requirement={isIncoming ? 'required' : 'optional'}
+          emptyLabel={isIncoming ? t('pickPerson') : t('notAPerson')}
+          includesGenericClient={false}
+          errorMessage={validationMessage(errors.personId?.message)}
+          registration={form.register('personId')}
+        />
+        {!isIncoming && (
+          <>
+            <TextField
+              id="quota-counterparty"
+              label={t('counterparty')}
+              requirement={personId === '' ? 'required' : 'optional'}
+              icon={Store}
+              placeholder={t('counterpartyPlaceholder')}
+              errorMessage={validationMessage(errors.counterpartyName?.message)}
+              {...form.register('counterpartyName')}
             />
-            <FieldError id="quota-person-error" message={validationMessage(errors.personId?.message)} />
-          </div>
-          {!isIncoming && (
-            <>
-              <TextField
-                id="quota-counterparty"
-                label={t('counterparty')}
-                icon={Store}
-                placeholder={t('counterpartyPlaceholder')}
-                errorMessage={validationMessage(errors.counterpartyName?.message)}
-                {...form.register('counterpartyName')}
-              />
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="quota-concept">{t('concept')}</Label>
-                <NativeSelect
-                  id="quota-concept"
-                  disabled={conceptsQuery.isPending}
-                  {...form.register('expenseConceptId')}
-                >
-                  <option value="">{t('pickConcept')}</option>
-                  {categories.map((category) => {
-                    return (
-                      <optgroup key={category.code} label={category.name}>
-                        {category.concepts.map((concept) => {
-                          return (
-                            <option key={concept.id} value={concept.id}>
-                              {concept.name}
-                            </option>
-                          )
-                        })}
-                      </optgroup>
-                    )
-                  })}
-                </NativeSelect>
-                <FieldError id="quota-concept-error" message={validationMessage(errors.expenseConceptId?.message)} />
-              </div>
-            </>
-          )}
-          <MoneyField
-            id="quota-amount"
-            label={t('amount')}
+            <ExpenseConceptSelect
+              id="quota-concept"
+              label={t('concept')}
+              pickLabel={t('pickConcept')}
+              errorMessage={validationMessage(errors.expenseConceptId?.message)}
+              registration={form.register('expenseConceptId')}
+            />
+          </>
+        )}
+        <MoneyField
+          id="quota-amount"
+          label={t('amount')}
+          requirement="required"
+          control={form.control}
+          name="amount"
+          errorMessage={validationMessage(errors.amount?.message)}
+        />
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <FieldLabel id="quota-frequency" requirement="required">
+            {t('frequency')}
+          </FieldLabel>
+          <Controller
             control={form.control}
-            name="amount"
-            errorMessage={validationMessage(errors.amount?.message)}
+            name="frequency"
+            render={({ field }) => {
+              return (
+                <ChoiceChips
+                  labelledBy="quota-frequency"
+                  value={field.value}
+                  options={frequencies.map((option) => {
+                    return { value: option, label: t(`frequencies.${option}`) }
+                  })}
+                  onChange={field.onChange}
+                />
+              )
+            }}
           />
-          <div className="flex flex-col gap-1.5">
-            <span id="quota-frequency" className="text-sm font-medium">
-              {t('frequency')}
-            </span>
+        </div>
+        {frequency === 'Daily' && (
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <FieldLabel id="quota-days" requirement="required">
+              {isIncoming ? t('daysIncoming') : t('daysOutgoing')}
+            </FieldLabel>
             <Controller
               control={form.control}
-              name="frequency"
+              name="applicableDays"
               render={({ field }) => {
                 return (
-                  <ChoiceChips
-                    labelledBy="quota-frequency"
-                    value={field.value}
-                    options={frequencies.map((option) => {
-                      return { value: option, label: t(`frequencies.${option}`) }
+                  <div role="group" aria-labelledby="quota-days" className="flex flex-wrap gap-1.5">
+                    {weekDays.map((weekDay) => {
+                      const isChosen = field.value.includes(weekDay)
+                      return (
+                        <button
+                          key={weekDay}
+                          type="button"
+                          aria-pressed={isChosen}
+                          aria-label={t(`dayNames.${weekDay}`)}
+                          onClick={() => {
+                            const nextDays = isChosen
+                              ? field.value.filter((chosenDay) => {
+                                  return chosenDay !== weekDay
+                                })
+                              : [...field.value, weekDay]
+                            field.onChange(nextDays)
+                          }}
+                          className={cn(
+                            'flex size-11 items-center justify-center rounded-full border font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                            isChosen
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'bg-card hover:border-primary',
+                          )}
+                        >
+                          {tDays(weekDay)}
+                        </button>
+                      )
                     })}
-                    onChange={field.onChange}
-                  />
+                  </div>
                 )
               }}
             />
+            <FieldError id="quota-days-error" message={validationMessage(errors.applicableDays?.message)} />
           </div>
-          {frequency === 'Daily' && (
-            <div className="flex flex-col gap-1.5">
-              <span id="quota-days" className="text-sm font-medium">
-                {isIncoming ? t('daysIncoming') : t('daysOutgoing')}
-              </span>
-              <Controller
-                control={form.control}
-                name="applicableDays"
-                render={({ field }) => {
-                  return (
-                    <div role="group" aria-labelledby="quota-days" className="flex flex-wrap gap-1.5">
-                      {weekDays.map((weekDay) => {
-                        const isChosen = field.value.includes(weekDay)
-                        return (
-                          <button
-                            key={weekDay}
-                            type="button"
-                            aria-pressed={isChosen}
-                            aria-label={t(`dayNames.${weekDay}`)}
-                            onClick={() => {
-                              const nextDays = isChosen
-                                ? field.value.filter((chosenDay) => {
-                                    return chosenDay !== weekDay
-                                  })
-                                : [...field.value, weekDay]
-                              field.onChange(nextDays)
-                            }}
-                            className={cn(
-                              'flex size-11 items-center justify-center rounded-full border font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                              isChosen
-                                ? 'border-primary bg-primary text-primary-foreground'
-                                : 'bg-card hover:border-primary',
-                            )}
-                          >
-                            {tDays(weekDay)}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )
-                }}
-              />
-              <FieldError id="quota-days-error" message={validationMessage(errors.applicableDays?.message)} />
-            </div>
-          )}
-          <DetailsToggle
-            label={t('details')}
-            isOpen={areDetailsOpen}
-            onToggle={() => {
-              setAreDetailsOpen(!areDetailsOpen)
-            }}
+        )}
+        <TextField
+          id="quota-start"
+          label={t('startDate')}
+          requirement="optional"
+          icon={CalendarDays}
+          type="date"
+          max={today}
+          {...form.register('startDate')}
+        />
+        <TextField
+          id="quota-end"
+          label={t('endDate')}
+          requirement="optional"
+          icon={CalendarDays}
+          type="date"
+          errorMessage={validationMessage(errors.endDate?.message)}
+          {...form.register('endDate')}
+        />
+        <div className="sm:col-span-2">
+          <TextField
+            id="quota-total"
+            label={t('totalQuotas')}
+            requirement="optional"
+            icon={Hash}
+            inputMode="numeric"
+            placeholder={t('totalQuotasPlaceholder')}
+            errorMessage={validationMessage(errors.totalQuotas?.message)}
+            {...form.register('totalQuotas')}
           />
-          {areDetailsOpen && (
-            <div className="flex flex-col gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField
-                  id="quota-start"
-                  label={t('startDate')}
-                  icon={CalendarDays}
-                  type="date"
-                  max={today}
-                  {...form.register('startDate')}
-                />
-                <TextField
-                  id="quota-end"
-                  label={t('endDate')}
-                  icon={CalendarDays}
-                  type="date"
-                  errorMessage={validationMessage(errors.endDate?.message)}
-                  {...form.register('endDate')}
-                />
-              </div>
-              <TextField
-                id="quota-total"
-                label={t('totalQuotas')}
-                icon={Hash}
-                inputMode="numeric"
-                placeholder={t('totalQuotasPlaceholder')}
-                errorMessage={validationMessage(errors.totalQuotas?.message)}
-                {...form.register('totalQuotas')}
-              />
-            </div>
-          )}
-        </form>
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
-            {tCommon('cancel')}
-          </Button>
-          <Button type="submit" form="fixed-quota-form" disabled={createMutation.isPending}>
-            {t('save')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </form>
+    </CaptureDialogFrame>
   )
 }

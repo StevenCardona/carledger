@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { LoadingDialog } from '@/shared/components/LoadingDialog'
 import { QuotaEntryDialog } from '@/shared/components/FixedQuotaCard/QuotaEntryDialog'
 import { useQuotaPeriods } from '@/shared/hooks/useQuotaPeriods'
 import type { UpcomingItem } from '@/shared/models/monthFigures'
@@ -93,7 +94,18 @@ function ObligationDialogLoader({ vehicleId, item, onClose }: ObligationDialogLo
   })
 
   if (vehicleQuery.data === undefined || obligation === undefined) {
-    return null
+    // The document can also be missing from a list that did load (it changed meanwhile): offer to load again.
+    const isError = vehicleQuery.isError || obligationsQuery.isError || obligationsQuery.isSuccess
+    return (
+      <LoadingDialog
+        isError={isError && !vehicleQuery.isFetching && !obligationsQuery.isFetching}
+        onRetry={() => {
+          void vehicleQuery.refetch()
+          void obligationsQuery.refetch()
+        }}
+        onClose={onClose}
+      />
+    )
   }
   return <ObligationPaymentDialog vehicle={vehicleQuery.data} obligation={obligation} onClose={onClose} />
 }
@@ -108,7 +120,15 @@ function MaintenanceDialogLoader({ vehicleId, maintenanceTypeId, onClose }: Main
   const vehicleQuery = useVehicle(vehicleId)
 
   if (vehicleQuery.data === undefined) {
-    return null
+    return (
+      <LoadingDialog
+        isError={vehicleQuery.isError}
+        onRetry={() => {
+          void vehicleQuery.refetch()
+        }}
+        onClose={onClose}
+      />
+    )
   }
   return <MaintenanceDialog vehicle={vehicleQuery.data} initialTypeId={maintenanceTypeId} onClose={onClose} />
 }
@@ -125,7 +145,15 @@ function QuotaDialogLoader({ quotaId, partyName, onClose }: QuotaDialogLoaderPro
   const periodsQuery = useQuotaPeriods(quotaId, today)
 
   if (periodsQuery.data === undefined) {
-    return null
+    return (
+      <LoadingDialog
+        isError={periodsQuery.isError}
+        onRetry={() => {
+          void periodsQuery.refetch()
+        }}
+        onClose={onClose}
+      />
+    )
   }
   return (
     <QuotaEntryDialog

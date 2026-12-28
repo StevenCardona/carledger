@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, CircleCheck, IdCard, LoaderCircle, Save, UserRound, UsersRound } from 'lucide-react'
+import { ArrowLeft, CircleCheck, IdCard, Save, UserRound, UsersRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
@@ -43,7 +43,7 @@ export function OwnershipStep({
   ]
 
   return (
-    <div className="grid items-start gap-6 desktop:grid-cols-[1.7fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-[1.7fr_1fr]">
       <section className="flex flex-col rounded-2xl bg-card p-6 shadow-card">
         <p className="flex items-start gap-4 rounded-xl bg-success-soft p-4 text-success-text">
           <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
@@ -99,9 +99,15 @@ export function OwnershipStep({
             </Button>
           }
           end={
-            <Button type="button" onClick={onSave} disabled={isInMyName === null} aria-busy={isSaving}>
-              {isSaving ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Save aria-hidden="true" />}
-              {isSaving ? t('saving') : t('save')}
+            <Button
+              type="button"
+              onClick={onSave}
+              disabled={isInMyName === null}
+              isLoading={isSaving}
+              loadingLabel={t('saving')}
+            >
+              <Save aria-hidden="true" />
+              {t('save')}
             </Button>
           }
         />

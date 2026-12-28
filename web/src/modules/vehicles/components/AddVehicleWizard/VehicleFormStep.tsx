@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   ArrowRight,
-  Banknote,
   Briefcase,
   CalendarDays,
   CarFront,
@@ -23,16 +22,18 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { FieldError } from '@/shared/components/FieldError'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
 import { HelpTip } from '@/shared/components/HelpTip'
+import { MoneyField } from '@/shared/components/MoneyField'
 import { NativeSelect } from '@/shared/components/NativeSelect'
+import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import type { CardReading, FuelType } from '../../models/cardReading'
-import type { ServiceType } from '../../models/vehicleListItem'
+import type { ServiceType } from '@/shared/models/serviceType'
 import type { VehicleCatalog } from '../../models/vehicleCatalog'
 import {
   vehicleFormSchema,
@@ -41,7 +42,6 @@ import {
 } from '../../schemas/vehicleFormSchema'
 import { getModalityOptions } from '../../utils/getModalityOptions'
 import { ModalityDetailsFields } from './ModalityDetailsFields'
-import { MoneyField } from './MoneyField'
 import { MunicipalityField } from './MunicipalityField'
 import { UnreadFieldsNotice } from './UnreadFieldsNotice'
 import { VehiclePreview } from './VehiclePreview'
@@ -117,12 +117,13 @@ export function VehicleFormStep({
   })
 
   return (
-    <div className="grid items-start gap-6 desktop:grid-cols-[1.7fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-[1.7fr_1fr]">
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 rounded-2xl bg-card p-6 shadow-card">
         <p className="flex items-start gap-4 rounded-xl bg-info-soft p-4 text-info-text">
           <Sparkles className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           {t('addVehicle.form.intro')}
         </p>
+        <RequiredNote />
         {hasUnreadFields && (
           <UnreadFieldsNotice unreadFields={cardReading.unreadFields} onRetakePhotos={onRetakePhotos} />
         )}
@@ -140,7 +141,9 @@ export function VehicleFormStep({
           {!isCardReplacement && (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-1">
-                <Label htmlFor="vehicle-km">{t('addVehicle.form.km')}</Label>
+                <FieldLabel htmlFor="vehicle-km" requirement="required">
+                  {t('addVehicle.form.km')}
+                </FieldLabel>
                 <HelpTip text={t('addVehicle.form.kmHelp')} topic={t('addVehicle.form.km')} />
               </div>
               <Controller
@@ -155,6 +158,7 @@ export function VehicleFormStep({
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
+                      aria-required
                       aria-invalid={errors.km !== undefined}
                       aria-describedby="vehicle-km-error"
                     />
@@ -251,6 +255,7 @@ export function VehicleFormStep({
             id="vehicle-displacement"
             icon={Cog}
             label={t('addVehicle.form.displacementCc')}
+            requirement="optional"
             isLocked={fields.displacementCc !== null}
             inputMode="numeric"
             errorMessage={validationMessage(errors.displacementCc?.message)}
@@ -267,7 +272,9 @@ export function VehicleFormStep({
           )}
           {fields.fuel === null && (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="vehicle-fuel">{t('addVehicle.form.fuel')}</Label>
+              <FieldLabel htmlFor="vehicle-fuel" requirement="optional">
+                {t('addVehicle.form.fuel')}
+              </FieldLabel>
               <Controller
                 control={form.control}
                 name="fuel"
@@ -303,7 +310,9 @@ export function VehicleFormStep({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-1">
-              <Label id="vehicle-municipality-label">{t('addVehicle.form.municipality')}</Label>
+              <FieldLabel id="vehicle-municipality-label" requirement="required">
+                {t('addVehicle.form.municipality')}
+              </FieldLabel>
               <HelpTip text={t('addVehicle.form.municipalityHelp')} topic={t('addVehicle.form.municipality')} />
             </div>
             <Controller
@@ -327,7 +336,9 @@ export function VehicleFormStep({
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-1">
-              <Label htmlFor="vehicle-modality">{t('addVehicle.form.modality')}</Label>
+              <FieldLabel htmlFor="vehicle-modality" requirement="required">
+                {t('addVehicle.form.modality')}
+              </FieldLabel>
               <HelpTip text={t('addVehicle.form.modalityHelp')} topic={t('addVehicle.form.modality')} />
             </div>
             <Controller
@@ -340,6 +351,7 @@ export function VehicleFormStep({
                     icon={Briefcase}
                     value={field.value ?? ''}
                     disabled={modalityOptions.length === 0}
+                    aria-required
                     aria-invalid={errors.modality !== undefined}
                     aria-describedby="vehicle-modality-error"
                     onChange={(event) => {
@@ -384,6 +396,7 @@ export function VehicleFormStep({
                 <TextField
                   id="vehicle-purchase-date"
                   label={t('addVehicle.form.purchaseDate')}
+                  requirement="optional"
                   icon={CalendarDays}
                   type="date"
                   {...form.register('purchaseDate')}
@@ -391,14 +404,15 @@ export function VehicleFormStep({
                 <MoneyField
                   id="vehicle-purchase-price"
                   label={t('addVehicle.form.purchasePrice')}
+                  requirement="optional"
                   control={form.control}
                   name="purchasePrice"
-                  icon={Banknote}
                   errorMessage={validationMessage(errors.purchasePrice?.message)}
                 />
                 <MoneyField
                   id="vehicle-tax-appraisal"
                   label={t('addVehicle.form.taxAppraisal')}
+                  requirement="optional"
                   control={form.control}
                   name="taxAppraisal"
                   icon={Landmark}
@@ -411,6 +425,7 @@ export function VehicleFormStep({
                 id="vehicle-axles"
                 icon={Truck}
                 label={t('addVehicle.form.axles')}
+                requirement="optional"
                 isLocked={false}
                 inputMode="numeric"
                 errorMessage={validationMessage(errors.axles?.message)}
@@ -462,10 +477,10 @@ interface LockableLabelProps {
 /** A group label with the padlock when the card already decided it. */
 function LockableLabel({ id, text, isLocked }: LockableLabelProps) {
   return (
-    <Label id={id} className="flex items-center gap-1.5">
+    <FieldLabel id={id} requirement={isLocked ? undefined : 'required'}>
       {text}
       {isLocked && <Lock className="size-3.5 text-muted-foreground" aria-hidden="true" />}
-    </Label>
+    </FieldLabel>
   )
 }
 

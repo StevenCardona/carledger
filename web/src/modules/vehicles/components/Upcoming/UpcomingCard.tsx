@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { MovementIcon } from '@/shared/components/Figures/MovementIcon'
-import { PlateTag } from '@/shared/components/PlateTag'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
 import type { UpcomingItem } from '@/shared/models/monthFigures'
 import type { MovementCategory } from '@/shared/models/movementCategory'
 import { countDays } from '@/shared/utils/countDays'
@@ -73,7 +73,7 @@ export function UpcomingCard({ item, action }: UpcomingCardProps) {
       )}
       {item.kind !== 'Licence' && item.plate !== null && (
         <div className="flex items-center gap-2">
-          <PlateTag plate={item.plate} />
+          <VehiclePlate plate={item.plate} city={item.municipalityName ?? ''} isPublic={item.service === 'Public'} />
         </div>
       )}
       {action !== null && <div className="mt-auto flex flex-wrap gap-2 pt-1">{action}</div>}

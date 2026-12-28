@@ -8,7 +8,7 @@ import type { PersonListItem } from '@/shared/models/personListItem'
 import { formatCop } from '@/shared/utils/formatCop'
 import { describePersonBadge, type PersonBadge } from '../utils/describePersonBadge'
 import { PersonAvatar } from './PersonAvatar'
-import { PlateTag } from '@/shared/components/PlateTag'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
 
 interface PersonRowProps {
   person: PersonListItem
@@ -44,7 +44,13 @@ export function PersonRow({ person, today }: PersonRowProps) {
       </div>
       <div className="col-start-2 flex min-w-0 items-center gap-2 desktop:col-start-auto">
         {person.isGenericClient && <span className="text-caption text-muted-foreground">{t('anyVehicle')}</span>}
-        {!person.isGenericClient && currentVehicle !== undefined && <PlateTag plate={currentVehicle.plate} />}
+        {!person.isGenericClient && currentVehicle !== undefined && (
+          <VehiclePlate
+            plate={currentVehicle.plate}
+            city={currentVehicle.municipalityName}
+            isPublic={currentVehicle.service === 'Public'}
+          />
+        )}
         {!person.isGenericClient && currentVehicle === undefined && (
           <span className="text-caption text-muted-foreground">{t('noVehicle')}</span>
         )}

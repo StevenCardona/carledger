@@ -1,4 +1,5 @@
 import type { MonthlyResult, UpcomingItem } from '@/shared/models/monthFigures'
+import type { ServiceType } from '@/shared/models/serviceType'
 
 /** `VehicleListItem` of `GET /api/vehicles` (api-reference, Manage vehicles). */
 export interface VehicleListItem {
@@ -38,6 +39,3 @@ export interface VehicleFigures {
   /** The first Vencido or Por vencer item; null when none. */
   mostUrgent: UpcomingItem | null
 }
-
-/** Service on the registration card: particular or público. */
-export type ServiceType = 'Private' | 'Public'

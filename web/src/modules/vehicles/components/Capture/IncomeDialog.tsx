@@ -8,6 +8,8 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { ApiError } from '@/shared/api/ApiError'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
+import { FieldLabel } from '@/shared/components/FieldLabel'
+import { MoneyField } from '@/shared/components/MoneyField'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
@@ -17,8 +19,6 @@ import type { IncomeType } from '../../models/movement'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { incomeSchema, type IncomeValues } from '../../schemas/incomeSchema'
 import { CaptureDialogFrame } from './CaptureDialogFrame'
-import { DetailsToggle } from './DetailsToggle'
-import { MoneyField } from './MoneyField'
 import { PersonSelect } from './PersonSelect'
 
 interface IncomeDialogProps {
@@ -36,7 +36,6 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
   const validationMessage = useValidationMessage()
   const recordMutation = useRecordMovement()
   const [today] = useState(readToday)
-  const [areDetailsOpen, setAreDetailsOpen] = useState(false)
   const form = useForm<IncomeValues>({
     resolver: zodResolver(incomeSchema),
     defaultValues: {
@@ -71,7 +70,6 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
       onClose()
     } catch (error) {
       if (error instanceof ApiError && error.code === regressionCode) {
-        setAreDetailsOpen(true)
         form.setError('km', { message: error.detail })
         return
       }
@@ -89,19 +87,16 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
       warnings={[]}
       onClose={onClose}
     >
-      <form id="income-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
-        <MoneyField
-          id="income-amount"
-          label={t('amount')}
-          control={form.control}
-          name="amount"
-          errorMessage={validationMessage(errors.amount?.message)}
-          autoFocus
-        />
-        <div className="flex flex-col gap-1.5">
-          <span id="income-type" className="text-sm font-medium">
+      <form
+        id="income-form"
+        className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+        onSubmit={form.handleSubmit(save)}
+        noValidate
+      >
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <FieldLabel id="income-type" requirement="required">
             {t('type')}
-          </span>
+          </FieldLabel>
           <Controller
             control={form.control}
             name="type"
@@ -119,11 +114,31 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
             }}
           />
         </div>
+        <MoneyField
+          id="income-amount"
+          label={t('amount')}
+          requirement="required"
+          control={form.control}
+          name="amount"
+          errorMessage={validationMessage(errors.amount?.message)}
+          autoFocus
+        />
+        <TextField
+          id="income-date"
+          label={t('date')}
+          requirement="optional"
+          icon={CalendarDays}
+          type="date"
+          max={today}
+          errorMessage={validationMessage(errors.date?.message)}
+          {...form.register('date')}
+        />
         {isRental && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
             <TextField
               id="income-rented-from"
               label={t('rentedFrom')}
+              requirement="optional"
               icon={CalendarDays}
               type="date"
               {...form.register('rentedFrom')}
@@ -131,6 +146,7 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
             <TextField
               id="income-rented-to"
               label={t('rentedTo')}
+              requirement="optional"
               icon={CalendarDays}
               type="date"
               errorMessage={validationMessage(errors.rentedTo?.message)}
@@ -138,49 +154,31 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
             />
           </div>
         )}
-        <DetailsToggle
-          label={t('details')}
-          isOpen={areDetailsOpen}
-          onToggle={() => {
-            setAreDetailsOpen(!areDetailsOpen)
-          }}
+        <PersonSelect
+          id="income-person"
+          label={t('person')}
+          requirement="optional"
+          emptyLabel={type === 'Takings' ? t('mainDriver') : t('nobody')}
+          includesGenericClient
+          registration={form.register('personId')}
         />
-        {areDetailsOpen && (
-          <div className="flex flex-col gap-4">
-            <TextField
-              id="income-date"
-              label={t('date')}
-              icon={CalendarDays}
-              type="date"
-              max={today}
-              errorMessage={validationMessage(errors.date?.message)}
-              {...form.register('date')}
-            />
-            <PersonSelect
-              id="income-person"
-              label={t('person')}
-              emptyLabel={type === 'Takings' ? t('mainDriver') : t('nobody')}
-              includesGenericClient
-              registration={form.register('personId')}
-            />
-            <TextField
-              id="income-km"
-              label={t('km')}
-              icon={Gauge}
-              inputMode="numeric"
-              placeholder={t('optional')}
-              errorMessage={validationMessage(errors.km?.message)}
-              {...form.register('km')}
-            />
-            <TextField
-              id="income-note"
-              label={t('note')}
-              icon={NotebookPen}
-              errorMessage={validationMessage(errors.note?.message)}
-              {...form.register('note')}
-            />
-          </div>
-        )}
+        <TextField
+          id="income-km"
+          label={t('km')}
+          requirement="optional"
+          icon={Gauge}
+          inputMode="numeric"
+          errorMessage={validationMessage(errors.km?.message)}
+          {...form.register('km')}
+        />
+        <TextField
+          id="income-note"
+          label={t('note')}
+          requirement="optional"
+          icon={NotebookPen}
+          errorMessage={validationMessage(errors.note?.message)}
+          {...form.register('note')}
+        />
       </form>
     </CaptureDialogFrame>
   )

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import { editNameSchema, type EditNameValues } from '../schemas/editNameSchema'
@@ -38,10 +39,12 @@ export function EditNameDialog({ open, onOpenChange, currentName, isSaving, onSa
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           <DialogHeader>
             <DialogTitle>{t('profile.editTitle')}</DialogTitle>
+            <RequiredNote />
           </DialogHeader>
           <TextField
             id="edit-full-name"
             label={t('onboarding.nameLabel')}
+            requirement="required"
             icon={UserRound}
             autoComplete="name"
             errorMessage={validationMessage(nameError)}
@@ -57,7 +60,7 @@ export function EditNameDialog({ open, onOpenChange, currentName, isSaving, onSa
             >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSaving}>
+            <Button type="submit" isLoading={isSaving} loadingLabel={t('common.saving')}>
               {t('common.save')}
             </Button>
           </DialogFooter>

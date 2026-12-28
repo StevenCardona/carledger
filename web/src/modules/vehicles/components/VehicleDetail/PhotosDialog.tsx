@@ -177,7 +177,7 @@ export function PhotosDialog({ vehicle, onClose }: PhotosDialogProps) {
           <Button type="button" variant="outline" onClick={onClose}>
             {tCommon('cancel')}
           </Button>
-          <Button type="button" disabled={saveMutation.isPending} onClick={save}>
+          <Button type="button" isLoading={saveMutation.isPending} loadingLabel={tCommon('uploading')} onClick={save}>
             {t('save')}
           </Button>
         </DialogFooter>

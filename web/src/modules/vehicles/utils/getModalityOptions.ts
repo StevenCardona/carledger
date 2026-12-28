@@ -1,4 +1,4 @@
-import type { ServiceType } from '../models/vehicleListItem'
+import type { ServiceType } from '@/shared/models/serviceType'
 import type { ModalityEntry, VehicleCatalog } from '../models/vehicleCatalog'
 
 /** The modalities that fit the card's service and the chosen type; none until both are known. */

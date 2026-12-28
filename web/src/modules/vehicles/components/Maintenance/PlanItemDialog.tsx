@@ -88,6 +88,7 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
                 <TextField
                   id="plan-last-date"
                   label={t('lastDate')}
+                  requirement="optional"
                   icon={CalendarDays}
                   type="date"
                   max={today}
@@ -99,6 +100,7 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
                 <TextField
                   id="plan-last-km"
                   label={t('lastKm')}
+                  requirement="optional"
                   icon={Gauge}
                   inputMode="numeric"
                   value={lastDoneKm}
@@ -116,6 +118,7 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
               <TextField
                 id="plan-interval-km"
                 label={t('intervalKm')}
+                requirement="optional"
                 icon={Gauge}
                 inputMode="numeric"
                 value={intervalKm}
@@ -126,6 +129,7 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
               <TextField
                 id="plan-interval-months"
                 label={t('intervalMonths')}
+                requirement="optional"
                 icon={CalendarRange}
                 inputMode="numeric"
                 value={intervalMonths}
@@ -156,7 +160,8 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
             </Button>
             <Button
               type="button"
-              disabled={updateMutation.isPending}
+              isLoading={updateMutation.isPending}
+              loadingLabel={tCommon('saving')}
               onClick={() => {
                 void save(true)
               }}

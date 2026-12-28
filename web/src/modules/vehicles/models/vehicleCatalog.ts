@@ -1,4 +1,4 @@
-import type { ServiceType } from './vehicleListItem'
+import type { ServiceType } from '@/shared/models/serviceType'
 
 /** `GET /api/catalog/vehicle-types`: the vehicle types of v1 and what each one can do. */
 export interface VehicleCatalog {

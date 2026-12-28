@@ -30,6 +30,8 @@ function buildAssignment(overrides: Partial<PersonAssignment> = {}): PersonAssig
     assignmentId: 'assignment-1',
     vehicleId: 'vehicle-1',
     plate: 'ABC123',
+    municipalityName: 'Cali',
+    service: 'Private',
     makeName: 'Renault',
     lineName: 'Logan',
     role: 'MainDriver',
