@@ -44,6 +44,8 @@ public class GetDashboardSummaryUseCase(
                 return new VehicleResultOutput(
                     vehicle.Id,
                     vehicle.Plate,
+                    vehicle.MunicipalityName,
+                    vehicle.Service,
                     vehicle.MakeName,
                     vehicle.LineName,
                     vehicle.Use,

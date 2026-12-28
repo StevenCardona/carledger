@@ -34,15 +34,17 @@ public class UpcomingReader(
             .Select(user => user.AlertLeadDays)
             .FirstAsync(cancellationToken);
         List<Vehicle> active = await vehicles.Query()
+            .Include(vehicle => vehicle.RegistrationMunicipality)
             .Where(vehicle => vehicle.UserId == actorId && vehicle.Status == VehicleStatus.Active)
             .ToListAsync(cancellationToken);
-        Dictionary<Guid, string> plates = active.ToDictionary(vehicle => vehicle.Id, vehicle => vehicle.Plate);
-        List<Guid> vehicleIds = plates.Keys.ToList();
+        Dictionary<Guid, Vehicle> vehiclesById = active.ToDictionary(vehicle => vehicle.Id);
+        List<Guid> vehicleIds = vehiclesById.Keys.ToList();
 
         List<UpcomingItemOutput> items = [];
         Dictionary<Guid, VehicleObligations> obligations = await obligationsReader.ReadManyAsync(actorId, vehicleIds, today, cancellationToken);
         foreach (VehicleObligations vehicleObligations in obligations.Values)
         {
+            Vehicle vehicle = vehiclesById[vehicleObligations.VehicleId];
             foreach (VehicleObligation item in vehicleObligations.Items)
             {
                 ObligationStatus status = CalculateObligationStatus.Calculate(item.NextDueDate, today, alertLeadDays);
@@ -53,19 +55,20 @@ public class UpcomingReader(
 
                 UpcomingKind kind = item.Rule.Obligation == ObligationType.UsefulLife ? UpcomingKind.UsefulLife : UpcomingKind.Obligation;
                 items.Add(new UpcomingItemOutput(
-                    kind, status, item.NextDueDate, null, vehicleObligations.VehicleId, plates[vehicleObligations.VehicleId], item.Rule.Obligation,
-                    null, null, null, null, null, null, null, null, null));
+                    kind, status, item.NextDueDate, null, vehicle.Id, vehicle.Plate, vehicle.RegistrationMunicipality!.Name, vehicle.Service,
+                    item.Rule.Obligation, null, null, null, null, null, null, null, null, null));
             }
         }
 
         Dictionary<Guid, MaintenancePlanOutput> plans = await planReader.ReadManyAsync(actorId, active, cancellationToken);
         foreach (MaintenancePlanOutput plan in plans.Values)
         {
+            Vehicle vehicle = vehiclesById[plan.VehicleId];
             foreach (MaintenancePlanItemOutput item in plan.Items.Where(item => item.IsActive && item.Status != ObligationStatus.NoData))
             {
                 items.Add(new UpcomingItemOutput(
-                    UpcomingKind.Maintenance, item.Status, item.NextDate ?? item.DueDate, item.RemainingKm, plan.VehicleId, plates[plan.VehicleId], null,
-                    item.MaintenanceTypeId, item.Name, null, null, null, null, null, null, null));
+                    UpcomingKind.Maintenance, item.Status, item.NextDate ?? item.DueDate, item.RemainingKm, vehicle.Id, vehicle.Plate,
+                    vehicle.RegistrationMunicipality!.Name, vehicle.Service, null, item.MaintenanceTypeId, item.Name, null, null, null, null, null, null, null));
             }
         }
 
@@ -79,7 +82,7 @@ public class UpcomingReader(
             {
                 ObligationStatus status = CalculateObligationStatus.Calculate(category.ExpiryDate, today, alertLeadDays);
                 items.Add(new UpcomingItemOutput(
-                    UpcomingKind.Licence, status, category.ExpiryDate, null, null, null, null,
+                    UpcomingKind.Licence, status, category.ExpiryDate, null, null, null, null, null, null,
                     null, null, person.Id, person.FullName, category.Category, null, null, null, null));
             }
         }
@@ -91,9 +94,10 @@ public class UpcomingReader(
         foreach (FixedQuotaWithStanding quota in quotas.Where(quota => quota.Standing.Balance > 0))
         {
             FixedQuotaOutput summary = FixedQuotaReader.ToOutput(quota);
+            Vehicle vehicle = vehiclesById[quota.Quota.VehicleId];
             items.Add(new UpcomingItemOutput(
-                UpcomingKind.Quota, ObligationStatus.Overdue, summary.OwedDates.FirstOrDefault(), null, quota.Quota.VehicleId, summary.Plate, null,
-                null, null, quota.Quota.PersonId, summary.PersonName, null, quota.Quota.Id, quota.Quota.Direction, summary.CounterpartyName,
+                UpcomingKind.Quota, ObligationStatus.Overdue, summary.OwedDates.FirstOrDefault(), null, vehicle.Id, vehicle.Plate,
+                vehicle.RegistrationMunicipality!.Name, vehicle.Service, null, null, null, quota.Quota.PersonId, summary.PersonName, null, quota.Quota.Id, quota.Quota.Direction, summary.CounterpartyName,
                 summary.Balance));
         }
 

@@ -1,6 +1,7 @@
 using CarLedger.Application.Shared.Alerts;
 using CarLedger.Models.Legal;
 using CarLedger.Models.Movements;
+using CarLedger.Models.Vehicles;
 
 namespace CarLedger.Application.Dashboard;
 
@@ -16,6 +17,8 @@ public record UpcomingItemOutput(
     int? RemainingKm,
     Guid? VehicleId,
     string? Plate,
+    string? MunicipalityName,
+    ServiceType? Service,
     ObligationType? ObligationType,
     Guid? MaintenanceTypeId,
     string? MaintenanceName,

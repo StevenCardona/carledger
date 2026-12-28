@@ -1,4 +1,5 @@
 using CarLedger.Models.People;
+using CarLedger.Models.Vehicles;
 
 namespace CarLedger.Application.People;
 
@@ -9,6 +10,8 @@ public record PersonAssignmentOutput(
     Guid AssignmentId,
     Guid VehicleId,
     string Plate,
+    string MunicipalityName,
+    ServiceType Service,
     string MakeName,
     string LineName,
     AssignmentRole Role,
