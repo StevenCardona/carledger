@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatDayMonth } from '@/shared/utils/formatDayMonth'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import type { PersonSummary } from '../models/personSummary'
 
 interface PersonMetricsProps {
@@ -18,7 +18,7 @@ const shownOwedDates = 3
 /** Four figures of the month (wireframe 07b): delivered, quotas met, owes today and delivered this year. */
 export function PersonMetrics({ summary }: PersonMetricsProps) {
   const t = useTranslations('people.metrics')
-  const monthName = formatMonthYear(summary.year, summary.month).split(' ')[0].toLowerCase()
+  const monthName = formatMonthName(summary.year, summary.month)
   const metPercent = summary.quotasDue === 0 ? 0 : Math.round((summary.quotasMet / summary.quotasDue) * 100)
   const owedText =
     summary.owedDates.length > shownOwedDates

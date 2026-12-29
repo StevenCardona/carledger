@@ -242,8 +242,7 @@
     "alert": {
       "overdue": "Vencido",
       "soon": "Pronto",
-      "days": "{count, plural, =0 {hoy} one {# día} other {# días}}",
-      "owesYou": "{name} te debe"
+      "days": "{count, plural, =0 {hoy} one {# día} other {# días}}"
     },
     "previousPhoto": "Foto anterior",
     "nextPhoto": "Foto siguiente",
@@ -483,8 +482,6 @@
       "expiredOn": "Venció el {date}",
       "kmLeft": "Faltan {km}",
       "kmOver": "Se pasó por {km}",
-      "owesYou": "{name} te debe",
-      "youOwe": "Le debes a {name}",
       "since": "Desde el {date}",
       "overdue": "Vencido",
       "soon": "Pronto",
@@ -536,13 +533,7 @@
       "help": "El documento del vehículo. Si algo de la tarjeta cambia (por ejemplo, el color), sube la nueva: la anterior queda en el historial.",
       "current": "Vigente",
       "previous": "Anterior",
-      "uploadedOn": "Subida el {date}",
       "view": "Ver",
-      "front": "Frente",
-      "back": "Reverso",
-      "noBack": "Sin foto del reverso.",
-      "imageError": "No pudimos cargar esta foto.",
-      "dialogTitle": "Tarjeta de propiedad",
       "saved": "Listo: guardamos la tarjeta nueva. La anterior queda en el historial.",
       "verified": "Verificada",
       "since": "Desde el {date}",
@@ -837,12 +828,7 @@
         "UpToDate": "Vigente",
         "NoData": "Sin datos"
       },
-      "history": "Fotos anteriores",
-      "uploadedOn": "Subida el {date}",
-      "front": "Frente",
-      "back": "Reverso",
-      "noBack": "No se subió el reverso.",
-      "imageError": "No pudimos cargar la foto."
+      "history": "Fotos anteriores"
     },
     "vehicles": {
       "title": "Vehículos",
@@ -1299,8 +1285,6 @@
       "money": "Cobros y pagos"
     },
     "row": {
-      "owesYou": "{name} te debe",
-      "youOwe": "Le debes a {name}",
       "quotaSince": "Cuotas desde el {date}",
       "until": "Hasta {date}",
       "expiredAgo": "{count, plural, one {Hace # día} other {Hace # días}}",
@@ -1372,5 +1356,16 @@
       "cardTitle": "Tarjeta de propiedad",
       "cardAnswer": "El documento del vehículo (también se llama licencia de tránsito). Con su foto lo registras; si algo cambia, como el color, sube la nueva."
     }
+  },
+  "documentImages": {
+    "uploadedOn": "Subida el {date}",
+    "front": "Frente",
+    "back": "Reverso",
+    "noBack": "No se subió el reverso.",
+    "imageError": "No pudimos cargar la foto."
+  },
+  "upcomingTitle": {
+    "owesYou": "{name} te debe",
+    "youOwe": "Le debes a {name}"
   }
 }

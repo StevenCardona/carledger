@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatDayMonth } from '@/shared/utils/formatDayMonth'
-import { getInitials } from '@/shared/utils/getInitials'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
 import { readToday } from '@/shared/utils/readToday'
 import { readWeekDay } from '@/shared/utils/parseWeekDays'
 import { shortenName } from '@/shared/utils/shortenName'
@@ -46,12 +46,7 @@ export function WeekDeliveries({ quotas }: WeekDeliveriesProps) {
         const rowContent = (
           <>
             <span className="flex min-w-0 items-center gap-2 font-semibold">
-              <span
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-hover"
-                aria-hidden="true"
-              >
-                {getInitials(name)}
-              </span>
+              <PersonAvatar fullName={name} size="sm" />
               <span className="truncate">{name}</span>
             </span>
             <div className="flex gap-1">

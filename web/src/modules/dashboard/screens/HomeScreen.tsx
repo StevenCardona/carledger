@@ -14,7 +14,7 @@ import { SpendingDonut } from '@/shared/components/Figures/SpendingDonut'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useProfile } from '@/shared/hooks/useProfile'
 import { defaultUpcomingStatuses, useUpcoming } from '@/shared/hooks/useUpcoming'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import { readToday } from '@/shared/utils/readToday'
 import { ForecastCard } from '../components/ForecastCard'
 import { HomeHero } from '../components/HomeHero'
@@ -48,7 +48,7 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
   const upcomingQuery = useUpcoming(defaultUpcomingStatuses, [])
   const summary = summaryQuery.data
   const firstName = (profileQuery.data?.fullName ?? '').split(' ')[0]
-  const monthName = summary === undefined ? '' : formatMonthYear(summary.year, summary.month).split(' ')[0]
+  const monthName = summary === undefined ? '' : formatMonthName(summary.year, summary.month)
   const tip = tipQuery.data ?? null
   const weekQuotas = quotaWeekQuery.data?.quotas ?? []
 
@@ -140,7 +140,7 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
         <aside className="flex min-w-0 flex-col gap-4">
           <section className="rounded-2xl bg-card p-4 shadow-card">
             <h2 className="mb-4 text-h3">{t('spendingTitle')}</h2>
-            <SpendingDonut monthName={monthName.toLowerCase()} byCategory={summary.byCategory} />
+            <SpendingDonut monthName={monthName} byCategory={summary.byCategory} />
           </section>
           <ForecastCard />
         </aside>

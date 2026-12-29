@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatDate } from '@/shared/utils/formatDate'
 import { formatKm } from '@/shared/utils/formatKm'
+import { formatMonthOfDate } from '@/shared/utils/formatMonthOfDate'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
+import { formatPreviousMonthName } from '@/shared/utils/formatPreviousMonthName'
 import { shortenName } from '@/shared/utils/shortenName'
 
 describe('formatCop', () => {
@@ -67,5 +70,17 @@ describe('shortenName', () => {
 
   it('leaves three words whole: the second may be a name or a surname', () => {
     expect(shortenName('Luis Fernando Ospina')).toBe('Luis Fernando Ospina')
+  })
+})
+
+describe('month names', () => {
+  it('writes the month as it goes inside a sentence', () => {
+    expect(formatMonthName(2026, 6)).toBe('junio')
+    expect(formatMonthOfDate('2023-06-14')).toBe('junio 2023')
+  })
+
+  it('goes back to December from January', () => {
+    expect(formatPreviousMonthName(2026, 1)).toBe('diciembre')
+    expect(formatPreviousMonthName(2026, 6)).toBe('mayo')
   })
 })

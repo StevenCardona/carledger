@@ -11,6 +11,7 @@ import { formatDate } from '@/shared/utils/formatDate'
 import { formatKm } from '@/shared/utils/formatKm'
 import { readToday } from '@/shared/utils/readToday'
 import { shortenName } from '@/shared/utils/shortenName'
+import { useUpcomingTitle } from '@/shared/hooks/useUpcomingTitle'
 
 interface UpcomingRowProps {
   item: UpcomingItem
@@ -32,7 +33,7 @@ const kindIcons: Record<UpcomingItem['kind'], LucideIcon> = {
  */
 export function UpcomingRow({ item, action }: UpcomingRowProps) {
   const t = useTranslations('upcoming.row')
-  const tObligation = useTranslations('obligationTypes')
+  const readUpcomingTitle = useUpcomingTitle()
   const Icon = kindIcons[item.kind]
   const detail = readDetail(item, t)
   const when = readWhen(item, t)
@@ -42,7 +43,7 @@ export function UpcomingRow({ item, action }: UpcomingRowProps) {
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-3 md:grid-cols-[auto_minmax(0,2fr)_minmax(8.5rem,1fr)_minmax(8rem,1fr)_13.5rem] md:gap-x-4">
       <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
       <div className="min-w-0">
-        <h3 className="font-semibold">{readTitle(item, t, tObligation)}</h3>
+        <h3 className="font-semibold">{readUpcomingTitle(item)}</h3>
         {detail !== '' && <p className="text-caption text-muted-foreground">{detail}</p>}
       </div>
       <div className="text-right md:order-2 md:text-left">
@@ -64,27 +65,6 @@ export function UpcomingRow({ item, action }: UpcomingRowProps) {
 }
 
 type Translate = ReturnType<typeof useTranslations<'upcoming.row'>>
-type ObligationTranslate = ReturnType<typeof useTranslations<'obligationTypes'>>
-
-function readTitle(item: UpcomingItem, t: Translate, tObligation: ObligationTranslate): string {
-  if (item.kind === 'Maintenance') {
-    return item.maintenanceName ?? ''
-  }
-  if (item.kind === 'Licence') {
-    return tObligation('DrivingLicence')
-  }
-  if (item.kind === 'Quota') {
-    const name = item.counterpartyName ?? shortenName(item.personName ?? '')
-    if (item.quotaDirection === 'Incoming') {
-      return t('owesYou', { name })
-    }
-    return t('youOwe', { name })
-  }
-  if (item.obligationType !== null) {
-    return tObligation(item.obligationType)
-  }
-  return ''
-}
 
 /** Under the title: the driver of a licence, or since when a quota is owed. */
 function readDetail(item: UpcomingItem, t: Translate): string {

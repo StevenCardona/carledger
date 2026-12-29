@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { HelpTip } from '@/shared/components/HelpTip'
+import { Badge } from '@/shared/components/Badge'
+import { DocumentCard } from '@/shared/components/DocumentCard'
 import { formatDate } from '@/shared/utils/formatDate'
 import { toBusinessDate } from '@/shared/utils/toBusinessDate'
 import { useVehicleDocuments } from '../../hooks/vehicleDetail/useVehicleDocuments'
@@ -26,48 +27,40 @@ export function RegistrationCardCard({ vehicleId }: RegistrationCardCardProps) {
   })
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-2xl bg-card p-4 shadow-card">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-          <FileText className="size-4" aria-hidden="true" />
-        </span>
-        <h3 className="text-[1.1rem] leading-tight font-bold">{t('title')}</h3>
-        <HelpTip text={t('help')} topic={t('title')} />
-      </div>
-      {documentsQuery.isPending && <Skeleton className="h-12" />}
-      {currentCard === undefined && documentsQuery.isSuccess && (
-        <span className="text-caption text-muted-foreground">{t('empty')}</span>
-      )}
-      {currentCard !== undefined && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold">{t('current')}</span>
-            <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-caption font-semibold text-success-text">
-              {t('verified')}
-            </span>
-          </div>
-          <span className="text-caption text-muted-foreground">
-            {t('since', { date: formatDate(toBusinessDate(currentCard.uploadedAt)) })}
-          </span>
-        </>
-      )}
-      <div className="mt-auto flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          className="flex-1"
-          disabled={documentsQuery.data === undefined || documentsQuery.data.length === 0}
-          onClick={() => {
-            setIsHistoryOpen(true)
-          }}
-        >
-          {t('history')}
-        </Button>
-        <Button asChild size="sm" variant="secondary" className="flex-1">
-          <Link href={`/vehicles/${vehicleId}/card`}>{t('uploadNew')}</Link>
-        </Button>
-      </div>
+    <>
+      <DocumentCard
+        icon={FileText}
+        title={t('title')}
+        help={t('help')}
+        headline={currentCard === undefined ? undefined : t('current')}
+        badge={<Badge tone="success">{t('verified')}</Badge>}
+        detail={
+          <>
+            {documentsQuery.isPending && <Skeleton className="h-12" />}
+            {currentCard === undefined && documentsQuery.isSuccess && t('empty')}
+            {currentCard !== undefined && t('since', { date: formatDate(toBusinessDate(currentCard.uploadedAt)) })}
+          </>
+        }
+        actions={
+          <>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="flex-1"
+              disabled={documentsQuery.data === undefined || documentsQuery.data.length === 0}
+              onClick={() => {
+                setIsHistoryOpen(true)
+              }}
+            >
+              {t('history')}
+            </Button>
+            <Button asChild size="sm" variant="secondary" className="flex-1">
+              <Link href={`/vehicles/${vehicleId}/card`}>{t('uploadNew')}</Link>
+            </Button>
+          </>
+        }
+      />
       {isHistoryOpen && documentsQuery.data !== undefined && (
         <CardHistoryDialog
           vehicleId={vehicleId}
@@ -77,6 +70,6 @@ export function RegistrationCardCard({ vehicleId }: RegistrationCardCardProps) {
           }}
         />
       )}
-    </section>
+    </>
   )
 }

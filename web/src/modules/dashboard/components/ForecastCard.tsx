@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { HelpTip } from '@/shared/components/HelpTip'
-import { MovementIcon } from '@/shared/components/Figures/MovementIcon'
+import { ListRow } from '@/shared/components/ListRow'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatDayMonth } from '@/shared/utils/formatDayMonth'
 import { readToday } from '@/shared/utils/readToday'
@@ -51,19 +51,17 @@ export function ForecastCard() {
                   : tObligation(item.obligationType ?? 'Soat')
               const when = item.date < today ? t('overdue') : formatDayMonth(item.date)
               return (
-                <li key={itemIndex} className="flex items-center gap-3 border-t py-3 first:border-t-0 first:pt-0">
-                  <MovementIcon category={item.kind === 'Quota' ? 'other' : 'legal'} />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold">{title}</div>
-                    <span className="text-caption text-muted-foreground">
-                      {item.plate} · {when}
-                    </span>
-                  </div>
+                <ListRow
+                  key={itemIndex}
+                  category={item.kind === 'Quota' ? 'other' : 'legal'}
+                  title={title}
+                  detail={`${item.plate} · ${when}`}
+                >
                   {item.amount !== null && (
                     <strong className="text-destructive-text tabular-nums">{formatCop(item.amount)}</strong>
                   )}
                   {item.amount === null && <span className="text-muted-foreground">{t('noAmount')}</span>}
-                </li>
+                </ListRow>
               )
             })}
           </ul>

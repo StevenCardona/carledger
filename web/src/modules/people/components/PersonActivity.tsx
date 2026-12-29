@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
+import { Badge } from '@/shared/components/Badge'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import type { QuotaPeriods } from '@/shared/models/quotaPeriods'
 import { formatCop } from '@/shared/utils/formatCop'
@@ -71,17 +71,13 @@ export function PersonActivity({ firstName, periods }: PersonActivityProps) {
                 <strong className="block">{t(`kinds.${item.kind}`)}</strong>
                 <span className="text-caption text-muted-foreground">{formatDayMonth(item.date)}</span>
               </div>
-              {item.amount !== null && (
-                <span
-                  className={cn(
-                    'font-semibold',
-                    item.kind === 'PartialPayment'
-                      ? 'rounded-full bg-warning-soft px-2.5 py-0.5 text-warning-text'
-                      : 'text-success-text',
-                  )}
-                >
+              {item.amount !== null && item.kind === 'PartialPayment' && (
+                <Badge tone="warning" className="text-body">
                   +{formatCop(item.amount)}
-                </span>
+                </Badge>
+              )}
+              {item.amount !== null && item.kind !== 'PartialPayment' && (
+                <span className="font-semibold text-success-text">+{formatCop(item.amount)}</span>
               )}
             </li>
           )

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { VehicleChip } from '@/shared/components/VehicleChip'
+import { Notice } from '@/shared/components/Notice'
 import type { MovementWarning } from '../../models/movement'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 
@@ -59,15 +60,12 @@ export function CaptureDialogFrame({
         </DialogHeader>
         <DialogBody>{children}</DialogBody>
         {warnings.length > 0 && (
-          <div
-            role="alert"
-            className="flex flex-col gap-1 rounded-xl bg-warning-soft p-3 text-caption text-warning-text"
-          >
+          <Notice tone="warning">
             <strong>{t('warningsTitle')}</strong>
             {warnings.map((warning) => {
               return <span key={warning.code}>{warning.detail}</span>
             })}
-          </div>
+          </Notice>
         )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>

@@ -7,7 +7,7 @@ import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useQuotaPeriods } from '@/shared/hooks/useQuotaPeriods'
 import type { FixedQuota } from '@/shared/models/fixedQuota'
 import type { QuotaPeriod } from '@/shared/models/quotaPeriods'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import { readToday } from '@/shared/utils/readToday'
 import type { PersonSummary } from '../models/personSummary'
 import { PersonActivity } from './PersonActivity'
@@ -21,7 +21,7 @@ interface PersonQuotaSectionProps {
 /** What the person delivers (D-43): one card of deliveries per quota they pay, where each day is recorded. */
 export function PersonQuotaSection({ summary, firstName }: PersonQuotaSectionProps) {
   const monthStart = `${summary.year}-${String(summary.month).padStart(2, '0')}-01`
-  const monthName = formatMonthYear(summary.year, summary.month).split(' ')[0].toLowerCase()
+  const monthName = formatMonthName(summary.year, summary.month)
   const shownQuotas = summary.quotas.filter((quota) => {
     return quota.direction === 'Incoming' && (quota.status !== 'Ended' || quota.balance > 0)
   })

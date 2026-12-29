@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { formatCop } from '@/shared/utils/formatCop'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import type { DashboardSummary } from '../models/dashboardSummary'
 import { describeMonthResult } from '../utils/describeMonthResult'
 import type { MonthOption } from '../utils/readMonthOptions'
@@ -68,7 +68,7 @@ interface MonthSentenceProps {
 /** "En junio vas ganando $767.250 con tus 3 vehículos activos." */
 function MonthSentence({ summary }: MonthSentenceProps) {
   const t = useTranslations('home.hero')
-  const monthName = formatMonthYear(summary.year, summary.month).split(' ')[0].toLowerCase()
+  const monthName = formatMonthName(summary.year, summary.month)
   const vehicleCount = summary.vehicles.length
   const amount = formatCop(Math.abs(summary.leftOver))
   const result = describeMonthResult(summary.received, summary.spent, summary.result.kind)

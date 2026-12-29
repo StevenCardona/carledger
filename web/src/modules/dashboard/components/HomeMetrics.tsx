@@ -6,7 +6,8 @@ import { DifferenceText } from '@/shared/components/Figures/DifferenceText'
 import { MetricCard } from '@/shared/components/Figures/MetricCard'
 import type { TrendMonth } from '@/shared/models/monthFigures'
 import { formatCop } from '@/shared/utils/formatCop'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
+import { formatPreviousMonthName } from '@/shared/utils/formatPreviousMonthName'
 import { shortenName } from '@/shared/utils/shortenName'
 import { resultToneColours } from '../constants/resultToneColours'
 import type { DashboardSummary } from '../models/dashboardSummary'
@@ -23,8 +24,8 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
   const t = useTranslations('home.metrics')
   const tResult = useTranslations('home.resultWords')
   const previous = summary.previous
-  const monthName = readMonthName(summary.year, summary.month)
-  const previousMonthName = readPreviousMonthName(summary.year, summary.month)
+  const monthName = formatMonthName(summary.year, summary.month)
+  const previousMonthName = formatPreviousMonthName(summary.year, summary.month)
   const receivedValues = (trend ?? []).map((trendMonth) => {
     return trendMonth.received
   })
@@ -109,15 +110,4 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
       />
     </div>
   )
-}
-
-function readMonthName(year: number, month: number): string {
-  const name = formatMonthYear(year, month).split(' ')[0]
-  return name.toLowerCase()
-}
-
-function readPreviousMonthName(year: number, month: number): string {
-  const previousMonth = month === 1 ? 12 : month - 1
-  const previousYear = month === 1 ? year - 1 : year
-  return readMonthName(previousYear, previousMonth)
 }

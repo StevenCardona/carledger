@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { formatDate } from '@/shared/utils/formatDate'
 import { formatKm } from '@/shared/utils/formatKm'
+import { IconCircle } from '@/shared/components/IconCircle'
 import type { MaintenancePlanItem } from '../../models/maintenance'
 import { readPlanProgress } from '../../utils/readPlanProgress'
 import { StatusBadge } from '@/shared/components/Figures/StatusBadge'
@@ -44,9 +45,7 @@ export function PlanItemRow({ item, onAdjust }: PlanItemRowProps) {
 
   return (
     <div className="flex items-center gap-3 border-t py-3 first-of-type:border-t-0">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-        <Wrench className="size-4" aria-hidden="true" />
-      </span>
+      <IconCircle icon={Wrench} />
       <div className="min-w-0 flex-1">
         <div className="font-semibold">{item.name}</div>
         {!item.isActive && <span className="text-caption text-muted-foreground">{t('inactive')}</span>}

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { Notice } from '@/shared/components/Notice'
 import { WizardActions } from './WizardActions'
 
 interface OwnershipStepProps {
@@ -86,10 +87,10 @@ export function OwnershipStep({
           </p>
         )}
         {errorMessage !== null && (
-          <div role="alert" className="mt-4 rounded-xl bg-destructive-soft p-4 text-caption text-destructive-text">
+          <Notice tone="destructive" className="mt-4">
             <p>{errorMessage}</p>
             {isOwnerMismatch && <p className="mt-1 font-semibold">{t('ownerMismatchHint')}</p>}
-          </div>
+          </Notice>
         )}
         <WizardActions
           start={

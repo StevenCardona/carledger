@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { VehiclePlate } from '@/shared/components/VehiclePlate'
 import { useVehiclePhoto } from '@/shared/hooks/useVehiclePhoto'
 import { PhotoImage } from '@/shared/components/PhotoImage'
+import { Badge } from '@/shared/components/Badge'
 
 interface VehiclePhotoProps {
   vehicleId: string
@@ -42,20 +43,17 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
         </div>
       )}
       {alert === undefined && (
-        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-caption font-semibold text-success-text shadow-sm">
-          <BadgeCheck className="size-3.5" aria-hidden="true" />
+        <Badge tone="success" icon={BadgeCheck} className="absolute top-2 right-2 shadow-sm">
           {t('verified')}
-        </span>
+        </Badge>
       )}
       {alert !== undefined && (
-        <span
-          className={cn(
-            'absolute top-2 right-2 rounded-full px-2 py-0.5 text-caption font-semibold shadow-sm',
-            alert.isOverdue ? 'bg-destructive-soft text-destructive-text' : 'bg-warning-soft text-warning-text',
-          )}
+        <Badge
+          tone={alert.isOverdue ? 'destructive' : 'warning'}
+          className="absolute top-2 right-2 max-w-[calc(100%-1rem)] whitespace-normal shadow-sm"
         >
           {alert.text}
-        </span>
+        </Badge>
       )}
       <span className="pointer-events-none absolute bottom-2 left-2 z-10 leading-none">
         <VehiclePlate plate={plate} city={city} isPublic={isPublic} />

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { formatDate } from '@/shared/utils/formatDate'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthOfDate } from '@/shared/utils/formatMonthOfDate'
 import { VehiclePlate } from '@/shared/components/VehiclePlate'
 import { VehicleThumbnail } from '@/shared/components/VehicleThumbnail'
 import type { PersonAssignment } from '../models/personDetail'
@@ -43,8 +43,8 @@ export function PersonVehiclesCard({ assignments }: PersonVehiclesCardProps) {
                 assignment={assignment}
                 role={tRole(assignment.role)}
                 dates={t('between', {
-                  from: readMonth(assignment.validFrom),
-                  to: readMonth(assignment.validTo ?? assignment.validFrom),
+                  from: formatMonthOfDate(assignment.validFrom),
+                  to: formatMonthOfDate(assignment.validTo ?? assignment.validFrom),
                 })}
               />
             )
@@ -87,9 +87,4 @@ function VehicleRow({ assignment, role, dates }: VehicleRowProps) {
       </div>
     </Link>
   )
-}
-
-function readMonth(date: string): string {
-  const [year, month] = date.split('-').map(Number)
-  return formatMonthYear(year, month).toLowerCase()
 }

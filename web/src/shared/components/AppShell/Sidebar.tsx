@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { sidebarItems } from '@/shared/constants/navigationItems'
 import { useUpcomingBadge } from '@/shared/hooks/useUpcoming'
-import { getInitials } from '@/shared/utils/getInitials'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
 import { isActivePath } from '@/shared/utils/isActivePath'
 import { UpcomingBadge } from './UpcomingBadge'
 
@@ -70,12 +70,7 @@ export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
             !isProfileActive && 'border-sidebar-foreground/25 hover:border-sidebar-foreground/50',
           )}
         >
-          <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-hover"
-            aria-hidden="true"
-          >
-            {getInitials(userName)}
-          </span>
+          <PersonAvatar fullName={userName} size="sm" />
           <span className="min-w-0 flex-1 truncate font-semibold text-sidebar-accent-foreground">{userName}</span>
           <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
         </Link>

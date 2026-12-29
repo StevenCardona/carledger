@@ -14,6 +14,7 @@ import {
   type IdCardReviewFormValues,
   type IdCardReviewValues,
 } from '@/shared/schemas/idCardReviewSchema'
+import { Notice } from '@/shared/components/Notice'
 
 interface IdCardReviewStepProps {
   reading: IdCard
@@ -69,11 +70,7 @@ export function IdCardReviewStep({ reading, isConfirming, errorMessage, onConfir
           )
         })}
       </div>
-      {errorMessage !== undefined && (
-        <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-caption text-destructive-text">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage !== undefined && <Notice tone="destructive">{errorMessage}</Notice>}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onBack} disabled={isConfirming}>
           {t('common.back')}

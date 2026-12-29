@@ -8,10 +8,11 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { cn } from '@/lib/utils'
+import { Badge } from '@/shared/components/Badge'
 import type { UpcomingStatusCounts, UpcomingStatusFilter } from '@/shared/models/upcomingList'
 import { upcomingStatusColours } from '../../constants/upcomingStatusColours'
 import { upcomingStatusOrder } from '../../utils/upcomingFilters'
+import { StatusName } from './StatusName'
 
 interface StatusFilterProps {
   statuses: UpcomingStatusFilter[]
@@ -56,35 +57,13 @@ export function StatusFilter({ statuses, counts, onToggle }: StatusFilterProps) 
               className="min-h-11 px-3 pr-10 text-body"
             >
               <StatusName status={status} />
-              <span
-                className={cn(
-                  'ml-auto min-w-7 rounded-full px-2 py-0.5 text-center text-caption font-semibold tabular-nums',
-                  upcomingStatusColours[status].badge,
-                )}
-              >
+              <Badge tone={upcomingStatusColours[status].badge} className="ml-auto min-w-7 px-2 tabular-nums">
                 {countByStatus[status] ?? '–'}
-              </span>
+              </Badge>
             </DropdownMenuCheckboxItem>
           )
         })}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-interface StatusNameProps {
-  status: UpcomingStatusFilter
-}
-
-/** The dot and the name in the colour of the status, as in the headings of the list. */
-function StatusName({ status }: StatusNameProps) {
-  const t = useTranslations('upcoming.statuses')
-  const colours = upcomingStatusColours[status]
-
-  return (
-    <span className={cn('inline-flex items-center gap-1.5 font-semibold whitespace-nowrap', colours.text)}>
-      <span className={cn('size-2.5 rounded-full', colours.dot)} aria-hidden="true" />
-      {t(status)}
-    </span>
   )
 }

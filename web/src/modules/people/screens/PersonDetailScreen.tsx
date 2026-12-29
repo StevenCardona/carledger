@@ -18,9 +18,9 @@ import { EmptyState } from '@/shared/components/EmptyState'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { LoadingState } from '@/shared/components/LoadingState'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
-import { cn } from '@/lib/utils'
+import { Badge } from '@/shared/components/Badge'
 import { formatDate } from '@/shared/utils/formatDate'
-import { PersonAvatar } from '../components/PersonAvatar'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
 import { PersonDocumentCards } from '../components/PersonDocumentCards'
 import { PersonDocumentDialog } from '../components/PersonDocumentDialog'
 import { PersonFormDialog } from '../components/PersonFormDialog'
@@ -110,7 +110,7 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
               <ArrowLeft aria-hidden="true" />
             </Link>
           </Button>
-          <PersonAvatar fullName={person.fullName} isGenericClient={person.isGenericClient} size="lg" />
+          <PersonAvatar fullName={person.fullName} isGenericClient={person.isGenericClient} size="xl" />
           <div className="min-w-0">
             <h1 className="text-h1">{person.isGenericClient ? t('genericClient') : person.fullName}</h1>
             <span className="text-muted-foreground">
@@ -118,14 +118,7 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
             </span>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <span
-              className={cn(
-                'rounded-full px-2.5 py-0.5 text-caption font-semibold',
-                isActive ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
-              )}
-            >
-              {t(`statuses.${person.status}`)}
-            </span>
+            <Badge tone={isActive ? 'success' : 'neutral'}>{t(`statuses.${person.status}`)}</Badge>
             {!person.isGenericClient && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

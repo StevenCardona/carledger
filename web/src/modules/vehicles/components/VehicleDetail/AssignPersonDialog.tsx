@@ -1,5 +1,6 @@
 'use client'
 
+import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -12,6 +13,8 @@ import { NativeSelect } from '@/shared/components/NativeSelect'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { usePeople } from '@/shared/hooks/usePeople'
 import { readToday } from '@/shared/utils/readToday'
+import { Notice } from '@/shared/components/Notice'
+import { TextField } from '@/shared/components/TextField'
 import { useChangeAssignment } from '../../hooks/vehicleDetail/useChangeAssignment'
 import type { Assignment } from '../../models/assignment'
 import type { AssignmentRole, VehicleDetail } from '../../models/vehicleDetail'
@@ -79,13 +82,9 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
           <div className="flex flex-col gap-2">
             {saved.warnings.map((warning) => {
               return (
-                <p
-                  key={warning.code}
-                  role="status"
-                  className="rounded-xl bg-warning-soft p-3 text-caption text-warning-text"
-                >
+                <Notice key={warning.code} tone="warning">
                   {warning.detail}
-                </p>
+                </Notice>
               )
             })}
           </div>
@@ -136,21 +135,18 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                 onChange={setRole}
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <FieldLabel htmlFor="assign-from" requirement="required">
-                {t('from')}
-              </FieldLabel>
-              <input
-                id="assign-from"
-                type="date"
-                max={today}
-                value={validFrom}
-                className="h-11 rounded-lg border border-input bg-card px-3"
-                onChange={(event) => {
-                  setValidFrom(event.target.value)
-                }}
-              />
-            </div>
+            <TextField
+              id="assign-from"
+              label={t('from')}
+              requirement="required"
+              icon={CalendarDays}
+              type="date"
+              max={today}
+              value={validFrom}
+              onChange={(event) => {
+                setValidFrom(event.target.value)
+              }}
+            />
           </div>
         )}
         <DialogFooter>

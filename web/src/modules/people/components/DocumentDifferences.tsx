@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { Notice } from '@/shared/components/Notice'
 import type { DocumentDifference } from '../models/personDetail'
 
 interface DocumentDifferencesProps {
@@ -12,8 +13,8 @@ export function DocumentDifferences({ differences }: DocumentDifferencesProps) {
   const t = useTranslations('people.differences')
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-warning-soft p-4 text-warning-text">
-      <strong>{t('title')}</strong>
+    <Notice tone="warning" className="gap-3">
+      <strong className="text-body">{t('title')}</strong>
       <p className="text-caption">{t('description')}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-caption">
         {differences.map((difference) => {
@@ -25,6 +26,6 @@ export function DocumentDifferences({ differences }: DocumentDifferencesProps) {
           )
         })}
       </dl>
-    </div>
+    </Notice>
   )
 }
