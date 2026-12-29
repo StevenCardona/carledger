@@ -7,7 +7,6 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { ApiError } from '@/shared/api/ApiError'
-import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { MoneyField } from '@/shared/components/MoneyField'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
@@ -18,7 +17,6 @@ import { useRecordMovement } from '../../hooks/capture/useRecordMovement'
 import type { MovementWarning } from '../../models/movement'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { createExpenseSchema, type ExpenseValues } from '../../schemas/expenseSchema'
-import { pickQuickConcepts } from '../../utils/pickQuickConcepts'
 import { readMovementWarnings } from '../../utils/readMovementWarnings'
 import { CaptureDialogFrame } from './CaptureDialogFrame'
 import { ExpenseConceptSelect } from './ExpenseConceptSelect'
@@ -31,7 +29,7 @@ interface ExpenseDialogProps {
 
 const regressionCode = 'odometer.regression'
 
-/** "Registrar gasto" (wireframe 11): what it was (common ones as chips, all by category) and how much. */
+/** "Registrar gasto" (wireframe 11): what it was, from the list by category, and how much. */
 export function ExpenseDialog({ vehicle, onClose }: ExpenseDialogProps) {
   const t = useTranslations('capture.expense')
   const apiErrorMessage = useApiErrorMessage()
@@ -57,7 +55,6 @@ export function ExpenseDialog({ vehicle, onClose }: ExpenseDialogProps) {
   const errors = form.formState.errors
   const conceptId = useWatch({ control: form.control, name: 'conceptId' })
   const needsDescription = conceptIdsNeedingDescription.includes(conceptId)
-  const quickConcepts = pickQuickConcepts(categories)
 
   const save = async (values: ExpenseValues) => {
     const expense = {
@@ -100,31 +97,17 @@ export function ExpenseDialog({ vehicle, onClose }: ExpenseDialogProps) {
     >
       <form
         id="expense-form"
-        className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+        className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2"
         onSubmit={form.handleSubmit(save)}
         noValidate
       >
-        <div className="flex flex-col gap-2 sm:col-span-2">
-          <ExpenseConceptSelect
-            id="expense-concept"
-            label={t('concept')}
-            pickLabel={t('pickConcept')}
-            errorMessage={validationMessage(errors.conceptId?.message)}
-            registration={form.register('conceptId')}
-          />
-          {quickConcepts.length > 0 && (
-            <ChoiceChips
-              labelledBy="expense-concept"
-              value={conceptId === '' ? null : conceptId}
-              options={quickConcepts.map((concept) => {
-                return { value: concept.id, label: concept.name }
-              })}
-              onChange={(nextConceptId) => {
-                form.setValue('conceptId', nextConceptId, { shouldValidate: true })
-              }}
-            />
-          )}
-        </div>
+        <ExpenseConceptSelect
+          id="expense-concept"
+          label={t('concept')}
+          pickLabel={t('pickConcept')}
+          errorMessage={validationMessage(errors.conceptId?.message)}
+          registration={form.register('conceptId')}
+        />
         <MoneyField
           id="expense-amount"
           label={t('amount')}

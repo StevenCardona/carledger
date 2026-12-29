@@ -68,9 +68,7 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
         control={form.control}
         name="alertLeadDays"
         render={({ field }) => {
-          return (
-            <AlertLeadDaysField value={field.value} onChange={field.onChange} hint={t('onboarding.leadDaysHint')} />
-          )
+          return <AlertLeadDaysField value={field.value} onChange={field.onChange} />
         }}
       />
 

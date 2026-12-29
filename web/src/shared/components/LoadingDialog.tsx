@@ -33,7 +33,7 @@ export function LoadingDialog({ isError, onRetry, onClose }: LoadingDialogProps)
         </DialogHeader>
         {isError && <ErrorState onRetry={onRetry} />}
         {!isError && (
-          <div className="flex flex-col gap-4" aria-hidden="true">
+          <div className="flex flex-col gap-6" aria-hidden="true">
             <Skeleton className="h-11" />
             <Skeleton className="h-11" />
             <Skeleton className="h-11" />

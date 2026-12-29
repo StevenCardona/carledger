@@ -93,8 +93,8 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
           </div>
         )}
         {saved === null && (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-2">
               <FieldLabel htmlFor="assign-person" requirement="required">
                 {t('person')}
               </FieldLabel>
@@ -125,7 +125,7 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                 </p>
               )}
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <FieldLabel id="assign-role" requirement="required">
                 {t('role')}
               </FieldLabel>
@@ -138,7 +138,7 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                 onChange={setRole}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <FieldLabel htmlFor="assign-from" requirement="required">
                 {t('from')}
               </FieldLabel>

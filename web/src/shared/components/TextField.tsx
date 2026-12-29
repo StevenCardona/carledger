@@ -2,7 +2,7 @@
 
 import { Lock, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { FieldRequirement } from '@/shared/models/fieldRequirement'
@@ -17,6 +17,8 @@ interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   requirement?: FieldRequirement
   /** Says at a glance what the field is (KB §16.1: simple, visual). */
   icon?: LucideIcon
+  /** The ⓘ next to the label: explanations go there, not under the field (D-41). */
+  help?: ReactNode
   /** Read from a document by the AI: shown with a padlock, not editable (D-38). */
   isLocked?: boolean
   errorMessage?: string
@@ -28,6 +30,7 @@ export function TextField({
   label,
   requirement,
   icon: Icon,
+  help,
   isLocked = false,
   errorMessage,
   className,
@@ -37,11 +40,14 @@ export function TextField({
   const describedBy = isLocked ? `${id}-locked` : `${id}-error`
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       {label !== undefined && (
-        <FieldLabel htmlFor={id} requirement={isLocked ? undefined : requirement}>
-          {label}
-        </FieldLabel>
+        <div className="flex items-center gap-1">
+          <FieldLabel htmlFor={id} requirement={isLocked ? undefined : requirement}>
+            {label}
+          </FieldLabel>
+          {help}
+        </div>
       )}
       <div className="relative">
         {Icon !== undefined && (

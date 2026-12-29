@@ -89,11 +89,11 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
     >
       <form
         id="income-form"
-        className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+        className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2"
         onSubmit={form.handleSubmit(save)}
         noValidate
       >
-        <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <div className="flex flex-col gap-2 sm:col-span-2">
           <FieldLabel id="income-type" requirement="required">
             {t('type')}
           </FieldLabel>
@@ -134,7 +134,7 @@ export function IncomeDialog({ vehicle, onClose }: IncomeDialogProps) {
           {...form.register('date')}
         />
         {isRental && (
-          <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+          <div className="grid gap-6 sm:col-span-2 sm:grid-cols-2">
             <TextField
               id="income-rented-from"
               label={t('rentedFrom')}

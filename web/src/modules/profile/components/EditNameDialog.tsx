@@ -36,7 +36,7 @@ export function EditNameDialog({ open, onOpenChange, currentName, isSaving, onSa
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
           <DialogHeader>
             <DialogTitle>{t('profile.editTitle')}</DialogTitle>
             <RequiredNote />

@@ -172,7 +172,6 @@ export function PhotosDialog({ vehicle, onClose }: PhotosDialogProps) {
             })}
           </div>
         )}
-        <p className="text-caption text-muted-foreground">{t('optional')}</p>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {tCommon('cancel')}

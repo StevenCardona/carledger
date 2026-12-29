@@ -97,7 +97,7 @@ export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
     >
       <form
         id="fuel-log-form"
-        className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+        className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2"
         onSubmit={form.handleSubmit(save)}
         noValidate
       >
@@ -113,8 +113,9 @@ export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
         <div className="flex flex-col gap-2">
           <TextField
             id="fuel-quantity"
-            label={t('quantity')}
+            label={units.length === 1 ? t(`quantityIn.${units[0]}`) : t('quantity')}
             requirement="required"
+            help={<HelpTip text={t('quantityHelp')} topic={t('quantity')} />}
             icon={Droplets}
             inputMode="decimal"
             placeholder="0"
@@ -139,7 +140,6 @@ export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
               }}
             />
           )}
-          {units.length === 1 && <span className="text-caption text-muted-foreground">{t(`units.${units[0]}`)}</span>}
         </div>
         <TextField
           id="fuel-km"
@@ -150,7 +150,7 @@ export function FuelLogDialog({ vehicle, onClose }: FuelLogDialogProps) {
           errorMessage={validationMessage(errors.km?.message)}
           {...form.register('km')}
         />
-        <label className="flex min-h-11 items-center gap-3 sm:mt-6.5">
+        <label className="flex min-h-11 items-center gap-3 sm:mt-7">
           <input type="checkbox" className="size-5 accent-primary" {...form.register('isFullTank')} />
           <span className="text-caption font-semibold">{t('fullTank')}</span>
           <HelpTip text={t('fullTankHelp')} topic={t('fullTank')} />

@@ -43,7 +43,7 @@ export function PersonSelect({
   const loadError = peopleQuery.isError ? tCommon('listError') : undefined
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <FieldLabel htmlFor={id} requirement={requirement}>
         {label}
       </FieldLabel>

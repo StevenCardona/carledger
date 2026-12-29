@@ -56,8 +56,8 @@ describe('describeMonthResult', () => {
     expect(describeMonthResult(0, 0, 'Profit')).toEqual({ word: 'NoMovements', tone: 'neutral' })
   })
 
-  it('shows the spending of a personal vehicle without income as neither profit nor loss', () => {
-    expect(describeMonthResult(0, 13000, 'None')).toEqual({ word: 'OnlySpending', tone: 'neutral' })
+  it('shows the spending of a personal vehicle without income in red, with its own word', () => {
+    expect(describeMonthResult(0, 13000, 'None')).toEqual({ word: 'OnlySpending', tone: 'bad' })
   })
 
   it('keeps the word of the API and colours it by what is left', () => {

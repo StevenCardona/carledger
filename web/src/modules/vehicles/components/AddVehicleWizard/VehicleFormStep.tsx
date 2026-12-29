@@ -118,7 +118,7 @@ export function VehicleFormStep({
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-[1.7fr_1fr]">
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 rounded-2xl bg-card p-6 shadow-card">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6 rounded-2xl bg-card p-6 shadow-card">
         <p className="flex items-start gap-4 rounded-xl bg-info-soft p-4 text-info-text">
           <Sparkles className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           {t('addVehicle.form.intro')}
@@ -128,7 +128,7 @@ export function VehicleFormStep({
           <UnreadFieldsNotice unreadFields={cardReading.unreadFields} onRetakePhotos={onRetakePhotos} />
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2">
           <TextField
             id="vehicle-plate"
             icon={RectangleHorizontal}
@@ -139,7 +139,7 @@ export function VehicleFormStep({
             {...form.register('plate')}
           />
           {!isCardReplacement && (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <div className="flex items-center gap-1">
                 <FieldLabel htmlFor="vehicle-km" requirement="required">
                   {t('addVehicle.form.km')}
@@ -170,7 +170,7 @@ export function VehicleFormStep({
           )}
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <LockableLabel id="vehicle-type-label" text={t('addVehicle.form.type')} isLocked={isTypeLocked} />
           <Controller
             control={form.control}
@@ -193,7 +193,7 @@ export function VehicleFormStep({
           <FieldError id="vehicle-type-error" message={validationMessage(errors.type?.message)} />
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1">
             <LockableLabel id="vehicle-service-label" text={t('addVehicle.form.service')} isLocked={isServiceLocked} />
             <HelpTip text={t('addVehicle.form.serviceHelp')} topic={t('addVehicle.form.service')} />
@@ -220,7 +220,7 @@ export function VehicleFormStep({
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <TextField
             id="vehicle-brand"
             icon={Tag}
@@ -271,7 +271,7 @@ export function VehicleFormStep({
             />
           )}
           {fields.fuel === null && (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <FieldLabel htmlFor="vehicle-fuel" requirement="optional">
                 {t('addVehicle.form.fuel')}
               </FieldLabel>
@@ -307,8 +307,8 @@ export function VehicleFormStep({
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1">
               <FieldLabel id="vehicle-municipality-label" requirement="required">
                 {t('addVehicle.form.municipality')}
@@ -334,7 +334,7 @@ export function VehicleFormStep({
               }}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1">
               <FieldLabel htmlFor="vehicle-modality" requirement="required">
                 {t('addVehicle.form.modality')}
@@ -378,10 +378,10 @@ export function VehicleFormStep({
           </div>
         </div>
 
-        <section className="flex flex-col gap-4 border-t pt-4">
-          <div>
+        <section className="flex flex-col gap-6 border-t pt-6">
+          <div className="flex items-center gap-1">
             <h2 className="font-semibold">{t('addVehicle.form.detailsTitle')}</h2>
-            <p className="text-caption text-muted-foreground">{t('addVehicle.form.detailsHint')}</p>
+            <HelpTip text={t('addVehicle.form.detailsHelp')} topic={t('addVehicle.form.detailsTitle')} />
           </div>
           <ModalityDetailsFields
             detailNames={chosenModality?.extraData ?? []}
@@ -390,7 +390,7 @@ export function VehicleFormStep({
               return form.register(detailName)
             }}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {!isCardReplacement && (
               <>
                 <TextField

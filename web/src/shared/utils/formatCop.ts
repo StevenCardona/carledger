@@ -5,24 +5,18 @@ const copNumberFormat = new Intl.NumberFormat('es-CO', {
 })
 
 interface FormatCopOptions {
-  /** Adds `+` to incomes and `−` to expenses, for mixed lists (DESIGN §4). */
+  /** Adds `+` to what came in, for mixed lists (DESIGN §4). */
   signed?: boolean
 }
 
-/** Money in COP as DESIGN §4 shows it: `$1.220.965`, never `$ -125.520`; with `signed`, `+$28.000` / `−$40.965`. */
+/**
+ * Money in COP as DESIGN §4 shows it: `$1.220.965`; with `signed`, `+$28.000`.
+ * A negative amount has no "−": whoever shows it paints it red, next to a word that says what it is (D-41).
+ */
 export function formatCop(amount: number, options?: FormatCopOptions): string {
   const digits = copNumberFormat.format(Math.abs(amount))
-  if (options?.signed !== true) {
-    if (amount < 0) {
-      return `−$${digits}`
-    }
-    return `$${digits}`
-  }
-  if (amount > 0) {
+  if (options?.signed === true && amount > 0) {
     return `+$${digits}`
-  }
-  if (amount < 0) {
-    return `−$${digits}`
   }
   return `$${digits}`
 }

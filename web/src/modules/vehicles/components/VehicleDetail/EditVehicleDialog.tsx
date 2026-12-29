@@ -78,7 +78,7 @@ export function EditVehicleDialog({ vehicle, vehicleCatalog, onClose }: EditVehi
         }
       }}
     >
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-[min(52rem,calc(100%-2rem))]">
         <DialogHeader className="flex-row flex-wrap items-center gap-x-4 pr-10">
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
@@ -87,16 +87,16 @@ export function EditVehicleDialog({ vehicle, vehicleCatalog, onClose }: EditVehi
           <RequiredNote />
         </DialogHeader>
         <DialogBody>
-          <form id="edit-vehicle-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
+          <form id="edit-vehicle-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-1">
                   <FieldLabel htmlFor="edit-modality" requirement="required">
                     {t('modality')}
                   </FieldLabel>
                   <HelpTip text={t('modalityHelp')} topic={t('modality')} />
                 </div>
-                <NativeSelect id="edit-modality" icon={BriefcaseBusiness} {...form.register('modality')}>
+                <NativeSelect id="edit-modality" autoFocus icon={BriefcaseBusiness} {...form.register('modality')}>
                   {modalityOptions.map((modality) => {
                     return (
                       <option key={modality.code} value={modality.code}>
@@ -107,19 +107,17 @@ export function EditVehicleDialog({ vehicle, vehicleCatalog, onClose }: EditVehi
                 </NativeSelect>
                 <FieldError id="edit-modality-error" message={validationMessage(errors.modality?.message)} />
               </div>
-              <div className="flex flex-col gap-1.5">
-                <TextField
-                  id="edit-since"
-                  label={t('since')}
-                  requirement="optional"
-                  icon={CalendarDays}
-                  type="date"
-                  disabled={!hasModalityChanged}
-                  errorMessage={validationMessage(errors.since?.message)}
-                  {...form.register('since')}
-                />
-                <span className="text-caption text-muted-foreground">{t('sinceHint')}</span>
-              </div>
+              <TextField
+                id="edit-since"
+                label={t('since')}
+                help={<HelpTip text={t('sinceHelp')} topic={t('since')} />}
+                requirement="optional"
+                icon={CalendarDays}
+                type="date"
+                disabled={!hasModalityChanged}
+                errorMessage={validationMessage(errors.since?.message)}
+                {...form.register('since')}
+              />
             </div>
             <ModalityDetailsFields
               detailNames={chosenModality?.extraData ?? []}
@@ -128,7 +126,7 @@ export function EditVehicleDialog({ vehicle, vehicleCatalog, onClose }: EditVehi
                 return form.register(detailName)
               }}
             />
-            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-3">
               <TextField
                 id="edit-purchase-date"
                 label={t('purchaseDate')}
@@ -158,24 +156,25 @@ export function EditVehicleDialog({ vehicle, vehicleCatalog, onClose }: EditVehi
                 errorMessage={validationMessage(errors.taxAppraisal?.message)}
               />
             </div>
-            <div className="flex flex-col gap-3 rounded-xl border border-dashed p-4">
-              <strong className="flex items-center gap-2">
-                <Lock className="size-4 text-muted-foreground" aria-hidden="true" />
-                {t('lockedTitle')}
-              </strong>
-              <p className="text-caption text-muted-foreground">{t('lockedDescription')}</p>
-              <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-4 rounded-xl border border-dashed p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="flex items-center gap-2">
+                  <Lock className="size-4 text-muted-foreground" aria-hidden="true" />
+                  <strong>{t('lockedTitle')}</strong>
+                  <HelpTip text={t('lockedHelp')} topic={t('lockedTitle')} />
+                </span>
+                <Button asChild variant="secondary" size="sm">
+                  <Link href={`/vehicles/${vehicle.id}/card`}>
+                    <FileText aria-hidden="true" />
+                    {t('uploadCard')}
+                  </Link>
+                </Button>
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2">
                 <TextField id="edit-plate" label={t('plate')} value={vehicle.plate} isLocked readOnly />
                 <TextField id="edit-city" label={t('city')} value={vehicle.municipalityName} isLocked readOnly />
               </div>
-              <Button asChild variant="secondary" size="sm" className="self-start">
-                <Link href={`/vehicles/${vehicle.id}/card`}>
-                  <FileText aria-hidden="true" />
-                  {t('uploadCard')}
-                </Link>
-              </Button>
             </div>
-            <p className="text-caption text-muted-foreground">{t('kmNote')}</p>
           </form>
         </DialogBody>
         <DialogFooter>

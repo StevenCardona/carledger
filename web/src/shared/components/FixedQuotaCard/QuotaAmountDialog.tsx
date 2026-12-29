@@ -5,17 +5,11 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FieldError } from '@/shared/components/FieldError'
 import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
+import { HelpTip } from '@/shared/components/HelpTip'
 import { RequiredNote } from '@/shared/components/RequiredNote'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useChangeQuota } from '@/shared/hooks/useChangeQuota'
@@ -54,20 +48,23 @@ export function QuotaAmountDialog({ quota, onClose }: QuotaAmountDialogProps) {
         }
       }}
     >
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
           <RequiredNote />
         </DialogHeader>
-        <div className="flex flex-col gap-1.5">
-          <FieldLabel htmlFor="quota-amount" requirement="required">
-            {t('label')}
-          </FieldLabel>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-1">
+            <FieldLabel htmlFor="quota-amount" requirement="required">
+              {t('label')}
+            </FieldLabel>
+            <HelpTip text={t('help')} topic={t('label')} />
+          </div>
           <GroupedNumberInput
             id="quota-amount"
             icon={Banknote}
             prefix="$"
+            autoFocus
             value={amount}
             onChange={setAmount}
             aria-required

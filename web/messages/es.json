@@ -124,7 +124,7 @@
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
     "helpTopic": "días de aviso",
-    "help": "Desde esos días antes de que algo venza (SOAT, técnico-mecánica, licencias, mantenimientos por fecha) lo verás como Por vencer en Pendientes. No enviamos correos.",
+    "help": "Desde esos días antes de que algo venza (SOAT, técnico-mecánica, licencias, mantenimientos por fecha) lo verás como Por vencer en Pendientes. No enviamos correos. Lo cambias cuando quieras en tu perfil.",
     "option": "{days} días",
     "saved": "Listo: te avisamos con {days} días."
   },
@@ -132,7 +132,6 @@
     "title": "¡Hola! Cuéntanos de ti",
     "nameLabel": "¿Cómo te llamas?",
     "emailLabel": "Tu correo",
-    "leadDaysHint": "Lo cambias cuando quieras en tu perfil.",
     "cityNotice": "Puedes registrar vehículos tuyos o de otras personas que administras.",
     "consent": "Acepto el tratamiento de mis datos personales según la Ley 1581 de 2012.",
     "readPolicy": "Leer la política",
@@ -306,9 +305,9 @@
       "continue": "Continuar",
       "kmHelp": "El que marca hoy el tablero. Con él calculamos cuándo le toca cada mantenimiento.",
       "detailsTitle": "Más datos",
-      "detailsHint": "Fecha y precio de compra, avalúo y datos de lo que hace. Los puedes completar después.",
       "modalityPlaceholder": "Elige una opción",
-      "cardData": "Otros datos de la tarjeta"
+      "cardData": "Otros datos de la tarjeta",
+      "detailsHelp": "Fecha y precio de compra, avalúo y datos de lo que hace. Los puedes completar después."
     },
     "confirm": {
       "summary": "¡Los datos están listos! Tu {vehicle} {plate} está casi listo.",
@@ -514,7 +513,8 @@
       "received": "Entró",
       "spent": "Salió",
       "leftOver": "Te quedó en {month}",
-      "others": "Otros"
+      "others": "Otros",
+      "shortfall": "Te costó en {month}"
     },
     "movements": {
       "fuelFull": "Tanqueo · tanque lleno",
@@ -557,19 +557,18 @@
       "modality": "¿A qué se dedica?",
       "modalityHelp": "Si cambia (por ejemplo, deja la plataforma), guardamos desde cuándo. Lo anterior queda en su historia.",
       "since": "¿Desde cuándo?",
-      "sinceHint": "Solo si cambias a qué se dedica. Si lo dejas vacío, desde hoy.",
       "purchaseDate": "Fecha de compra",
       "purchasePrice": "Precio de compra",
       "taxAppraisal": "Avalúo",
       "taxAppraisalHelp": "El valor con el que se calcula el impuesto. Sale en el recibo del impuesto de cada año.",
       "lockedTitle": "Datos de la tarjeta",
-      "lockedDescription": "Placa, tipo, servicio, marca, línea, modelo, ciudad de matrícula, combustible, cilindraje, color y números del motor y chasis salen de la tarjeta. Solo cambian si subes una tarjeta nueva.",
       "plate": "Placa",
       "city": "Ciudad de matrícula",
       "uploadCard": "Subir tarjeta nueva",
-      "kmNote": "El kilometraje se cambia con \"Actualizar kilometraje\" o con cada tanqueo y arreglo. Las fotos, con \"Editar fotos\".",
       "save": "Guardar cambios",
-      "saved": "Listo: guardamos los cambios."
+      "saved": "Listo: guardamos los cambios.",
+      "sinceHelp": "Solo si cambias a qué se dedica. Si lo dejas vacío, desde hoy.",
+      "lockedHelp": "Estos datos salen de la tarjeta y solo cambian si subes una nueva. El kilometraje y las fotos se cambian en el menú \"⋯\" del vehículo."
     },
     "photos": {
       "title": "Fotos del vehículo",
@@ -580,7 +579,6 @@
       "remove": "Quitar foto {number}",
       "cover": "Portada",
       "makeCover": "Usar la foto {number} de portada",
-      "optional": "Las fotos son opcionales: el vehículo puede quedar sin fotos.",
       "tooMany": "Puedes tener hasta {max} fotos.",
       "wrongType": "Solo fotos JPG, PNG o WebP.",
       "tooBig": "Cada foto puede pesar hasta 5 MB.",
@@ -708,9 +706,9 @@
       "startDate": "Desde",
       "endDate": "Hasta",
       "totalQuotas": "Número de cuotas",
-      "totalQuotasPlaceholder": "Para un préstamo: se termina sola",
       "save": "Guardar cuota",
-      "saved": "Cuota guardada. Se da por pagada sola; anota solo lo que salga distinto."
+      "saved": "Cuota guardada. Se da por pagada sola; anota solo lo que salga distinto.",
+      "totalQuotasHelp": "Para un préstamo: la cuota se termina sola cuando se completan. Si lo dejas vacío, sigue hasta que la termines."
     }
   },
   "obligationStatus": {
@@ -920,6 +918,12 @@
       "title": "Registrar tanqueo",
       "amount": "¿Cuánto pagaste?",
       "quantity": "¿Cuánto echaste?",
+      "quantityIn": {
+        "Gallon": "¿Cuánto echaste? (galones)",
+        "CubicMeter": "¿Cuánto echaste? (m³)",
+        "KilowattHour": "¿Cuánto cargaste? (kWh)"
+      },
+      "quantityHelp": "La cantidad que marcó el surtidor o que dice el recibo. Sirve para saber cuánto te rinde.",
       "units": {
         "Gallon": "Galones",
         "CubicMeter": "Metros cúbicos (gas)",
@@ -1108,10 +1112,10 @@
     },
     "amount": {
       "title": "Cambiar el monto",
-      "description": "El nuevo monto cuenta desde hoy. Las cuotas anteriores conservan el suyo.",
       "label": "Nuevo monto",
       "required": "Escribe el monto, solo números.",
-      "saved": "Monto actualizado."
+      "saved": "Monto actualizado.",
+      "help": "El nuevo monto cuenta desde hoy. Las cuotas anteriores conservan el suyo."
     }
   },
   "maintenance": {
@@ -1170,11 +1174,9 @@
       "receiptFailed": "Guardamos el mantenimiento, pero no pudimos subir la factura."
     },
     "planItem": {
-      "description": "Ajusta este arreglo a tu vehículo. Los intervalos son de referencia: lo que diga el manual siempre gana.",
       "lastTitle": "¿Cuándo fue el último?",
       "lastDate": "Fecha",
       "lastKm": "Kilometraje",
-      "fromRecord": "El último sale de tus registros de mantenimiento.",
       "intervalTitle": "Cada cuánto se hace",
       "intervalKm": "Cada (km)",
       "intervalMonths": "Cada (meses)",
@@ -1185,7 +1187,9 @@
         "numbersOnly": "Escribe solo números; los intervalos deben ser mayores que 0.",
         "intervalRequired": "Escribe cada cuántos km o meses se hace.",
         "futureDate": "La fecha no puede estar en el futuro."
-      }
+      },
+      "help": "Ajusta este arreglo a tu vehículo. Los intervalos son de referencia: lo que diga el manual siempre gana.",
+      "helpFromRecord": "El último sale de tus registros de mantenimiento. Los intervalos son de referencia: lo que diga el manual siempre gana."
     }
   },
   "home": {

@@ -73,7 +73,7 @@ export function ObligationPaymentDialog({ vehicle, obligation, onClose }: Obliga
           <DialogTitle>{t('title', { document: tObligation(obligation.type) })}</DialogTitle>
           <RequiredNote />
         </DialogHeader>
-        <form id="payment-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
+        <form id="payment-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
           <VehicleChip vehicle={vehicle} />
           <MoneyField
             id="payment-amount"
@@ -92,7 +92,7 @@ export function ObligationPaymentDialog({ vehicle, obligation, onClose }: Obliga
             errorMessage={validationMessage(errors.paidOn?.message)}
             {...form.register('paidOn')}
           />
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1">
               <FieldLabel htmlFor="payment-valid-until" requirement={needsValidUntil ? 'required' : 'optional'}>
                 {t('validUntil')}

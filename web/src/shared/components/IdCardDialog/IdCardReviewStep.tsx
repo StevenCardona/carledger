@@ -51,10 +51,10 @@ export function IdCardReviewStep({ reading, isConfirming, errorMessage, onConfir
   })
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
       <p className="text-muted-foreground">{t('idCard.reviewIntro')}</p>
       <RequiredNote />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         {reviewFields.map((reviewField) => {
           const fieldError = form.formState.errors[reviewField.name]?.message
           return (

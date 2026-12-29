@@ -74,9 +74,9 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
           <DialogTitle>{t('title')}</DialogTitle>
           <RequiredNote />
         </DialogHeader>
-        <form id="odometer-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
+        <form id="odometer-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
           <VehicleChip vehicle={vehicle} />
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <FieldLabel htmlFor="odometer-km" requirement="required">
               {t('km')}
             </FieldLabel>
@@ -105,7 +105,7 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
             <Button
               type="button"
               variant="link"
-              className="self-start px-0"
+              className="h-auto self-start px-0 text-left whitespace-normal"
               onClick={() => {
                 form.setValue('isCorrection', true)
                 form.clearErrors('km')

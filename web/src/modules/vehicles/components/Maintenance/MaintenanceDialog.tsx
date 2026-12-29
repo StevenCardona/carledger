@@ -112,16 +112,16 @@ export function MaintenanceDialog({ vehicle, initialTypeId, onClose }: Maintenan
       submitLabel={t('save')}
       isPending={recordMutation.isPending}
       warnings={[]}
-      isExtraWide
+      width="full"
       onClose={onClose}
     >
       <form
         id="maintenance-form"
-        className="grid grid-cols-1 items-start gap-x-6 gap-y-4 desktop:grid-cols-2"
+        className="grid grid-cols-1 items-start gap-x-8 gap-y-6 desktop:grid-cols-2"
         onSubmit={form.handleSubmit(save)}
         noValidate
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <FieldLabel id="maintenance-types" requirement="required">
             {t('what')}
           </FieldLabel>
@@ -151,7 +151,7 @@ export function MaintenanceDialog({ vehicle, initialTypeId, onClose }: Maintenan
           )}
           <FieldError id="maintenance-types-error" message={validationMessage(errors.typeIds?.message)} />
         </div>
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
           {needsDescription && (
             <div className="sm:col-span-2">
               <TextField
@@ -181,7 +181,7 @@ export function MaintenanceDialog({ vehicle, initialTypeId, onClose }: Maintenan
             errorMessage={validationMessage(errors.km?.message)}
             {...form.register('km')}
           />
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <FieldLabel id="maintenance-corrective" requirement="optional">
               {t('corrective')}
             </FieldLabel>
@@ -264,7 +264,7 @@ export function MaintenanceDialog({ vehicle, initialTypeId, onClose }: Maintenan
             errorMessage={validationMessage(errors.note?.message)}
             {...form.register('note')}
           />
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-2">
             <FieldLabel htmlFor="maintenance-receipt" requirement="optional">
               {t('receipt')}
             </FieldLabel>

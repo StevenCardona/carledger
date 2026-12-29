@@ -6,7 +6,7 @@ export interface MonthResultDescription {
   tone: 'good' | 'bad' | 'neutral'
 }
 
-/** The word and colour of a month's result; a month without movements never says "Ganancia" nor shows green. */
+/** The word and colour of a month's result; money that only went out is red (D-41), a month without movements is neutral. */
 export function describeMonthResult(
   received: number,
   spent: number,
@@ -16,7 +16,7 @@ export function describeMonthResult(
     return { word: 'NoMovements', tone: 'neutral' }
   }
   if (kind === 'None') {
-    return { word: 'OnlySpending', tone: 'neutral' }
+    return { word: 'OnlySpending', tone: 'bad' }
   }
   const isPositive = received - spent >= 0
   return { word: kind, tone: isPositive ? 'good' : 'bad' }

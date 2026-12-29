@@ -5,15 +5,9 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FieldError } from '@/shared/components/FieldError'
+import { HelpTip } from '@/shared/components/HelpTip'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { readToday } from '@/shared/utils/readToday'
@@ -75,16 +69,16 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
         }
       }}
     >
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent aria-describedby={undefined} className="sm:max-w-xl">
+        <DialogHeader className="flex-row items-center gap-1">
           <DialogTitle>{item.name}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
+          <HelpTip text={isEntered ? t('help') : t('helpFromRecord')} topic={item.name} />
         </DialogHeader>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           {isEntered && (
-            <fieldset className="flex flex-col gap-3">
-              <legend className="mb-2 font-semibold">{t('lastTitle')}</legend>
-              <div className="grid gap-4 sm:grid-cols-2">
+            <fieldset className="flex flex-col gap-4">
+              <legend className="mb-4 font-semibold">{t('lastTitle')}</legend>
+              <div className="grid gap-6 sm:grid-cols-2">
                 <TextField
                   id="plan-last-date"
                   label={t('lastDate')}
@@ -92,6 +86,7 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
                   icon={CalendarDays}
                   type="date"
                   max={today}
+                  autoFocus
                   value={lastDoneDate}
                   onChange={(event) => {
                     setLastDoneDate(event.target.value)
@@ -111,16 +106,16 @@ export function PlanItemDialog({ vehicleId, item, onClose }: PlanItemDialogProps
               </div>
             </fieldset>
           )}
-          {!isEntered && <p className="text-caption text-muted-foreground">{t('fromRecord')}</p>}
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 font-semibold">{t('intervalTitle')}</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="flex flex-col gap-4">
+            <legend className="mb-4 font-semibold">{t('intervalTitle')}</legend>
+            <div className="grid gap-6 sm:grid-cols-2">
               <TextField
                 id="plan-interval-km"
                 label={t('intervalKm')}
                 requirement="optional"
                 icon={Gauge}
                 inputMode="numeric"
+                autoFocus={!isEntered}
                 value={intervalKm}
                 onChange={(event) => {
                   setIntervalKm(event.target.value)

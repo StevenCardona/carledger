@@ -125,12 +125,14 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">{t('spent')}</span>
-                  <strong className="text-destructive-text tabular-nums">
-                    {formatCop(-summary.spent, { signed: true })}
-                  </strong>
+                  <strong className="text-destructive-text tabular-nums">{formatCop(summary.spent)}</strong>
                 </div>
                 <div className="flex justify-between gap-2 border-t pt-2">
-                  <strong>{t('leftOver', { month: monthName.toLowerCase() })}</strong>
+                  <strong>
+                    {summary.leftOver >= 0
+                      ? t('leftOver', { month: monthName.toLowerCase() })
+                      : t('shortfall', { month: monthName.toLowerCase() })}
+                  </strong>
                   <strong
                     className={
                       summary.leftOver >= 0 ? 'text-success-text tabular-nums' : 'text-destructive-text tabular-nums'

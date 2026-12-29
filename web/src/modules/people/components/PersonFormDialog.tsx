@@ -116,7 +116,7 @@ export function PersonFormDialog({ person, onClose, onSaved }: PersonFormDialogP
             <DialogBody>
               <form
                 id="person-form"
-                className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+                className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2"
                 onSubmit={form.handleSubmit(save)}
                 noValidate
               >
@@ -161,7 +161,7 @@ export function PersonFormDialog({ person, onClose, onSaved }: PersonFormDialogP
                   errorMessage={validationMessage(errors.fullName?.message)}
                   {...form.register('fullName')}
                 />
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2">
                   <FieldLabel id="person-role" requirement="required">
                     {t('role')}
                   </FieldLabel>
@@ -191,7 +191,7 @@ export function PersonFormDialog({ person, onClose, onSaved }: PersonFormDialogP
                   inputMode="tel"
                   {...form.register('phone')}
                 />
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2">
                   <FieldLabel htmlFor="person-document-type-select" requirement="optional">
                     {t('documentType')}
                   </FieldLabel>

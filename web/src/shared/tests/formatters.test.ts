@@ -14,13 +14,13 @@ describe('formatCop', () => {
     expect(formatCop(40965.6)).toBe('$40.966')
   })
 
-  it('keeps the minus of a loss next to the $ sign, never "$ -"', () => {
-    expect(formatCop(-125520)).toBe('−$125.520')
+  it('shows a negative amount without the minus: the screen paints it red', () => {
+    expect(formatCop(-125520)).toBe('$125.520')
   })
 
-  it('signs incomes and expenses for mixed lists', () => {
+  it('signs only what came in for mixed lists', () => {
     expect(formatCop(28000, { signed: true })).toBe('+$28.000')
-    expect(formatCop(-40965, { signed: true })).toBe('−$40.965')
+    expect(formatCop(-40965, { signed: true })).toBe('$40.965')
     expect(formatCop(0, { signed: true })).toBe('$0')
   })
 })

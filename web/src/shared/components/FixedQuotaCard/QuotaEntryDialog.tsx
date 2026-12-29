@@ -93,7 +93,7 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
           </DialogDescription>
           {type !== 'Forgiveness' && <RequiredNote />}
         </DialogHeader>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           <span id="quota-entry-type" className="sr-only">
             {t('typeLabel')}
           </span>
@@ -114,7 +114,7 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
             }}
           />
           {allowsAmount && (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <FieldLabel htmlFor="quota-entry-amount" requirement={needsAmount ? 'required' : 'optional'}>
                 {t(`amountLabel.${type}`)}
               </FieldLabel>

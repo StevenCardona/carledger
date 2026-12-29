@@ -33,7 +33,7 @@ export function ModalityDetailsFields({ detailNames, registerDetail, idPrefix }:
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-6 sm:grid-cols-2">
       {detailNames.map((detailName) => {
         const id = `${idPrefix}-${detailName}`
         const hint = readHint(detailName, t)
