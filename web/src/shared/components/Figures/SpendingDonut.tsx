@@ -19,7 +19,7 @@ const sliceColours = [
 const sliceClasses = ['bg-primary', 'bg-brand-secondary', 'bg-warning', 'bg-muted-foreground']
 const shownCategoryCount = 3
 
-/** "¿En qué se fue la plata?": this month's spending by category as a donut. */
+/** "¿En qué se fue la plata?": this month's spending by category as a donut, with the values below. */
 export function SpendingDonut({ monthName, byCategory }: SpendingDonutProps) {
   const t = useTranslations('vehicleDetail.history')
   const slices = toSlices(byCategory, t('others'))
@@ -39,33 +39,32 @@ export function SpendingDonut({ monthName, byCategory }: SpendingDonutProps) {
     .join(', ')
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-col items-center gap-5">
       <div
         role="img"
         aria-label={t('whereLabel', { month: monthName, parts })}
-        className="relative flex size-32 shrink-0 items-center justify-center rounded-full"
+        className="relative flex size-52 shrink-0 items-center justify-center rounded-full"
         style={{ background: `conic-gradient(${gradientStops})` }}
       >
-        <div className="flex size-20 flex-col items-center justify-center rounded-full bg-card text-center">
-          <strong className="text-caption tabular-nums">{formatCop(total)}</strong>
+        <div className="flex size-34 flex-col items-center justify-center rounded-full bg-card text-center">
+          <strong className="text-h3 tabular-nums">{formatCop(total)}</strong>
           <span className="text-caption text-muted-foreground">{t('spentCaption')}</span>
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-2 text-caption">
+      <ul className="flex w-full flex-col">
         {slices.map((slice, sliceIndex) => {
           return (
-            <div key={slice.name} className="flex items-start gap-2">
-              <span className={`mt-1 size-2.5 shrink-0 rounded-full ${sliceClasses[sliceIndex]}`} aria-hidden="true" />
-              <span>
-                {slice.name}
-                <br />
-                <strong className="tabular-nums">{formatCop(slice.amount)}</strong> ·{' '}
+            <li key={slice.name} className="flex items-center gap-2 border-t py-2 first:border-t-0">
+              <span className={`size-3 shrink-0 rounded-full ${sliceClasses[sliceIndex]}`} aria-hidden="true" />
+              <span className="min-w-0 flex-1">{slice.name}</span>
+              <strong className="tabular-nums">{formatCop(slice.amount)}</strong>
+              <span className="w-11 text-right text-caption text-muted-foreground tabular-nums">
                 {Math.round((slice.amount / total) * 100)}%
               </span>
-            </div>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </div>
   )
 }

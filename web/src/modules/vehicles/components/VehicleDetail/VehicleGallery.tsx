@@ -4,9 +4,10 @@ import { Camera, CarFront, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { useVehiclePhoto } from '../../hooks/useVehiclePhoto'
-import { PhotoImage } from '../PhotoImage'
+import { useVehiclePhoto } from '@/shared/hooks/useVehiclePhoto'
+import { PhotoImage } from '@/shared/components/PhotoImage'
 
 interface VehicleGalleryProps {
   vehicleId: string
@@ -46,6 +47,7 @@ export function VehicleGallery({ vehicleId, photoIds, vehicleName, onEditPhotos 
   return (
     <div className="flex flex-col gap-2">
       <div className="relative min-h-56 flex-1 overflow-hidden rounded-2xl bg-gradient-to-br from-border to-background lg:min-h-80">
+        {photoQuery.isPending && <Skeleton className="absolute inset-0 rounded-none" />}
         {photoQuery.data !== undefined && (
           <div className="absolute inset-0">
             <PhotoImage photo={photoQuery.data} alt={t('vehicles.photoAlt', { vehicle: vehicleName })} />

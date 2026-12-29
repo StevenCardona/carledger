@@ -100,7 +100,7 @@ export function ProfileScreen() {
   return (
     <>
       {header}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <div className="flex flex-col gap-6">
           <ProfileSummaryCard
             fullName={fullName}
@@ -123,6 +123,7 @@ export function ProfileScreen() {
             <AlertLeadDaysField
               value={profile.alertLeadDays}
               onChange={handleAlertLeadDaysChange}
+              hint={saveProfileMutation.isPending ? t('common.saving') : undefined}
               disabled={saveProfileMutation.isPending}
             />
           </section>

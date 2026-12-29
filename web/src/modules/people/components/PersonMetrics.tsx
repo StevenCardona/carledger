@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatDayMonth } from '@/shared/utils/formatDayMonth'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import type { PersonSummary } from '../models/personSummary'
 
 interface PersonMetricsProps {
@@ -18,7 +18,7 @@ const shownOwedDates = 3
 /** Four figures of the month (wireframe 07b): delivered, quotas met, owes today and delivered this year. */
 export function PersonMetrics({ summary }: PersonMetricsProps) {
   const t = useTranslations('people.metrics')
-  const monthName = formatMonthYear(summary.year, summary.month).split(' ')[0].toLowerCase()
+  const monthName = formatMonthName(summary.year, summary.month)
   const metPercent = summary.quotasDue === 0 ? 0 : Math.round((summary.quotasMet / summary.quotasDue) * 100)
   const owedText =
     summary.owedDates.length > shownOwedDates
@@ -32,6 +32,7 @@ export function PersonMetrics({ summary }: PersonMetricsProps) {
         label={t('delivered', { month: monthName })}
       >
         <strong className="text-h2">{formatCop(summary.deliveredAmount)}</strong>
+        <span className="text-caption text-muted-foreground">{t('deliveredFoot')}</span>
       </MetricCard>
       <MetricCard
         icon={<CalendarCheck className="size-4" aria-hidden="true" />}
@@ -42,7 +43,7 @@ export function PersonMetrics({ summary }: PersonMetricsProps) {
           {summary.quotasMet}{' '}
           <span className="text-base font-normal text-muted-foreground">{t('of', { count: summary.quotasDue })}</span>
         </strong>
-        <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div className="my-1.5 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
           <div className="h-full rounded-full bg-success" style={{ width: `${metPercent}%` }} />
         </div>
       </MetricCard>
@@ -52,13 +53,14 @@ export function PersonMetrics({ summary }: PersonMetricsProps) {
         help={<HelpTip text={t('owesHelp')} topic={t('owes')} />}
       >
         <strong className="text-h2">{formatCop(summary.owesAmount)}</strong>
-        {owedText !== '' && <span className="text-caption text-muted-foreground">{owedText}</span>}
+        <span className="text-caption text-muted-foreground">{owedText === '' ? t('owesNothing') : owedText}</span>
       </MetricCard>
       <MetricCard
         icon={<CalendarRange className="size-4" aria-hidden="true" />}
         label={t('year', { year: summary.year })}
       >
         <strong className="text-h2">{formatCop(summary.deliveredThisYear)}</strong>
+        <span className="text-caption text-muted-foreground">{t('yearFoot')}</span>
       </MetricCard>
     </div>
   )

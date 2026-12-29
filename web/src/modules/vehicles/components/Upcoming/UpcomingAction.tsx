@@ -1,9 +1,11 @@
 'use client'
 
+import { Banknote, Receipt, User, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { LoadingDialog } from '@/shared/components/LoadingDialog'
 import { QuotaEntryDialog } from '@/shared/components/FixedQuotaCard/QuotaEntryDialog'
 import { useQuotaPeriods } from '@/shared/hooks/useQuotaPeriods'
 import type { UpcomingItem } from '@/shared/models/monthFigures'
@@ -33,8 +35,11 @@ export function UpcomingAction({ item }: UpcomingActionProps) {
       return null
     }
     return (
-      <Button asChild variant="secondary" size="sm">
-        <Link href={`/people/${item.personId}`}>{t('seeDriver')}</Link>
+      <Button asChild variant="outline" size="sm">
+        <Link href={`/people/${item.personId}`}>
+          <User aria-hidden="true" />
+          {t('seeDriver')}
+        </Link>
       </Button>
     )
   }
@@ -44,21 +49,24 @@ export function UpcomingAction({ item }: UpcomingActionProps) {
 
   const labels = {
     Obligation: t('registerPayment'),
-    Maintenance: t('done'),
-    Quota: item.quotaDirection === 'Incoming' ? t('collect') : t('registerPayment'),
+    Maintenance: t('registerMaintenance'),
+    Quota: item.quotaDirection === 'Incoming' ? t('registerDebtPayment') : t('registerPayment'),
   }
+  const icons = { Obligation: Receipt, Maintenance: Wrench, Quota: Banknote }
+  const Icon = icons[item.kind]
   const vehicleId = item.vehicleId
 
   return (
     <>
       <Button
         type="button"
-        variant="secondary"
+        variant="outline"
         size="sm"
         onClick={() => {
           setIsOpen(true)
         }}
       >
+        <Icon aria-hidden="true" />
         {labels[item.kind]}
       </Button>
       {isOpen && item.kind === 'Obligation' && (
@@ -68,11 +76,7 @@ export function UpcomingAction({ item }: UpcomingActionProps) {
         <MaintenanceDialogLoader vehicleId={vehicleId} maintenanceTypeId={item.maintenanceTypeId} onClose={close} />
       )}
       {isOpen && item.kind === 'Quota' && item.fixedQuotaId !== null && (
-        <QuotaDialogLoader
-          quotaId={item.fixedQuotaId}
-          partyName={item.counterpartyName ?? item.personName ?? ''}
-          onClose={close}
-        />
+        <QuotaDialogLoader quotaId={item.fixedQuotaId} onClose={close} />
       )}
     </>
   )
@@ -93,7 +97,18 @@ function ObligationDialogLoader({ vehicleId, item, onClose }: ObligationDialogLo
   })
 
   if (vehicleQuery.data === undefined || obligation === undefined) {
-    return null
+    // The document can also be missing from a list that did load (it changed meanwhile): offer to load again.
+    const isError = vehicleQuery.isError || obligationsQuery.isError || obligationsQuery.isSuccess
+    return (
+      <LoadingDialog
+        isError={isError && !vehicleQuery.isFetching && !obligationsQuery.isFetching}
+        onRetry={() => {
+          void vehicleQuery.refetch()
+          void obligationsQuery.refetch()
+        }}
+        onClose={onClose}
+      />
+    )
   }
   return <ObligationPaymentDialog vehicle={vehicleQuery.data} obligation={obligation} onClose={onClose} />
 }
@@ -108,31 +123,39 @@ function MaintenanceDialogLoader({ vehicleId, maintenanceTypeId, onClose }: Main
   const vehicleQuery = useVehicle(vehicleId)
 
   if (vehicleQuery.data === undefined) {
-    return null
+    return (
+      <LoadingDialog
+        isError={vehicleQuery.isError}
+        onRetry={() => {
+          void vehicleQuery.refetch()
+        }}
+        onClose={onClose}
+      />
+    )
   }
   return <MaintenanceDialog vehicle={vehicleQuery.data} initialTypeId={maintenanceTypeId} onClose={onClose} />
 }
 
 interface QuotaDialogLoaderProps {
   quotaId: string
-  partyName: string
   onClose: () => void
 }
 
-/** "Cobrar" records a payment of what is owed (Abono). */
-function QuotaDialogLoader({ quotaId, partyName, onClose }: QuotaDialogLoaderProps) {
+/** "Registrar abono" records a payment of what is owed (Abono). */
+function QuotaDialogLoader({ quotaId, onClose }: QuotaDialogLoaderProps) {
   const [today] = useState(readToday)
   const periodsQuery = useQuotaPeriods(quotaId, today)
 
   if (periodsQuery.data === undefined) {
-    return null
+    return (
+      <LoadingDialog
+        isError={periodsQuery.isError}
+        onRetry={() => {
+          void periodsQuery.refetch()
+        }}
+        onClose={onClose}
+      />
+    )
   }
-  return (
-    <QuotaEntryDialog
-      quota={periodsQuery.data.quota}
-      partyName={partyName}
-      initialType="DebtPayment"
-      onClose={onClose}
-    />
-  )
+  return <QuotaEntryDialog quota={periodsQuery.data.quota} initialType="DebtPayment" onClose={onClose} />
 }

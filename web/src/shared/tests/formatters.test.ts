@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatDate } from '@/shared/utils/formatDate'
 import { formatKm } from '@/shared/utils/formatKm'
+import { formatMonthOfDate } from '@/shared/utils/formatMonthOfDate'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
+import { formatPreviousMonthName } from '@/shared/utils/formatPreviousMonthName'
+import { shortenName } from '@/shared/utils/shortenName'
 
 describe('formatCop', () => {
   it('groups thousands with dots and puts no space after $', () => {
@@ -14,13 +18,13 @@ describe('formatCop', () => {
     expect(formatCop(40965.6)).toBe('$40.966')
   })
 
-  it('keeps the minus of a loss next to the $ sign, never "$ -"', () => {
-    expect(formatCop(-125520)).toBe('−$125.520')
+  it('shows a negative amount without the minus: the screen paints it red', () => {
+    expect(formatCop(-125520)).toBe('$125.520')
   })
 
-  it('signs incomes and expenses for mixed lists', () => {
+  it('signs only what came in for mixed lists', () => {
     expect(formatCop(28000, { signed: true })).toBe('+$28.000')
-    expect(formatCop(-40965, { signed: true })).toBe('−$40.965')
+    expect(formatCop(-40965, { signed: true })).toBe('$40.965')
     expect(formatCop(0, { signed: true })).toBe('$0')
   })
 })
@@ -49,5 +53,34 @@ describe('formatKm', () => {
   it('shows a dash when there is no reading', () => {
     expect(formatKm(null)).toBe('—')
     expect(formatKm(undefined)).toBe('—')
+  })
+})
+
+describe('shortenName', () => {
+  it('keeps the first name and the first surname', () => {
+    expect(shortenName('Carlos Andrés Restrepo Mejía')).toBe('Carlos Restrepo')
+    expect(shortenName('Brayan Mosquera')).toBe('Brayan Mosquera')
+    expect(shortenName('')).toBe('')
+  })
+
+  it('keeps together a surname of several words', () => {
+    expect(shortenName('Juan Carlos de la Cruz Pérez')).toBe('Juan de la Cruz')
+    expect(shortenName('María del Pilar Gómez Ruiz')).toBe('María Gómez')
+  })
+
+  it('leaves three words whole: the second may be a name or a surname', () => {
+    expect(shortenName('Luis Fernando Ospina')).toBe('Luis Fernando Ospina')
+  })
+})
+
+describe('month names', () => {
+  it('writes the month as it goes inside a sentence', () => {
+    expect(formatMonthName(2026, 6)).toBe('junio')
+    expect(formatMonthOfDate('2023-06-14')).toBe('junio 2023')
+  })
+
+  it('goes back to December from January', () => {
+    expect(formatPreviousMonthName(2026, 1)).toBe('diciembre')
+    expect(formatPreviousMonthName(2026, 6)).toBe('mayo')
   })
 })

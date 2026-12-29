@@ -13,14 +13,12 @@ import { IncomeExpenseChart } from '@/shared/components/Figures/IncomeExpenseCha
 import { SpendingDonut } from '@/shared/components/Figures/SpendingDonut'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useProfile } from '@/shared/hooks/useProfile'
-import { useUpcomingBadge } from '@/shared/hooks/useUpcoming'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { defaultUpcomingStatuses, useUpcoming } from '@/shared/hooks/useUpcoming'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import { readToday } from '@/shared/utils/readToday'
 import { ForecastCard } from '../components/ForecastCard'
 import { HomeHero } from '../components/HomeHero'
 import { HomeMetrics } from '../components/HomeMetrics'
-import { HomePendingCard } from '../components/HomePendingCard'
-import { TipAlert } from '../components/TipAlert'
 import { VehicleRanking } from '../components/VehicleRanking'
 import { WeekDeliveries } from '../components/WeekDeliveries'
 import { useDashboardSummary } from '../hooks/useDashboardSummary'
@@ -34,7 +32,7 @@ interface HomeScreenProps {
   registerAction: ReactNode
 }
 
-/** Inicio (wireframe 03): how the month goes for every vehicle, who owes you, what you owe and what is pending. */
+/** Inicio (wireframe 03): how the month goes for every vehicle, who owes you, what you owe and what to pay next. */
 export function HomeScreen({ registerAction }: HomeScreenProps) {
   const t = useTranslations('home')
   const apiErrorMessage = useApiErrorMessage()
@@ -47,10 +45,10 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
   const quotaWeekQuery = useQuotaWeek()
   const tipQuery = useTip()
   const profileQuery = useProfile()
-  const pendingCount = useUpcomingBadge()
+  const upcomingQuery = useUpcoming(defaultUpcomingStatuses, [])
   const summary = summaryQuery.data
   const firstName = (profileQuery.data?.fullName ?? '').split(' ')[0]
-  const monthName = summary === undefined ? '' : formatMonthYear(summary.year, summary.month).split(' ')[0]
+  const monthName = summary === undefined ? '' : formatMonthName(summary.year, summary.month)
   const tip = tipQuery.data ?? null
   const weekQuotas = quotaWeekQuery.data?.quotas ?? []
 
@@ -58,7 +56,8 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
     <HomeHero
       firstName={firstName}
       summary={summary}
-      pendingCount={pendingCount}
+      pendingCount={upcomingQuery.data?.badge}
+      tip={tip}
       month={month}
       monthOptions={monthOptions}
       onMonthChange={setMonth}
@@ -118,28 +117,30 @@ export function HomeScreen({ registerAction }: HomeScreenProps) {
     <div className="flex flex-col gap-4">
       {hero}
       <HomeMetrics summary={summary} trend={trendQuery.data} />
-      {tip !== null && <TipAlert tip={tip} />}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <VehicleRanking vehicles={summary.vehicles} monthName={monthName.toLowerCase()} />
+          <VehicleRanking vehicles={summary.vehicles} />
           <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-h3">{t('trendTitle')}</h2>
               <ChartLegend />
             </div>
-            {trendQuery.data === undefined && <Skeleton className="h-48" />}
+            {trendQuery.isPending && <Skeleton className="h-48" />}
+            {trendQuery.data === undefined && trendQuery.isError && (
+              <ErrorState
+                onRetry={() => {
+                  void trendQuery.refetch()
+                }}
+              />
+            )}
             {trendQuery.data !== undefined && <IncomeExpenseChart trend={trendQuery.data} />}
           </section>
           {weekQuotas.length > 0 && <WeekDeliveries quotas={weekQuotas} />}
         </div>
         <aside className="flex min-w-0 flex-col gap-4">
-          <HomePendingCard />
           <section className="rounded-2xl bg-card p-4 shadow-card">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-h3">{t('spendingTitle')}</h2>
-              <span className="text-caption text-muted-foreground">{monthName}</span>
-            </div>
-            <SpendingDonut monthName={monthName.toLowerCase()} byCategory={summary.byCategory} />
+            <h2 className="mb-4 text-h3">{t('spendingTitle')}</h2>
+            <SpendingDonut monthName={monthName} byCategory={summary.byCategory} />
           </section>
           <ForecastCard />
         </aside>

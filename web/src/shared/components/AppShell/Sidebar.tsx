@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { sidebarItems } from '@/shared/constants/navigationItems'
 import { useUpcomingBadge } from '@/shared/hooks/useUpcoming'
-import { getInitials } from '@/shared/utils/getInitials'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
 import { isActivePath } from '@/shared/utils/isActivePath'
 import { UpcomingBadge } from './UpcomingBadge'
 
@@ -19,7 +19,7 @@ interface SidebarProps {
   action: ReactNode
 }
 
-/** Desktop menu (DESIGN §6.8): wordmark on a white plate, the sections, then who is signed in and Cerrar sesión. */
+/** Desktop menu (DESIGN §6.8): wordmark for dark backgrounds, "Registrar algo", the sections, then who is signed in and Cerrar sesión. */
 export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
   const t = useTranslations()
   const currentPath = usePathname()
@@ -31,9 +31,9 @@ export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
       <Link
         href="/"
         aria-label={t('app.goHome')}
-        className="mb-6 flex items-center justify-center rounded-lg bg-card px-3 py-2 shadow-md"
+        className="mb-6 flex items-center justify-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
       >
-        <Image src="/logo-wordmark.png" alt={t('app.name')} width={176} height={39} priority />
+        <Image src="/logo-wordmark-dark.png" alt={t('app.name')} width={200} height={44} priority />
       </Link>
 
       {action}
@@ -70,12 +70,7 @@ export function Sidebar({ userName, onSignOut, action }: SidebarProps) {
             !isProfileActive && 'border-sidebar-foreground/25 hover:border-sidebar-foreground/50',
           )}
         >
-          <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-hover"
-            aria-hidden="true"
-          >
-            {getInitials(userName)}
-          </span>
+          <PersonAvatar fullName={userName} size="sm" />
           <span className="min-w-0 flex-1 truncate font-semibold text-sidebar-accent-foreground">{userName}</span>
           <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
         </Link>

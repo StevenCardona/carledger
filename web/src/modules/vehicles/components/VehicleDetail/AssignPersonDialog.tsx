@@ -1,17 +1,20 @@
 'use client'
 
+import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { NativeSelect } from '@/shared/components/NativeSelect'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { usePeople } from '@/shared/hooks/usePeople'
 import { readToday } from '@/shared/utils/readToday'
+import { Notice } from '@/shared/components/Notice'
+import { TextField } from '@/shared/components/TextField'
 import { useChangeAssignment } from '../../hooks/vehicleDetail/useChangeAssignment'
 import type { Assignment } from '../../models/assignment'
 import type { AssignmentRole, VehicleDetail } from '../../models/vehicleDetail'
@@ -79,21 +82,19 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
           <div className="flex flex-col gap-2">
             {saved.warnings.map((warning) => {
               return (
-                <p
-                  key={warning.code}
-                  role="status"
-                  className="rounded-xl bg-warning-soft p-3 text-caption text-warning-text"
-                >
+                <Notice key={warning.code} tone="warning">
                   {warning.detail}
-                </p>
+                </Notice>
               )
             })}
           </div>
         )}
         {saved === null && (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="assign-person">{t('person')}</Label>
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-2">
+              <FieldLabel htmlFor="assign-person" requirement="required">
+                {t('person')}
+              </FieldLabel>
               <NativeSelect
                 id="assign-person"
                 value={personId}
@@ -102,7 +103,7 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                   setPersonId(event.target.value)
                 }}
               >
-                <option value="">{t('pickPerson')}</option>
+                <option value="">{peopleQuery.isPending ? tCommon('loading') : t('pickPerson')}</option>
                 {people.map((person) => {
                   return (
                     <option key={person.id} value={person.id}>
@@ -111,6 +112,7 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                   )
                 })}
               </NativeSelect>
+              {peopleQuery.isError && <p className="text-caption text-destructive-text">{tCommon('listError')}</p>}
               {peopleQuery.isSuccess && people.length === 0 && (
                 <p className="text-caption text-muted-foreground">
                   {t('noPeople')}{' '}
@@ -120,10 +122,10 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                 </p>
               )}
             </div>
-            <div className="flex flex-col gap-1.5">
-              <span id="assign-role" className="text-sm font-medium">
+            <div className="flex flex-col gap-2">
+              <FieldLabel id="assign-role" requirement="required">
                 {t('role')}
-              </span>
+              </FieldLabel>
               <ChoiceChips
                 labelledBy="assign-role"
                 value={role}
@@ -133,19 +135,18 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
                 onChange={setRole}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="assign-from">{t('from')}</Label>
-              <input
-                id="assign-from"
-                type="date"
-                max={today}
-                value={validFrom}
-                className="h-11 rounded-lg border border-input bg-card px-3"
-                onChange={(event) => {
-                  setValidFrom(event.target.value)
-                }}
-              />
-            </div>
+            <TextField
+              id="assign-from"
+              label={t('from')}
+              requirement="required"
+              icon={CalendarDays}
+              type="date"
+              max={today}
+              value={validFrom}
+              onChange={(event) => {
+                setValidFrom(event.target.value)
+              }}
+            />
           </div>
         )}
         <DialogFooter>
@@ -161,7 +162,9 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
               </Button>
               <Button
                 type="button"
-                disabled={personId === '' || validFrom === '' || changeMutation.isPending}
+                disabled={personId === '' || validFrom === ''}
+                isLoading={changeMutation.isPending}
+                loadingLabel={tCommon('saving')}
                 onClick={() => {
                   void assign()
                 }}

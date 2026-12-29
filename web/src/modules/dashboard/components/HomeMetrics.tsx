@@ -6,8 +6,12 @@ import { DifferenceText } from '@/shared/components/Figures/DifferenceText'
 import { MetricCard } from '@/shared/components/Figures/MetricCard'
 import type { TrendMonth } from '@/shared/models/monthFigures'
 import { formatCop } from '@/shared/utils/formatCop'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
+import { formatPreviousMonthName } from '@/shared/utils/formatPreviousMonthName'
+import { shortenName } from '@/shared/utils/shortenName'
+import { resultToneColours } from '../constants/resultToneColours'
 import type { DashboardSummary } from '../models/dashboardSummary'
+import { describeMonthResult } from '../utils/describeMonthResult'
 import { Sparkline } from './Sparkline'
 
 interface HomeMetricsProps {
@@ -15,18 +19,20 @@ interface HomeMetricsProps {
   trend: TrendMonth[] | undefined
 }
 
-/** Entró · Salió · Resultado · Te deben (wireframe 03). */
+/** Entró · Salió · Resultado · Te deben (wireframe 03): each card says one short line under its figure (D-40). */
 export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
   const t = useTranslations('home.metrics')
+  const tResult = useTranslations('home.resultWords')
   const previous = summary.previous
-  const previousMonthName = readPreviousMonthName(summary.year, summary.month)
+  const monthName = formatMonthName(summary.year, summary.month)
+  const previousMonthName = formatPreviousMonthName(summary.year, summary.month)
   const receivedValues = (trend ?? []).map((trendMonth) => {
     return trendMonth.received
   })
   const spentValues = (trend ?? []).map((trendMonth) => {
     return trendMonth.spent
   })
-  const isPositive = summary.leftOver >= 0
+  const result = describeMonthResult(summary.received, summary.spent, summary.result.kind)
   const mainDebtor = summary.mainDebtor
 
   return (
@@ -38,7 +44,11 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
         value={formatCop(summary.received)}
         aside={<Sparkline values={receivedValues} className="text-success" />}
         foot={
-          previous !== null && (
+          previous === null ? (
+            <span>
+              {summary.received === 0 ? t('noReceived', { month: monthName }) : t('receivedIn', { month: monthName })}
+            </span>
+          ) : (
             <DifferenceText
               difference={previous.receivedDifference}
               isLessBetter={false}
@@ -54,7 +64,9 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
         value={formatCop(summary.spent)}
         aside={<Sparkline values={spentValues} className="text-primary" />}
         foot={
-          previous !== null && (
+          previous === null ? (
+            <span>{summary.spent === 0 ? t('noSpent', { month: monthName }) : t('spentIn', { month: monthName })}</span>
+          ) : (
             <DifferenceText difference={previous.spentDifference} isLessBetter comparedMonth={previousMonthName} />
           )
         }
@@ -65,14 +77,11 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
         label={t('result')}
         help={t('resultHelp')}
         value={formatCop(summary.leftOver, { signed: true })}
-        valueClassName={isPositive ? 'text-success-text' : 'text-destructive-text'}
+        valueClassName={resultToneColours[result.tone]}
         foot={
-          <>
-            <span className={isPositive ? 'font-semibold text-success-text' : 'font-semibold text-destructive-text'}>
-              {t(`resultWords.${summary.result.kind}`)}
-            </span>
-            <span>{t('resultFoot')}</span>
-          </>
+          <span className={result.tone === 'neutral' ? undefined : resultToneColours[result.tone]}>
+            {tResult(result.word)}
+          </span>
         }
       />
       <MetricCard
@@ -83,7 +92,9 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
         value={formatCop(summary.owedToYou)}
         foot={
           <>
-            <span className="truncate">{mainDebtor === null ? t('nobodyOwes') : mainDebtor.personName}</span>
+            <span className="truncate">
+              {mainDebtor === null ? t('nobodyOwes') : shortenName(mainDebtor.personName)}
+            </span>
             {summary.youOwe > 0 && (
               <span className="whitespace-nowrap">
                 {t.rich('youOwe', {
@@ -99,11 +110,4 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
       />
     </div>
   )
-}
-
-function readPreviousMonthName(year: number, month: number): string {
-  const previousMonth = month === 1 ? 12 : month - 1
-  const previousYear = month === 1 ? year - 1 : year
-  const name = formatMonthYear(previousYear, previousMonth).split(' ')[0]
-  return name.toLowerCase()
 }

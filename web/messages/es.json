@@ -13,6 +13,7 @@
     "help": "Ayuda",
     "profile": "Perfil",
     "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión…",
     "mainMenu": "Menú principal",
     "upcomingCount": "{count, plural, =0 {Pendientes} one {Pendientes: # por atender} other {Pendientes: # por atender}}"
   },
@@ -26,7 +27,11 @@
     "save": "Guardar",
     "continue": "Continuar",
     "back": "Volver",
-    "lockedHint": "Lo leímos del documento. Si está mal, toma otra foto."
+    "lockedHint": "Lo leímos del documento. Si está mal, toma otra foto.",
+    "saving": "Guardando…",
+    "uploading": "Subiendo…",
+    "optionalMark": "(opcional)",
+    "listError": "No pudimos cargar la lista. Cierra e inténtalo de nuevo."
   },
   "states": {
     "errorTitle": "Algo salió mal",
@@ -118,7 +123,7 @@
   "alertLeadDays": {
     "label": "¿Con cuánto tiempo te avisamos lo que vence?",
     "helpTopic": "días de aviso",
-    "help": "Desde esos días antes de que algo venza (SOAT, técnico-mecánica, licencias, mantenimientos por fecha) lo verás como Por vencer en Pendientes. No enviamos correos.",
+    "help": "Desde esos días antes de que algo venza (SOAT, técnico-mecánica, licencias, mantenimientos por fecha) lo verás como Por vencer en Pendientes. No enviamos correos. Lo cambias cuando quieras en tu perfil.",
     "option": "{days} días",
     "saved": "Listo: te avisamos con {days} días."
   },
@@ -126,7 +131,6 @@
     "title": "¡Hola! Cuéntanos de ti",
     "nameLabel": "¿Cómo te llamas?",
     "emailLabel": "Tu correo",
-    "leadDaysHint": "Lo cambias cuando quieras en tu perfil.",
     "cityNotice": "Puedes registrar vehículos tuyos o de otras personas que administras.",
     "consent": "Acepto el tratamiento de mis datos personales según la Ley 1581 de 2012.",
     "readPolicy": "Leer la política",
@@ -238,11 +242,11 @@
     "alert": {
       "overdue": "Vencido",
       "soon": "Pronto",
-      "days": "{count, plural, =0 {hoy} one {# día} other {# días}}",
-      "owesYou": "{name} te debe"
+      "days": "{count, plural, =0 {hoy} one {# día} other {# días}}"
     },
     "previousPhoto": "Foto anterior",
-    "nextPhoto": "Foto siguiente"
+    "nextPhoto": "Foto siguiente",
+    "seeDetail": "Ver detalle"
   },
   "addVehicle": {
     "steps": {
@@ -298,10 +302,10 @@
       "cancel": "Cancelar",
       "continue": "Continuar",
       "kmHelp": "El que marca hoy el tablero. Con él calculamos cuándo le toca cada mantenimiento.",
-      "detailsTitle": "Detalles (opcionales)",
-      "detailsHint": "Fecha y precio de compra, avalúo y datos de lo que hace. Los puedes completar después.",
+      "detailsTitle": "Más datos",
       "modalityPlaceholder": "Elige una opción",
-      "cardData": "Otros datos de la tarjeta"
+      "cardData": "Otros datos de la tarjeta",
+      "detailsHelp": "Fecha y precio de compra, avalúo y datos de lo que hace. Los puedes completar después."
     },
     "confirm": {
       "summary": "¡Los datos están listos! Tu {vehicle} {plate} está casi listo.",
@@ -401,6 +405,8 @@
     "month": {
       "compared": "Comparado con {month}",
       "spent": "Gastaste",
+      "spentFoot": "Lo que salió este mes",
+      "resultFoot": "Ingresos menos gastos",
       "profit": "Te dejó (ganancia)",
       "loss": "Perdiste",
       "netCost": "Costo neto",
@@ -476,8 +482,6 @@
       "expiredOn": "Venció el {date}",
       "kmLeft": "Faltan {km}",
       "kmOver": "Se pasó por {km}",
-      "owesYou": "{name} te debe",
-      "youOwe": "Le debes a {name}",
       "since": "Desde el {date}",
       "overdue": "Vencido",
       "soon": "Pronto",
@@ -505,7 +509,8 @@
       "received": "Entró",
       "spent": "Salió",
       "leftOver": "Te quedó en {month}",
-      "others": "Otros"
+      "others": "Otros",
+      "shortfall": "Te costó en {month}"
     },
     "movements": {
       "fuelFull": "Tanqueo · tanque lleno",
@@ -528,13 +533,7 @@
       "help": "El documento del vehículo. Si algo de la tarjeta cambia (por ejemplo, el color), sube la nueva: la anterior queda en el historial.",
       "current": "Vigente",
       "previous": "Anterior",
-      "uploadedOn": "Subida el {date}",
       "view": "Ver",
-      "front": "Frente",
-      "back": "Reverso",
-      "noBack": "Sin foto del reverso.",
-      "imageError": "No pudimos cargar esta foto.",
-      "dialogTitle": "Tarjeta de propiedad",
       "saved": "Listo: guardamos la tarjeta nueva. La anterior queda en el historial.",
       "verified": "Verificada",
       "since": "Desde el {date}",
@@ -548,19 +547,18 @@
       "modality": "¿A qué se dedica?",
       "modalityHelp": "Si cambia (por ejemplo, deja la plataforma), guardamos desde cuándo. Lo anterior queda en su historia.",
       "since": "¿Desde cuándo?",
-      "sinceHint": "Solo si cambias a qué se dedica. Si lo dejas vacío, desde hoy.",
       "purchaseDate": "Fecha de compra",
       "purchasePrice": "Precio de compra",
       "taxAppraisal": "Avalúo",
       "taxAppraisalHelp": "El valor con el que se calcula el impuesto. Sale en el recibo del impuesto de cada año.",
       "lockedTitle": "Datos de la tarjeta",
-      "lockedDescription": "Placa, tipo, servicio, marca, línea, modelo, ciudad de matrícula, combustible, cilindraje, color y números del motor y chasis salen de la tarjeta. Solo cambian si subes una tarjeta nueva.",
       "plate": "Placa",
       "city": "Ciudad de matrícula",
       "uploadCard": "Subir tarjeta nueva",
-      "kmNote": "El kilometraje se cambia con \"Actualizar kilometraje\" o con cada tanqueo y arreglo. Las fotos, con \"Editar fotos\".",
       "save": "Guardar cambios",
-      "saved": "Listo: guardamos los cambios."
+      "saved": "Listo: guardamos los cambios.",
+      "sinceHelp": "Solo si cambias a qué se dedica. Si lo dejas vacío, desde hoy.",
+      "lockedHelp": "Estos datos salen de la tarjeta y solo cambian si subes una nueva. El kilometraje y las fotos se cambian en el menú \"⋯\" del vehículo."
     },
     "photos": {
       "title": "Fotos del vehículo",
@@ -571,7 +569,6 @@
       "remove": "Quitar foto {number}",
       "cover": "Portada",
       "makeCover": "Usar la foto {number} de portada",
-      "optional": "Las fotos son opcionales: el vehículo puede quedar sin fotos.",
       "tooMany": "Puedes tener hasta {max} fotos.",
       "wrongType": "Solo fotos JPG, PNG o WebP.",
       "tooBig": "Cada foto puede pesar hasta 5 MB.",
@@ -608,7 +605,6 @@
       "amount": "¿Cuánto pagaste?",
       "paidOn": "¿Cuándo?",
       "validUntil": "¿Hasta cuándo es válido?",
-      "validUntilOptional": "¿Hasta cuándo es válido? (opcional)",
       "validUntilHelp": "Si no lo sabes, lo calculamos con la fecha del pago.",
       "validUntilHelpRequired": "Este documento no tiene una vigencia fija: escribe la fecha que dice el recibo o el documento.",
       "save": "Guardar pago",
@@ -697,13 +693,12 @@
         "Saturday": "sábado",
         "Sunday": "domingo"
       },
-      "details": "Agregar detalles (desde y hasta, número de cuotas)",
       "startDate": "Desde",
-      "endDate": "Hasta (opcional)",
+      "endDate": "Hasta",
       "totalQuotas": "Número de cuotas",
-      "totalQuotasPlaceholder": "Para un préstamo: se termina sola",
       "save": "Guardar cuota",
-      "saved": "Cuota guardada. Se da por pagada sola; anota solo lo que salga distinto."
+      "saved": "Cuota guardada. Se da por pagada sola; anota solo lo que salga distinto.",
+      "totalQuotasHelp": "Para un préstamo: la cuota se termina sola cuando se completan. Si lo dejas vacío, sigue hasta que la termines."
     }
   },
   "obligationStatus": {
@@ -772,8 +767,6 @@
         "Helper": "Ayudante"
       },
       "phone": "Teléfono",
-      "optional": "Opcional",
-      "details": "Agregar detalles (documento, licencia y vencimientos, nota)",
       "documentType": "Tipo de documento",
       "noDocumentType": "Sin documento",
       "documentTypes": {
@@ -784,7 +777,7 @@
       },
       "documentNumber": "Número de documento",
       "licenceNumber": "Número de licencia",
-      "licenceCategories": "Categorías de la licencia y su vencimiento",
+      "licenceCategories": "Categorías de la licencia",
       "category": "Categoría",
       "expiryDate": "Vence el",
       "addCategory": "Agregar categoría",
@@ -835,19 +828,14 @@
         "UpToDate": "Vigente",
         "NoData": "Sin datos"
       },
-      "history": "Fotos anteriores",
-      "uploadedOn": "Subida el {date}",
-      "front": "Frente",
-      "back": "Reverso",
-      "noBack": "No se subió el reverso.",
-      "imageError": "No pudimos cargar la foto."
+      "history": "Fotos anteriores"
     },
     "vehicles": {
       "title": "Vehículos",
       "none": "No tiene vehículos asignados. Asígnalo desde la página del vehículo.",
-      "since": "{role} · desde {date}",
+      "since": "Desde {date}",
       "before": "Antes",
-      "between": "{role} · de {from} a {to}"
+      "between": "De {from} a {to}"
     },
     "frequencies": {
       "Daily": "diaria",
@@ -863,10 +851,15 @@
       "owes": "Te debe hoy",
       "owesHelp": "Cuotas que no pagó o pagó a medias, menos los abonos. Si le perdonas una deuda, sale de aquí.",
       "owedCount": "{count} cuotas",
-      "year": "Entregado en {year}"
+      "year": "Entregado en {year}",
+      "deliveredFoot": "Lo que pagó este mes",
+      "owesNothing": "No te debe nada",
+      "yearFoot": "Desde enero"
     },
     "deliveries": {
       "title": "Entregas de {month}",
+      "register": "Registrar pago",
+      "tapADay": "Toca un día para anotar qué pasó.",
       "none": "Este mes todavía no le ha tocado ninguna cuota.",
       "thisWeek": "Esta semana",
       "owes": "Debe {amount}",
@@ -912,6 +905,12 @@
       "title": "Registrar tanqueo",
       "amount": "¿Cuánto pagaste?",
       "quantity": "¿Cuánto echaste?",
+      "quantityIn": {
+        "Gallon": "¿Cuánto echaste? (galones)",
+        "CubicMeter": "¿Cuánto echaste? (m³)",
+        "KilowattHour": "¿Cuánto cargaste? (kWh)"
+      },
+      "quantityHelp": "La cantidad que marcó el surtidor o que dice el recibo. Sirve para saber cuánto te rinde.",
       "units": {
         "Gallon": "Galones",
         "CubicMeter": "Metros cúbicos (gas)",
@@ -920,7 +919,6 @@
       "km": "Kilometraje",
       "fullTank": "¿Llenaste el tanque?",
       "fullTankHelp": "Con dos tanqueos seguidos de tanque lleno calculamos cuántos km anda con un galón.",
-      "details": "Agregar detalles (fecha, estación, conductor)",
       "date": "Fecha",
       "station": "Estación",
       "person": "¿Quién tanqueó?",
@@ -934,10 +932,8 @@
       "pickConcept": "Elige un concepto",
       "amount": "¿Cuánto fue?",
       "description": "¿Qué fue exactamente?",
-      "details": "Agregar detalles (fecha, kilometraje, proveedor, nota, conductor)",
       "date": "Fecha",
       "km": "Kilometraje",
-      "optional": "Opcional",
       "provider": "Proveedor",
       "note": "Nota",
       "person": "¿Quién lo hizo?",
@@ -957,13 +953,11 @@
       },
       "rentedFrom": "Salió el",
       "rentedTo": "Volvió el",
-      "details": "Agregar detalles (fecha, conductor o cliente, kilometraje, nota)",
       "date": "Fecha",
       "person": "¿Quién te pagó?",
       "mainDriver": "El conductor principal",
       "nobody": "Nadie en particular",
       "km": "Kilometraje",
-      "optional": "Opcional",
       "note": "Nota",
       "save": "Guardar ingreso",
       "saved": "Ingreso guardado."
@@ -1039,11 +1033,13 @@
     },
     "legend": {
       "paid": "Pagó",
+      "partlyPaid": "Una parte",
       "notPaid": "No pagó",
       "off": "No se cobra"
     },
     "periodStates": {
       "Paid": "pagó",
+      "PaidLater": "pagó después",
       "PartlyPaid": "pagó una parte",
       "NotPaid": "no pagó",
       "NotApplicable": "no se cobra",
@@ -1052,7 +1048,7 @@
     "eventTypes": {
       "NotPaid": "No se pagó",
       "PartialPayment": "Pagó una parte",
-      "NotApplicable": "No aplica",
+      "NotApplicable": "No se cobró",
       "DebtPayment": "Abono a la deuda",
       "Forgiveness": "Deuda perdonada",
       "AmountChange": "Cambio de monto",
@@ -1060,18 +1056,17 @@
       "Resume": "Reanudó"
     },
     "entry": {
-      "title": "{name} · novedad de la cuota",
-      "quota": "Cuota de {amount}",
-      "owed": "debe {amount}",
-      "help": "No aplica: ese día no se cobra (descanso, taller). Abono: paga algo de lo que debía. Perdonar: la deuda sale del saldo.",
-      "helpTopic": "Novedades de la cuota",
+      "title": "Novedad de la cuota",
+      "quota": "cuota de {amount}",
+      "debt": "Debe {amount} en total",
+      "debtOldestFirst": "Debe {amount} en total. Primero se cubre lo más viejo.",
       "typeLabel": "¿Qué pasó?",
       "types": {
         "NotPaid": "No se pagó",
         "PartialPayment": "Pagó una parte",
-        "NotApplicable": "No aplica",
-        "DebtPayment": "Abono",
-        "Forgiveness": "Perdonar"
+        "NotApplicable": "No se cobra",
+        "DebtPayment": "Abono a la deuda",
+        "Forgiveness": "Perdonar la deuda"
       },
       "amountLabel": {
         "NotPaid": "Monto",
@@ -1105,10 +1100,10 @@
     },
     "amount": {
       "title": "Cambiar el monto",
-      "description": "El nuevo monto cuenta desde hoy. Las cuotas anteriores conservan el suyo.",
       "label": "Nuevo monto",
       "required": "Escribe el monto, solo números.",
-      "saved": "Monto actualizado."
+      "saved": "Monto actualizado.",
+      "help": "El nuevo monto cuenta desde hoy. Las cuotas anteriores conservan el suyo."
     }
   },
   "maintenance": {
@@ -1154,26 +1149,22 @@
       "corrective": "¿Fue por una falla?",
       "preventive": "Preventivo",
       "correctiveOption": "Correctivo",
-      "details": "Agregar detalles (fecha, taller, repuestos y mano de obra, tiempo en el taller, nota o factura)",
       "date": "Fecha",
       "workshop": "Taller",
-      "workshopPlaceholder": "Escribe o elige uno que ya usaste",
+      "workshopPlaceholder": "Escribe o elige uno",
       "parts": "Repuestos",
       "labor": "Mano de obra",
-      "hours": "Tiempo en el taller (horas)",
-      "hoursPlaceholder": "Opcional",
+      "hours": "Horas en el taller",
       "note": "Nota",
-      "receipt": "Foto de la factura (opcional)",
+      "receipt": "Foto de la factura",
       "save": "Guardar mantenimiento",
       "saved": "Mantenimiento guardado. El plan ya cuenta desde aquí.",
       "receiptFailed": "Guardamos el mantenimiento, pero no pudimos subir la factura."
     },
     "planItem": {
-      "description": "Ajusta este arreglo a tu vehículo. Los intervalos son de referencia: lo que diga el manual siempre gana.",
       "lastTitle": "¿Cuándo fue el último?",
       "lastDate": "Fecha",
       "lastKm": "Kilometraje",
-      "fromRecord": "El último sale de tus registros de mantenimiento.",
       "intervalTitle": "Cada cuánto se hace",
       "intervalKm": "Cada (km)",
       "intervalMonths": "Cada (meses)",
@@ -1184,52 +1175,48 @@
         "numbersOnly": "Escribe solo números; los intervalos deben ser mayores que 0.",
         "intervalRequired": "Escribe cada cuántos km o meses se hace.",
         "futureDate": "La fecha no puede estar en el futuro."
-      }
+      },
+      "help": "Ajusta este arreglo a tu vehículo. Los intervalos son de referencia: lo que diga el manual siempre gana.",
+      "helpFromRecord": "El último sale de tus registros de mantenimiento. Los intervalos son de referencia: lo que diga el manual siempre gana."
     }
   },
   "home": {
     "hero": {
       "hello": "Hola, {name}",
       "helloNoName": "Hola",
-      "monthLabel": "Mes",
       "profit": "En {month} vas <strong>ganando {amount}</strong> con {count, plural, one {tu vehículo activo} other {tus # vehículos activos}}.",
       "loss": "En {month} vas <strong>perdiendo {amount}</strong> con {count, plural, one {tu vehículo activo} other {tus # vehículos activos}}.",
       "netCost": "En {month} {count, plural, one {tu vehículo te ha costado} other {tus # vehículos te han costado}} <strong>{amount}</strong>.",
       "noMovements": "En {month} todavía no hay movimientos con {count, plural, one {tu vehículo} other {tus # vehículos}}.",
-      "pending": "{count, plural, =0 {No tienes pendientes.} one {Tienes # pendiente.} other {Tienes # pendientes.}}"
+      "pending": "{count, plural, =0 {No tienes pendientes.} one {Tienes # pendiente.} other {Tienes # pendientes.}}",
+      "onlySpending": "En {month} llevas <strong>{amount}</strong> en gastos con {count, plural, one {tu vehículo activo} other {tus # vehículos activos}}."
     },
     "metrics": {
       "received": "Entró",
       "spent": "Salió",
       "result": "Resultado",
       "resultHelp": "Lo que entró menos lo que salió este mes. Solo cuenta lo que de verdad se pagó.",
-      "resultFoot": "Ingresos menos gastos",
       "owedToYou": "Te deben",
       "owedToYouHelp": "Cuotas fijas que no te pagaron completas. No se suman a lo que entró hasta que te las paguen.",
       "nobodyOwes": "Nadie te debe",
       "youOwe": "Debes <strong>{amount}</strong>",
-      "resultWords": {
-        "Profit": "Ganancia",
-        "Loss": "Pérdida",
-        "NetCost": "Costo neto",
-        "None": "Sin movimientos"
-      }
+      "noReceived": "Sin ingresos en {month}",
+      "receivedIn": "Ingresos de {month}",
+      "noSpent": "Sin gastos en {month}",
+      "spentIn": "Gastos de {month}"
     },
     "tip": {
       "title": "Consejo",
-      "close": "Cerrar consejo",
+      "open": "Ver el consejo",
+      "dismiss": "Entendido",
       "QuotaOverdue": "{name} te debe {amount}. Cuando te pague, anótalo como abono en su cuota.",
       "SoatSoon": "El SOAT de tu {vehicle} ({plate}) vence el {date}. Cuando lo renueves, registra el pago en Documentos.",
       "SecondFullTank": "Con otro tanqueo de tanque lleno te decimos cuántos km por galón anda tu {vehicle}.",
       "NotInUserName": "Tu {vehicle} ({plate}) está a nombre de otra persona. Si ya es tuyo, recuerda hacer el traspaso."
     },
     "ranking": {
-      "title": "¿Cuál vehículo te deja más? · {month}",
-      "seeVehicles": "Ver mis vehículos",
-      "profit": "Ganancia",
-      "loss": "Pérdida",
-      "netCost": "Costo neto",
-      "none": "Sin movimientos"
+      "title": "¿Cuál vehículo te deja más?",
+      "seeVehicles": "Ver mis vehículos"
     },
     "week": {
       "title": "Entregas de esta semana",
@@ -1249,19 +1236,14 @@
         "NoQuota": "sin cuota"
       }
     },
-    "pending": {
-      "title": "Pendientes",
-      "seeAll": "Ver pendientes",
-      "nothing": "Nada vencido ni por vencer. ¡Vas al día!"
-    },
     "forecast": {
-      "title": "Vas a necesitar",
-      "help": "Lo que te toca pagar en los próximos 30 días, calculado con lo que pagaste la última vez.",
+      "title": "Lo que te toca pagar",
+      "period": "Próximos 30 días",
+      "help": "Documentos y cuotas que vencen pronto, con lo que pagaste la última vez.",
       "quota": "Cuota · {name}",
       "overdue": "vencido",
       "noAmount": "Sin dato",
       "total": "Total aproximado",
-      "basis": "Con lo que pagaste la última vez.",
       "nothing": "Nada por pagar en los próximos 30 días."
     },
     "trendTitle": "Lo que entra y lo que sale · todos tus vehículos",
@@ -1270,6 +1252,18 @@
       "title": "Agrega tu primer vehículo",
       "description": "Con la foto de su tarjeta de propiedad leemos los datos por ti. Luego aquí ves cómo va cada mes.",
       "action": "Agregar vehículo"
+    },
+    "month": {
+      "label": "Elegir mes",
+      "previous": "Mes anterior",
+      "next": "Mes siguiente"
+    },
+    "resultWords": {
+      "Profit": "Ganancia",
+      "Loss": "Pérdida",
+      "NetCost": "Costo neto",
+      "OnlySpending": "Solo gastos",
+      "NoMovements": "Sin movimientos"
     }
   },
   "upcoming": {
@@ -1278,44 +1272,36 @@
     "help": "Lo que vence en los próximos {days} días (los eliges en tu perfil) o el mantenimiento al que le faltan menos de 500 km.",
     "kindsLabel": "Filtrar por tipo",
     "statuses": {
-      "label": "Mostrar por estado (puedes elegir varios)",
+      "label": "Estado",
       "overdue": "Vencido",
       "soon": "Por vencer",
       "ok": "Al día"
     },
     "kinds": {
-      "all": "Todos los tipos",
+      "all": "Todos",
       "documents": "Documentos",
       "maintenance": "Mantenimiento",
       "drivers": "Conductores",
       "money": "Cobros y pagos"
     },
-    "card": {
-      "owesYou": "{name} te debe",
-      "youOwe": "Le debes a {name}",
+    "row": {
       "quotaSince": "Cuotas desde el {date}",
       "until": "Hasta {date}",
-      "expiredAgo": "{count, plural, one {Venció hace # día} other {Venció hace # días}}",
+      "expiredAgo": "{count, plural, one {Hace # día} other {Hace # días}}",
       "today": "Vence hoy",
-      "inDays": "{count, plural, one {En # día} other {En # días}} · {date}",
+      "inDays": "{count, plural, one {En # día} other {En # días}}",
       "kmLeft": "Faltan {km}",
-      "kmOver": "Se pasó por {km}",
-      "overdue": "Vencido",
-      "dueSoon": "Por vencer",
-      "upToDate": "Al día",
-      "noData": "Sin datos",
-      "toCollect": "Por cobrar",
-      "toPay": "Por pagar"
+      "kmOver": "Se pasó por {km}"
     },
     "actions": {
       "registerPayment": "Registrar pago",
-      "done": "Ya lo hice",
-      "collect": "Cobrar",
+      "registerMaintenance": "Registrar mantenimiento",
+      "registerDebtPayment": "Registrar abono",
       "seeDriver": "Ver conductor"
     },
     "empty": {
       "title": "Nada por aquí",
-      "description": "No tienes nada con ese estado y ese tipo. Prueba con \"Todos los tipos\" o toca \"Al día\"."
+      "description": "No tienes nada con ese tipo y ese estado. Prueba con \"Todos\" o marca \"Al día\" en Estado."
     }
   },
   "help": {
@@ -1340,7 +1326,7 @@
       },
       "inWorkshop": {
         "question": "¿Qué hago si el carro está en el taller y no se cobra?",
-        "answer": "Marca esos días como \"No aplica\". Se ven rayados en las entregas y no cuentan como deuda."
+        "answer": "En la página del conductor, toca ese día y marca \"No se cobra\". Se ve gris en las entregas y no cuentan como deuda."
       },
       "changeDriver": {
         "question": "¿Qué pasa si cambio de conductor?",
@@ -1368,8 +1354,18 @@
       "error": "No pudimos cargar los documentos. Inténtalo más tarde.",
       "source": "Fuente:",
       "cardTitle": "Tarjeta de propiedad",
-      "cardAnswer": "El documento del vehículo (también se llama licencia de tránsito). Con su foto lo registras; si algo cambia, como el color, sube la nueva.",
-      "foot": "Cada vehículo ve en su pestaña Documentos solo los que le aplican según su tipo, su servicio y su ciudad."
+      "cardAnswer": "El documento del vehículo (también se llama licencia de tránsito). Con su foto lo registras; si algo cambia, como el color, sube la nueva."
     }
+  },
+  "documentImages": {
+    "uploadedOn": "Subida el {date}",
+    "front": "Frente",
+    "back": "Reverso",
+    "noBack": "No se subió el reverso.",
+    "imageError": "No pudimos cargar la foto."
+  },
+  "upcomingTitle": {
+    "owesYou": "{name} te debe",
+    "youOwe": "Le debes a {name}"
   }
 }

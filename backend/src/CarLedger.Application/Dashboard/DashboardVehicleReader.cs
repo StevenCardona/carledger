@@ -26,8 +26,13 @@ public class DashboardVehicleReader(IReadOnlyRepository<Vehicle> vehicles)
             {
                 vehicle.Id,
                 vehicle.Plate,
+                MunicipalityName = vehicle.RegistrationMunicipality!.Name,
                 vehicle.MakeName,
                 vehicle.LineName,
+                CoverPhotoId = vehicle.Photos
+                    .Where(photo => photo.IsCover)
+                    .Select(photo => (Guid?)photo.Id)
+                    .FirstOrDefault(),
                 vehicle.Type,
                 vehicle.Service,
                 vehicle.CreatedAt,
@@ -42,8 +47,10 @@ public class DashboardVehicleReader(IReadOnlyRepository<Vehicle> vehicles)
             .Select(row => new DashboardVehicle(
                 row.Id,
                 row.Plate,
+                row.MunicipalityName,
                 row.MakeName,
                 row.LineName,
+                row.CoverPhotoId,
                 row.Type,
                 row.Service,
                 row.Modality is null ? VehicleUse.Personal : CalculateMonthlyResult.UseOf(row.Modality.Value),

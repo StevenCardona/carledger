@@ -6,17 +6,17 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatKm } from '@/shared/utils/formatKm'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatPreviousMonthName } from '@/shared/utils/formatPreviousMonthName'
 import type { FuelType } from '../../models/cardReading'
 import type { VehicleSummary } from '../../models/vehicleSummary'
 import { DifferenceText } from '@/shared/components/Figures/DifferenceText'
 import { MetricCard } from '@/shared/components/Figures/MetricCard'
+import { formatKmPerUnit } from '../../utils/formatKmPerUnit'
 
 interface VehicleMonthCardProps {
   summary: VehicleSummary | undefined
   fuel: FuelType
 }
-
-const kmPerUnitFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
 
 /** This month's mini dashboard next to the photos (wireframe 06 §2), wired to BC-12. */
 export function VehicleMonthCard({ summary, fuel }: VehicleMonthCardProps) {
@@ -26,7 +26,7 @@ export function VehicleMonthCard({ summary, fuel }: VehicleMonthCardProps) {
     return <Skeleton className="min-h-80 rounded-2xl" />
   }
 
-  const previousMonthName = readPreviousMonthName(summary.year, summary.month)
+  const previousMonthName = formatPreviousMonthName(summary.year, summary.month)
   const previous = summary.previous
 
   return (
@@ -43,7 +43,13 @@ export function VehicleMonthCard({ summary, fuel }: VehicleMonthCardProps) {
           iconClassName="bg-primary-soft text-primary"
           label={t('spent')}
           value={formatCop(summary.spent)}
-          foot={previous !== null && <DifferenceText difference={previous.spentDifference} isLessBetter />}
+          foot={
+            previous === null ? (
+              <span>{t('spentFoot')}</span>
+            ) : (
+              <DifferenceText difference={previous.spentDifference} isLessBetter />
+            )
+          }
         />
         <ResultMetric summary={summary} />
         <MetricCard
@@ -51,7 +57,7 @@ export function VehicleMonthCard({ summary, fuel }: VehicleMonthCardProps) {
           iconClassName="bg-warning-soft text-warning-text"
           label={t('kmPerUnitLabel')}
           help={t('kmPerUnitHelp')}
-          value={summary.kmPerUnit === null ? t('noData') : kmPerUnitFormat.format(summary.kmPerUnit)}
+          value={summary.kmPerUnit === null ? t('noData') : formatKmPerUnit(summary.kmPerUnit)}
           unit={summary.kmPerUnit === null ? undefined : readKmPerUnitUnit(fuel, t)}
           foot={<span>{summary.kmPerUnit === null ? t('kmPerUnitEmpty') : t('lastFullTank')}</span>}
         />
@@ -99,7 +105,9 @@ function ResultMetric({ summary }: ResultMetricProps) {
       value={formatCop(summary.leftOver, { signed: true })}
       valueClassName={isPositive ? 'text-success-text' : 'text-destructive-text'}
       foot={
-        summary.previous !== null && (
+        summary.previous === null ? (
+          <span>{t('resultFoot')}</span>
+        ) : (
           <DifferenceText difference={summary.previous.leftOverDifference} isLessBetter={false} />
         )
       }
@@ -115,11 +123,4 @@ function readKmPerUnitUnit(fuel: FuelType, t: ReturnType<typeof useTranslations<
     return t('kmPerUnitUnitKilowattHour')
   }
   return t('kmPerUnitUnit')
-}
-
-function readPreviousMonthName(year: number, month: number): string {
-  const previousMonth = month === 1 ? 12 : month - 1
-  const previousYear = month === 1 ? year - 1 : year
-  const name = formatMonthYear(previousYear, previousMonth).split(' ')[0]
-  return name.toLowerCase()
 }

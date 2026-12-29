@@ -18,12 +18,13 @@ import { EmptyState } from '@/shared/components/EmptyState'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { LoadingState } from '@/shared/components/LoadingState'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
-import { cn } from '@/lib/utils'
+import { Badge } from '@/shared/components/Badge'
 import { formatDate } from '@/shared/utils/formatDate'
-import { PersonAvatar } from '../components/PersonAvatar'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
 import { PersonDocumentCards } from '../components/PersonDocumentCards'
 import { PersonDocumentDialog } from '../components/PersonDocumentDialog'
 import { PersonFormDialog } from '../components/PersonFormDialog'
+import { PersonMetrics } from '../components/PersonMetrics'
 import { PersonVehiclesCard } from '../components/PersonVehiclesCard'
 import { PersonQuotaSection } from '../components/PersonQuotaSection'
 import { usePerson } from '../hooks/usePerson'
@@ -36,9 +37,10 @@ interface PersonDetailScreenProps {
   personId: string
 }
 
-/** A person's page (wireframe 07b): who they are, their documents and the vehicles they drive and drove. */
+/** A person's page (D-43): who they are, what they deliver, their documents and, beside, the vehicles they drive. */
 export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   const t = useTranslations('people')
+  const tCommon = useTranslations('common')
   const apiErrorMessage = useApiErrorMessage()
   const personQuery = usePerson(personId)
   const summaryQuery = usePersonSummary(personId)
@@ -77,6 +79,8 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   }
 
   const person = personQuery.data
+  const summary = summaryQuery.data
+  const hasQuotas = summary !== undefined && summary.quotas.length > 0
   const isActive = person.status === 'Active'
   const firstDate = findFirstAssignmentDate(person.assignments)
   const captionParts = [t(`roles.${person.role}`)]
@@ -88,11 +92,12 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   }
 
   const changeStatus = async () => {
+    const toastId = toast.loading(tCommon('saving'))
     try {
       await statusMutation.mutateAsync(!isActive)
-      toast.success(isActive ? t('inactivated') : t('activated'))
+      toast.success(isActive ? t('inactivated') : t('activated'), { id: toastId })
     } catch (error) {
-      toast.error(apiErrorMessage(error))
+      toast.error(apiErrorMessage(error), { id: toastId })
     }
   }
 
@@ -105,7 +110,7 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
               <ArrowLeft aria-hidden="true" />
             </Link>
           </Button>
-          <PersonAvatar fullName={person.fullName} isGenericClient={person.isGenericClient} size="lg" />
+          <PersonAvatar fullName={person.fullName} isGenericClient={person.isGenericClient} size="xl" />
           <div className="min-w-0">
             <h1 className="text-h1">{person.isGenericClient ? t('genericClient') : person.fullName}</h1>
             <span className="text-muted-foreground">
@@ -113,14 +118,7 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
             </span>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <span
-              className={cn(
-                'rounded-full px-2.5 py-0.5 text-caption font-semibold',
-                isActive ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
-              )}
-            >
-              {t(`statuses.${person.status}`)}
-            </span>
+            <Badge tone={isActive ? 'success' : 'neutral'}>{t(`statuses.${person.status}`)}</Badge>
             {!person.isGenericClient && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -163,14 +161,15 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
         </div>
         {!isActive && <p className="mt-3 text-caption text-muted-foreground">{t('inactiveNote')}</p>}
       </section>
-      {(summaryQuery.data?.quotas.length ?? 0) > 0 && (
-        <PersonQuotaSection summary={summaryQuery.data} firstName={person.fullName.split(' ')[0]} />
-      )}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {person.isGenericClient && (
-          <EmptyState icon={UserRound} title={t('genericClient')} description={t('genericClientHelp')} />
-        )}
-        {!person.isGenericClient && <PersonDocumentCards person={person} onUpload={setUploadType} />}
+      {hasQuotas && <PersonMetrics summary={summary} />}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {hasQuotas && <PersonQuotaSection summary={summary} firstName={person.fullName.split(' ')[0]} />}
+          {person.isGenericClient && (
+            <EmptyState icon={UserRound} title={t('genericClient')} description={t('genericClientHelp')} />
+          )}
+          {!person.isGenericClient && <PersonDocumentCards person={person} onUpload={setUploadType} />}
+        </div>
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
           <PersonVehiclesCard assignments={person.assignments} />
         </aside>

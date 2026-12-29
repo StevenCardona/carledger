@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Info, LoaderCircle, Mail, UserRound } from 'lucide-react'
+import { ArrowRight, Info, Mail, UserRound } from 'lucide-react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm, useWatch } from 'react-hook-form'
@@ -51,6 +51,7 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
       <TextField
         id="onboarding-full-name"
         label={t('onboarding.nameLabel')}
+        requirement="required"
         icon={UserRound}
         autoComplete="name"
         errorMessage={validationMessage(nameError)}
@@ -65,9 +66,7 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
         control={form.control}
         name="alertLeadDays"
         render={({ field }) => {
-          return (
-            <AlertLeadDaysField value={field.value} onChange={field.onChange} hint={t('onboarding.leadDaysHint')} />
-          )
+          return <AlertLeadDaysField value={field.value} onChange={field.onChange} />
         }}
       />
 
@@ -80,11 +79,17 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
         <input
           id="onboarding-consent"
           type="checkbox"
+          aria-required
           className="mt-1 size-4 shrink-0 accent-primary"
           {...form.register('hasAcceptedConsent')}
         />
         <div>
-          <label htmlFor="onboarding-consent">{t('onboarding.consent')}</label>{' '}
+          <label htmlFor="onboarding-consent">
+            {t('onboarding.consent')}{' '}
+            <span className="font-semibold text-destructive-text" aria-hidden="true">
+              *
+            </span>
+          </label>{' '}
           <button
             type="button"
             className="font-semibold text-primary underline-offset-4 hover:underline"
@@ -96,11 +101,15 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
       </div>
 
       <div className="flex flex-col gap-2">
-        <Button type="submit" size="lg" disabled={!hasAcceptedConsent} aria-busy={isSubmitting} aria-live="polite">
-          {isSubmitting && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-          {isSubmitting && t('onboarding.finishing')}
-          {!isSubmitting && t('common.continue')}
-          {!isSubmitting && <ArrowRight aria-hidden="true" />}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={!hasAcceptedConsent}
+          isLoading={isSubmitting}
+          loadingLabel={t('onboarding.finishing')}
+        >
+          {t('common.continue')}
+          <ArrowRight aria-hidden="true" />
         </Button>
         {!hasAcceptedConsent && (
           <p className="text-center text-caption text-muted-foreground">{t('onboarding.consentHint')}</p>

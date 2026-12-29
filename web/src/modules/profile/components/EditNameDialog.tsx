@@ -35,13 +35,14 @@ export function EditNameDialog({ open, onOpenChange, currentName, isSaving, onSa
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
           <DialogHeader>
             <DialogTitle>{t('profile.editTitle')}</DialogTitle>
           </DialogHeader>
           <TextField
             id="edit-full-name"
             label={t('onboarding.nameLabel')}
+            requirement="required"
             icon={UserRound}
             autoComplete="name"
             errorMessage={validationMessage(nameError)}
@@ -57,7 +58,7 @@ export function EditNameDialog({ open, onOpenChange, currentName, isSaving, onSa
             >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSaving}>
+            <Button type="submit" isLoading={isSaving} loadingLabel={t('common.saving')}>
               {t('common.save')}
             </Button>
           </DialogFooter>

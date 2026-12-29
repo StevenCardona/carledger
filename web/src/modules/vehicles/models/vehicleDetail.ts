@@ -1,6 +1,6 @@
 import type { FuelType } from './cardReading'
 import type { ModalityDetails, NewVehicle } from './newVehicle'
-import type { ServiceType } from './vehicleListItem'
+import type { ServiceType } from '@/shared/models/serviceType'
 
 /** `VehicleDetail` of `GET /api/vehicles/{id}` (api-reference, Manage vehicles). The card owner is never returned. */
 export interface VehicleDetail {

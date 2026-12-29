@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { HelpTip } from '@/shared/components/HelpTip'
+import { Badge } from '@/shared/components/Badge'
 import { useTodayRestriction } from '../../hooks/vehicleDetail/useTodayRestriction'
 
 interface RestrictionBadgeProps {
@@ -20,9 +21,7 @@ export function RestrictionBadge({ vehicleId }: RestrictionBadgeProps) {
 
   return (
     <span className="inline-flex items-center gap-1">
-      <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-semibold text-warning-text">
-        {t('today')}
-      </span>
+      <Badge tone="warning">{t('today')}</Badge>
       <HelpTip text={t('help')} topic={t('topic')} />
     </span>
   )

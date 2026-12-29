@@ -3,10 +3,12 @@
 import { BadgeCheck, CarFront } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { useVehiclePhoto } from '../hooks/useVehiclePhoto'
-import { PhotoImage } from './PhotoImage'
-import { VehiclePlate } from './VehiclePlate'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
+import { useVehiclePhoto } from '@/shared/hooks/useVehiclePhoto'
+import { PhotoImage } from '@/shared/components/PhotoImage'
+import { Badge } from '@/shared/components/Badge'
 
 interface VehiclePhotoProps {
   vehicleId: string
@@ -33,6 +35,7 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
       {photoQuery.data !== undefined && (
         <PhotoImage photo={photoQuery.data} alt={t('photoAlt', { vehicle: vehicleName })} />
       )}
+      {photoId !== null && photoQuery.isPending && <Skeleton className="size-full rounded-none" />}
       {photoId === null && (
         <div className="flex size-full items-center justify-center text-muted-foreground">
           <CarFront className="size-10" aria-hidden="true" />
@@ -40,20 +43,17 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
         </div>
       )}
       {alert === undefined && (
-        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-caption font-semibold text-primary shadow-sm">
-          <BadgeCheck className="size-3.5" aria-hidden="true" />
+        <Badge tone="success" icon={BadgeCheck} className="absolute top-2 right-2 shadow-sm">
           {t('verified')}
-        </span>
+        </Badge>
       )}
       {alert !== undefined && (
-        <span
-          className={cn(
-            'absolute top-2 right-2 rounded-full px-2 py-0.5 text-caption font-semibold shadow-sm',
-            alert.isOverdue ? 'bg-destructive-soft text-destructive-text' : 'bg-warning-soft text-warning-text',
-          )}
+        <Badge
+          tone={alert.isOverdue ? 'destructive' : 'warning'}
+          className="absolute top-2 right-2 max-w-[calc(100%-1rem)] whitespace-normal shadow-sm"
         >
           {alert.text}
-        </span>
+        </Badge>
       )}
       <span className="pointer-events-none absolute bottom-2 left-2 z-10 leading-none">
         <VehiclePlate plate={plate} city={city} isPublic={isPublic} />
@@ -66,7 +66,7 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
             onClick={() => {
               setPhotoIndex((photoIndex - 1 + photoIds.length) % photoIds.length)
             }}
-            className="absolute inset-y-0 left-0 w-1/2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="absolute inset-y-0 left-0 z-10 w-1/2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           />
           <button
             type="button"
@@ -74,7 +74,7 @@ export function VehiclePhoto({ vehicleId, photoIds, vehicleName, plate, city, is
             onClick={() => {
               setPhotoIndex((photoIndex + 1) % photoIds.length)
             }}
-            className="absolute inset-y-0 right-0 w-1/2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="absolute inset-y-0 right-0 z-10 w-1/2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           />
           <div
             className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5"

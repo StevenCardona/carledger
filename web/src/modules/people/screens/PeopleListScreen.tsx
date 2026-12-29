@@ -47,9 +47,9 @@ export function PeopleListScreen() {
   const title = registeredCount > 0 ? t('people.count', { count: registeredCount }) : t('pages.people.title')
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageHeader title={title} subtitle={t('pages.people.subtitle')} actions={addButton} />
-      <div className="mt-6 flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <span id="people-status-filter" className="sr-only">
           {t('people.filterLabel')}
         </span>
@@ -85,7 +85,8 @@ export function PeopleListScreen() {
           <Button
             variant="outline"
             className="self-center"
-            disabled={peopleQuery.isFetchingNextPage}
+            isLoading={peopleQuery.isFetchingNextPage}
+            loadingLabel={t('common.loading')}
             onClick={() => {
               void peopleQuery.fetchNextPage()
             }}
@@ -106,6 +107,6 @@ export function PeopleListScreen() {
           }}
         />
       )}
-    </>
+    </div>
   )
 }

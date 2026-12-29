@@ -7,14 +7,6 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -24,11 +16,14 @@ import {
 import { cn } from '@/lib/utils'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useChangeQuota } from '@/shared/hooks/useChangeQuota'
+import { useQuotaTerms } from '@/shared/hooks/useQuotaTerms'
 import type { FixedQuota } from '@/shared/models/fixedQuota'
 import type { QuotaExceptionType } from '@/shared/models/quotaPeriods'
 import { formatCop } from '@/shared/utils/formatCop'
-import { getInitials } from '@/shared/utils/getInitials'
-import { describeQuotaDays } from '@/shared/utils/describeQuotaDays'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
+import { shortenName } from '@/shared/utils/shortenName'
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
+import { Badge } from '@/shared/components/Badge'
 import { QuotaAmountDialog } from './QuotaAmountDialog'
 import { QuotaEntryDialog } from './QuotaEntryDialog'
 import { QuotaHistoryDialog } from './QuotaHistoryDialog'
@@ -37,57 +32,45 @@ import { QuotaPeriodStrip } from './QuotaPeriodStrip'
 interface FixedQuotaCardProps {
   quota: FixedQuota
   today: string
-  /** On a person's page the card says which vehicle it is for. */
-  showsPlate: boolean
 }
 
 type OpenDialog =
   { kind: 'entry'; type: QuotaExceptionType } | { kind: 'history' } | { kind: 'amount' } | { kind: 'end' }
 
 /** One fixed quota (wireframe 06, Cuotas): who and how much, what is owed, the last quotas and one-tap novedades. */
-export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps) {
+export function FixedQuotaCard({ quota, today }: FixedQuotaCardProps) {
   const t = useTranslations('quotas')
+  const tCommon = useTranslations('common')
   const apiErrorMessage = useApiErrorMessage()
   const changeMutation = useChangeQuota(quota.id)
   const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null)
   const isIncoming = quota.direction === 'Incoming'
-  const partyName = quota.personName ?? quota.counterpartyName ?? t('noName')
+  const partyName = quota.personName === null ? (quota.counterpartyName ?? t('noName')) : shortenName(quota.personName)
   const owedCount = quota.owedDates.length
-  const days = describeQuotaDays(quota.applicableDays)
+  const terms = useQuotaTerms(quota)
 
   const closeDialog = () => {
     setOpenDialog(null)
   }
 
   const changeStatus = async (kind: 'pause' | 'resume' | 'end') => {
+    // Pause and resume come from the menu, which closes at once: the toast says it is working.
+    const toastId = toast.loading(tCommon('saving'))
     try {
       await changeMutation.mutateAsync({ kind })
-      toast.success(t(`statusSaved.${kind}`))
+      toast.success(t(`statusSaved.${kind}`), { id: toastId })
       closeDialog()
     } catch (error) {
-      toast.error(apiErrorMessage(error))
+      toast.error(apiErrorMessage(error), { id: toastId })
     }
   }
 
-  const caption = [
-    quota.expenseConceptName,
-    t(`every.${quota.frequency}`, { amount: formatCop(quota.currentAmount) }),
-    quota.frequency === 'Daily' ? readDaysText() : null,
-  ]
-    .filter((part) => {
-      return part !== null && part !== ''
-    })
-    .join(', ')
+  const caption = quota.expenseConceptName === null ? terms : `${quota.expenseConceptName}, ${terms}`
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl bg-card p-4 shadow-card sm:p-5">
       <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-hover"
-        >
-          {getInitials(partyName)}
-        </span>
+        <PersonAvatar fullName={partyName} size="md" />
         <div className="min-w-0 flex-1">
           {quota.personId !== null && (
             <Link href={`/people/${quota.personId}`} className="block truncate font-semibold hover:underline">
@@ -95,18 +78,9 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
             </Link>
           )}
           {quota.personId === null && <strong className="block truncate">{partyName}</strong>}
-          <span className="block text-caption text-muted-foreground">
-            {showsPlate ? `${quota.plate} · ${caption}` : caption}
-          </span>
+          <span className="block text-caption text-muted-foreground">{caption}</span>
         </div>
-        <span
-          className={cn(
-            'shrink-0 rounded-full px-2.5 py-0.5 text-caption font-semibold',
-            isIncoming ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
-          )}
-        >
-          {isIncoming ? t('incoming') : t('outgoing')}
-        </span>
+        <Badge tone={isIncoming ? 'success' : 'neutral'}>{isIncoming ? t('incoming') : t('outgoing')}</Badge>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -169,11 +143,7 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
       </div>
       {(quota.status !== 'Active' || quota.totalQuotas !== null) && (
         <div className="flex flex-wrap gap-2 text-caption">
-          {quota.status !== 'Active' && (
-            <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold text-muted-foreground">
-              {t(`statuses.${quota.status}`)}
-            </span>
-          )}
+          {quota.status !== 'Active' && <Badge tone="neutral">{t(`statuses.${quota.status}`)}</Badge>}
           {quota.totalQuotas !== null && (
             <span className="text-muted-foreground">
               {t('quotaOf', { counted: quota.quotasCounted, total: quota.totalQuotas })}
@@ -208,56 +178,27 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
         )}
       </div>
       {openDialog?.kind === 'entry' && (
-        <QuotaEntryDialog quota={quota} partyName={partyName} initialType={openDialog.type} onClose={closeDialog} />
+        <QuotaEntryDialog quota={quota} initialType={openDialog.type} onClose={closeDialog} />
       )}
       {openDialog?.kind === 'history' && (
         <QuotaHistoryDialog quota={quota} partyName={partyName} onClose={closeDialog} />
       )}
       {openDialog?.kind === 'amount' && <QuotaAmountDialog quota={quota} onClose={closeDialog} />}
       {openDialog?.kind === 'end' && (
-        <Dialog
-          open
-          onOpenChange={(isOpen) => {
-            if (!isOpen) {
-              closeDialog()
-            }
+        <ConfirmDialog
+          title={t('end.title', { name: partyName })}
+          description={t('end.description')}
+          cancelLabel={t('end.cancel')}
+          confirmLabel={t('end.confirm')}
+          isPending={changeMutation.isPending}
+          onConfirm={() => {
+            void changeStatus('end')
           }}
-        >
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t('end.title', { name: partyName })}</DialogTitle>
-              <DialogDescription>{t('end.description')}</DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={closeDialog}>
-                {t('end.cancel')}
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                disabled={changeMutation.isPending}
-                onClick={() => {
-                  void changeStatus('end')
-                }}
-              >
-                {t('end.confirm')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          onClose={closeDialog}
+        />
       )}
     </section>
   )
-
-  function readDaysText(): string {
-    if (days.kind !== 'list') {
-      return t(`days.${days.kind}`)
-    }
-    const names = days.days.map((day) => {
-      return t(`weekDayNames.${day}`)
-    })
-    return names.join(', ')
-  }
 
   function readBalanceText(): string {
     if (quota.balance === 0) {

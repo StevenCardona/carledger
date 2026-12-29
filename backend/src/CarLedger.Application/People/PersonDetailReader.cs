@@ -40,8 +40,14 @@ public class PersonDetailReader(
                 assignment.Id,
                 assignment.VehicleId,
                 assignment.Vehicle!.Plate,
+                assignment.Vehicle.RegistrationMunicipality!.Name,
+                assignment.Vehicle.Service,
                 assignment.Vehicle.MakeName,
                 assignment.Vehicle.LineName,
+                assignment.Vehicle.Photos
+                    .Where(photo => photo.IsCover)
+                    .Select(photo => (Guid?)photo.Id)
+                    .FirstOrDefault(),
                 assignment.Role,
                 assignment.ValidFrom,
                 assignment.ValidTo))

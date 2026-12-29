@@ -1,11 +1,12 @@
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from 'cn'
+import { cn } from '@/lib/utils'
+import { LoaderCircle } from 'lucide-react'
 import { Slot } from 'radix-ui'
 
 // CarLedger sizes (DESIGN §6.1, KB §14): 44px touch targets and a 16px semibold label by default.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-body font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-body font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 disabled:aria-busy:opacity-85 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
@@ -37,10 +38,18 @@ function Button({
   variant = 'default',
   size = 'default',
   asChild = false,
+  isLoading = false,
+  loadingLabel,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /** Working on the tap: shows a spinner and does not take another one (D-40). */
+    isLoading?: boolean
+    /** Replaces the label while loading, e.g. "Guardando…". */
+    loadingLabel?: string
   }) {
   const Comp = asChild ? Slot.Root : 'button'
 
@@ -50,8 +59,19 @@ function Button({
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={isLoading || disabled}
+      aria-busy={isLoading || undefined}
       {...props}
-    />
+    >
+      {isLoading ? (
+        <>
+          <LoaderCircle className="animate-spin" aria-hidden="true" />
+          {loadingLabel ?? children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 

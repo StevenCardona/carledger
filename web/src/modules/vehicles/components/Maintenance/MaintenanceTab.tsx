@@ -70,7 +70,7 @@ export function MaintenanceTab({ vehicle }: MaintenanceTabProps) {
           {t('record.open')}
         </Button>
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
           <h3 className="mb-1 flex items-center gap-1 text-h3">
             {t('plan.title')}

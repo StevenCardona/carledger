@@ -1,3 +1,5 @@
+import type { ServiceType } from './serviceType'
+
 /** `PersonListItem` of `GET /api/people` (api-reference, BC-08); shared because the vehicle page assigns people. */
 export interface PersonListItem {
   id: string
@@ -5,7 +7,7 @@ export interface PersonListItem {
   role: PersonRole
   status: PersonStatus
   isGenericClient: boolean
-  currentVehicles: { vehicleId: string; plate: string; role: string }[]
+  currentVehicles: PersonCurrentVehicle[]
   licenceStatus: DocumentStatus
   nextLicenceExpiry: string | null
   currentQuota: {
@@ -16,6 +18,15 @@ export interface PersonListItem {
     frequency: QuotaFrequency
   } | null
   quotaBalance: number
+}
+
+export interface PersonCurrentVehicle {
+  vehicleId: string
+  plate: string
+  municipalityName: string
+  service: ServiceType
+  coverPhotoId: string | null
+  role: string
 }
 
 export type PersonRole = 'Driver' | 'Helper'

@@ -1,5 +1,5 @@
 import type { FuelType, MustMatchField } from './cardReading'
-import type { ServiceType } from './vehicleListItem'
+import type { ServiceType } from '@/shared/models/serviceType'
 
 /** Body of `POST /api/vehicles`. */
 export interface NewVehicle {

@@ -4,12 +4,13 @@ import { IdCard, ScrollText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { HelpTip } from '@/shared/components/HelpTip'
+import { Badge } from '@/shared/components/Badge'
+import { DocumentCard } from '@/shared/components/DocumentCard'
+import { StatusBadge } from '@/shared/components/Figures/StatusBadge'
 import { formatDate } from '@/shared/utils/formatDate'
 import { toBusinessDate } from '@/shared/utils/toBusinessDate'
 import type { PersonDetail, PersonDocument, UploadedDocumentType } from '../models/personDetail'
-import { maskDocumentNumber } from '../utils/maskDocumentNumber'
+import { maskDocumentNumber } from '@/shared/utils/maskDocumentNumber'
 import { PersonDocumentImagesDialog } from './PersonDocumentImagesDialog'
 
 interface PersonDocumentCardsProps {
@@ -17,16 +18,10 @@ interface PersonDocumentCardsProps {
   onUpload: (type: UploadedDocumentType) => void
 }
 
-const licenceColours = {
-  Overdue: 'bg-destructive-soft text-destructive-text',
-  DueSoon: 'bg-warning-soft text-warning-text',
-  UpToDate: 'bg-success-soft text-success-text',
-  NoData: 'bg-muted text-muted-foreground',
-}
-
 /** "Documentos" of a person (wireframe 07b): the cédula and the licence with its categories and due dates. */
 export function PersonDocumentCards({ person, onUpload }: PersonDocumentCardsProps) {
   const t = useTranslations('people.documents')
+  const tImages = useTranslations('documentImages')
   const [shownDocument, setShownDocument] = useState<PersonDocument | null>(null)
   const currentIdentityCard = findCurrent(person.documents, 'IdentityCard')
   const currentLicence = findCurrent(person.documents, 'DrivingLicence')
@@ -51,96 +46,37 @@ export function PersonDocumentCards({ person, onUpload }: PersonDocumentCardsPro
         </span>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
-        <section className="flex flex-col gap-2.5 rounded-2xl bg-card p-4 shadow-card">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-              <IdCard className="size-4" aria-hidden="true" />
-            </span>
-            <h3 className="text-[1.1rem] font-bold">{t('types.IdentityCard')}</h3>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold">
-              {person.documentNumber === null ? t('noNumber') : maskDocumentNumber(person.documentNumber)}
-            </span>
-            {currentIdentityCard !== undefined && (
-              <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-caption font-semibold text-info-text">
-                {t('verified')}
-              </span>
-            )}
-          </div>
-          <div className="mt-auto flex gap-2">
-            {currentIdentityCard !== undefined && (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                className="flex-1"
-                onClick={() => {
-                  setShownDocument(currentIdentityCard)
-                }}
-              >
-                {t('viewPhoto')}
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="flex-1"
-              onClick={() => {
+        <DocumentCard
+          icon={IdCard}
+          title={t('types.IdentityCard')}
+          headline={person.documentNumber === null ? t('noNumber') : maskDocumentNumber(person.documentNumber)}
+          badge={currentIdentityCard === undefined ? undefined : <Badge tone="success">{t('verified')}</Badge>}
+          actions={
+            <DocumentButtons
+              current={currentIdentityCard}
+              onShow={setShownDocument}
+              onUpload={() => {
                 onUpload('IdentityCard')
               }}
-            >
-              {currentIdentityCard === undefined ? t('upload') : t('uploadNew')}
-            </Button>
-          </div>
-        </section>
-        <section className="flex flex-col gap-2.5 rounded-2xl bg-card p-4 shadow-card">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-              <ScrollText className="size-4" aria-hidden="true" />
-            </span>
-            <h3 className="text-[1.1rem] font-bold">{t('types.DrivingLicence')}</h3>
-            <HelpTip text={t('licenceHelp')} topic={t('types.DrivingLicence')} />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold">{licenceText === '' ? t('noCategories') : licenceText}</span>
-            <span
-              className={cn(
-                'rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap',
-                licenceColours[person.licenceStatus],
-              )}
-            >
-              {t(`licenceStatus.${person.licenceStatus}`)}
-            </span>
-          </div>
-          <div className="mt-auto flex gap-2">
-            {currentLicence !== undefined && (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                className="flex-1"
-                onClick={() => {
-                  setShownDocument(currentLicence)
-                }}
-              >
-                {t('viewPhoto')}
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="flex-1"
-              onClick={() => {
+            />
+          }
+        />
+        <DocumentCard
+          icon={ScrollText}
+          title={t('types.DrivingLicence')}
+          help={t('licenceHelp')}
+          headline={licenceText === '' ? t('noCategories') : licenceText}
+          badge={<StatusBadge status={person.licenceStatus} label={t(`licenceStatus.${person.licenceStatus}`)} />}
+          actions={
+            <DocumentButtons
+              current={currentLicence}
+              onShow={setShownDocument}
+              onUpload={() => {
                 onUpload('DrivingLicence')
               }}
-            >
-              {currentLicence === undefined ? t('upload') : t('uploadNew')}
-            </Button>
-          </div>
-        </section>
+            />
+          }
+        />
       </div>
       {pastDocuments.length > 0 && (
         <div className="mt-3 rounded-2xl bg-card p-4 shadow-card">
@@ -150,7 +86,7 @@ export function PersonDocumentCards({ person, onUpload }: PersonDocumentCardsPro
               <div key={document.documentId} className="flex items-center gap-3 border-t py-2 first-of-type:border-t-0">
                 <span className="flex-1 text-caption">
                   {t(`types.${document.type}`)} ·{' '}
-                  {t('uploadedOn', { date: formatDate(toBusinessDate(document.uploadedAt)) })}
+                  {tImages('uploadedOn', { date: formatDate(toBusinessDate(document.uploadedAt)) })}
                 </span>
                 <Button
                   type="button"
@@ -177,6 +113,39 @@ export function PersonDocumentCards({ person, onUpload }: PersonDocumentCardsPro
         />
       )}
     </section>
+  )
+}
+
+interface DocumentButtonsProps {
+  /** The photo in use; undefined before the first one. */
+  current: PersonDocument | undefined
+  onShow: (document: PersonDocument) => void
+  onUpload: () => void
+}
+
+/** "Ver foto", when there is one, and "Subir foto" or "Subir nueva". */
+function DocumentButtons({ current, onShow, onUpload }: DocumentButtonsProps) {
+  const t = useTranslations('people.documents')
+
+  return (
+    <>
+      {current !== undefined && (
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="flex-1"
+          onClick={() => {
+            onShow(current)
+          }}
+        >
+          {t('viewPhoto')}
+        </Button>
+      )}
+      <Button type="button" size="sm" variant="secondary" className="flex-1" onClick={onUpload}>
+        {current === undefined ? t('upload') : t('uploadNew')}
+      </Button>
+    </>
   )
 }
 

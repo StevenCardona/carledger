@@ -7,10 +7,11 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { FieldError } from '@/shared/components/FieldError'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
 import { TextField } from '@/shared/components/TextField'
+import { VehicleChip } from '@/shared/components/VehicleChip'
 import { ApiError } from '@/shared/api/ApiError'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
@@ -71,12 +72,12 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
         </DialogHeader>
-        <form id="odometer-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
-          <span className="self-start rounded-full bg-primary px-3 py-1 text-caption font-semibold text-primary-foreground">
-            {vehicle.makeName} {vehicle.lineName} · {vehicle.plate}
-          </span>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="odometer-km">{t('km')}</Label>
+        <form id="odometer-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
+          <VehicleChip vehicle={vehicle} />
+          <div className="flex flex-col gap-2">
+            <FieldLabel htmlFor="odometer-km" requirement="required">
+              {t('km')}
+            </FieldLabel>
             <Controller
               control={form.control}
               name="km"
@@ -89,6 +90,7 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
                     value={field.value}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
+                    aria-required
                     aria-invalid={errors.km !== undefined}
                     aria-describedby="odometer-km-error"
                   />
@@ -101,7 +103,7 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
             <Button
               type="button"
               variant="link"
-              className="self-start px-0"
+              className="h-auto self-start px-0 text-left whitespace-normal"
               onClick={() => {
                 form.setValue('isCorrection', true)
                 form.clearErrors('km')
@@ -114,6 +116,7 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
             <TextField
               id="odometer-reason"
               label={t('reason')}
+              requirement="required"
               placeholder={t('reasonPlaceholder')}
               errorMessage={validationMessage(errors.reason?.message)}
               {...form.register('reason')}
@@ -124,7 +127,12 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
           <Button type="button" variant="outline" onClick={onClose}>
             {tCommon('cancel')}
           </Button>
-          <Button type="submit" form="odometer-form" disabled={readingMutation.isPending}>
+          <Button
+            type="submit"
+            form="odometer-form"
+            isLoading={readingMutation.isPending}
+            loadingLabel={tCommon('saving')}
+          >
             {tCommon('save')}
           </Button>
         </DialogFooter>

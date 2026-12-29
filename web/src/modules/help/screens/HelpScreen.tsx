@@ -12,17 +12,12 @@ export function HelpScreen() {
   return (
     <>
       <h1 className="sr-only">{t('title')}</h1>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
           <h2 className="mb-2 text-h3">{t('faqTitle')}</h2>
-          {faqItems.map((item, itemIndex) => {
+          {faqItems.map((item) => {
             return (
-              <HelpItem
-                key={item.key}
-                category={item.category}
-                question={t(`faq.${item.key}.question`)}
-                isOpen={itemIndex === 0}
-              >
+              <HelpItem key={item.key} icon={item.icon} question={t(`faq.${item.key}.question`)}>
                 <p>{t(`faq.${item.key}.answer`)}</p>
               </HelpItem>
             )

@@ -1,7 +1,7 @@
 import { Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
-import { getInitials } from '@/shared/utils/getInitials'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
 
 interface ProfileSummaryCardProps {
   fullName: string
@@ -16,12 +16,7 @@ export function ProfileSummaryCard({ fullName, email, onEdit }: ProfileSummaryCa
   return (
     <section className="flex flex-col gap-4 rounded-xl bg-card p-6 shadow-card">
       <div className="flex items-center gap-4">
-        <span
-          className="flex size-18 shrink-0 items-center justify-center rounded-full bg-primary-soft text-h2 text-primary"
-          aria-hidden="true"
-        >
-          {getInitials(fullName)}
-        </span>
+        <PersonAvatar fullName={fullName} size="xl" />
         <div className="min-w-0">
           <p className="truncate text-h2">{fullName}</p>
           {email !== undefined && <p className="truncate text-muted-foreground">{email}</p>}

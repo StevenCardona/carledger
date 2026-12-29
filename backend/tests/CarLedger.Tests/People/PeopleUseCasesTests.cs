@@ -37,8 +37,29 @@ public class PeopleUseCasesTests
         Assert.Null(result.Error);
         Assert.Equal(PersonStatus.Inactive, result.Value!.Status);
         PersonAssignmentOutput assignment = Assert.Single(result.Value.Assignments);
+        Assert.Equal(("Cali", ServiceType.Public), (assignment.MunicipalityName, assignment.Service));
         Assert.Equal(BogotaClock.Today(), assignment.ValidTo);
         Assert.Equal(1, await scenario.Context.Set<Person>().CountAsync(saved => saved.Id == person.Id));
+    }
+
+    [Fact]
+    public async Task Assignments_ShowTheCoverPhotoOfTheVehicle_AndNoneWithoutPhotos()
+    {
+        Scenario scenario = await Scenario.CreateAsync(nameof(Assignments_ShowTheCoverPhotoOfTheVehicle_AndNoneWithoutPhotos));
+        VehiclePhoto otherPhoto = new() { VehicleId = scenario.BusetaId, SortOrder = 0 };
+        VehiclePhoto coverPhoto = new() { VehicleId = scenario.BusetaId, SortOrder = 1, IsCover = true };
+        scenario.Context.AddRange(otherPhoto, coverPhoto);
+        await scenario.Context.SaveChangesAsync();
+        PersonDetailOutput person = (await scenario.CreateAsync(Input("Pedro Pérez"))).Value!;
+        await scenario.AssignAsync(person.Id, scenario.BusetaId, AssignmentRole.MainDriver, BogotaClock.Today().AddDays(-30));
+        await scenario.AssignAsync(person.Id, scenario.CarId, AssignmentRole.RelayDriver, BogotaClock.Today().AddDays(-10));
+
+        PersonDetailOutput detail = (await scenario.InactivateAsync(person.Id)).Value!;
+
+        PersonAssignmentOutput withPhotos = Assert.Single(detail.Assignments, assignment => assignment.VehicleId == scenario.BusetaId);
+        PersonAssignmentOutput withoutPhotos = Assert.Single(detail.Assignments, assignment => assignment.VehicleId == scenario.CarId);
+        Assert.Equal(coverPhoto.Id, withPhotos.CoverPhotoId);
+        Assert.Null(withoutPhotos.CoverPhotoId);
     }
 
     [Fact]
@@ -151,13 +172,19 @@ public class PeopleUseCasesTests
         PersonDetailOutput pedro = (await scenario.CreateAsync(Input("Pedro Pérez"))).Value!;
         await scenario.CreateAsync(Input("Ana Gómez"));
         await scenario.AssignAsync(pedro.Id, scenario.BusetaId, AssignmentRole.MainDriver, null);
+        VehiclePhoto otherPhoto = new() { VehicleId = scenario.BusetaId, SortOrder = 0 };
+        VehiclePhoto coverPhoto = new() { VehicleId = scenario.BusetaId, SortOrder = 1, IsCover = true };
+        scenario.Context.AddRange(otherPhoto, coverPhoto);
+        await scenario.Context.SaveChangesAsync();
 
         PagedOutput<PersonListItemOutput> everyone = await scenario.ListAsync(new ListPeopleInput(null, null));
         PagedOutput<PersonListItemOutput> search = await scenario.ListAsync(new ListPeopleInput("pérez", null));
 
         Assert.Equal(["Cliente ocasional", "Ana Gómez", "Pedro Pérez"], everyone.Items.Select(item => item.FullName));
         PersonListItemOutput found = Assert.Single(search.Items);
-        Assert.Equal("XYZ123", Assert.Single(found.CurrentVehicles).Plate);
+        CurrentVehicleOutput vehicle = Assert.Single(found.CurrentVehicles);
+        Assert.Equal(("XYZ123", "Cali", ServiceType.Public), (vehicle.Plate, vehicle.MunicipalityName, vehicle.Service));
+        Assert.Equal(coverPhoto.Id, vehicle.CoverPhotoId);
     }
 
     private static PersonInput Input(string fullName)

@@ -17,10 +17,10 @@ import { cn } from '@/lib/utils'
 import { limits } from '@/shared/constants/limits'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useSaveVehiclePhotos } from '../../hooks/vehicleDetail/useSaveVehiclePhotos'
-import { useVehiclePhoto } from '../../hooks/useVehiclePhoto'
+import { useVehiclePhoto } from '@/shared/hooks/useVehiclePhoto'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { planPhotoChanges, type PhotoDraft } from '../../utils/planPhotoChanges'
-import { PhotoImage } from '../PhotoImage'
+import { PhotoImage } from '@/shared/components/PhotoImage'
 
 interface PhotosDialogProps {
   vehicle: VehicleDetail
@@ -172,12 +172,11 @@ export function PhotosDialog({ vehicle, onClose }: PhotosDialogProps) {
             })}
           </div>
         )}
-        <p className="text-caption text-muted-foreground">{t('optional')}</p>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {tCommon('cancel')}
           </Button>
-          <Button type="button" disabled={saveMutation.isPending} onClick={save}>
+          <Button type="button" isLoading={saveMutation.isPending} loadingLabel={tCommon('uploading')} onClick={save}>
             {t('save')}
           </Button>
         </DialogFooter>

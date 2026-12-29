@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { cn } from '@/lib/utils'
+import { Badge } from '@/shared/components/Badge'
 import { formatDate } from '@/shared/utils/formatDate'
 import { toBusinessDate } from '@/shared/utils/toBusinessDate'
 import type { VehicleDocument } from '../../models/vehicleDocument'
@@ -20,6 +20,7 @@ interface CardHistoryDialogProps {
 /** Every confirmed card of the vehicle; "Ver" opens its pictures. */
 export function CardHistoryDialog({ vehicleId, documents, onClose }: CardHistoryDialogProps) {
   const t = useTranslations('vehicleDetail.card')
+  const tImages = useTranslations('documentImages')
   const [shownDocument, setShownDocument] = useState<VehicleDocument | null>(null)
 
   if (shownDocument !== null) {
@@ -53,16 +54,11 @@ export function CardHistoryDialog({ vehicleId, documents, onClose }: CardHistory
             return (
               <div key={document.documentId} className="flex items-center gap-3 border-t py-3 first:border-t-0">
                 <div className="min-w-0 flex-1">
-                  <span
-                    className={cn(
-                      'rounded-full px-2 py-0.5 text-caption font-semibold',
-                      document.isCurrent ? 'bg-success-soft text-success-text' : 'bg-muted text-muted-foreground',
-                    )}
-                  >
+                  <Badge tone={document.isCurrent ? 'success' : 'neutral'}>
                     {document.isCurrent ? t('current') : t('previous')}
-                  </span>
+                  </Badge>
                   <span className="mt-1 block text-caption text-muted-foreground">
-                    {t('uploadedOn', { date: formatDate(toBusinessDate(document.uploadedAt)) })}
+                    {tImages('uploadedOn', { date: formatDate(toBusinessDate(document.uploadedAt)) })}
                   </span>
                 </div>
                 <Button

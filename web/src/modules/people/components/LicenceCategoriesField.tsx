@@ -4,7 +4,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type Control, type UseFormRegister, useFieldArray } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { NativeSelect } from '@/shared/components/NativeSelect'
 import { licenceCategories } from '../constants/licenceCategories'
 import type { PersonFormValues } from '../schemas/personFormSchema'
@@ -21,7 +21,7 @@ export function LicenceCategoriesField({ control, register }: LicenceCategoriesF
 
   return (
     <div className="flex flex-col gap-2">
-      <Label>{t('licenceCategories')}</Label>
+      <FieldLabel requirement="optional">{t('licenceCategories')}</FieldLabel>
       {fields.map((field, index) => {
         return (
           <div key={field.id} className="flex items-center gap-2">

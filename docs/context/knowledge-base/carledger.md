@@ -68,7 +68,7 @@ Modelos de negocio que la app debe soportar (cómo se registran: §7.3):
 
 ## 3. Principios de producto
 
-1. **Simple primero.** Máximo **3 campos obligatorios** por formulario de registro; el resto, opcional y plegado en "Agregar detalles". Valores por defecto inteligentes (fecha = hoy, kilometraje = último conocido, conductor = el asignado).
+1. **Simple primero.** Máximo **3 campos obligatorios** por formulario de registro; el resto es opcional y queda a la vista, marcado "(opcional)"; lo obligatorio lleva `*` (D-40). Valores por defecto inteligentes (fecha = hoy, kilometraje = último conocido, conductor = el asignado).
 2. **La tarjeta manda.** Un vehículo solo se crea si sus datos coinciden con la foto de su tarjeta de propiedad, que es obligatoria (§5). La IA llena el formulario para que coincidir sea fácil.
 3. **Lo normal no se registra; solo la excepción.** Si un conductor paga una cuota diaria fija o tú pagas un rodamiento mensual, la app lo da por pagado; solo se anota lo que salió distinto (§7.3).
 4. **La app enseña.** Un ícono ⓘ junto a todo lo que pueda confundir, en toda la app, consejos útiles y una página de Ayuda; nadie debería necesitar que le expliquen (§16.1).
@@ -385,7 +385,7 @@ Muchos ingresos y gastos son **fijos y se repiten**: la entrega diaria del taxis
 | Costo de tenencia mensual | Costo legal mensual (§6.3) + seguros voluntarios y financiación prorrateados |
 | Costo de uso mensual | Promedio de combustible, mantenimiento, operación y otros de los últimos 3 meses completos con datos |
 | Lo que te queda | Ingreso del mes − gasto del mes (uso Negocio, o personal con ingresos) |
-| Resultado según uso | Negocio → **Ganancia** (o **Pérdida** si es negativa). Personal con ingresos → **Costo neto**. Personal sin ingresos → sin resultado |
+| Resultado según uso | Negocio → **Ganancia** (o **Pérdida** si es negativa). Personal con ingresos → **Costo neto**. Personal sin ingresos → sin resultado: se muestra "Solo gastos" en rojo, o "Sin movimientos" si no entró ni salió nada |
 | Valor estimado hoy | Según `rules/depreciation.json`. Por defecto **línea recta al 10 % anual** sobre el precio de compra desde la fecha de compra (vida útil de 10 años, la tasa fiscal máxima para equipo de transporte terrestre; ver normativa §17), sin bajar del valor residual configurado. Sin precio y fecha de compra → no se muestra |
 | Comparación con el mes anterior | En pesos, nunca en porcentaje, y solo si hay historial completo del mes anterior |
 
@@ -476,9 +476,9 @@ Igual que PrepWise: `appsettings.json` → `Ai:Provider` = `LmKit` (local, GPU, 
 | A qué se dedica | Modalidad (en pantalla) |
 | Quitar vehículo | Eliminar vehículo |
 
-**Formato:** importes `$1.220.965` (sin decimales); en listas mixtas gasto `−$40.965` e ingreso `+$28.000` en verde; fechas `20 oct 2026`; vehículos siempre **nombre + placa** ("Honda CB · EVK82F"); ningún valor interno (`daily`, `fuel`…) se muestra jamás; ganancia o pérdida con color **y** palabra.
+**Formato:** importes `$1.220.965` (sin decimales); lo negativo va en rojo y sin signo "−"; en listas mixtas gasto `$40.965` en rojo e ingreso `+$28.000` en verde; fechas `20 oct 2026`; vehículos siempre **nombre + placa** ("Honda CB · EVK82F"); ningún valor interno (`daily`, `fuel`…) se muestra jamás; ganancia o pérdida con color **y** palabra.
 
-**Accesibilidad:** texto ≥ 16 px (secundario ≥ 14 px), contraste ≥ 4,5:1, objetivos táctiles ≥ 44 px, una columna en formularios, teclado numérico en montos y km, acciones destructivas en menú "⋯" con confirmación.
+**Accesibilidad:** texto ≥ 16 px (secundario ≥ 14 px), contraste ≥ 4,5:1, objetivos táctiles ≥ 44 px, formularios en una columna en el teléfono y dos o más en pantallas grandes, teclado numérico en montos y km, acciones destructivas en menú "⋯" con confirmación.
 
 **Validaciones:**
 
@@ -507,7 +507,7 @@ Avisos suaves (no bloquean, "Guardar de todos modos"): precio por galón fuera d
 | --- | --- |
 | Entrar / Crear cuenta (Clerk) | `/sign-in`, `/sign-up` |
 | Bienvenida (nombre, días de aviso y consentimiento; sin ciudad: la ciudad va en cada vehículo, que pueden estar matriculados en ciudades distintas) | `/onboarding` |
-| Inicio: resumen del mes de todos los vehículos, pendientes, quién te debe, cuál vehículo te deja más, un consejo | `/` |
+| Inicio: resumen del mes de todos los vehículos, quién te debe, cuál vehículo te deja más, en qué se fue la plata, lo que te toca pagar, un consejo | `/` |
 | Mis vehículos | `/vehicles` |
 | Agregar vehículo (foto de la tarjeta → formulario → verificación) | `/vehicles/new` |
 | Detalle: Resumen · Historial · Cuotas (si tiene) · Mantenimiento · Documentos (incluye la tarjeta y su historial); menú "⋯" con editar datos, kilometraje, fotos, tarjeta nueva, vender o quitar | `/vehicles/[id]` |

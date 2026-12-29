@@ -5,18 +5,12 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { formatDate } from '@/shared/utils/formatDate'
-import { getInitials } from '@/shared/utils/getInitials'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
+import { shortenName } from '@/shared/utils/shortenName'
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { useChangeAssignment } from '../../hooks/vehicleDetail/useChangeAssignment'
 import { useVehicleAssignments } from '../../hooks/vehicleDetail/useVehicleAssignments'
 import type { VehicleDetail } from '../../models/vehicleDetail'
@@ -78,15 +72,10 @@ export function DriversCard({ vehicle }: DriversCardProps) {
       {assignments?.current.map((assignment) => {
         return (
           <div key={assignment.id} className="flex items-center gap-3 border-t py-3 first-of-type:border-t-0">
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-hover"
-            >
-              {getInitials(assignment.personName)}
-            </span>
+            <PersonAvatar fullName={assignment.personName} size="md" />
             <div className="min-w-0 flex-1">
               <Link href={`/people/${assignment.personId}`} className="block truncate font-semibold hover:underline">
-                {assignment.personName}
+                {shortenName(assignment.personName)}
               </Link>
               <span className="block text-caption text-muted-foreground">
                 {t('since', { role: tRole(assignment.role), date: formatDate(assignment.validFrom) })}
@@ -112,42 +101,19 @@ export function DriversCard({ vehicle }: DriversCardProps) {
         <p className="mt-2 text-caption text-muted-foreground">{t('before', { periods: pastText })}</p>
       )}
       {toEnd !== null && (
-        <Dialog
-          open
-          onOpenChange={(isOpen) => {
-            if (!isOpen) {
-              setToEnd(null)
-            }
+        <ConfirmDialog
+          title={t('endConfirm.title', { name: toEnd.personName })}
+          description={t('endConfirm.description')}
+          cancelLabel={t('endConfirm.cancel')}
+          confirmLabel={t('endConfirm.confirm')}
+          isPending={changeMutation.isPending}
+          onConfirm={() => {
+            void end(toEnd.assignmentId)
           }}
-        >
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t('endConfirm.title', { name: toEnd.personName })}</DialogTitle>
-              <DialogDescription>{t('endConfirm.description')}</DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setToEnd(null)
-                }}
-              >
-                {t('endConfirm.cancel')}
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                disabled={changeMutation.isPending}
-                onClick={() => {
-                  void end(toEnd.assignmentId)
-                }}
-              >
-                {t('endConfirm.confirm')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          onClose={() => {
+            setToEnd(null)
+          }}
+        />
       )}
       {isAssignOpen && (
         <AssignPersonDialog

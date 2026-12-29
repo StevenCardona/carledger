@@ -1,10 +1,10 @@
 'use client'
 
-import { LoaderCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { DocumentCapture } from '@/shared/components/DocumentCapture/DocumentCapture'
+import { Notice } from '@/shared/components/Notice'
 
 interface IdCardCaptureStepProps {
   front: File | null
@@ -41,18 +41,19 @@ export function IdCardCaptureStep({
         isBackOptional={false}
         disabled={isReading}
       />
-      {errorMessage !== undefined && (
-        <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-caption text-destructive-text">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage !== undefined && <Notice tone="destructive">{errorMessage}</Notice>}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel} disabled={isReading}>
           {t('common.cancel')}
         </Button>
-        <Button type="button" onClick={onRead} disabled={front === null || back === null || isReading}>
-          {isReading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-          {isReading ? t('idCard.reading') : t('idCard.read')}
+        <Button
+          type="button"
+          onClick={onRead}
+          disabled={front === null || back === null}
+          isLoading={isReading}
+          loadingLabel={t('idCard.reading')}
+        >
+          {t('idCard.read')}
         </Button>
       </DialogFooter>
     </>

@@ -3,7 +3,6 @@ import type { PersonListItem } from '@/shared/models/personListItem'
 import type { PersonAssignment } from '../models/personDetail'
 import { personFormSchema } from '../schemas/personFormSchema'
 import { describePersonBadge } from '../utils/describePersonBadge'
-import { maskDocumentNumber } from '../utils/maskDocumentNumber'
 import { findFirstAssignmentDate, splitAssignments } from '../utils/splitAssignments'
 import { toPersonFormValues, toPersonInput } from '../utils/toPersonInput'
 
@@ -30,8 +29,11 @@ function buildAssignment(overrides: Partial<PersonAssignment> = {}): PersonAssig
     assignmentId: 'assignment-1',
     vehicleId: 'vehicle-1',
     plate: 'ABC123',
+    municipalityName: 'Cali',
+    service: 'Private',
     makeName: 'Renault',
     lineName: 'Logan',
+    coverPhotoId: null,
     role: 'MainDriver',
     validFrom: '2026-01-10',
     validTo: null,
@@ -117,11 +119,5 @@ describe('splitAssignments', () => {
     expect(result.current.map(readId)).toEqual(['current'])
     expect(result.past.map(readId)).toEqual(['old', 'older'])
     expect(findFirstAssignmentDate([current, older, old])).toBe('2024-01-01')
-  })
-})
-
-describe('maskDocumentNumber', () => {
-  it('shows only the last four digits', () => {
-    expect(maskDocumentNumber('1032454050')).toBe('···· 4050')
   })
 })

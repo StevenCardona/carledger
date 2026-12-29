@@ -1,6 +1,6 @@
 'use client'
 
-import { Banknote, CarFront, Fuel, Plus, Receipt, Wrench } from 'lucide-react'
+import { CarFront, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -9,23 +9,22 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { ErrorState } from '@/shared/components/ErrorState'
+import { LoadingDialog } from '@/shared/components/LoadingDialog'
 import { NativeSelect } from '@/shared/components/NativeSelect'
 import { useVehicle } from '../../hooks/vehicleDetail/useVehicle'
 import { useVehicles } from '../../hooks/useVehicles'
 import type { MovementKind } from '../../models/movement'
 import { MovementDialog } from './MovementDialog'
+import { movementKinds } from '../../constants/movementKinds'
 
 interface QuickAddProps {
   /** `fab`: the round "+" in the phone bottom bar; `sidebar`: "Registrar algo" in the desktop menu; `hero`: on Inicio. */
   variant: 'fab' | 'sidebar' | 'hero'
 }
 
-const kinds: { kind: MovementKind; icon: typeof Fuel }[] = [
-  { kind: 'fuel', icon: Fuel },
-  { kind: 'expense', icon: Receipt },
-  { kind: 'income', icon: Banknote },
-  { kind: 'maintenance', icon: Wrench },
-]
+/** White on the blue banner and on the dark menu, so it is not mistaken for the active page. */
+const whiteButtonClassName = 'bg-card text-primary shadow-md hover:bg-primary-soft hover:text-primary-hover'
 
 /** The global "+" (wireframe 03): pick what and for which vehicle, then the capture dialog. */
 export function QuickAdd({ variant }: QuickAddProps) {
@@ -50,7 +49,7 @@ export function QuickAdd({ variant }: QuickAddProps) {
       {variant === 'sidebar' && (
         <Button
           type="button"
-          className="mb-4 w-full"
+          className={cn('mb-4 w-full', whiteButtonClassName)}
           onClick={() => {
             setIsPickerOpen(true)
           }}
@@ -62,7 +61,7 @@ export function QuickAdd({ variant }: QuickAddProps) {
       {variant === 'hero' && (
         <Button
           type="button"
-          className="bg-card text-primary shadow-md hover:bg-card hover:text-primary-hover"
+          className={whiteButtonClassName}
           onClick={() => {
             setIsPickerOpen(true)
           }}
@@ -119,11 +118,18 @@ function QuickAddPicker({ onClose, onChoose }: QuickAddPickerProps) {
         }
       }}
     >
-      <DialogContent>
+      <DialogContent aria-describedby={undefined} className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t('pickTitle')}</DialogTitle>
         </DialogHeader>
         {vehiclesQuery.isPending && <Skeleton className="h-32" />}
+        {vehiclesQuery.isError && (
+          <ErrorState
+            onRetry={() => {
+              void vehiclesQuery.refetch()
+            }}
+          />
+        )}
         {vehiclesQuery.isSuccess && vehicles.length === 0 && (
           <div className="flex flex-col items-start gap-3">
             <p className="text-muted-foreground">{t('noVehicles')}</p>
@@ -158,7 +164,7 @@ function QuickAddPicker({ onClose, onChoose }: QuickAddPickerProps) {
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {kinds.map(({ kind, icon: Icon }) => {
+              {movementKinds.map(({ kind, icon: Icon }) => {
                 return (
                   <button
                     key={kind}
@@ -167,7 +173,7 @@ function QuickAddPicker({ onClose, onChoose }: QuickAddPickerProps) {
                       onChoose(kind, vehicleId)
                     }}
                     className={cn(
-                      'flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 font-semibold',
+                      'flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card px-2 py-3 text-center font-semibold',
                       'outline-none hover:border-primary hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50',
                     )}
                   >
@@ -195,7 +201,15 @@ function ChosenMovementDialog({ kind, vehicleId, onClose }: ChosenMovementDialog
   const vehicleQuery = useVehicle(vehicleId)
 
   if (vehicleQuery.data === undefined) {
-    return null
+    return (
+      <LoadingDialog
+        isError={vehicleQuery.isError}
+        onRetry={() => {
+          void vehicleQuery.refetch()
+        }}
+        onClose={onClose}
+      />
+    )
   }
   return <MovementDialog kind={kind} vehicle={vehicleQuery.data} onClose={onClose} />
 }

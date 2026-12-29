@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import type { MissingFact } from '../../utils/findMissingFacts'
-import { MovementIcon } from '@/shared/components/Figures/MovementIcon'
+import { ListRow } from '@/shared/components/ListRow'
 
 interface CompleteProfileCardProps {
   missingFacts: MissingFact[]
@@ -25,20 +25,22 @@ export function CompleteProfileCard({ missingFacts, onAdd }: CompleteProfileCard
         <span className="text-caption text-muted-foreground">{t('completeCount', { count: missingFacts.length })}</span>
       </div>
       <p className="mb-3 text-caption text-muted-foreground">{t('completeDescription')}</p>
-      {missingFacts.map((missingFact) => {
-        return (
-          <div key={missingFact} className="flex items-center gap-3 border-t py-3 first-of-type:border-t-0">
-            <MovementIcon category="legal" />
-            <div className="min-w-0 flex-1">
-              <div className="font-semibold">{t(`missing.${missingFact}`)}</div>
-              <span className="text-caption text-muted-foreground">{t(`missing.${missingFact}Hint`)}</span>
-            </div>
-            <Button type="button" size="sm" variant="secondary" onClick={onAdd}>
-              {t('add')}
-            </Button>
-          </div>
-        )
-      })}
+      <ul>
+        {missingFacts.map((missingFact) => {
+          return (
+            <ListRow
+              key={missingFact}
+              category="legal"
+              title={t(`missing.${missingFact}`)}
+              detail={t(`missing.${missingFact}Hint`)}
+            >
+              <Button type="button" size="sm" variant="secondary" onClick={onAdd}>
+                {t('add')}
+              </Button>
+            </ListRow>
+          )
+        })}
+      </ul>
     </section>
   )
 }

@@ -25,15 +25,6 @@ export async function getVehicles(
   return vehicles
 }
 
-/** A vehicle photo as a picture: the route needs the token, so it cannot go straight into an `<img>`. */
-export async function getVehiclePhoto(vehicleId: string, photoId: string, signal?: AbortSignal): Promise<Blob> {
-  const photo = await httpClient.get<Blob>(`/vehicles/${vehicleId}/photos/${photoId}`, {
-    responseType: 'blob',
-    signal,
-  })
-  return photo
-}
-
 /** Sends the registration card photos to be read by the AI; nothing is created yet. */
 export async function readRegistrationCard(front: File, back: File | null): Promise<CardReading> {
   const formData = new FormData()

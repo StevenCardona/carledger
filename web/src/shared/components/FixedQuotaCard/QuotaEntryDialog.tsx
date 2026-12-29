@@ -13,50 +13,54 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { FieldError } from '@/shared/components/FieldError'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
-import { HelpTip } from '@/shared/components/HelpTip'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useChangeQuota } from '@/shared/hooks/useChangeQuota'
 import type { FixedQuota } from '@/shared/models/fixedQuota'
-import type { QuotaExceptionType } from '@/shared/models/quotaPeriods'
-import { formatCop } from '@/shared/utils/formatCop'
-import { readToday } from '@/shared/utils/readToday'
+import type { QuotaExceptionType, QuotaPeriod } from '@/shared/models/quotaPeriods'
 import { checkQuotaEntry } from '@/shared/utils/checkQuotaEntry'
+import { formatCop } from '@/shared/utils/formatCop'
+import { formatDayMonth } from '@/shared/utils/formatDayMonth'
+import { readWeekDay } from '@/shared/utils/parseWeekDays'
+import { quotaDayTypes, readQuotaEntryTypes } from '@/shared/utils/readQuotaEntryTypes'
+import { readToday } from '@/shared/utils/readToday'
+import { QuotaEntryTypeTiles } from './QuotaEntryTypeTiles'
 
 interface QuotaEntryDialogProps {
   quota: FixedQuota
-  partyName: string
-  initialType: QuotaExceptionType
+  /** The day that was tapped: the dialog is about that quota and does not ask for the date. */
+  period?: QuotaPeriod
+  /** What the button that opens it is for; without it, the payment of the debt or, if there is none, the day. */
+  initialType?: QuotaExceptionType
   onClose: () => void
 }
 
-const dayTypes: QuotaExceptionType[] = ['NotPaid', 'PartialPayment', 'NotApplicable']
-const debtTypes: QuotaExceptionType[] = ['DebtPayment', 'Forgiveness']
-
-/** "Carlos · cuota de hoy" (wireframe 11): one tap for what went differently; the balance updates at once. */
-export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: QuotaEntryDialogProps) {
+/** "Novedad de la cuota" (D-43): what happened, how much if it takes an amount, and Guardar. */
+export function QuotaEntryDialog({ quota, period, initialType, onClose }: QuotaEntryDialogProps) {
   const t = useTranslations('quotas.entry')
+  const tDay = useTranslations('quotas.weekDayNames')
   const tCommon = useTranslations('common')
   const apiErrorMessage = useApiErrorMessage()
   const changeMutation = useChangeQuota(quota.id)
+  const types = readQuotaEntryTypes(quota, period ?? null)
   const [today] = useState(readToday)
-  const [type, setType] = useState<QuotaExceptionType>(initialType)
-  const [date, setDate] = useState(today)
-  const [amount, setAmount] = useState(initialType === 'DebtPayment' ? String(quota.balance) : '')
+  const usualType = types.includes('DebtPayment') ? 'DebtPayment' : types[0]
+  const [type, setType] = useState<QuotaExceptionType>(initialType ?? usualType)
+  const [date, setDate] = useState(period?.dueDate ?? today)
+  const [amount, setAmount] = useState(readInitialAmount(type))
   const [errorKey, setErrorKey] = useState<'amountRequired' | 'partialTooHigh' | 'aboveDebt' | null>(null)
-  const isEnded = quota.status === 'Ended'
-  const availableTypes = isEnded ? debtTypes : [...dayTypes, ...debtTypes]
+  const isAboutTheDay = quotaDayTypes.includes(type)
   const needsAmount = type === 'PartialPayment' || type === 'DebtPayment'
   const allowsAmount = needsAmount || type === 'Forgiveness'
-  const needsDate = dayTypes.includes(type)
+  const asksDate = isAboutTheDay && period === undefined
+  const quotaAmount = period?.amount ?? quota.currentAmount
 
   const save = async () => {
     const amountValue = amount === '' ? null : Number(amount)
-    const problem = checkQuotaEntry(type, amountValue, quota)
+    const problem = checkQuotaEntry(type, amountValue, { currentAmount: quotaAmount, balance: quota.balance })
     setErrorKey(problem)
     if (problem !== null) {
       return
@@ -64,7 +68,7 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
     try {
       await changeMutation.mutateAsync({
         kind: 'entry',
-        entry: { type, date: needsDate ? date : null, amount: allowsAmount ? amountValue : null, note: null },
+        entry: { type, date: isAboutTheDay ? date : null, amount: allowsAmount ? amountValue : null, note: null },
       })
       toast.success(t(`saved.${type}`))
       onClose()
@@ -84,42 +88,40 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('title', { name: partyName })}</DialogTitle>
-          <DialogDescription className="flex items-center gap-1">
-            {t('quota', { amount: formatCop(quota.currentAmount) })}
-            {quota.balance > 0 && ` · ${t('owed', { amount: formatCop(quota.balance) })}`}
-            <HelpTip text={t('help')} topic={t('helpTopic')} />
-          </DialogDescription>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription className="first-letter:uppercase">{readDescription()}</DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <span id="quota-entry-type" className="sr-only">
-            {t('typeLabel')}
-          </span>
-          <ChoiceChips
-            labelledBy="quota-entry-type"
+        <form
+          id="quota-entry-form"
+          className="flex flex-col gap-5"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            void save()
+          }}
+        >
+          <QuotaEntryTypeTiles
+            types={types}
             value={type}
-            options={availableTypes.map((availableType) => {
-              return { value: availableType, label: t(`types.${availableType}`) }
-            })}
             onChange={(nextType) => {
               setType(nextType)
+              setAmount(readInitialAmount(nextType))
               setErrorKey(null)
-              if (nextType === 'DebtPayment' || nextType === 'Forgiveness') {
-                setAmount(String(quota.balance))
-              } else {
-                setAmount('')
-              }
             }}
           />
           {allowsAmount && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="quota-entry-amount">{t(`amountLabel.${type}`)}</Label>
+            <div className="flex flex-col gap-2">
+              <FieldLabel htmlFor="quota-entry-amount" requirement={needsAmount ? 'required' : 'optional'}>
+                {t(`amountLabel.${type}`)}
+              </FieldLabel>
               <GroupedNumberInput
                 id="quota-entry-amount"
                 icon={Banknote}
                 prefix="$"
+                autoFocus={type === 'PartialPayment'}
                 value={amount}
                 onChange={setAmount}
+                aria-required={needsAmount}
                 aria-invalid={errorKey !== null}
                 aria-describedby="quota-entry-amount-error"
               />
@@ -129,10 +131,11 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
               />
             </div>
           )}
-          {needsDate && (
+          {asksDate && (
             <TextField
               id="quota-entry-date"
               label={t('date')}
+              requirement="required"
               icon={CalendarDays}
               type="date"
               max={today}
@@ -142,17 +145,17 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
               }}
             />
           )}
-        </div>
+        </form>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {tCommon('cancel')}
           </Button>
           <Button
-            type="button"
-            disabled={changeMutation.isPending || (needsDate && date === '')}
-            onClick={() => {
-              void save()
-            }}
+            type="submit"
+            form="quota-entry-form"
+            disabled={asksDate && date === ''}
+            isLoading={changeMutation.isPending}
+            loadingLabel={tCommon('saving')}
           >
             {tCommon('save')}
           </Button>
@@ -160,4 +163,21 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
       </DialogContent>
     </Dialog>
   )
+
+  /** The debt comes filled in with all of it: the usual case is paying everything. */
+  function readInitialAmount(nextType: QuotaExceptionType): string {
+    return quotaDayTypes.includes(nextType) ? '' : String(quota.balance)
+  }
+
+  function readDescription(): string {
+    if (!isAboutTheDay) {
+      const debt = formatCop(quota.balance)
+      return quota.owedDates.length > 1 ? t('debtOldestFirst', { amount: debt }) : t('debt', { amount: debt })
+    }
+    const quotaText = t('quota', { amount: formatCop(quotaAmount) })
+    if (period === undefined) {
+      return quotaText
+    }
+    return `${tDay(readWeekDay(period.dueDate))} ${formatDayMonth(period.dueDate)} · ${quotaText}`
+  }
 }
