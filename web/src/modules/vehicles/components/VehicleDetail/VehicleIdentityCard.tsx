@@ -17,9 +17,11 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatKm } from '@/shared/utils/formatKm'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthOfDate } from '@/shared/utils/formatMonthOfDate'
+import { Badge } from '@/shared/components/Badge'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { VehiclePlate } from '@/shared/components/VehiclePlate'
+import { shortenName } from '@/shared/utils/shortenName'
 import { MetaItem } from './MetaItem'
 import { RestrictionBadge } from './RestrictionBadge'
 import { VehicleActionsMenu } from './VehicleActionsMenu'
@@ -43,7 +45,7 @@ export function VehicleIdentityCard({
   const t = useTranslations()
   const vehicleName = `${vehicle.makeName} ${vehicle.lineName}`
   const ownerKey = readOwnerKey(vehicle.isInUserName)
-  const purchaseMonth = readPurchaseMonth(vehicle)
+  const purchaseMonth = vehicle.purchaseDate === null ? null : formatMonthOfDate(vehicle.purchaseDate)
   const purchaseHelp =
     purchaseMonth === null || vehicle.estimatedValue === null || vehicle.purchasePrice === null
       ? t('vehicleDetail.facts.purchaseHelpNoValue')
@@ -73,10 +75,9 @@ export function VehicleIdentityCard({
         />
         <div className="ml-auto flex items-center gap-2">
           <RestrictionBadge vehicleId={vehicle.id} />
-          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-caption font-semibold text-success-text">
-            <BadgeCheck className="size-3.5" aria-hidden="true" />
+          <Badge tone="success" icon={BadgeCheck}>
             {t('vehicles.verified')}
-          </span>
+          </Badge>
           <VehicleActionsMenu
             vehicleId={vehicle.id}
             onEdit={onEdit}
@@ -91,7 +92,7 @@ export function VehicleIdentityCard({
         <MetaItem
           icon={UserRound}
           label={t('vehicleDetail.facts.driver')}
-          value={mainDriver?.fullName ?? t('vehicleDetail.facts.noDriver')}
+          value={mainDriver === undefined ? t('vehicleDetail.facts.noDriver') : shortenName(mainDriver.fullName)}
         />
         <MetaItem
           icon={BriefcaseBusiness}
@@ -133,13 +134,4 @@ function readOwnerKey(isInUserName: boolean | null): 'unknown' | 'inUserName' | 
     return 'inUserName'
   }
   return 'notInUserName'
-}
-
-/** "junio 2023" for the value tooltip (KB §10); null without a purchase date. */
-function readPurchaseMonth(vehicle: VehicleDetail): string | null {
-  if (vehicle.purchaseDate === null) {
-    return null
-  }
-  const [year, month] = vehicle.purchaseDate.split('-').map(Number)
-  return formatMonthYear(year, month).toLowerCase()
 }

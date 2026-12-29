@@ -13,6 +13,7 @@ public record VehicleResultOutput(
     ServiceType Service,
     string MakeName,
     string LineName,
+    Guid? CoverPhotoId,
     VehicleUse Use,
     decimal Received,
     decimal Spent,

@@ -21,7 +21,6 @@ import { FieldLabel } from '@/shared/components/FieldLabel'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { MoneyField } from '@/shared/components/MoneyField'
 import { NativeSelect } from '@/shared/components/NativeSelect'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
@@ -84,7 +83,6 @@ export function EditVehicleDialog({ vehicle, vehicleCatalog, onClose }: EditVehi
           <DialogDescription>
             {vehicle.makeName} {vehicle.lineName} · {vehicle.plate}
           </DialogDescription>
-          <RequiredNote />
         </DialogHeader>
         <DialogBody>
           <form id="edit-vehicle-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>

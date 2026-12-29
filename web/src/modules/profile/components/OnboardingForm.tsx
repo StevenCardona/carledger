@@ -6,7 +6,6 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import { defaultAlertLeadDays } from '../constants/alertLeadDayOptions'
@@ -48,7 +47,6 @@ export function OnboardingForm({ defaultFullName, email, isSubmitting, onSubmit,
     <form onSubmit={handleSubmit} className="flex w-full max-w-lg flex-col gap-5" noValidate>
       <Image src="/logo-mark.png" alt={t('app.name')} width={48} height={48} className="desktop:hidden" />
       <h1 className="text-h1">{t('onboarding.title')}</h1>
-      <RequiredNote />
 
       <TextField
         id="onboarding-full-name"

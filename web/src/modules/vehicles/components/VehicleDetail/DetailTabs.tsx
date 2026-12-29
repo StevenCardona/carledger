@@ -32,7 +32,7 @@ export function DetailTabs({ activeTab, onChange }: DetailTabsProps) {
               onChange(tab)
             }}
             className={cn(
-              '-mb-px min-h-11 shrink-0 border-b-2 px-1 font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              'min-h-11 shrink-0 border-b-2 px-1 font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
               isActive ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-primary',
             )}
           >

@@ -1,6 +1,6 @@
 'use client'
 
-import { Banknote, Fuel, Plus, Receipt, Wrench } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import type { MovementKind } from '../../models/movement'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { MovementDialog } from './MovementDialog'
+import { movementKinds } from '../../constants/movementKinds'
 
 interface AddMovementMenuProps {
   vehicle: VehicleDetail
@@ -28,38 +29,19 @@ export function AddMovementMenu({ vehicle }: AddMovementMenuProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
-          <DropdownMenuItem
-            onSelect={() => {
-              setOpenKind('fuel')
-            }}
-          >
-            <Fuel aria-hidden="true" />
-            {t('kinds.fuel')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setOpenKind('expense')
-            }}
-          >
-            <Receipt aria-hidden="true" />
-            {t('kinds.expense')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setOpenKind('income')
-            }}
-          >
-            <Banknote aria-hidden="true" />
-            {t('kinds.income')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setOpenKind('maintenance')
-            }}
-          >
-            <Wrench aria-hidden="true" />
-            {t('kinds.maintenance')}
-          </DropdownMenuItem>
+          {movementKinds.map(({ kind, icon: Icon }) => {
+            return (
+              <DropdownMenuItem
+                key={kind}
+                onSelect={() => {
+                  setOpenKind(kind)
+                }}
+              >
+                <Icon aria-hidden="true" />
+                {t(`kinds.${kind}`)}
+              </DropdownMenuItem>
+            )
+          })}
         </DropdownMenuContent>
       </DropdownMenu>
       {openKind !== null && (

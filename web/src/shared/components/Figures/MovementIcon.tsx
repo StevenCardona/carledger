@@ -1,5 +1,5 @@
 import { Banknote, FileText, Fuel, Receipt, Wrench, type LucideIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { IconCircle } from '@/shared/components/IconCircle'
 import type { MovementCategory } from '@/shared/models/movementCategory'
 
 interface MovementIconProps {
@@ -24,14 +24,5 @@ const categoryColours: Record<MovementCategory, string> = {
 
 /** The round icon of a movement or reminder row (DESIGN list rows): fuel, maintenance, documents, money. */
 export function MovementIcon({ category }: MovementIconProps) {
-  const Icon = categoryIcons[category]
-
-  return (
-    <span
-      className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', categoryColours[category])}
-      aria-hidden="true"
-    >
-      <Icon className="size-4" />
-    </span>
-  )
+  return <IconCircle icon={categoryIcons[category]} className={categoryColours[category]} />
 }

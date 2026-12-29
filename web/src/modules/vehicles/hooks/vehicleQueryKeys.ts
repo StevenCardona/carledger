@@ -48,9 +48,6 @@ export const vehicleQueryKeys = {
   documentImage: (vehicleId: string, documentId: string, side: DocumentSide) => {
     return ['vehicles', vehicleId, 'documents', documentId, side] as const
   },
-  photo: (vehicleId: string, photoId: string) => {
-    return ['vehicles', vehicleId, 'photos', photoId] as const
-  },
   catalog: ['catalog', 'vehicle-types'] as const,
   municipalities: (query: string) => {
     return ['catalog', 'municipalities', query] as const

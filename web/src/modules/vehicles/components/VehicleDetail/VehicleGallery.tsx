@@ -6,8 +6,8 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { useVehiclePhoto } from '../../hooks/useVehiclePhoto'
-import { PhotoImage } from '../PhotoImage'
+import { useVehiclePhoto } from '@/shared/hooks/useVehiclePhoto'
+import { PhotoImage } from '@/shared/components/PhotoImage'
 
 interface VehicleGalleryProps {
   vehicleId: string

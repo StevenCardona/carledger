@@ -12,18 +12,18 @@ import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useProfile } from '@/shared/hooks/useProfile'
 import { defaultUpcomingStatuses, useUpcoming } from '@/shared/hooks/useUpcoming'
 import type { UpcomingStatusFilter } from '@/shared/models/upcomingList'
-import { StatusTiles } from '../components/Upcoming/StatusTiles'
-import { UpcomingAction } from '../components/Upcoming/UpcomingAction'
-import { UpcomingCard } from '../components/Upcoming/UpcomingCard'
+import { StatusFilter } from '../components/Upcoming/StatusFilter'
+import { UpcomingGroup } from '../components/Upcoming/UpcomingGroup'
 import {
   countUpcomingKind,
+  groupUpcomingByStatus,
   readUpcomingKinds,
   toggleUpcomingStatus,
   upcomingKindChips,
   type UpcomingKindChip,
 } from '../utils/upcomingFilters'
 
-/** Pendientes (wireframe 08): what is overdue or due soon across every vehicle and driver, most urgent first. */
+/** Pendientes (D-42): what is overdue or due soon across every vehicle and driver, in one list by urgency. */
 export function UpcomingScreen() {
   const t = useTranslations('upcoming')
   const apiErrorMessage = useApiErrorMessage()
@@ -51,17 +51,25 @@ export function UpcomingScreen() {
           <HelpTip text={t('help', { days: alertLeadDays })} topic={t('statuses.soon')} />
         </p>
       </header>
-      <StatusTiles
-        statuses={statuses}
-        counts={upcoming?.byStatus}
-        onToggle={(status) => {
-          setStatuses(toggleUpcomingStatus(statuses, status))
-        }}
-      />
-      <span id="upcoming-kinds" className="sr-only">
-        {t('kindsLabel')}
-      </span>
-      <ChoiceChips labelledBy="upcoming-kinds" value={kindChip} options={kindOptions} onChange={setKindChip} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <span id="upcoming-kinds" className="sr-only">
+          {t('kindsLabel')}
+        </span>
+        <ChoiceChips
+          labelledBy="upcoming-kinds"
+          value={kindChip}
+          options={kindOptions}
+          onChange={setKindChip}
+          isOneLineOnPhone
+        />
+        <StatusFilter
+          statuses={statuses}
+          counts={upcoming?.byStatus}
+          onToggle={(status) => {
+            setStatuses(toggleUpcomingStatus(statuses, status))
+          }}
+        />
+      </div>
       {upcomingQuery.isError && (
         <ErrorState
           message={apiErrorMessage(upcomingQuery.error)}
@@ -75,9 +83,9 @@ export function UpcomingScreen() {
         <EmptyState icon={CircleCheck} title={t('empty.title')} description={t('empty.description')} />
       )}
       {upcoming !== undefined && upcoming.items.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {upcoming.items.map((item, itemIndex) => {
-            return <UpcomingCard key={itemIndex} item={item} action={<UpcomingAction item={item} />} />
+        <div className="flex flex-col gap-5">
+          {groupUpcomingByStatus(upcoming.items).map((group) => {
+            return <UpcomingGroup key={group.status} status={group.status} items={group.items} />
           })}
         </div>
       )}

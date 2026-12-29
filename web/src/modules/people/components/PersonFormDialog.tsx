@@ -11,7 +11,6 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTi
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { FieldLabel } from '@/shared/components/FieldLabel'
 import { NativeSelect } from '@/shared/components/NativeSelect'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
@@ -94,7 +93,6 @@ export function PersonFormDialog({ person, onClose, onSaved }: PersonFormDialogP
       <DialogContent aria-describedby={undefined} className="sm:max-w-3xl">
         <DialogHeader className="flex-row flex-wrap items-center gap-x-4 pr-10">
           <DialogTitle>{title}</DialogTitle>
-          {savedWithDifferences === null && <RequiredNote />}
         </DialogHeader>
         {savedWithDifferences !== null && (
           <>

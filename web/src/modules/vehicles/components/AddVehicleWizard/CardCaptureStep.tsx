@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { DocumentCapture } from '@/shared/components/DocumentCapture/DocumentCapture'
+import { Notice } from '@/shared/components/Notice'
 import { WizardActions } from './WizardActions'
 
 interface CardCaptureStepProps {
@@ -44,9 +45,9 @@ export function CardCaptureStep({
         />
       </div>
       {errorMessage !== undefined && (
-        <p role="alert" className="mt-4 rounded-xl bg-destructive-soft p-4 text-caption text-destructive-text">
+        <Notice tone="destructive" className="mt-4">
           {errorMessage}
-        </p>
+        </Notice>
       )}
       <WizardActions
         start={

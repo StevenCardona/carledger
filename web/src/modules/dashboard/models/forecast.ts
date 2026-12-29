@@ -1,6 +1,6 @@
 import type { ObligationType } from '@/shared/models/monthFigures'
 
-/** `GET /api/dashboard/forecast`: "Vas a necesitar" for the next 30 days. */
+/** `GET /api/dashboard/forecast`: "Lo que te toca pagar" in the next 30 days. */
 export interface Forecast {
   from: string
   to: string

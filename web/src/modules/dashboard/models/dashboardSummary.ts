@@ -36,6 +36,7 @@ export interface VehicleMonth {
   service: ServiceType
   makeName: string
   lineName: string
+  coverPhotoId: string | null
   use: 'Personal' | 'Business'
   received: number
   spent: number

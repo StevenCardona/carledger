@@ -1,5 +1,6 @@
 'use client'
 
+import { Banknote, Receipt, User, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -34,8 +35,11 @@ export function UpcomingAction({ item }: UpcomingActionProps) {
       return null
     }
     return (
-      <Button asChild variant="secondary" size="sm">
-        <Link href={`/people/${item.personId}`}>{t('seeDriver')}</Link>
+      <Button asChild variant="outline" size="sm">
+        <Link href={`/people/${item.personId}`}>
+          <User aria-hidden="true" />
+          {t('seeDriver')}
+        </Link>
       </Button>
     )
   }
@@ -45,21 +49,24 @@ export function UpcomingAction({ item }: UpcomingActionProps) {
 
   const labels = {
     Obligation: t('registerPayment'),
-    Maintenance: t('done'),
-    Quota: item.quotaDirection === 'Incoming' ? t('collect') : t('registerPayment'),
+    Maintenance: t('registerMaintenance'),
+    Quota: item.quotaDirection === 'Incoming' ? t('registerDebtPayment') : t('registerPayment'),
   }
+  const icons = { Obligation: Receipt, Maintenance: Wrench, Quota: Banknote }
+  const Icon = icons[item.kind]
   const vehicleId = item.vehicleId
 
   return (
     <>
       <Button
         type="button"
-        variant="secondary"
+        variant="outline"
         size="sm"
         onClick={() => {
           setIsOpen(true)
         }}
       >
+        <Icon aria-hidden="true" />
         {labels[item.kind]}
       </Button>
       {isOpen && item.kind === 'Obligation' && (
@@ -69,11 +76,7 @@ export function UpcomingAction({ item }: UpcomingActionProps) {
         <MaintenanceDialogLoader vehicleId={vehicleId} maintenanceTypeId={item.maintenanceTypeId} onClose={close} />
       )}
       {isOpen && item.kind === 'Quota' && item.fixedQuotaId !== null && (
-        <QuotaDialogLoader
-          quotaId={item.fixedQuotaId}
-          partyName={item.counterpartyName ?? item.personName ?? ''}
-          onClose={close}
-        />
+        <QuotaDialogLoader quotaId={item.fixedQuotaId} onClose={close} />
       )}
     </>
   )
@@ -135,12 +138,11 @@ function MaintenanceDialogLoader({ vehicleId, maintenanceTypeId, onClose }: Main
 
 interface QuotaDialogLoaderProps {
   quotaId: string
-  partyName: string
   onClose: () => void
 }
 
-/** "Cobrar" records a payment of what is owed (Abono). */
-function QuotaDialogLoader({ quotaId, partyName, onClose }: QuotaDialogLoaderProps) {
+/** "Registrar abono" records a payment of what is owed (Abono). */
+function QuotaDialogLoader({ quotaId, onClose }: QuotaDialogLoaderProps) {
   const [today] = useState(readToday)
   const periodsQuery = useQuotaPeriods(quotaId, today)
 
@@ -155,12 +157,5 @@ function QuotaDialogLoader({ quotaId, partyName, onClose }: QuotaDialogLoaderPro
       />
     )
   }
-  return (
-    <QuotaEntryDialog
-      quota={periodsQuery.data.quota}
-      partyName={partyName}
-      initialType="DebtPayment"
-      onClose={onClose}
-    />
-  )
+  return <QuotaEntryDialog quota={periodsQuery.data.quota} initialType="DebtPayment" onClose={onClose} />
 }

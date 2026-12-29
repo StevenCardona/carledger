@@ -67,6 +67,8 @@ interface QuotaDayProps {
   period: QuotaPeriod
   label: string
   isToday: boolean
+  /** Makes the day a button, when something can be recorded on it. */
+  onSelect?: () => void
 }
 
 const stateColours = {
@@ -78,27 +80,46 @@ const stateColours = {
 }
 
 /** One quota: its colour says what happened and the title says it in words. */
-export function QuotaDay({ period, label, isToday }: QuotaDayProps) {
+export function QuotaDay({ period, label, isToday, onSelect }: QuotaDayProps) {
   const t = useTranslations('quotas')
+  const isPaidLater = (period.state === 'NotPaid' || period.state === 'PartlyPaid') && period.owed === 0
+  const stateText = isPaidLater ? t('periodStates.PaidLater') : t(`periodStates.${period.state}`)
+  const dayText = t('strip.dayTitle', { date: formatDayMonth(period.dueDate), state: stateText })
+  const className = cn(
+    'flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-caption font-bold pointer-coarse:h-11 pointer-coarse:min-w-9',
+    isPaidLater ? stateColours.Paid : stateColours[period.state],
+    isToday && 'ring-2 ring-primary ring-offset-1',
+  )
+  const content = (
+    <>
+      <span aria-hidden="true">{label}</span>
+      <span className="sr-only">{dayText}</span>
+    </>
+  )
 
+  if (onSelect === undefined) {
+    return (
+      <span title={dayText} className={className}>
+        {content}
+      </span>
+    )
+  }
   return (
-    <span
-      title={t('strip.dayTitle', { date: formatDayMonth(period.dueDate), state: t(`periodStates.${period.state}`) })}
+    <button
+      type="button"
+      title={dayText}
+      onClick={onSelect}
       className={cn(
-        'flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-caption font-bold',
-        stateColours[period.state],
-        isToday && 'ring-2 ring-primary ring-offset-1',
+        className,
+        'cursor-pointer transition-shadow outline-none hover:ring-2 hover:ring-primary/50 focus-visible:ring-3 focus-visible:ring-ring',
       )}
     >
-      <span aria-hidden="true">{label}</span>
-      <span className="sr-only">
-        {formatDayMonth(period.dueDate)}: {t(`periodStates.${period.state}`)}
-      </span>
-    </span>
+      {content}
+    </button>
   )
 }
 
-/** Pagó · No pagó · No se cobra. */
+/** Pagó · Pagó una parte · No pagó · No se cobra. */
 export function QuotaDayLegend() {
   const t = useTranslations('quotas')
 
@@ -107,6 +128,10 @@ export function QuotaDayLegend() {
       <span className="flex items-center gap-1">
         <span className="size-3 rounded-sm bg-success" aria-hidden="true" />
         {t('legend.paid')}
+      </span>
+      <span className="flex items-center gap-1">
+        <span className="size-3 rounded-sm bg-warning" aria-hidden="true" />
+        {t('legend.partlyPaid')}
       </span>
       <span className="flex items-center gap-1">
         <span className="size-3 rounded-sm bg-destructive" aria-hidden="true" />

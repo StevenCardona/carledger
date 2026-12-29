@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { cn } from '@/lib/utils'
+import { Badge, type BadgeTone } from '@/shared/components/Badge'
 import { HelpTip } from '@/shared/components/HelpTip'
 import type { PersonListItem } from '@/shared/models/personListItem'
 import { formatCop } from '@/shared/utils/formatCop'
 import { describePersonBadge, type PersonBadge } from '../utils/describePersonBadge'
-import { PersonAvatar } from './PersonAvatar'
+import { PersonAvatar } from '@/shared/components/PersonAvatar'
 import { VehiclePlate } from '@/shared/components/VehiclePlate'
+import { VehicleThumbnail } from '@/shared/components/VehicleThumbnail'
 
 interface PersonRowProps {
   person: PersonListItem
@@ -23,7 +24,7 @@ export function PersonRow({ person, today }: PersonRowProps) {
 
   return (
     <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-t px-4 py-4 first:border-t-0 hover:bg-background desktop:grid-cols-[48px_minmax(0,1.2fr)_minmax(0,1fr)_220px] sm:px-5">
-      <PersonAvatar fullName={person.fullName} isGenericClient={person.isGenericClient} size="md" />
+      <PersonAvatar fullName={person.fullName} isGenericClient={person.isGenericClient} size="lg" />
       <div className="min-w-0">
         <div className="flex items-center gap-1">
           <Link
@@ -45,11 +46,18 @@ export function PersonRow({ person, today }: PersonRowProps) {
       <div className="col-start-2 flex min-w-0 items-center gap-2 desktop:col-start-auto">
         {person.isGenericClient && <span className="text-caption text-muted-foreground">{t('anyVehicle')}</span>}
         {!person.isGenericClient && currentVehicle !== undefined && (
-          <VehiclePlate
-            plate={currentVehicle.plate}
-            city={currentVehicle.municipalityName}
-            isPublic={currentVehicle.service === 'Public'}
-          />
+          <>
+            <VehicleThumbnail
+              vehicleId={currentVehicle.vehicleId}
+              coverPhotoId={currentVehicle.coverPhotoId}
+              className="h-11 w-14"
+            />
+            <VehiclePlate
+              plate={currentVehicle.plate}
+              city={currentVehicle.municipalityName}
+              isPublic={currentVehicle.service === 'Public'}
+            />
+          </>
         )}
         {!person.isGenericClient && currentVehicle === undefined && (
           <span className="text-caption text-muted-foreground">{t('noVehicle')}</span>
@@ -93,20 +101,14 @@ function PersonBadgeTag({ badge }: PersonBadgeTagProps) {
   if (badge.kind === 'none') {
     return null
   }
-  const colours: Record<Exclude<PersonBadge['kind'], 'none'>, string> = {
-    inactive: 'bg-muted text-muted-foreground',
-    owes: 'bg-success-soft text-success-text',
-    licenceExpired: 'bg-destructive-soft text-destructive-text',
-    licenceSoon: 'bg-warning-soft text-warning-text',
+  const tones: Record<Exclude<PersonBadge['kind'], 'none'>, BadgeTone> = {
+    inactive: 'neutral',
+    owes: 'success',
+    licenceExpired: 'destructive',
+    licenceSoon: 'warning',
   }
   const text = readBadgeText(badge, t)
-  return (
-    <span
-      className={cn('rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap', colours[badge.kind])}
-    >
-      {text}
-    </span>
-  )
+  return <Badge tone={tones[badge.kind]}>{text}</Badge>
 }
 
 function readBadgeText(badge: Exclude<PersonBadge, { kind: 'none' }>, t: ReturnType<typeof useTranslations<'people'>>) {

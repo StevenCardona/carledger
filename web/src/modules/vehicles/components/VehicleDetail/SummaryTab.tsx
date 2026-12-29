@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import { lastMovementsCount } from '../../constants/historyPageSize'
 import { useVehicleHistory } from '../../hooks/vehicleDetail/useVehicleHistory'
 import { useVehicleTrend } from '../../hooks/vehicleDetail/useVehicleTrend'
@@ -32,8 +32,7 @@ export function SummaryTab({ vehicle, summary, onShowHistory, onEdit }: SummaryT
   const trendQuery = useVehicleTrend(vehicle.id)
   const historyQuery = useVehicleHistory(vehicle.id, 'All', lastMovementsCount)
   const lastMovements = historyQuery.data?.pages[0].items ?? []
-  const monthName =
-    summary === undefined ? '' : formatMonthYear(summary.year, summary.month).split(' ')[0].toLowerCase()
+  const monthName = summary === undefined ? '' : formatMonthName(summary.year, summary.month)
 
   return (
     <div>
@@ -63,9 +62,11 @@ export function SummaryTab({ vehicle, summary, onShowHistory, onEdit }: SummaryT
             {!historyQuery.isPending && lastMovements.length === 0 && (
               <p className="text-caption text-muted-foreground">{t('noMovements')}</p>
             )}
-            {lastMovements.map((item) => {
-              return <MovementRow key={`${item.kind}-${item.id}`} item={item} showsKm={false} />
-            })}
+            <ul>
+              {lastMovements.map((item) => {
+                return <MovementRow key={`${item.kind}-${item.id}`} item={item} showsKm={false} />
+              })}
+            </ul>
           </section>
         </div>
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4">

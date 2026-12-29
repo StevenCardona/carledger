@@ -1,11 +1,24 @@
+import type { UpcomingItem } from '@/shared/models/monthFigures'
 import type { UpcomingKindCounts, UpcomingKindFilter, UpcomingStatusFilter } from '@/shared/models/upcomingList'
 
-/** The type chips of Pendientes (wireframe 08). */
+/** The type chips of Pendientes (D-42). */
 export type UpcomingKindChip = 'all' | 'documents' | 'maintenance' | 'drivers' | 'money'
 
 export const upcomingKindChips: UpcomingKindChip[] = ['all', 'documents', 'maintenance', 'drivers', 'money']
 
-const statusOrder: UpcomingStatusFilter[] = ['overdue', 'soon', 'ok']
+/** Most urgent first, as the API orders the items. */
+export const upcomingStatusOrder: UpcomingStatusFilter[] = ['overdue', 'soon', 'ok']
+
+const itemStatusByFilter: Record<UpcomingStatusFilter, UpcomingItem['status']> = {
+  overdue: 'Overdue',
+  soon: 'DueSoon',
+  ok: 'UpToDate',
+}
+
+export interface UpcomingStatusGroup {
+  status: UpcomingStatusFilter
+  items: UpcomingItem[]
+}
 
 const chipKinds: Record<UpcomingKindChip, UpcomingKindFilter[]> = {
   all: [],
@@ -15,7 +28,7 @@ const chipKinds: Record<UpcomingKindChip, UpcomingKindFilter[]> = {
   money: ['quota'],
 }
 
-/** The `kind` filter of a chip; "Todos los tipos" sends none. */
+/** The `kind` filter of a chip; "Todos" sends none. */
 export function readUpcomingKinds(chip: UpcomingKindChip): UpcomingKindFilter[] {
   return chipKinds[chip]
 }
@@ -30,7 +43,20 @@ export function countUpcomingKind(chip: UpcomingKindChip, byKind: UpcomingKindCo
   }, 0)
 }
 
-/** Turns a status tile on or off, in a stable order; the last one on stays on. */
+/** The items under each status, most urgent first; a status without items is left out. */
+export function groupUpcomingByStatus(items: UpcomingItem[]): UpcomingStatusGroup[] {
+  const groups = upcomingStatusOrder.map((status) => {
+    const statusItems = items.filter((item) => {
+      return item.status === itemStatusByFilter[status]
+    })
+    return { status, items: statusItems }
+  })
+  return groups.filter((group) => {
+    return group.items.length > 0
+  })
+}
+
+/** Turns a status on or off, in a stable order; the last one on stays on. */
 export function toggleUpcomingStatus(
   statuses: UpcomingStatusFilter[],
   status: UpcomingStatusFilter,
@@ -39,7 +65,7 @@ export function toggleUpcomingStatus(
   if (isOn && statuses.length === 1) {
     return statuses
   }
-  return statusOrder.filter((orderedStatus) => {
+  return upcomingStatusOrder.filter((orderedStatus) => {
     if (orderedStatus === status) {
       return !isOn
     }

@@ -9,7 +9,9 @@ import { countDays } from '@/shared/utils/countDays'
 import { readToday } from '@/shared/utils/readToday'
 import type { UpcomingItem } from '@/shared/models/monthFigures'
 import type { MovementCategory } from '@/shared/models/movementCategory'
-import { MovementIcon } from './MovementIcon'
+import { Badge } from '@/shared/components/Badge'
+import { ListRow } from '@/shared/components/ListRow'
+import { useUpcomingTitle } from '@/shared/hooks/useUpcomingTitle'
 
 interface PendingRowProps {
   item: UpcomingItem
@@ -18,16 +20,10 @@ interface PendingRowProps {
 /** One pending item: what it is, when or in how many km, and how urgent. */
 export function PendingRow({ item }: PendingRowProps) {
   const t = useTranslations('vehicleDetail.upcoming')
-  const tObligation = useTranslations('obligationTypes')
-  const category = readCategory(item)
+  const readUpcomingTitle = useUpcomingTitle()
 
   return (
-    <div className="flex items-center gap-3 border-t py-3 first-of-type:border-t-0 first-of-type:pt-0">
-      <MovementIcon category={category} />
-      <div className="min-w-0 flex-1">
-        <div className="truncate font-semibold">{readTitle(item, t, tObligation)}</div>
-        <span className="text-caption text-muted-foreground">{readDetail(item, t)}</span>
-      </div>
+    <ListRow category={readCategory(item)} title={readUpcomingTitle(item)} detail={readDetail(item, t)}>
       {item.kind === 'Quota' && item.amount !== null && (
         <strong
           className={cn(
@@ -39,23 +35,13 @@ export function PendingRow({ item }: PendingRowProps) {
         </strong>
       )}
       {item.kind !== 'Quota' && (
-        <span
-          className={cn(
-            'rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap',
-            item.status === 'Overdue'
-              ? 'bg-destructive-soft text-destructive-text'
-              : 'bg-warning-soft text-warning-text',
-          )}
-        >
-          {readBadge(item, t)}
-        </span>
+        <Badge tone={item.status === 'Overdue' ? 'destructive' : 'warning'}>{readBadge(item, t)}</Badge>
       )}
-    </div>
+    </ListRow>
   )
 }
 
 type Translate = ReturnType<typeof useTranslations<'vehicleDetail.upcoming'>>
-type ObligationTranslate = ReturnType<typeof useTranslations<'obligationTypes'>>
 
 function readCategory(item: UpcomingItem): MovementCategory {
   if (item.kind === 'Maintenance') {
@@ -65,23 +51,6 @@ function readCategory(item: UpcomingItem): MovementCategory {
     return 'money'
   }
   return 'legal'
-}
-
-function readTitle(item: UpcomingItem, t: Translate, tObligation: ObligationTranslate): string {
-  if (item.kind === 'Maintenance') {
-    return item.maintenanceName ?? ''
-  }
-  if (item.kind === 'Quota') {
-    const name = item.counterpartyName ?? item.personName ?? ''
-    if (item.quotaDirection === 'Incoming') {
-      return t('owesYou', { name })
-    }
-    return t('youOwe', { name })
-  }
-  if (item.obligationType !== null) {
-    return tObligation(item.obligationType)
-  }
-  return ''
 }
 
 function readDetail(item: UpcomingItem, t: Translate): string {

@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import type { IdCard } from '@/shared/models/idCard'
@@ -15,6 +14,7 @@ import {
   type IdCardReviewFormValues,
   type IdCardReviewValues,
 } from '@/shared/schemas/idCardReviewSchema'
+import { Notice } from '@/shared/components/Notice'
 
 interface IdCardReviewStepProps {
   reading: IdCard
@@ -53,7 +53,6 @@ export function IdCardReviewStep({ reading, isConfirming, errorMessage, onConfir
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
       <p className="text-muted-foreground">{t('idCard.reviewIntro')}</p>
-      <RequiredNote />
       <div className="grid gap-6 sm:grid-cols-2">
         {reviewFields.map((reviewField) => {
           const fieldError = form.formState.errors[reviewField.name]?.message
@@ -71,11 +70,7 @@ export function IdCardReviewStep({ reading, isConfirming, errorMessage, onConfir
           )
         })}
       </div>
-      {errorMessage !== undefined && (
-        <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-caption text-destructive-text">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage !== undefined && <Notice tone="destructive">{errorMessage}</Notice>}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onBack} disabled={isConfirming}>
           {t('common.back')}

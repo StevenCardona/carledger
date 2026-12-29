@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FieldLabel } from '@/shared/components/FieldLabel'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { MoneyField } from '@/shared/components/MoneyField'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { VehicleChip } from '@/shared/components/VehicleChip'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
@@ -71,7 +70,6 @@ export function ObligationPaymentDialog({ vehicle, obligation, onClose }: Obliga
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('title', { document: tObligation(obligation.type) })}</DialogTitle>
-          <RequiredNote />
         </DialogHeader>
         <form id="payment-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
           <VehicleChip vehicle={vehicle} />

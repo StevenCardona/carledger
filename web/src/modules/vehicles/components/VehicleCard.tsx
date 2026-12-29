@@ -4,10 +4,13 @@ import { ArrowRight, Fuel, Gauge, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { formatKm } from '@/shared/utils/formatKm'
+import { shortenName } from '@/shared/utils/shortenName'
+import { Badge } from '@/shared/components/Badge'
 import { useVehicleAlert } from '../hooks/useVehicleAlert'
 import type { VehicleListItem } from '../models/vehicleListItem'
 import { VehicleMonthFigures } from './VehicleMonthFigures'
 import { VehiclePhoto } from './VehiclePhoto'
+import { formatKmPerUnit } from '../utils/formatKmPerUnit'
 
 interface VehicleCardProps {
   vehicle: VehicleListItem
@@ -56,7 +59,7 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
         {mainDriver !== undefined && (
           <>
             <dt className="text-muted-foreground">{t('vehicles.driver')}</dt>
-            <dd className="truncate font-semibold">{mainDriver.fullName}</dd>
+            <dd className="truncate font-semibold">{shortenName(mainDriver.fullName)}</dd>
           </>
         )}
       </dl>
@@ -68,14 +71,13 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
         {figures !== null && figures.kmPerUnit !== null && (
           <span className="flex items-center gap-1.5">
             <Fuel className="size-4" aria-hidden="true" />
-            {t('vehicles.kmPerUnit', { value: kmPerUnitFormat.format(figures.kmPerUnit) })}
+            {t('vehicles.kmPerUnit', { value: formatKmPerUnit(figures.kmPerUnit) })}
           </span>
         )}
         {!vehicle.isInUserName && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-caption font-semibold text-warning-text">
-            <UserRound className="size-3.5" aria-hidden="true" />
+          <Badge tone="warning" icon={UserRound}>
             {t('vehicles.notInUserName')}
-          </span>
+          </Badge>
         )}
       </div>
       {figures !== null && <VehicleMonthFigures figures={figures} />}
@@ -89,8 +91,6 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
     </article>
   )
 }
-
-const kmPerUnitFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
 
 function orderCoverFirst(photoIds: string[], coverPhotoId: string | null): string[] {
   if (coverPhotoId === null) {

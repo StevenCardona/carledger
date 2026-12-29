@@ -182,7 +182,7 @@ These values are **not printed** on the board. They match the look of the board 
 
 **Forms and dialogs (D-40, D-41)**
 
-- Required fields carry a red `*`, the rest “(opcional)”; “* Obligatorio” once per form. Required fields first; nothing folded.
+- Required fields carry a red `*`, the rest “(opcional)”; no “* Obligatorio” note (D-43). Required fields first; nothing folded.
 - One column on the phone, two or more on desktop. The title and the save button stay visible; only the fields scroll when they do not fit.
 - Explanations go in the ⓘ beside the label, never under the field; the unit goes in the label (“¿Cuánto echaste? (galones)”). Only errors and live feedback are shown under a field.
 - Spacing: 8px label to field, 24px between fields, 32px dialog padding (24px on the phone). The maintenance and person forms use 20px between rows so they fit without scroll.
@@ -215,6 +215,29 @@ Shared: `color.surface.card`, rounded corners, soft shadow, internal padding ~16
   - Urgent / overdue → error (red)
   - Soon → warning (amber)
   - Comfortable window → success (green)
+
+#### Inicio, vehicles and names (D-44)
+
+- **Tip:** a bell with a red dot beside the greeting, only when there is a tip. It opens on tap; "Entendido" dismisses it.
+- **Spending donut:** the chart on top, the values below (name, amount, %).
+- **"Lo que te toca pagar":** money out, so amounts and total are red; about four rows in view, the rest by scroll; the total stays in view.
+- **Vehicle photo:** `VehicleThumbnail` wherever a list has a vehicle as an item; a car icon without photo.
+- **Mis vehículos:** up to four cards per row, never narrower than 280 px.
+- **Names:** `shortenName` where a person is only mentioned; full name on their page, in the people list and in confirmations.
+- **Ayuda:** every icon in the same gray.
+
+#### Driver page (D-43)
+
+- Left: "Entregas" (a row per week; each day is a button), "Lo que ha pasado" (scrolls inside, about five rows) and Documentos. Right: Vehículos
+- Day colours: paid → success, a part → warning, not paid → error, not charged → gray; a debt paid later turns success
+- "Lo que ha pasado": a part delivered → warning pill; a day not charged → one small gray line
+- Vehicle row: photo → name → role and "Desde…" with the plate beside them
+
+#### Pendientes screen (D-42)
+
+- One row of filters: type chips on the left, "Estado" menu (one or several) on the right; on the phone the chips scroll sideways and the menu goes below
+- One white list per status, most urgent first; only the heading of the status has colour
+- Row: gray icon → what → plate → when or how much → Secondary small button that says what it records
 
 ### 6.4 Badges (insignias)
 
@@ -289,6 +312,25 @@ Active item: brand primary. Inactive: secondary text / muted icon.
 - **Page header:** list pages (Mis vehículos, Pendientes, Conductores) use the same title size and a one-line subtitle (`.page-header`).
 
 ---
+
+### 6.10 Shared components (D-45)
+
+Look here before writing a new one. All in `web/src/shared/components/`.
+
+| Component | For | What changes |
+| --- | --- | --- |
+| `Badge` | Any small pill with a word | `tone` (success, warning, destructive, neutral), `icon` |
+| `Figures/StatusBadge` | Vencido, Por vencer, Al día, Sin datos | `status`, `label` for another wording |
+| `PersonAvatar` | Initials of a person | `size` (sm, md, lg, xl) |
+| `IconCircle` | Round icon of a card title or a row | `icon`, colours by `className` |
+| `Figures/MovementIcon` | The same circle, by kind of movement | `category` |
+| `ListRow` | Row of a list inside a card | Title, detail and what goes on the right |
+| `DocumentCard` | A document of a vehicle or a person | Main fact, badge, detail, buttons |
+| `DocumentImagesDialog` | Front and back of a document | Title and the two images |
+| `Notice` | Message inside a form or dialog | `tone` (warning, destructive) |
+| `ConfirmDialog` | "Are you sure?" before ending or removing | Texts and action |
+
+Names of pending items come from `useUpcomingTitle`; month names from `formatMonthName`, `formatPreviousMonthName` and `formatMonthOfDate`.
 
 ## 7. Screen patterns
 
@@ -431,6 +473,7 @@ packages/ui/                 # or apps/web + apps/mobile shared package
 | --- | --- |
 | Visual design board | [`docs/design/design-system.png`](design-system.png) |
 | Living design system (HTML/CSS) | [`docs/design/design-system/index.html`](design-system/index.html) |
+| Screenshots of the app, with invented data (README) | [`docs/design/screenshots/`](screenshots/) |
 | Screen mockups (static HTML/CSS, for review and screenshots) | [`docs/design/wireframes/`](wireframes/) |
 | Product (domain truth) | [`docs/context/knowledge-base/carledger.md`](../context/knowledge-base/carledger.md) |
 | This specification | [`docs/design/DESIGN.md`](DESIGN.md) |

@@ -301,6 +301,7 @@ Rules:
 - **Flow:** screen → hooks → apis → `shared/api/httpClient` → `/api/...`.
 - **No barrel files** (`index.ts` re-exports): imports point to the real file.
 - **Named exports** only.
+- **Reuse before writing:** look in `shared/components/` first (DESIGN §6.10). A different tone, size or icon is a prop; a different content or behaviour is another component.
 - **Import alias** `@/` from `src/`; imports between modules only through `shared/`.
 - **Text** only from `messages/es.json`.
 

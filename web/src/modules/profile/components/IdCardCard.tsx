@@ -7,7 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/shared/utils/formatDate'
 import { toBusinessDate } from '@/shared/utils/toBusinessDate'
 import type { IdCardList } from '@/shared/models/idCard'
-import { maskDocumentNumber } from '../utils/maskDocumentNumber'
+import { maskDocumentNumber } from '@/shared/utils/maskDocumentNumber'
+import { Badge } from '@/shared/components/Badge'
 
 interface IdCardCardProps {
   idCardList: IdCardList | undefined
@@ -28,10 +29,9 @@ export function IdCardCard({ idCardList, isLoading, onUpload }: IdCardCardProps)
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-h3">{t('title')}</h2>
         {current !== null && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-3 py-1 text-caption font-semibold text-success-text">
-            <BadgeCheck className="size-4" aria-hidden="true" />
+          <Badge tone="success" icon={BadgeCheck}>
             {t('verified')}
-          </span>
+          </Badge>
         )}
       </header>
 

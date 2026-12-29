@@ -1,5 +1,6 @@
 'use client'
 
+import { FileText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useObligationHelp } from '../hooks/useObligationHelp'
@@ -20,7 +21,7 @@ export function DocumentsHelpCard() {
       {helpQuery.isError && <p className="text-caption text-muted-foreground">{t('error')}</p>}
       {groups.map((group) => {
         return (
-          <HelpItem key={group.type} category="legal" question={tObligation(group.type)}>
+          <HelpItem key={group.type} icon={FileText} question={tObligation(group.type)}>
             {group.rules.map((rule) => {
               return (
                 <div key={rule.ruleId} className="mb-2 last:mb-0">
@@ -43,11 +44,10 @@ export function DocumentsHelpCard() {
         )
       })}
       {helpQuery.data !== undefined && (
-        <HelpItem category="legal" question={t('cardTitle')}>
+        <HelpItem icon={FileText} question={t('cardTitle')}>
           <p>{t('cardAnswer')}</p>
         </HelpItem>
       )}
-      <p className="mt-3 text-caption text-muted-foreground">{t('foot')}</p>
     </section>
   )
 }

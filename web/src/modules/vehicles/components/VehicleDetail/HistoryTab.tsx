@@ -10,6 +10,7 @@ import { ErrorState } from '@/shared/components/ErrorState'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { formatMonthName } from '@/shared/utils/formatMonthName'
 import { historyPageSize } from '../../constants/historyPageSize'
 import { useVehicleHistory } from '../../hooks/vehicleDetail/useVehicleHistory'
 import type { HistoryFilter } from '../../models/vehicleHistory'
@@ -44,7 +45,7 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
     return page.months
   })
   const groups = groupHistoryByMonth(items ?? [], months ?? [])
-  const monthName = summary === undefined ? '' : formatMonthYear(summary.year, summary.month).split(' ')[0]
+  const monthName = summary === undefined ? '' : formatMonthName(summary.year, summary.month)
 
   return (
     <div>
@@ -84,9 +85,11 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
                     {t('monthTotals', { received: formatCop(group.received), spent: formatCop(group.spent) })}
                   </span>
                 </div>
-                {group.items.map((item) => {
-                  return <MovementRow key={`${item.kind}-${item.id}`} item={item} showsKm />
-                })}
+                <ul>
+                  {group.items.map((item) => {
+                    return <MovementRow key={`${item.kind}-${item.id}`} item={item} showsKm />
+                  })}
+                </ul>
               </div>
             )
           })}
@@ -112,7 +115,7 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
               <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <h3 className="text-h3">{t('whereTitle')}</h3>
-                  <span className="text-caption text-muted-foreground">{monthName}</span>
+                  <span className="text-caption text-muted-foreground capitalize">{monthName}</span>
                 </div>
                 <SpendingDonut monthName={monthName} byCategory={summary.byCategory} />
               </section>
@@ -129,9 +132,7 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
                 </div>
                 <div className="flex justify-between gap-2 border-t pt-2">
                   <strong>
-                    {summary.leftOver >= 0
-                      ? t('leftOver', { month: monthName.toLowerCase() })
-                      : t('shortfall', { month: monthName.toLowerCase() })}
+                    {summary.leftOver >= 0 ? t('leftOver', { month: monthName }) : t('shortfall', { month: monthName })}
                   </strong>
                   <strong
                     className={

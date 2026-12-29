@@ -14,6 +14,8 @@ interface ChoiceChipsProps<TValue extends string | number> {
   options: ChoiceChipOption<TValue>[]
   onChange: (value: TValue) => void
   disabled?: boolean
+  /** On the phone the chips stay in one line that scrolls sideways instead of taking several. */
+  isOneLineOnPhone?: boolean
 }
 
 /** A few options always in sight (DESIGN chips): one tap instead of a dropdown; the selected one is filled blue. */
@@ -23,9 +25,17 @@ export function ChoiceChips<TValue extends string | number>({
   options,
   onChange,
   disabled = false,
+  isOneLineOnPhone = false,
 }: ChoiceChipsProps<TValue>) {
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className="flex flex-wrap gap-2">
+    <div
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      className={cn(
+        'flex flex-wrap gap-2',
+        isOneLineOnPhone && 'max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1',
+      )}
+    >
       {options.map((option) => {
         const isSelected = option.value === value
         return (
@@ -39,7 +49,7 @@ export function ChoiceChips<TValue extends string | number>({
               onChange(option.value)
             }}
             className={cn(
-              'min-h-11 rounded-full border px-4 text-caption font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60',
+              'min-h-11 shrink-0 rounded-full border px-4 text-caption font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60',
               isSelected && 'border-primary bg-primary text-primary-foreground',
               !isSelected && 'bg-card text-muted-foreground enabled:hover:border-primary enabled:hover:text-primary',
             )}

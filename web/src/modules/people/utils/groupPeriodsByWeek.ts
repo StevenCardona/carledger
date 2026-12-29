@@ -13,10 +13,13 @@ export interface DeliveryWeek {
   owed: number
 }
 
-/** "Entregas de junio" (wireframe 07b): the quotas week by week, Monday to Sunday, oldest first. */
+/** "Entregas de junio" (wireframe 07b): the quotas week by week, Monday to Sunday, oldest first (the API gives them newest first). */
 export function groupPeriodsByWeek(periods: QuotaPeriod[]): DeliveryWeek[] {
   const weeks: DeliveryWeek[] = []
-  for (const period of periods) {
+  const oldestFirst = [...periods].sort((first, second) => {
+    return first.dueDate.localeCompare(second.dueDate)
+  })
+  for (const period of oldestFirst) {
     const dayIndex = weekDays.indexOf(readWeekDay(period.dueDate))
     const start = addDays(period.dueDate, -dayIndex)
     let week = weeks.find((candidateWeek) => {
@@ -36,7 +39,5 @@ export function groupPeriodsByWeek(periods: QuotaPeriod[]): DeliveryWeek[] {
       week.metCount += 1
     }
   }
-  return weeks.sort((first, second) => {
-    return first.start.localeCompare(second.start)
-  })
+  return weeks
 }

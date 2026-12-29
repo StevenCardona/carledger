@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { QuotaPeriod } from '@/shared/models/quotaPeriods'
+import { applyDebtPayments } from '@/shared/utils/applyDebtPayments'
 import { checkQuotaEntry } from '@/shared/utils/checkQuotaEntry'
 import { describeQuotaDays } from '@/shared/utils/describeQuotaDays'
 import { readWeekDay } from '@/shared/utils/parseWeekDays'
+import { readQuotaEntryTypes } from '@/shared/utils/readQuotaEntryTypes'
 import { buildPersonActivity } from '../utils/buildPersonActivity'
 import { groupPeriodsByWeek } from '../utils/groupPeriodsByWeek'
 
@@ -29,6 +31,62 @@ describe('groupPeriodsByWeek', () => {
       ['2026-06-01', 90000, 2, 1, 90000],
       ['2026-06-08', 90000, 1, 1, 0],
     ])
+  })
+
+  it('puts the days in week order although the API gives the newest first', () => {
+    const periods = [buildPeriod('2026-06-03', 'Paid', 90000), buildPeriod('2026-06-01', 'Paid', 90000)]
+
+    const [week] = groupPeriodsByWeek(periods)
+
+    expect(
+      week.periods.map((period) => {
+        return period.dueDate
+      }),
+    ).toEqual(['2026-06-01', '2026-06-03'])
+  })
+})
+
+describe('applyDebtPayments', () => {
+  const periods = [
+    buildPeriod('2026-06-04', 'PartlyPaid', 50000),
+    buildPeriod('2026-06-03', 'NotPaid', 0),
+    buildPeriod('2026-06-02', 'NotPaid', 0),
+  ]
+
+  function readOwed(balance: number, owedDates: string[]): number[] {
+    return applyDebtPayments(periods, { balance, owedDates }).map((period) => {
+      return period.owed
+    })
+  }
+
+  it('covers the oldest quota first and leaves the rest as it was', () => {
+    expect(readOwed(220000, ['2026-06-02', '2026-06-03', '2026-06-04'])).toEqual([40000, 90000, 90000])
+    expect(readOwed(100000, ['2026-06-03', '2026-06-04'])).toEqual([40000, 60000, 0])
+    expect(readOwed(0, [])).toEqual([0, 0, 0])
+  })
+
+  it('leaves the month as it is when the oldest quota owed is from before', () => {
+    expect(readOwed(250000, ['2026-05-20', '2026-06-02', '2026-06-03', '2026-06-04'])).toEqual([40000, 90000, 90000])
+  })
+})
+
+describe('readQuotaEntryTypes', () => {
+  const quota = { balance: 90000, status: 'Active' as const }
+
+  it('offers on a day only what can happen with it', () => {
+    expect(readQuotaEntryTypes(quota, buildPeriod('2026-06-01', 'Paid', 90000))).toEqual([
+      'NotPaid',
+      'PartialPayment',
+      'NotApplicable',
+    ])
+    expect(readQuotaEntryTypes(quota, buildPeriod('2026-06-02', 'NotPaid', 0))).toEqual(['DebtPayment', 'Forgiveness'])
+    expect(readQuotaEntryTypes(quota, buildPeriod('2026-06-03', 'NotApplicable', 0))).toEqual([])
+  })
+
+  it('offers everything the quota allows without a day', () => {
+    expect(readQuotaEntryTypes(quota, null)).toHaveLength(5)
+    expect(readQuotaEntryTypes({ ...quota, balance: 0 }, null)).toEqual(['NotPaid', 'PartialPayment', 'NotApplicable'])
+    expect(readQuotaEntryTypes({ ...quota, status: 'Ended' }, null)).toEqual(['DebtPayment', 'Forgiveness'])
   })
 })
 

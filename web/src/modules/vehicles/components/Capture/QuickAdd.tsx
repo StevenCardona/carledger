@@ -1,6 +1,6 @@
 'use client'
 
-import { Banknote, CarFront, Fuel, Plus, Receipt, Wrench } from 'lucide-react'
+import { CarFront, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -16,18 +16,12 @@ import { useVehicle } from '../../hooks/vehicleDetail/useVehicle'
 import { useVehicles } from '../../hooks/useVehicles'
 import type { MovementKind } from '../../models/movement'
 import { MovementDialog } from './MovementDialog'
+import { movementKinds } from '../../constants/movementKinds'
 
 interface QuickAddProps {
   /** `fab`: the round "+" in the phone bottom bar; `sidebar`: "Registrar algo" in the desktop menu; `hero`: on Inicio. */
   variant: 'fab' | 'sidebar' | 'hero'
 }
-
-const kinds: { kind: MovementKind; icon: typeof Fuel }[] = [
-  { kind: 'fuel', icon: Fuel },
-  { kind: 'expense', icon: Receipt },
-  { kind: 'income', icon: Banknote },
-  { kind: 'maintenance', icon: Wrench },
-]
 
 /** White on the blue banner and on the dark menu, so it is not mistaken for the active page. */
 const whiteButtonClassName = 'bg-card text-primary shadow-md hover:bg-primary-soft hover:text-primary-hover'
@@ -170,7 +164,7 @@ function QuickAddPicker({ onClose, onChoose }: QuickAddPickerProps) {
               </div>
             )}
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {kinds.map(({ kind, icon: Icon }) => {
+              {movementKinds.map(({ kind, icon: Icon }) => {
                 return (
                   <button
                     key={kind}

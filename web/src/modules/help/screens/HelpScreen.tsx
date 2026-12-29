@@ -17,7 +17,7 @@ export function HelpScreen() {
           <h2 className="mb-2 text-h3">{t('faqTitle')}</h2>
           {faqItems.map((item) => {
             return (
-              <HelpItem key={item.key} category={item.category} question={t(`faq.${item.key}.question`)}>
+              <HelpItem key={item.key} icon={item.icon} question={t(`faq.${item.key}.question`)}>
                 <p>{t(`faq.${item.key}.answer`)}</p>
               </HelpItem>
             )

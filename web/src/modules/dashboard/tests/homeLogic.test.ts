@@ -13,6 +13,7 @@ function buildVehicle(leftOver: number): VehicleMonth {
     service: 'Private',
     makeName: 'Toyota',
     lineName: 'Corolla',
+    coverPhotoId: null,
     use: 'Business',
     received: 0,
     spent: 0,
