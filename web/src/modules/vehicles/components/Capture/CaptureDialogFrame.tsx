@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { VehicleChip } from '@/shared/components/VehicleChip'
 import type { MovementWarning } from '../../models/movement'
 import type { VehicleDetail } from '../../models/vehicleDetail'
@@ -57,7 +56,6 @@ export function CaptureDialogFrame({
         <DialogHeader className="flex-row flex-wrap items-center gap-x-4 gap-y-2 pr-10">
           <DialogTitle>{title}</DialogTitle>
           <VehicleChip vehicle={vehicle} />
-          <RequiredNote />
         </DialogHeader>
         <DialogBody>{children}</DialogBody>
         {warnings.length > 0 && (

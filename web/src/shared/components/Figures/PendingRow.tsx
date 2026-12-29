@@ -9,6 +9,7 @@ import { countDays } from '@/shared/utils/countDays'
 import { readToday } from '@/shared/utils/readToday'
 import type { UpcomingItem } from '@/shared/models/monthFigures'
 import type { MovementCategory } from '@/shared/models/movementCategory'
+import { shortenName } from '@/shared/utils/shortenName'
 import { MovementIcon } from './MovementIcon'
 
 interface PendingRowProps {
@@ -72,7 +73,7 @@ function readTitle(item: UpcomingItem, t: Translate, tObligation: ObligationTran
     return item.maintenanceName ?? ''
   }
   if (item.kind === 'Quota') {
-    const name = item.counterpartyName ?? item.personName ?? ''
+    const name = item.counterpartyName ?? shortenName(item.personName ?? '')
     if (item.quotaDirection === 'Incoming') {
       return t('owesYou', { name })
     }

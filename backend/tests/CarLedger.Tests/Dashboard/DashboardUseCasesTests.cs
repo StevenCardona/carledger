@@ -58,6 +58,37 @@ public class DashboardUseCasesTests
     }
 
     [Fact]
+    public async Task Summary_AQuotaTheUserPays_CountsInTheCategoryOfItsConcept()
+    {
+        Scenario scenario = await Scenario.CreateAsync(nameof(Summary_AQuotaTheUserPays_CountsInTheCategoryOfItsConcept));
+        Vehicle taxi = await scenario.AddVehicleAsync("WPQ123", VehicleType.Taxi, ServiceType.Public, Modality.Taxi);
+        await scenario.AddOutgoingMonthlyQuotaAsync(taxi.Id, scenario.OperationConceptId, 180_000m);
+
+        Result<DashboardSummaryOutput> result = await scenario.SummaryAsync(null);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(180_000m, result.Value!.Spent);
+        Assert.Equal("operation", Assert.Single(result.Value.ByCategory).Code);
+    }
+
+    [Fact]
+    public async Task Summary_ShowsTheCoverPhotoOfEachVehicle_AndNoneWithoutPhotos()
+    {
+        Scenario scenario = await Scenario.CreateAsync(nameof(Summary_ShowsTheCoverPhotoOfEachVehicle_AndNoneWithoutPhotos));
+        Vehicle taxi = await scenario.AddVehicleAsync("WPQ123", VehicleType.Taxi, ServiceType.Public, Modality.Taxi);
+        await scenario.AddVehicleAsync("ABC12D", VehicleType.Motorcycle, ServiceType.Private, Modality.PersonalUse);
+        await scenario.AddPhotoAsync(taxi.Id, 0, false);
+        VehiclePhoto coverPhoto = await scenario.AddPhotoAsync(taxi.Id, 1, true);
+
+        Result<DashboardSummaryOutput> result = await scenario.SummaryAsync(null);
+
+        VehicleResultOutput withPhotos = result.Value!.Vehicles.Single(vehicle => vehicle.Plate == "WPQ123");
+        VehicleResultOutput withoutPhotos = result.Value.Vehicles.Single(vehicle => vehicle.Plate == "ABC12D");
+        Assert.Equal(coverPhoto.Id, withPhotos.CoverPhotoId);
+        Assert.Null(withoutPhotos.CoverPhotoId);
+    }
+
+    [Fact]
     public async Task Summary_AWrongMonth_Fails()
     {
         Scenario scenario = await Scenario.CreateAsync(nameof(Summary_AWrongMonth_Fails));
@@ -189,6 +220,15 @@ public class DashboardUseCasesTests
             return vehicle;
         }
 
+        public async Task<VehiclePhoto> AddPhotoAsync(Guid vehicleId, int sortOrder, bool isCover)
+        {
+            VehiclePhoto photo = new() { VehicleId = vehicleId, SortOrder = sortOrder, IsCover = isCover };
+            context.Add(photo);
+            await context.SaveChangesAsync();
+
+            return photo;
+        }
+
         public async Task AddFuelAsync(Guid vehicleId, decimal amount)
         {
             context.Add(new FuelLog { VehicleId = vehicleId, Date = Today, Km = 10_000, Amount = amount, Quantity = 10m, Unit = FuelUnit.Gallon });
@@ -222,6 +262,25 @@ public class DashboardUseCasesTests
             context.Add(quota);
             context.Add(new FixedQuotaEntry { FixedQuotaId = quota.Id, Date = Today.AddDays(-1), Type = QuotaEntryType.NotPaid });
             await context.SaveChangesAsync();
+        }
+
+        public async Task AddOutgoingMonthlyQuotaAsync(Guid vehicleId, Guid conceptId, decimal amount)
+        {
+            context.Add(new FixedQuota
+            {
+                VehicleId = vehicleId,
+                Direction = QuotaDirection.Outgoing,
+                CounterpartyName = "Cootaxi",
+                ExpenseConceptId = conceptId,
+                Amount = amount,
+                Frequency = QuotaFrequency.Monthly,
+                StartDate = Today,
+                Status = QuotaStatus.Active
+            });
+            await context.SaveChangesAsync();
+
+            // The use case must read the category from the database, not from what this context already tracks.
+            context.ChangeTracker.Clear();
         }
 
         public async Task AddSoatAsync(Guid vehicleId, DateOnly nextDueDate)

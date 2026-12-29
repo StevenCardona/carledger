@@ -7,13 +7,16 @@ import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { DashboardSummary } from '../models/dashboardSummary'
 import { describeMonthResult } from '../utils/describeMonthResult'
 import type { MonthOption } from '../utils/readMonthOptions'
+import type { Tip } from '../models/tip'
 import { MonthPicker } from './MonthPicker'
+import { TipBell } from './TipBell'
 
 interface HomeHeroProps {
   firstName: string
   summary: DashboardSummary | undefined
   /** Undefined while Pendientes has not loaded: then the greeting says nothing about it. */
   pendingCount: number | undefined
+  tip: Tip | null
   month: string
   monthOptions: MonthOption[]
   onMonthChange: (month: string) => void
@@ -25,6 +28,7 @@ export function HomeHero({
   firstName,
   summary,
   pendingCount,
+  tip,
   month,
   monthOptions,
   onMonthChange,
@@ -39,7 +43,10 @@ export function HomeHero({
         aria-hidden="true"
       />
       <div className="relative min-w-0">
-        <h1 className="text-h2">{firstName === '' ? t('helloNoName') : t('hello', { name: firstName })}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-h2">{firstName === '' ? t('helloNoName') : t('hello', { name: firstName })}</h1>
+          {tip !== null && <TipBell tip={tip} />}
+        </div>
         {summary !== undefined && (
           <p className="mt-1 text-primary-foreground/85">
             <MonthSentence summary={summary} /> {pendingCount !== undefined && t('pending', { count: pendingCount })}

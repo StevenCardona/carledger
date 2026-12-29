@@ -9,6 +9,7 @@ import { formatDayMonth } from '@/shared/utils/formatDayMonth'
 import { getInitials } from '@/shared/utils/getInitials'
 import { readToday } from '@/shared/utils/readToday'
 import { readWeekDay } from '@/shared/utils/parseWeekDays'
+import { shortenName } from '@/shared/utils/shortenName'
 import type { WeekQuota, WeekQuotaDay, WeekQuotaDayState } from '../models/quotaWeek'
 
 interface WeekDeliveriesProps {
@@ -41,7 +42,7 @@ export function WeekDeliveries({ quotas }: WeekDeliveriesProps) {
         <WeekLegend />
       </div>
       {quotas.map((quota) => {
-        const name = quota.personName ?? t('noName')
+        const name = quota.personName === null ? t('noName') : shortenName(quota.personName)
         const rowContent = (
           <>
             <span className="flex min-w-0 items-center gap-2 font-semibold">

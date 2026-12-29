@@ -14,6 +14,7 @@ public record PersonAssignmentOutput(
     ServiceType Service,
     string MakeName,
     string LineName,
+    Guid? CoverPhotoId,
     AssignmentRole Role,
     DateOnly ValidFrom,
     DateOnly? ValidTo);

@@ -507,7 +507,7 @@ Avisos suaves (no bloquean, "Guardar de todos modos"): precio por galón fuera d
 | --- | --- |
 | Entrar / Crear cuenta (Clerk) | `/sign-in`, `/sign-up` |
 | Bienvenida (nombre, días de aviso y consentimiento; sin ciudad: la ciudad va en cada vehículo, que pueden estar matriculados en ciudades distintas) | `/onboarding` |
-| Inicio: resumen del mes de todos los vehículos, pendientes, quién te debe, cuál vehículo te deja más, un consejo | `/` |
+| Inicio: resumen del mes de todos los vehículos, quién te debe, cuál vehículo te deja más, en qué se fue la plata, lo que te toca pagar, un consejo | `/` |
 | Mis vehículos | `/vehicles` |
 | Agregar vehículo (foto de la tarjeta → formulario → verificación) | `/vehicles/new` |
 | Detalle: Resumen · Historial · Cuotas (si tiene) · Mantenimiento · Documentos (incluye la tarjeta y su historial); menú "⋯" con editar datos, kilometraje, fotos, tarjeta nueva, vender o quitar | `/vehicles/[id]` |

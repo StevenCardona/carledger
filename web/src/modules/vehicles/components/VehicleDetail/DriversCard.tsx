@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { formatDate } from '@/shared/utils/formatDate'
 import { getInitials } from '@/shared/utils/getInitials'
+import { shortenName } from '@/shared/utils/shortenName'
 import { useChangeAssignment } from '../../hooks/vehicleDetail/useChangeAssignment'
 import { useVehicleAssignments } from '../../hooks/vehicleDetail/useVehicleAssignments'
 import type { VehicleDetail } from '../../models/vehicleDetail'
@@ -87,7 +88,7 @@ export function DriversCard({ vehicle }: DriversCardProps) {
             </span>
             <div className="min-w-0 flex-1">
               <Link href={`/people/${assignment.personId}`} className="block truncate font-semibold hover:underline">
-                {assignment.personName}
+                {shortenName(assignment.personName)}
               </Link>
               <span className="block text-caption text-muted-foreground">
                 {t('since', { role: tRole(assignment.role), date: formatDate(assignment.validFrom) })}

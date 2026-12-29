@@ -29,7 +29,6 @@ import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { MoneyField } from '@/shared/components/MoneyField'
 import { NativeSelect } from '@/shared/components/NativeSelect'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import type { CardReading, FuelType } from '../../models/cardReading'
@@ -123,7 +122,6 @@ export function VehicleFormStep({
           <Sparkles className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           {t('addVehicle.form.intro')}
         </p>
-        <RequiredNote />
         {hasUnreadFields && (
           <UnreadFieldsNotice unreadFields={cardReading.unreadFields} onRetakePhotos={onRetakePhotos} />
         )}

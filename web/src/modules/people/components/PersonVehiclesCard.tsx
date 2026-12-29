@@ -1,13 +1,13 @@
 'use client'
 
-import { CarFront } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { formatDate } from '@/shared/utils/formatDate'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
+import { VehicleThumbnail } from '@/shared/components/VehicleThumbnail'
 import type { PersonAssignment } from '../models/personDetail'
 import { splitAssignments } from '../utils/splitAssignments'
-import { VehiclePlate } from '@/shared/components/VehiclePlate'
 
 interface PersonVehiclesCardProps {
   assignments: PersonAssignment[]
@@ -28,7 +28,8 @@ export function PersonVehiclesCard({ assignments }: PersonVehiclesCardProps) {
           <VehicleRow
             key={assignment.assignmentId}
             assignment={assignment}
-            caption={t('since', { role: tRole(assignment.role), date: formatDate(assignment.validFrom) })}
+            role={tRole(assignment.role)}
+            dates={t('since', { date: formatDate(assignment.validFrom) })}
           />
         )
       })}
@@ -40,8 +41,8 @@ export function PersonVehiclesCard({ assignments }: PersonVehiclesCardProps) {
               <VehicleRow
                 key={assignment.assignmentId}
                 assignment={assignment}
-                caption={t('between', {
-                  role: tRole(assignment.role),
+                role={tRole(assignment.role)}
+                dates={t('between', {
                   from: readMonth(assignment.validFrom),
                   to: readMonth(assignment.validTo ?? assignment.validFrom),
                 })}
@@ -56,30 +57,33 @@ export function PersonVehiclesCard({ assignments }: PersonVehiclesCardProps) {
 
 interface VehicleRowProps {
   assignment: PersonAssignment
-  caption: string
+  role: string
+  dates: string
 }
 
-function VehicleRow({ assignment, caption }: VehicleRowProps) {
+/** The photo, the vehicle's name and, under it, the role and the dates with the plate beside them. */
+function VehicleRow({ assignment, role, dates }: VehicleRowProps) {
   return (
     <Link
       href={`/vehicles/${assignment.vehicleId}`}
       className="flex items-center gap-3 border-t py-3 first-of-type:border-t-0 hover:bg-background"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        <CarFront className="size-5" aria-hidden="true" />
-      </span>
+      <VehicleThumbnail vehicleId={assignment.vehicleId} coverPhotoId={assignment.coverPhotoId} className="size-16" />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <strong className="truncate">
-            {assignment.makeName} {assignment.lineName}
-          </strong>
+        <strong className="block truncate">
+          {assignment.makeName} {assignment.lineName}
+        </strong>
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 text-caption text-muted-foreground">
+            <span className="block">{role}</span>
+            <span className="block">{dates}</span>
+          </span>
           <VehiclePlate
             plate={assignment.plate}
             city={assignment.municipalityName}
             isPublic={assignment.service === 'Public'}
           />
         </div>
-        <span className="block text-caption text-muted-foreground">{caption}</span>
       </div>
     </Link>
   )

@@ -1,7 +1,7 @@
 namespace CarLedger.Application.Dashboard;
 
 /// <summary>
-/// What a payment of "Vas a necesitar" is: a document or a fixed quota the user pays.
+/// What a payment of "Lo que te toca pagar" is: a document or a fixed quota the user pays.
 /// </summary>
 public enum ForecastItemKind
 {

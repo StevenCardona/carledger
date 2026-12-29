@@ -10,7 +10,6 @@ import { FieldError } from '@/shared/components/FieldError'
 import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
 import { HelpTip } from '@/shared/components/HelpTip'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useChangeQuota } from '@/shared/hooks/useChangeQuota'
 import type { FixedQuota } from '@/shared/models/fixedQuota'
@@ -51,7 +50,6 @@ export function QuotaAmountDialog({ quota, onClose }: QuotaAmountDialogProps) {
       <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
-          <RequiredNote />
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1">

@@ -34,6 +34,7 @@ function buildAssignment(overrides: Partial<PersonAssignment> = {}): PersonAssig
     service: 'Private',
     makeName: 'Renault',
     lineName: 'Logan',
+    coverPhotoId: null,
     role: 'MainDriver',
     validFrom: '2026-01-10',
     validTo: null,

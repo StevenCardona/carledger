@@ -17,10 +17,10 @@ import { cn } from '@/lib/utils'
 import { limits } from '@/shared/constants/limits'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useSaveVehiclePhotos } from '../../hooks/vehicleDetail/useSaveVehiclePhotos'
-import { useVehiclePhoto } from '../../hooks/useVehiclePhoto'
+import { useVehiclePhoto } from '@/shared/hooks/useVehiclePhoto'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { planPhotoChanges, type PhotoDraft } from '../../utils/planPhotoChanges'
-import { PhotoImage } from '../PhotoImage'
+import { PhotoImage } from '@/shared/components/PhotoImage'
 
 interface PhotosDialogProps {
   vehicle: VehicleDetail

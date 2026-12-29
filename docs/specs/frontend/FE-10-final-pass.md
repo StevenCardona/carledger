@@ -72,4 +72,36 @@ Checked in Chrome at 1536×730 and 360 px with a test user, against the API of t
 
 Checked in Chrome at 1536×730 and 360 px with a test user: every dialog listed, except the new vehicle form and onboarding, not opened in this pass.
 
+**Third review with the user (2026-12-28, D-42):** Pendientes.
+
+- One row of filters: type chips and the "Estado" menu, which replaces the three status tiles; on the phone the chips scroll sideways and the menu goes below.
+- One list per status instead of cards: what, plate, when or how much, and the button. "Cobrar" → "Registrar abono", "Ya lo hice" → "Registrar mantenimiento".
+- Small buttons had lost the colour of their label in the whole app: `cn` took `text-caption` for a colour and removed the real one. The type scale is now declared in `lib/utils.ts`, with a test. Other texts that mix a size and a colour now show both, as written.
+
+Checked in Chrome at 1600, 900 and 360 px with the real screen and sample answers of the API, outside the app: filters, "Estado" with one more status, no sideways scroll. Not checked signed in, nor the dialogs each button opens (their code did not change).
+
+**Fourth review with the user (2026-12-28, D-43):** the driver's page.
+
+- "Entregas" takes over the quota card: tap a day, or "Registrar pago". The weeks were drawn from Saturday to Monday, because the API gives the newest day first; now Monday to Saturday. On the phone the dates and the amount of each week were swapped.
+- A day whose debt was covered later shows as paid (`applyDebtPayments`, oldest first as in the API).
+- "Lo que ha pasado" scrolls inside its card and shows the whole month, not only ten items.
+- Vehicles with their cover photo: `coverPhotoId` added to the assignments of `PersonDetail`.
+- "* Obligatorio" removed from every form.
+- Inicio and the vehicle summary failed with a fixed quota the user pays (its category was not loaded); fixed, with a test.
+
+Checked in Chrome at 1520 and 360 px with the real page and sample answers of the API, outside the app: a day paid, a day owed, the button, and what is sent when saving. Not checked signed in.
+
+**Fifth review with the user (2026-12-28, D-44):** Inicio, Mis vehículos, Pendientes and Ayuda.
+
+- Inicio: tip as a bell, no Pendientes card, bigger donut with its values below, "Lo que te toca pagar" in red with scroll, the month only in the header.
+- `coverPhotoId` added to the vehicles of the dashboard summary and of the people list, with tests; photos in the Inicio ranking and in Conductores.
+- Pendientes: the "Estado" menu shows each status with its dot, colour and count.
+- Mis vehículos: four cards per row on a wide screen; the gaps around the type chips were doubled.
+- Short names (`shortenName`) where a person is only mentioned.
+- Ayuda: every icon in gray; the closing note under the documents removed.
+
+Checked in Chrome at 1520 and 360 px with the real screens and sample answers of the API, outside the app. Not checked signed in.
+
+**Found, not fixed:** a saved "novedad" cannot be corrected or deleted (the API has no route for it).
+
 **Found, not fixed:** signing in with a one-time test link sometimes returned to /sign-in: the first API calls left before the Clerk token was ready, got a 401, and `ApiProvider` signs out on any 401. Not seen with the normal sign-in form, which was not tested.

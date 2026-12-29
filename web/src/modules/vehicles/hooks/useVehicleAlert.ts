@@ -3,6 +3,7 @@ import type { UpcomingItem } from '@/shared/models/monthFigures'
 import { countDays } from '@/shared/utils/countDays'
 import { formatCop } from '@/shared/utils/formatCop'
 import { readToday } from '@/shared/utils/readToday'
+import { shortenName } from '@/shared/utils/shortenName'
 
 /** The tag on a vehicle card photo for its most urgent pending item; undefined when there is none. */
 export function useVehicleAlert(item: UpcomingItem | null): { text: string; isOverdue: boolean } | undefined {
@@ -39,7 +40,7 @@ function readAlertWhat(item: UpcomingItem, tAlert: AlertTranslate, tObligation: 
     return item.maintenanceName ?? ''
   }
   if (item.kind === 'Quota') {
-    return tAlert('owesYou', { name: item.counterpartyName ?? item.personName ?? '' })
+    return tAlert('owesYou', { name: item.counterpartyName ?? shortenName(item.personName ?? '') })
   }
   if (item.kind === 'Licence') {
     return tObligation('DrivingLicence')

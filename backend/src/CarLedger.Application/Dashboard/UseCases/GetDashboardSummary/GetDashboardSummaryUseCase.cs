@@ -48,6 +48,7 @@ public class GetDashboardSummaryUseCase(
                     vehicle.Service,
                     vehicle.MakeName,
                     vehicle.LineName,
+                    vehicle.CoverPhotoId,
                     vehicle.Use,
                     vehicleReceived,
                     vehicleSpent,

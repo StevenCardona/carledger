@@ -35,6 +35,7 @@ export interface PersonAssignment {
   service: ServiceType
   makeName: string
   lineName: string
+  coverPhotoId: string | null
   role: 'MainDriver' | 'RelayDriver' | 'Helper'
   validFrom: string
   /** Null = current. */

@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FieldError } from '@/shared/components/FieldError'
 import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { VehicleChip } from '@/shared/components/VehicleChip'
 import { ApiError } from '@/shared/api/ApiError'
@@ -72,7 +71,6 @@ export function OdometerDialog({ vehicle, onClose }: OdometerDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
-          <RequiredNote />
         </DialogHeader>
         <form id="odometer-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
           <VehicleChip vehicle={vehicle} />

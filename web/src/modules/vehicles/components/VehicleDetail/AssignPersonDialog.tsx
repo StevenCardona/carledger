@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { FieldLabel } from '@/shared/components/FieldLabel'
 import { NativeSelect } from '@/shared/components/NativeSelect'
-import { RequiredNote } from '@/shared/components/RequiredNote'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { usePeople } from '@/shared/hooks/usePeople'
 import { readToday } from '@/shared/utils/readToday'
@@ -75,7 +74,6 @@ export function AssignPersonDialog({ vehicle, onClose }: AssignPersonDialogProps
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t('title', { line: vehicle.lineName })}</DialogTitle>
-          {saved === null && <RequiredNote />}
         </DialogHeader>
         {saved !== null && (
           <div className="flex flex-col gap-2">

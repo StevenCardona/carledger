@@ -4,6 +4,7 @@ import { ArrowRight, Fuel, Gauge, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { formatKm } from '@/shared/utils/formatKm'
+import { shortenName } from '@/shared/utils/shortenName'
 import { useVehicleAlert } from '../hooks/useVehicleAlert'
 import type { VehicleListItem } from '../models/vehicleListItem'
 import { VehicleMonthFigures } from './VehicleMonthFigures'
@@ -56,7 +57,7 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
         {mainDriver !== undefined && (
           <>
             <dt className="text-muted-foreground">{t('vehicles.driver')}</dt>
-            <dd className="truncate font-semibold">{mainDriver.fullName}</dd>
+            <dd className="truncate font-semibold">{shortenName(mainDriver.fullName)}</dd>
           </>
         )}
       </dl>

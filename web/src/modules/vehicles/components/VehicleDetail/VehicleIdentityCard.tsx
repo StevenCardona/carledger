@@ -20,6 +20,7 @@ import { formatKm } from '@/shared/utils/formatKm'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { VehicleDetail } from '../../models/vehicleDetail'
 import { VehiclePlate } from '@/shared/components/VehiclePlate'
+import { shortenName } from '@/shared/utils/shortenName'
 import { MetaItem } from './MetaItem'
 import { RestrictionBadge } from './RestrictionBadge'
 import { VehicleActionsMenu } from './VehicleActionsMenu'
@@ -91,7 +92,7 @@ export function VehicleIdentityCard({
         <MetaItem
           icon={UserRound}
           label={t('vehicleDetail.facts.driver')}
-          value={mainDriver?.fullName ?? t('vehicleDetail.facts.noDriver')}
+          value={mainDriver === undefined ? t('vehicleDetail.facts.noDriver') : shortenName(mainDriver.fullName)}
         />
         <MetaItem
           icon={BriefcaseBusiness}

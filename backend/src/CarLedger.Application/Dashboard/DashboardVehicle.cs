@@ -12,6 +12,7 @@ public record DashboardVehicle(
     string MunicipalityName,
     string MakeName,
     string LineName,
+    Guid? CoverPhotoId,
     VehicleType Type,
     ServiceType Service,
     VehicleUse Use,

@@ -91,10 +91,10 @@ export function VehicleListScreen() {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageHeader title={title} subtitle={t('pages.vehicles.subtitle')} actions={addButton} />
       {typeOptions.length > 2 && (
-        <div className="mt-6">
+        <div>
           <span id="vehicle-type-filter" className="sr-only">
             {t('vehicles.filterLabel')}
           </span>
@@ -107,7 +107,7 @@ export function VehicleListScreen() {
         </div>
       )}
       {vehicles.length === 0 && (
-        <div className="mt-6">
+        <div>
           <EmptyState
             icon={CarFront}
             title={t('vehicles.emptyTypeTitle')}
@@ -116,7 +116,7 @@ export function VehicleListScreen() {
         </div>
       )}
       {vehicles.length > 0 && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,(100%-3rem)/4),1fr))] gap-4">
           {vehicles.map((vehicle) => {
             return (
               <VehicleCard
@@ -130,7 +130,7 @@ export function VehicleListScreen() {
         </div>
       )}
       {vehiclesQuery.hasNextPage && (
-        <div className="mt-6 flex justify-center">
+        <div className="flex justify-center">
           <Button
             variant="outline"
             isLoading={vehiclesQuery.isFetchingNextPage}
@@ -143,7 +143,7 @@ export function VehicleListScreen() {
           </Button>
         </div>
       )}
-    </>
+    </div>
   )
 }
 

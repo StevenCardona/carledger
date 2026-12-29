@@ -24,6 +24,7 @@ import { PersonAvatar } from '../components/PersonAvatar'
 import { PersonDocumentCards } from '../components/PersonDocumentCards'
 import { PersonDocumentDialog } from '../components/PersonDocumentDialog'
 import { PersonFormDialog } from '../components/PersonFormDialog'
+import { PersonMetrics } from '../components/PersonMetrics'
 import { PersonVehiclesCard } from '../components/PersonVehiclesCard'
 import { PersonQuotaSection } from '../components/PersonQuotaSection'
 import { usePerson } from '../hooks/usePerson'
@@ -36,7 +37,7 @@ interface PersonDetailScreenProps {
   personId: string
 }
 
-/** A person's page (wireframe 07b): who they are, their documents and the vehicles they drive and drove. */
+/** A person's page (D-43): who they are, what they deliver, their documents and, beside, the vehicles they drive. */
 export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   const t = useTranslations('people')
   const tCommon = useTranslations('common')
@@ -78,6 +79,8 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
   }
 
   const person = personQuery.data
+  const summary = summaryQuery.data
+  const hasQuotas = summary !== undefined && summary.quotas.length > 0
   const isActive = person.status === 'Active'
   const firstDate = findFirstAssignmentDate(person.assignments)
   const captionParts = [t(`roles.${person.role}`)]
@@ -165,14 +168,15 @@ export function PersonDetailScreen({ personId }: PersonDetailScreenProps) {
         </div>
         {!isActive && <p className="mt-3 text-caption text-muted-foreground">{t('inactiveNote')}</p>}
       </section>
-      {(summaryQuery.data?.quotas.length ?? 0) > 0 && (
-        <PersonQuotaSection summary={summaryQuery.data} firstName={person.fullName.split(' ')[0]} />
-      )}
+      {hasQuotas && <PersonMetrics summary={summary} />}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {person.isGenericClient && (
-          <EmptyState icon={UserRound} title={t('genericClient')} description={t('genericClientHelp')} />
-        )}
-        {!person.isGenericClient && <PersonDocumentCards person={person} onUpload={setUploadType} />}
+        <div className="flex min-w-0 flex-col gap-4">
+          {hasQuotas && <PersonQuotaSection summary={summary} firstName={person.fullName.split(' ')[0]} />}
+          {person.isGenericClient && (
+            <EmptyState icon={UserRound} title={t('genericClient')} description={t('genericClientHelp')} />
+          )}
+          {!person.isGenericClient && <PersonDocumentCards person={person} onUpload={setUploadType} />}
+        </div>
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
           <PersonVehiclesCard assignments={person.assignments} />
         </aside>

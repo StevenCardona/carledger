@@ -7,6 +7,7 @@ import { MetricCard } from '@/shared/components/Figures/MetricCard'
 import type { TrendMonth } from '@/shared/models/monthFigures'
 import { formatCop } from '@/shared/utils/formatCop'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
+import { shortenName } from '@/shared/utils/shortenName'
 import { resultToneColours } from '../constants/resultToneColours'
 import type { DashboardSummary } from '../models/dashboardSummary'
 import { describeMonthResult } from '../utils/describeMonthResult'
@@ -90,7 +91,9 @@ export function HomeMetrics({ summary, trend }: HomeMetricsProps) {
         value={formatCop(summary.owedToYou)}
         foot={
           <>
-            <span className="truncate">{mainDebtor === null ? t('nobodyOwes') : mainDebtor.personName}</span>
+            <span className="truncate">
+              {mainDebtor === null ? t('nobodyOwes') : shortenName(mainDebtor.personName)}
+            </span>
             {summary.youOwe > 0 && (
               <span className="whitespace-nowrap">
                 {t.rich('youOwe', {

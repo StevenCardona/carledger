@@ -102,7 +102,8 @@ public class VehicleMoneyReader(
         {
             categoryOfConcept = await expenseConcepts.Query()
                 .Where(concept => conceptIds.Contains(concept.Id))
-                .ToDictionaryAsync(concept => concept.Id, concept => concept.Category!.Code, cancellationToken);
+                .Select(concept => new { concept.Id, CategoryCode = concept.Category!.Code })
+                .ToDictionaryAsync(concept => concept.Id, concept => concept.CategoryCode, cancellationToken);
         }
 
         foreach (FixedQuotaWithStanding quota in quotas.Where(quota => vehicleIds.Contains(quota.Quota.VehicleId)))

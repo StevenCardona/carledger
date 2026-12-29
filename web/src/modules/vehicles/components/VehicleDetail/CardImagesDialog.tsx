@@ -7,7 +7,7 @@ import { formatDate } from '@/shared/utils/formatDate'
 import { toBusinessDate } from '@/shared/utils/toBusinessDate'
 import { useVehicleDocumentImage } from '../../hooks/vehicleDetail/useVehicleDocumentImage'
 import type { DocumentSide, VehicleDocument } from '../../models/vehicleDocument'
-import { PhotoImage } from '../PhotoImage'
+import { PhotoImage } from '@/shared/components/PhotoImage'
 
 interface CardImagesDialogProps {
   vehicleId: string

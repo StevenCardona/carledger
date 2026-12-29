@@ -52,6 +52,8 @@ public class ListPeopleUseCase(
         List<DriverAssignment> currentAssignments = await assignments.Query()
             .Include(assignment => assignment.Vehicle!)
             .ThenInclude(vehicle => vehicle.RegistrationMunicipality)
+            .Include(assignment => assignment.Vehicle!)
+            .ThenInclude(vehicle => vehicle.Photos.Where(photo => photo.IsCover))
             .Where(assignment => personIds.Contains(assignment.PersonId) && assignment.ValidTo == null)
             .ToListAsync(cancellationToken);
 
@@ -75,6 +77,7 @@ public class ListPeopleUseCase(
                     assignment.Vehicle!.Plate,
                     assignment.Vehicle.RegistrationMunicipality!.Name,
                     assignment.Vehicle.Service,
+                    assignment.Vehicle.Photos.FirstOrDefault(photo => photo.IsCover)?.Id,
                     assignment.Role))
                 .ToList();
             LicenceState licenceState = CalculateLicenceState.Calculate(person.LicenceCategories ?? [], today, user.AlertLeadDays);

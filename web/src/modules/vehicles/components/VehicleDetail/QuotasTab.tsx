@@ -106,7 +106,7 @@ export function QuotasTab({ vehicle, modality }: QuotasTabProps) {
       {openQuotas.length > 0 && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
           {openQuotas.map((quota) => {
-            return <FixedQuotaCard key={quota.id} quota={quota} today={today} showsPlate={false} />
+            return <FixedQuotaCard key={quota.id} quota={quota} today={today} />
           })}
         </div>
       )}
@@ -126,7 +126,7 @@ export function QuotasTab({ vehicle, modality }: QuotasTabProps) {
           {showsEnded && (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
               {endedQuotas.map((quota) => {
-                return <FixedQuotaCard key={quota.id} quota={quota} today={today} showsPlate={false} />
+                return <FixedQuotaCard key={quota.id} quota={quota} today={today} />
               })}
             </div>
           )}

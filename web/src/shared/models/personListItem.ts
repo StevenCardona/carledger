@@ -25,6 +25,7 @@ export interface PersonCurrentVehicle {
   plate: string
   municipalityName: string
   service: ServiceType
+  coverPhotoId: string | null
   role: string
 }
 
