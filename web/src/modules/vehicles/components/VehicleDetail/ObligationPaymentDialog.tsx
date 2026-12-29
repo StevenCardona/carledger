@@ -1,17 +1,18 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Banknote, CalendarCheck, CalendarDays } from 'lucide-react'
+import { CalendarCheck, CalendarDays } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { FieldError } from '@/shared/components/FieldError'
-import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { HelpTip } from '@/shared/components/HelpTip'
+import { MoneyField } from '@/shared/components/MoneyField'
+import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
+import { VehicleChip } from '@/shared/components/VehicleChip'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
 import { useState } from 'react'
@@ -70,49 +71,37 @@ export function ObligationPaymentDialog({ vehicle, obligation, onClose }: Obliga
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('title', { document: tObligation(obligation.type) })}</DialogTitle>
+          <RequiredNote />
         </DialogHeader>
-        <form id="payment-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
-          <span className="self-start rounded-full bg-primary px-3 py-1 text-caption font-semibold text-primary-foreground">
-            {vehicle.makeName} {vehicle.lineName} · {vehicle.plate}
-          </span>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="payment-amount">{t('amount')}</Label>
-            <Controller
-              control={form.control}
-              name="amount"
-              render={({ field }) => {
-                return (
-                  <GroupedNumberInput
-                    id="payment-amount"
-                    icon={Banknote}
-                    prefix="$"
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    aria-invalid={errors.amount !== undefined}
-                    aria-describedby="payment-amount-error"
-                  />
-                )
-              }}
-            />
-            <FieldError id="payment-amount-error" message={validationMessage(errors.amount?.message)} />
-          </div>
+        <form id="payment-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
+          <VehicleChip vehicle={vehicle} />
+          <MoneyField
+            id="payment-amount"
+            label={t('amount')}
+            requirement="required"
+            control={form.control}
+            name="amount"
+            errorMessage={validationMessage(errors.amount?.message)}
+          />
           <TextField
             id="payment-paid-on"
             label={t('paidOn')}
+            requirement="required"
             icon={CalendarDays}
             type="date"
             errorMessage={validationMessage(errors.paidOn?.message)}
             {...form.register('paidOn')}
           />
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="payment-valid-until" className="flex items-center gap-1">
-              {needsValidUntil ? t('validUntil') : t('validUntilOptional')}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-1">
+              <FieldLabel htmlFor="payment-valid-until" requirement={needsValidUntil ? 'required' : 'optional'}>
+                {t('validUntil')}
+              </FieldLabel>
               <HelpTip
                 text={needsValidUntil ? t('validUntilHelpRequired') : t('validUntilHelp')}
                 topic={t('validUntil')}
               />
-            </Label>
+            </div>
             <TextField
               id="payment-valid-until"
               icon={CalendarCheck}
@@ -126,7 +115,12 @@ export function ObligationPaymentDialog({ vehicle, obligation, onClose }: Obliga
           <Button type="button" variant="outline" onClick={onClose}>
             {tCommon('cancel')}
           </Button>
-          <Button type="submit" form="payment-form" disabled={paymentMutation.isPending}>
+          <Button
+            type="submit"
+            form="payment-form"
+            isLoading={paymentMutation.isPending}
+            loadingLabel={tCommon('saving')}
+          >
             {t('save')}
           </Button>
         </DialogFooter>

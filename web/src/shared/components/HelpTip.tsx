@@ -14,7 +14,7 @@ interface HelpTipProps {
 
 /**
  * The ⓘ next to a word or figure that may confuse (KB §16.1, DESIGN §6.9).
- * Opens on mouse hover, keyboard focus and tap; the icon is small but its touch area is 44px.
+ * Shown while the mouse is over it or the keyboard is on it, and on a tap; the icon is small but its touch area is 44px.
  */
 export function HelpTip({ text, topic }: HelpTipProps) {
   const t = useTranslations('common')
@@ -35,7 +35,12 @@ export function HelpTip({ text, topic }: HelpTipProps) {
         aria-label={`${t('helpTip')} ${topic}`}
         onMouseEnter={open}
         onMouseLeave={close}
-        onFocus={open}
+        onFocus={(event) => {
+          // Only the keyboard: focus that comes from a click or from closing something must not open it.
+          if (event.target.matches(':focus-visible')) {
+            open()
+          }
+        }}
         onBlur={close}
         onClick={(event) => {
           // A tap focuses (opens) and then clicks: stop Radix from toggling it closed again.
@@ -50,6 +55,10 @@ export function HelpTip({ text, topic }: HelpTipProps) {
         className="w-64 border-none bg-sidebar p-3 text-caption text-sidebar-accent-foreground"
         onOpenAutoFocus={(event) => {
           // Focus stays on the ⓘ, so a keyboard user can move on with Tab.
+          event.preventDefault()
+        }}
+        onCloseAutoFocus={(event) => {
+          // Radix gives the focus back to the ⓘ when it closes, and that focus would open it again.
           event.preventDefault()
         }}
       >

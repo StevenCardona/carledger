@@ -4,9 +4,11 @@ import { ArrowRight, CarFront } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
-import { PlateTag } from '@/shared/components/PlateTag'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
 import { formatCop } from '@/shared/utils/formatCop'
+import { resultToneColours } from '../constants/resultToneColours'
 import type { VehicleMonth } from '../models/dashboardSummary'
+import { describeMonthResult } from '../utils/describeMonthResult'
 import { scaleRankBars } from '../utils/scaleRankBars'
 
 interface VehicleRankingProps {
@@ -14,9 +16,12 @@ interface VehicleRankingProps {
   monthName: string
 }
 
+const barColours = { good: 'bg-success', bad: 'bg-destructive', neutral: 'bg-muted-foreground/40' }
+
 /** "¿Cuál vehículo te deja más?": every vehicle by what it left over this month. */
 export function VehicleRanking({ vehicles, monthName }: VehicleRankingProps) {
   const t = useTranslations('home.ranking')
+  const tResult = useTranslations('home.resultWords')
   const barWidths = scaleRankBars(vehicles)
 
   return (
@@ -29,8 +34,7 @@ export function VehicleRanking({ vehicles, monthName }: VehicleRankingProps) {
         </Link>
       </div>
       {vehicles.map((vehicle, vehicleIndex) => {
-        const isGain = vehicle.leftOver >= 0
-        const resultLabels = { Profit: t('profit'), Loss: t('loss'), NetCost: t('netCost'), None: t('none') }
+        const result = describeMonthResult(vehicle.received, vehicle.spent, vehicle.result.kind)
         return (
           <Link
             key={vehicle.vehicleId}
@@ -45,25 +49,27 @@ export function VehicleRanking({ vehicles, monthName }: VehicleRankingProps) {
                 <span className="max-w-full truncate font-semibold group-hover:text-primary">
                   {vehicle.makeName} {vehicle.lineName}
                 </span>
-                <PlateTag plate={vehicle.plate} />
+                <VehiclePlate
+                  plate={vehicle.plate}
+                  city={vehicle.municipalityName}
+                  isPublic={vehicle.service === 'Public'}
+                />
               </div>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-background max-sm:hidden" aria-hidden="true">
               <div
-                className={cn('h-full rounded-full', isGain ? 'bg-success' : 'bg-destructive')}
+                className={cn('h-full rounded-full', barColours[result.tone])}
                 style={{ width: `${barWidths[vehicleIndex]}%` }}
               />
             </div>
             <div
               className={cn(
                 'flex flex-col items-end font-bold whitespace-nowrap tabular-nums',
-                isGain ? 'text-success-text' : 'text-destructive-text',
+                resultToneColours[result.tone],
               )}
             >
               {formatCop(vehicle.leftOver, { signed: true })}
-              <span className="text-caption font-normal text-muted-foreground">
-                {resultLabels[vehicle.result.kind]}
-              </span>
+              <span className="text-caption font-normal text-muted-foreground">{tResult(result.word)}</span>
             </div>
           </Link>
         )

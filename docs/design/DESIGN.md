@@ -31,7 +31,7 @@ CarLedger is a vehicle expense, maintenance, fuel, and profitability product. Us
 ### Logo
 
 - **Mark:** Rounded square filled with brand primary blue (`#2563EB`). Inside: white car silhouette with a circular / signal motif above the vehicle.
-- **Wordmark:** “CarLedger” in bold sans-serif, brand blue / primary text color.
+- **Wordmark:** “CarLedger” in bold sans-serif, brand blue / primary text color. On dark surfaces use `assets/logo-wordmark-dark.png`: “Car” in white and “Ledger” slightly lighter, directly on the surface.
 - **Clear space:** Keep padding around the mark at least equal to a quarter of the mark’s width (convention).
 - **Do not** stretch the mark, recolor it outside approved brand/semantic colors, or place it on busy photography without a solid or soft surface behind it.
 
@@ -65,9 +65,9 @@ CarLedger is a vehicle expense, maintenance, fuel, and profitability product. Us
 | `color.semantic.success` | `#22C55E` | Success, profit up, safe reminder window, verified identity |
 | `color.semantic.warning` | `#F59E0B` | Warning, approaching due dates, pending states |
 | `color.semantic.error` | `#EF4444` | Errors, overdue, loss / negative trend, notification badges |
-| `color.semantic.info` | `#3B82F6` | Informational emphasis, verified vehicle badge accent |
+| `color.semantic.info` | `#3B82F6` | Informational emphasis |
 
-> **Note:** Info (`#3B82F6`) and dark-mode primary share a similar blue. Use **semantic.info** for meaning (informational / verified vehicle), and **brand.primary** for interactive brand chrome. Do not mix roles arbitrarily.
+> **Note:** Info (`#3B82F6`) and dark-mode primary share a similar blue. Use **semantic.info** for meaning (informational), and **brand.primary** for interactive brand chrome. Do not mix roles arbitrarily.
 
 ### 3.2 Dark theme (variant)
 
@@ -90,7 +90,7 @@ Semantic success, warning, and error keep the same hex values as light theme (`#
 | Positive money delta, success badges | `color.semantic.success` |
 | Warning due dates, pending | `color.semantic.warning` |
 | Overdue, destructive emphasis, loss delta, count badges | `color.semantic.error` |
-| Informational callouts, vehicle verified accent | `color.semantic.info` |
+| Informational callouts | `color.semantic.info` |
 | Body and titles | `color.text.primary` |
 | Meta, hints, inactive chips | `color.text.secondary` |
 | Page chrome | `color.surface.page` |
@@ -128,8 +128,8 @@ Values are **font-size / line-height** in pixels, as printed on the board.
 
 - Money and key metrics use the **Number** style.
 - Default currency: **COP**. Format for Colombia (diseño final §6.4): `$1.220.965` (punto de miles, **sin** espacio tras `$`, sin decimales en UI).
-- Mixed lists (expenses + incomes): expense `−$40.965` in normal text color; income `+$28.000` in green. Single-type expense lists: no sign.
-- Never render `$ -125.520` (space after `$` before minus).
+- Mixed lists (expenses + incomes): expense `$40.965` in red, without “−” (D-41); income `+$28.000` in green. Single-type expense lists: no sign.
+- Negative amounts never show a minus: red, plus a word that says what they are (Pérdida, Solo gastos).
 - **Ganancia / Pérdida:** always the word **and** color (green / red); never color alone.
 - Interface copy (glosario, empty states) lives in `docs/carledger-diseno-final.md`, not in this file.
 - Trend lines under metrics use Caption (or Body) with semantic color plus text (↑ ↓ / phrases from the design doc).
@@ -162,6 +162,7 @@ These values are **not printed** on the board. They match the look of the board 
 | **Secondary** | White / transparent fill, primary border and label | Alternative action beside primary |
 | **Text** | No border or fill, primary-colored label | Tertiary actions, inline links-as-buttons |
 | **Disabled** | Muted light-gray fill and text; no pointer interaction | Action unavailable |
+| **Loading** | Spinner + what it is doing (“Guardando…”), disabled | From the click until the answer; never only disabled |
 
 **Rules**
 
@@ -178,6 +179,14 @@ These values are **not printed** on the board. They match the look of the board 
 | **Date** | Same shell; leading calendar icon | Due dates, expense dates |
 | **Switch** | Track + thumb; **ON** uses brand primary | Toggles (notifications, preferences) |
 | **Chips** | Pill shape; examples: Todos, Carro, Moto, Camión | Selected = filled primary + white label; unselected = white/outline + secondary text |
+
+**Forms and dialogs (D-40, D-41)**
+
+- Required fields carry a red `*`, the rest “(opcional)”; “* Obligatorio” once per form. Required fields first; nothing folded.
+- One column on the phone, two or more on desktop. The title and the save button stay visible; only the fields scroll when they do not fit.
+- Explanations go in the ⓘ beside the label, never under the field; the unit goes in the label (“¿Cuánto echaste? (galones)”). Only errors and live feedback are shown under a field.
+- Spacing: 8px label to field, 24px between fields, 32px dialog padding (24px on the phone). The maintenance and person forms use 20px between rows so they fit without scroll.
+- A dialog that must load something opens at once with a skeleton, and shows the error with “Intentar de nuevo”.
 
 ### 6.3 Cards
 
@@ -212,7 +221,7 @@ Shared: `color.surface.card`, rounded corners, soft shadow, internal padding ~16
 | Badge (Spanish UI) | Treatment |
 | --- | --- |
 | Identidad verificada | Success green + check |
-| Vehículo verificado | Info / brand-adjacent blue + check |
+| Vehículo verificado | Success green + check |
 | Pendiente | Warning amber + clock |
 
 Use badges on public vehicle history and profile surfaces (Phase 3 verification in the DDS). Until verification ships, do not invent alternate badge colors.
@@ -248,7 +257,7 @@ Category color order should stay stable across screens so users learn the mappin
 
 - Row: leading category icon → label (e.g. Combustible) → amount (right) → date (caption)
 - Separators: `color.border.default` or spacing-only (convention)
-- Amounts use body or semibold body; negative / expense styling stays neutral unless the row represents profit/loss
+- Amounts use body or semibold body; what came in is green with “+”, what went out is red without “−” (D-41)
 
 ### 6.8 Navigation
 
@@ -267,14 +276,15 @@ Active item: brand primary. Inactive: secondary text / muted icon.
 #### Web — sidebar
 
 - Dark vertical panel (`#0F172A` family)
-- Wordmark at top on a white plate that hugs the logo (`assets/logo-wordmark.png` is cropped to the logo; no extra white above or below)
+- Wordmark for dark backgrounds at the top (`assets/logo-wordmark-dark.png`), without a plate
+- “Registrar algo” in white with blue text, as on the Inicio banner, so it is not mistaken for the active item
 - Primary nav (KB §16): Inicio, Mis vehículos, Pendientes (red count = Vencido + Por vencer), Conductores, Ayuda
 - Footer of sidebar: the user's avatar and name only (a link to Perfil, no extra caption), then Cerrar sesión
 - Active item: brand primary highlight; inactive: light muted labels
 
 ### 6.9 Help tip (ⓘ) and "⋯" menu
 
-- **Help tip:** a small ⓘ next to any word or figure that may confuse, across the whole app (KB §16.1). Hover, keyboard focus or a tap shows 1–2 plain sentences in a dark bubble; the touch area is 44px even though the icon is small. Never legal advice. Classes: `.help-tip` (`.is-end` near a right edge).
+- **Help tip:** a small ⓘ next to any word or figure that may confuse, across the whole app (KB §16.1). Hover, keyboard focus or a tap shows 1–2 plain sentences in a dark bubble, which closes as soon as the mouse or the focus leaves; the touch area is 44px even though the icon is small. Never legal advice. Classes: `.help-tip` (`.is-end` near a right edge).
 - **"⋯" menu:** secondary and destructive actions of a page (edit, update km, photos, new card, sell or remove; edit or inactivate a person), each destructive one with a confirmation. Class: `.more-menu`.
 - **Page header:** list pages (Mis vehículos, Pendientes, Conductores) use the same title size and a one-line subtitle (`.page-header`).
 

@@ -37,6 +37,7 @@ public class PeopleUseCasesTests
         Assert.Null(result.Error);
         Assert.Equal(PersonStatus.Inactive, result.Value!.Status);
         PersonAssignmentOutput assignment = Assert.Single(result.Value.Assignments);
+        Assert.Equal(("Cali", ServiceType.Public), (assignment.MunicipalityName, assignment.Service));
         Assert.Equal(BogotaClock.Today(), assignment.ValidTo);
         Assert.Equal(1, await scenario.Context.Set<Person>().CountAsync(saved => saved.Id == person.Id));
     }
@@ -157,7 +158,8 @@ public class PeopleUseCasesTests
 
         Assert.Equal(["Cliente ocasional", "Ana Gómez", "Pedro Pérez"], everyone.Items.Select(item => item.FullName));
         PersonListItemOutput found = Assert.Single(search.Items);
-        Assert.Equal("XYZ123", Assert.Single(found.CurrentVehicles).Plate);
+        CurrentVehicleOutput vehicle = Assert.Single(found.CurrentVehicles);
+        Assert.Equal(("XYZ123", "Cali", ServiceType.Public), (vehicle.Plate, vehicle.MunicipalityName, vehicle.Service));
     }
 
     private static PersonInput Input(string fullName)

@@ -26,6 +26,7 @@ public class DashboardVehicleReader(IReadOnlyRepository<Vehicle> vehicles)
             {
                 vehicle.Id,
                 vehicle.Plate,
+                MunicipalityName = vehicle.RegistrationMunicipality!.Name,
                 vehicle.MakeName,
                 vehicle.LineName,
                 vehicle.Type,
@@ -42,6 +43,7 @@ public class DashboardVehicleReader(IReadOnlyRepository<Vehicle> vehicles)
             .Select(row => new DashboardVehicle(
                 row.Id,
                 row.Plate,
+                row.MunicipalityName,
                 row.MakeName,
                 row.LineName,
                 row.Type,

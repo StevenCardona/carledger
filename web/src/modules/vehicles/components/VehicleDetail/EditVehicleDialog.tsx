@@ -4,22 +4,24 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { BriefcaseBusiness, CalendarDays, FileText, Landmark, Lock, Tag } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { FieldError } from '@/shared/components/FieldError'
-import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { HelpTip } from '@/shared/components/HelpTip'
+import { MoneyField } from '@/shared/components/MoneyField'
 import { NativeSelect } from '@/shared/components/NativeSelect'
+import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useValidationMessage } from '@/shared/hooks/useValidationMessage'
@@ -76,130 +78,115 @@ export function EditVehicleDialog({ vehicle, vehicleCatalog, onClose }: EditVehi
         }
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[min(52rem,calc(100%-2rem))]">
+        <DialogHeader className="flex-row flex-wrap items-center gap-x-4 pr-10">
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
             {vehicle.makeName} {vehicle.lineName} · {vehicle.plate}
           </DialogDescription>
+          <RequiredNote />
         </DialogHeader>
-        <form id="edit-vehicle-form" className="flex flex-col gap-4" onSubmit={form.handleSubmit(save)} noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-modality" className="flex items-center gap-1">
-                {t('modality')}
-                <HelpTip text={t('modalityHelp')} topic={t('modality')} />
-              </Label>
-              <NativeSelect id="edit-modality" icon={BriefcaseBusiness} {...form.register('modality')}>
-                {modalityOptions.map((modality) => {
-                  return (
-                    <option key={modality.code} value={modality.code}>
-                      {modality.name}
-                    </option>
-                  )
-                })}
-              </NativeSelect>
-              <FieldError id="edit-modality-error" message={validationMessage(errors.modality?.message)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
+        <DialogBody>
+          <form id="edit-vehicle-form" className="flex flex-col gap-6" onSubmit={form.handleSubmit(save)} noValidate>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-1">
+                  <FieldLabel htmlFor="edit-modality" requirement="required">
+                    {t('modality')}
+                  </FieldLabel>
+                  <HelpTip text={t('modalityHelp')} topic={t('modality')} />
+                </div>
+                <NativeSelect id="edit-modality" autoFocus icon={BriefcaseBusiness} {...form.register('modality')}>
+                  {modalityOptions.map((modality) => {
+                    return (
+                      <option key={modality.code} value={modality.code}>
+                        {modality.name}
+                      </option>
+                    )
+                  })}
+                </NativeSelect>
+                <FieldError id="edit-modality-error" message={validationMessage(errors.modality?.message)} />
+              </div>
               <TextField
                 id="edit-since"
                 label={t('since')}
+                help={<HelpTip text={t('sinceHelp')} topic={t('since')} />}
+                requirement="optional"
                 icon={CalendarDays}
                 type="date"
                 disabled={!hasModalityChanged}
                 errorMessage={validationMessage(errors.since?.message)}
                 {...form.register('since')}
               />
-              <span className="text-caption text-muted-foreground">{t('sinceHint')}</span>
             </div>
-          </div>
-          <ModalityDetailsFields
-            detailNames={chosenModality?.extraData ?? []}
-            idPrefix="edit"
-            registerDetail={(detailName) => {
-              return form.register(detailName)
-            }}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
-              id="edit-purchase-date"
-              label={t('purchaseDate')}
-              icon={CalendarDays}
-              type="date"
-              errorMessage={validationMessage(errors.purchaseDate?.message)}
-              {...form.register('purchaseDate')}
-            />
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-purchase-price">{t('purchasePrice')}</Label>
-              <Controller
-                control={form.control}
-                name="purchasePrice"
-                render={({ field }) => {
-                  return (
-                    <GroupedNumberInput
-                      id="edit-purchase-price"
-                      icon={Tag}
-                      prefix="$"
-                      value={field.value}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      aria-invalid={errors.purchasePrice !== undefined}
-                    />
-                  )
-                }}
-              />
-              <FieldError id="edit-purchase-price-error" message={validationMessage(errors.purchasePrice?.message)} />
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-tax-appraisal" className="flex items-center gap-1">
-              {t('taxAppraisal')}
-              <HelpTip text={t('taxAppraisalHelp')} topic={t('taxAppraisal')} />
-            </Label>
-            <Controller
-              control={form.control}
-              name="taxAppraisal"
-              render={({ field }) => {
-                return (
-                  <GroupedNumberInput
-                    id="edit-tax-appraisal"
-                    icon={Landmark}
-                    prefix="$"
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    aria-invalid={errors.taxAppraisal !== undefined}
-                  />
-                )
+            <ModalityDetailsFields
+              detailNames={chosenModality?.extraData ?? []}
+              idPrefix="edit"
+              registerDetail={(detailName) => {
+                return form.register(detailName)
               }}
             />
-            <FieldError id="edit-tax-appraisal-error" message={validationMessage(errors.taxAppraisal?.message)} />
-          </div>
-          <div className="flex flex-col gap-3 rounded-xl border border-dashed p-4">
-            <strong className="flex items-center gap-2">
-              <Lock className="size-4 text-muted-foreground" aria-hidden="true" />
-              {t('lockedTitle')}
-            </strong>
-            <p className="text-caption text-muted-foreground">{t('lockedDescription')}</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField id="edit-plate" label={t('plate')} value={vehicle.plate} isLocked readOnly />
-              <TextField id="edit-city" label={t('city')} value={vehicle.municipalityName} isLocked readOnly />
+            <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-3">
+              <TextField
+                id="edit-purchase-date"
+                label={t('purchaseDate')}
+                requirement="optional"
+                icon={CalendarDays}
+                type="date"
+                errorMessage={validationMessage(errors.purchaseDate?.message)}
+                {...form.register('purchaseDate')}
+              />
+              <MoneyField
+                id="edit-purchase-price"
+                label={t('purchasePrice')}
+                requirement="optional"
+                control={form.control}
+                name="purchasePrice"
+                icon={Tag}
+                errorMessage={validationMessage(errors.purchasePrice?.message)}
+              />
+              <MoneyField
+                id="edit-tax-appraisal"
+                label={t('taxAppraisal')}
+                requirement="optional"
+                control={form.control}
+                name="taxAppraisal"
+                icon={Landmark}
+                help={<HelpTip text={t('taxAppraisalHelp')} topic={t('taxAppraisal')} />}
+                errorMessage={validationMessage(errors.taxAppraisal?.message)}
+              />
             </div>
-            <Button asChild variant="secondary" size="sm" className="self-start">
-              <Link href={`/vehicles/${vehicle.id}/card`}>
-                <FileText aria-hidden="true" />
-                {t('uploadCard')}
-              </Link>
-            </Button>
-          </div>
-          <p className="text-caption text-muted-foreground">{t('kmNote')}</p>
-        </form>
+            <div className="flex flex-col gap-4 rounded-xl border border-dashed p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="flex items-center gap-2">
+                  <Lock className="size-4 text-muted-foreground" aria-hidden="true" />
+                  <strong>{t('lockedTitle')}</strong>
+                  <HelpTip text={t('lockedHelp')} topic={t('lockedTitle')} />
+                </span>
+                <Button asChild variant="secondary" size="sm">
+                  <Link href={`/vehicles/${vehicle.id}/card`}>
+                    <FileText aria-hidden="true" />
+                    {t('uploadCard')}
+                  </Link>
+                </Button>
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <TextField id="edit-plate" label={t('plate')} value={vehicle.plate} isLocked readOnly />
+                <TextField id="edit-city" label={t('city')} value={vehicle.municipalityName} isLocked readOnly />
+              </div>
+            </div>
+          </form>
+        </DialogBody>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {tCommon('cancel')}
           </Button>
-          <Button type="submit" form="edit-vehicle-form" disabled={updateMutation.isPending}>
+          <Button
+            type="submit"
+            form="edit-vehicle-form"
+            isLoading={updateMutation.isPending}
+            loadingLabel={tCommon('saving')}
+          >
             {t('save')}
           </Button>
         </DialogFooter>

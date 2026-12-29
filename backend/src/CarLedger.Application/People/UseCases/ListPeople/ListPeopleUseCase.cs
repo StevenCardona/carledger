@@ -50,7 +50,8 @@ public class ListPeopleUseCase(
 
         List<Guid> personIds = pagePeople.Select(person => person.Id).ToList();
         List<DriverAssignment> currentAssignments = await assignments.Query()
-            .Include(assignment => assignment.Vehicle)
+            .Include(assignment => assignment.Vehicle!)
+            .ThenInclude(vehicle => vehicle.RegistrationMunicipality)
             .Where(assignment => personIds.Contains(assignment.PersonId) && assignment.ValidTo == null)
             .ToListAsync(cancellationToken);
 
@@ -69,7 +70,12 @@ public class ListPeopleUseCase(
         {
             List<CurrentVehicleOutput> vehicles = currentAssignments
                 .Where(assignment => assignment.PersonId == person.Id)
-                .Select(assignment => new CurrentVehicleOutput(assignment.VehicleId, assignment.Vehicle!.Plate, assignment.Role))
+                .Select(assignment => new CurrentVehicleOutput(
+                    assignment.VehicleId,
+                    assignment.Vehicle!.Plate,
+                    assignment.Vehicle.RegistrationMunicipality!.Name,
+                    assignment.Vehicle.Service,
+                    assignment.Role))
                 .ToList();
             LicenceState licenceState = CalculateLicenceState.Calculate(person.LicenceCategories ?? [], today, user.AlertLeadDays);
             List<FixedQuotaWithStanding> personQuotas = quotas.Where(quota => quota.Quota.PersonId == person.Id).ToList();

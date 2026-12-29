@@ -9,7 +9,7 @@ import { alertLeadDayOptions } from '../constants/alertLeadDayOptions'
 interface AlertLeadDaysFieldProps {
   value: number
   onChange: (days: number) => void
-  /** Line under the chips (onboarding: "you can change it later"). */
+  /** Line under the chips (profile: "Guardando…"). */
   hint?: string
   disabled?: boolean
 }

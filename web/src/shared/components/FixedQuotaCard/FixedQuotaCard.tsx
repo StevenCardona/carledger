@@ -47,6 +47,7 @@ type OpenDialog =
 /** One fixed quota (wireframe 06, Cuotas): who and how much, what is owed, the last quotas and one-tap novedades. */
 export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps) {
   const t = useTranslations('quotas')
+  const tCommon = useTranslations('common')
   const apiErrorMessage = useApiErrorMessage()
   const changeMutation = useChangeQuota(quota.id)
   const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null)
@@ -60,12 +61,14 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
   }
 
   const changeStatus = async (kind: 'pause' | 'resume' | 'end') => {
+    // Pause and resume come from the menu, which closes at once: the toast says it is working.
+    const toastId = toast.loading(tCommon('saving'))
     try {
       await changeMutation.mutateAsync({ kind })
-      toast.success(t(`statusSaved.${kind}`))
+      toast.success(t(`statusSaved.${kind}`), { id: toastId })
       closeDialog()
     } catch (error) {
-      toast.error(apiErrorMessage(error))
+      toast.error(apiErrorMessage(error), { id: toastId })
     }
   }
 
@@ -235,7 +238,8 @@ export function FixedQuotaCard({ quota, today, showsPlate }: FixedQuotaCardProps
               <Button
                 type="button"
                 variant="destructive"
-                disabled={changeMutation.isPending}
+                isLoading={changeMutation.isPending}
+                loadingLabel={tCommon('saving')}
                 onClick={() => {
                   void changeStatus('end')
                 }}

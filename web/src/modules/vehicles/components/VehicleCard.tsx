@@ -1,6 +1,7 @@
 'use client'
 
-import { Fuel, Gauge, UserRound } from 'lucide-react'
+import { ArrowRight, Fuel, Gauge, UserRound } from 'lucide-react'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { formatKm } from '@/shared/utils/formatKm'
 import { useVehicleAlert } from '../hooks/useVehicleAlert'
@@ -25,7 +26,7 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
   const alert = useVehicleAlert(mostUrgent)
 
   return (
-    <article className="flex flex-col gap-2.5 rounded-2xl bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="group relative flex flex-col gap-2.5 rounded-2xl bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
       <VehiclePhoto
         vehicleId={vehicle.id}
         photoIds={photoIds}
@@ -36,7 +37,15 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
         alert={alert}
       />
       <div className="flex flex-wrap items-baseline gap-2">
-        <h2 className="text-[1.05rem] font-semibold">{vehicleName}</h2>
+        <h2 className="text-[1.05rem] font-semibold">
+          {/* The link covers the whole card; the photo buttons stay above it. */}
+          <Link
+            href={`/vehicles/${vehicle.id}`}
+            className="outline-none after:absolute after:inset-0 after:rounded-2xl group-hover:text-primary focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          >
+            {vehicleName}
+          </Link>
+        </h2>
         <span className="font-semibold text-muted-foreground">{vehicle.year}</span>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-caption">
@@ -70,6 +79,13 @@ export function VehicleCard({ vehicle, modalityName }: VehicleCardProps) {
         )}
       </div>
       {figures !== null && <VehicleMonthFigures figures={figures} />}
+      <span
+        className="mt-auto flex items-center justify-end gap-1 text-caption font-semibold text-primary"
+        aria-hidden="true"
+      >
+        {t('vehicles.seeDetail')}
+        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </span>
     </article>
   )
 }

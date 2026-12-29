@@ -51,6 +51,8 @@ public class DashboardUseCasesTests
         VehicleResultOutput motoResult = summary.Vehicles[2];
         Assert.Equal(VehicleUse.Personal, motoResult.Use);
         Assert.Equal(MonthlyResultKind.None, motoResult.Result.Kind);
+        Assert.Equal(ServiceType.Private, motoResult.Service);
+        Assert.All(summary.Vehicles, vehicle => Assert.Equal("Bogotá", vehicle.MunicipalityName));
         Assert.Equal(["fuel", "operation", "other"], summary.ByCategory.Select(category => category.Code));
         Assert.Equal(400_000m, summary.ByCategory[0].Amount);
     }
@@ -80,6 +82,7 @@ public class DashboardUseCasesTests
         Assert.DoesNotContain(upcoming.Items, item => item.Status == ObligationStatus.UpToDate);
         Assert.Contains(upcoming.Items, item => item.ObligationType == ObligationType.Soat && item.Status == ObligationStatus.Overdue);
         Assert.Contains(upcoming.Items, item => item.Kind == UpcomingKind.Quota && item.Status == ObligationStatus.Overdue && item.Amount == 250_000m);
+        Assert.All(upcoming.Items, item => Assert.Equal(("Bogotá", ServiceType.Public), (item.MunicipalityName, item.Service)));
         List<ObligationStatus> statuses = upcoming.Items.Select(item => item.Status).ToList();
         Assert.Equal(statuses.Order(), statuses);
         Assert.Equal(upcoming.Items.Count, upcoming.ByStatus.Overdue + upcoming.ByStatus.DueSoon);

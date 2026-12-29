@@ -28,7 +28,7 @@ export function IdCardCard({ idCardList, isLoading, onUpload }: IdCardCardProps)
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-h3">{t('title')}</h2>
         {current !== null && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-3 py-1 text-caption font-semibold text-primary-hover">
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-3 py-1 text-caption font-semibold text-success-text">
             <BadgeCheck className="size-4" aria-hidden="true" />
             {t('verified')}
           </span>

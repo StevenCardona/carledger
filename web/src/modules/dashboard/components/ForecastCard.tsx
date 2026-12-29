@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ErrorState } from '@/shared/components/ErrorState'
 import { HelpTip } from '@/shared/components/HelpTip'
 import { MovementIcon } from '@/shared/components/Figures/MovementIcon'
 import { formatCop } from '@/shared/utils/formatCop'
@@ -23,7 +24,14 @@ export function ForecastCard() {
         {t('title')}
         <HelpTip text={t('help')} topic={t('title')} />
       </h2>
-      {forecast === undefined && <Skeleton className="h-32" />}
+      {forecastQuery.isPending && <Skeleton className="h-32" />}
+      {forecast === undefined && forecastQuery.isError && (
+        <ErrorState
+          onRetry={() => {
+            void forecastQuery.refetch()
+          }}
+        />
+      )}
       {forecast !== undefined && forecast.items.length === 0 && (
         <p className="text-caption text-muted-foreground">{t('nothing')}</p>
       )}

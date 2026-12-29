@@ -30,6 +30,7 @@ const historyFilters: HistoryFilter[] = ['All', 'Fuel', 'Maintenance', 'Document
 /** Historial (wireframe 06): every movement, month by month, filtered by type in the server. */
 export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
   const t = useTranslations('vehicleDetail.history')
+  const tCommon = useTranslations('common')
   const apiErrorMessage = useApiErrorMessage()
   const [filter, setFilter] = useState<HistoryFilter>('All')
   const historyQuery = useVehicleHistory(vehicle.id, filter, historyPageSize)
@@ -54,7 +55,7 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
         </div>
         <AddMovementMenu vehicle={vehicle} />
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
           <span id="history-filter" className="sr-only">
             {t('filterLabel')}
@@ -93,7 +94,8 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
             <div className="mt-4 flex justify-center">
               <Button
                 variant="outline"
-                disabled={historyQuery.isFetchingNextPage}
+                isLoading={historyQuery.isFetchingNextPage}
+                loadingLabel={tCommon('loading')}
                 onClick={() => {
                   void historyQuery.fetchNextPage()
                 }}
@@ -123,12 +125,14 @@ export function HistoryTab({ vehicle, summary }: HistoryTabProps) {
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">{t('spent')}</span>
-                  <strong className="text-destructive-text tabular-nums">
-                    {formatCop(-summary.spent, { signed: true })}
-                  </strong>
+                  <strong className="text-destructive-text tabular-nums">{formatCop(summary.spent)}</strong>
                 </div>
                 <div className="flex justify-between gap-2 border-t pt-2">
-                  <strong>{t('leftOver', { month: monthName.toLowerCase() })}</strong>
+                  <strong>
+                    {summary.leftOver >= 0
+                      ? t('leftOver', { month: monthName.toLowerCase() })
+                      : t('shortfall', { month: monthName.toLowerCase() })}
+                  </strong>
                   <strong
                     className={
                       summary.leftOver >= 0 ? 'text-success-text tabular-nums' : 'text-destructive-text tabular-nums'

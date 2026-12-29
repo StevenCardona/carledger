@@ -7,7 +7,7 @@ import { formatDate } from '@/shared/utils/formatDate'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { PersonAssignment } from '../models/personDetail'
 import { splitAssignments } from '../utils/splitAssignments'
-import { PlateTag } from '@/shared/components/PlateTag'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
 
 interface PersonVehiclesCardProps {
   assignments: PersonAssignment[]
@@ -73,7 +73,11 @@ function VehicleRow({ assignment, caption }: VehicleRowProps) {
           <strong className="truncate">
             {assignment.makeName} {assignment.lineName}
           </strong>
-          <PlateTag plate={assignment.plate} />
+          <VehiclePlate
+            plate={assignment.plate}
+            city={assignment.municipalityName}
+            isPublic={assignment.service === 'Public'}
+          />
         </div>
         <span className="block text-caption text-muted-foreground">{caption}</span>
       </div>

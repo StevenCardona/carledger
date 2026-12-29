@@ -1,4 +1,5 @@
 import type { CategoryAmount, MonthlyResult, PreviousMonth } from '@/shared/models/monthFigures'
+import type { ServiceType } from '@/shared/models/serviceType'
 
 /** `GET /api/dashboard/summary` (api-reference, BC-12): the month of every vehicle. */
 export interface DashboardSummary {
@@ -31,6 +32,8 @@ export interface MainDebtor {
 export interface VehicleMonth {
   vehicleId: string
   plate: string
+  municipalityName: string
+  service: ServiceType
   makeName: string
   lineName: string
   use: 'Personal' | 'Business'

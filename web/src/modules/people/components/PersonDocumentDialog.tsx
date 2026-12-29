@@ -81,8 +81,14 @@ export function PersonDocumentDialog({ personId, initialType, onClose }: PersonD
               <Button type="button" variant="outline" onClick={onClose}>
                 {tCommon('cancel')}
               </Button>
-              <Button type="button" disabled={front === null || uploadMutation.isPending} onClick={upload}>
-                {uploadMutation.isPending ? t('reading') : t('upload')}
+              <Button
+                type="button"
+                disabled={front === null}
+                isLoading={uploadMutation.isPending}
+                loadingLabel={t('reading')}
+                onClick={upload}
+              >
+                {t('upload')}
               </Button>
             </>
           )}

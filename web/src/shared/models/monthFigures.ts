@@ -1,3 +1,5 @@
+import type { ServiceType } from './serviceType'
+
 /** Month figures shared by Inicio and the vehicle page (api-reference, BC-12). */
 export interface MonthlyResult {
   kind: 'Profit' | 'Loss' | 'NetCost' | 'None'
@@ -28,6 +30,9 @@ export interface UpcomingItem {
   remainingKm: number | null
   vehicleId: string | null
   plate: string | null
+  /** City of registration and service, for the plate; null without a vehicle. */
+  municipalityName: string | null
+  service: ServiceType | null
   obligationType: ObligationType | null
   maintenanceTypeId: string | null
   maintenanceName: string | null

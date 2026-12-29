@@ -18,9 +18,9 @@ export function DocumentsHelpCard() {
       <h2 className="mb-2 text-h3">{t('title')}</h2>
       {helpQuery.isPending && <Skeleton className="h-48" />}
       {helpQuery.isError && <p className="text-caption text-muted-foreground">{t('error')}</p>}
-      {groups.map((group, groupIndex) => {
+      {groups.map((group) => {
         return (
-          <HelpItem key={group.type} category="legal" question={tObligation(group.type)} isOpen={groupIndex === 0}>
+          <HelpItem key={group.type} category="legal" question={tObligation(group.type)}>
             {group.rules.map((rule) => {
               return (
                 <div key={rule.ruleId} className="mb-2 last:mb-0">

@@ -41,7 +41,7 @@ export function SummaryTab({ vehicle, summary, onShowHistory, onEdit }: SummaryT
         <h2 className="text-h3">{t('title', { month: monthName })}</h2>
         <span className="text-caption text-muted-foreground">{t('subtitle')}</span>
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
           <section className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

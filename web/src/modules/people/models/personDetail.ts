@@ -1,4 +1,5 @@
 import type { DocumentStatus, PersonRole, PersonStatus } from '@/shared/models/personListItem'
+import type { ServiceType } from '@/shared/models/serviceType'
 
 /** `PersonDetail` of `GET /api/people/{id}` (api-reference, BC-08). */
 export interface PersonDetail {
@@ -30,6 +31,8 @@ export interface PersonAssignment {
   assignmentId: string
   vehicleId: string
   plate: string
+  municipalityName: string
+  service: ServiceType
   makeName: string
   lineName: string
   role: 'MainDriver' | 'RelayDriver' | 'Helper'

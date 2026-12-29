@@ -19,7 +19,7 @@ import { formatCop } from '@/shared/utils/formatCop'
 import { formatKm } from '@/shared/utils/formatKm'
 import { formatMonthYear } from '@/shared/utils/formatMonthYear'
 import type { VehicleDetail } from '../../models/vehicleDetail'
-import { VehiclePlate } from '../VehiclePlate'
+import { VehiclePlate } from '@/shared/components/VehiclePlate'
 import { MetaItem } from './MetaItem'
 import { RestrictionBadge } from './RestrictionBadge'
 import { VehicleActionsMenu } from './VehicleActionsMenu'
@@ -73,7 +73,7 @@ export function VehicleIdentityCard({
         />
         <div className="ml-auto flex items-center gap-2">
           <RestrictionBadge vehicleId={vehicle.id} />
-          <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-0.5 text-caption font-semibold text-info-text">
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-caption font-semibold text-success-text">
             <BadgeCheck className="size-3.5" aria-hidden="true" />
             {t('vehicles.verified')}
           </span>

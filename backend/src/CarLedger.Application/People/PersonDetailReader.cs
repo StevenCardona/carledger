@@ -40,6 +40,8 @@ public class PersonDetailReader(
                 assignment.Id,
                 assignment.VehicleId,
                 assignment.Vehicle!.Plate,
+                assignment.Vehicle.RegistrationMunicipality!.Name,
+                assignment.Vehicle.Service,
                 assignment.Vehicle.MakeName,
                 assignment.Vehicle.LineName,
                 assignment.Role,

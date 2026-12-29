@@ -43,7 +43,13 @@ export function VehicleMonthCard({ summary, fuel }: VehicleMonthCardProps) {
           iconClassName="bg-primary-soft text-primary"
           label={t('spent')}
           value={formatCop(summary.spent)}
-          foot={previous !== null && <DifferenceText difference={previous.spentDifference} isLessBetter />}
+          foot={
+            previous === null ? (
+              <span>{t('spentFoot')}</span>
+            ) : (
+              <DifferenceText difference={previous.spentDifference} isLessBetter />
+            )
+          }
         />
         <ResultMetric summary={summary} />
         <MetricCard
@@ -99,7 +105,9 @@ function ResultMetric({ summary }: ResultMetricProps) {
       value={formatCop(summary.leftOver, { signed: true })}
       valueClassName={isPositive ? 'text-success-text' : 'text-destructive-text'}
       foot={
-        summary.previous !== null && (
+        summary.previous === null ? (
+          <span>{t('resultFoot')}</span>
+        ) : (
           <DifferenceText difference={summary.previous.leftOverDifference} isLessBetter={false} />
         )
       }

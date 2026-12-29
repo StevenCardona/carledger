@@ -13,11 +13,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
 import { FieldError } from '@/shared/components/FieldError'
+import { FieldLabel } from '@/shared/components/FieldLabel'
 import { GroupedNumberInput } from '@/shared/components/GroupedNumberInput'
 import { HelpTip } from '@/shared/components/HelpTip'
+import { RequiredNote } from '@/shared/components/RequiredNote'
 import { TextField } from '@/shared/components/TextField'
 import { useApiErrorMessage } from '@/shared/hooks/useApiErrorMessage'
 import { useChangeQuota } from '@/shared/hooks/useChangeQuota'
@@ -90,8 +91,9 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
             {quota.balance > 0 && ` · ${t('owed', { amount: formatCop(quota.balance) })}`}
             <HelpTip text={t('help')} topic={t('helpTopic')} />
           </DialogDescription>
+          {type !== 'Forgiveness' && <RequiredNote />}
         </DialogHeader>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           <span id="quota-entry-type" className="sr-only">
             {t('typeLabel')}
           </span>
@@ -112,8 +114,10 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
             }}
           />
           {allowsAmount && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="quota-entry-amount">{t(`amountLabel.${type}`)}</Label>
+            <div className="flex flex-col gap-2">
+              <FieldLabel htmlFor="quota-entry-amount" requirement={needsAmount ? 'required' : 'optional'}>
+                {t(`amountLabel.${type}`)}
+              </FieldLabel>
               <GroupedNumberInput
                 id="quota-entry-amount"
                 icon={Banknote}
@@ -133,6 +137,7 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
             <TextField
               id="quota-entry-date"
               label={t('date')}
+              requirement="required"
               icon={CalendarDays}
               type="date"
               max={today}
@@ -149,7 +154,9 @@ export function QuotaEntryDialog({ quota, partyName, initialType, onClose }: Quo
           </Button>
           <Button
             type="button"
-            disabled={changeMutation.isPending || (needsDate && date === '')}
+            disabled={needsDate && date === ''}
+            isLoading={changeMutation.isPending}
+            loadingLabel={tCommon('saving')}
             onClick={() => {
               void save()
             }}

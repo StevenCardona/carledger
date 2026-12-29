@@ -85,7 +85,8 @@ export function PeopleListScreen() {
           <Button
             variant="outline"
             className="self-center"
-            disabled={peopleQuery.isFetchingNextPage}
+            isLoading={peopleQuery.isFetchingNextPage}
+            loadingLabel={t('common.loading')}
             onClick={() => {
               void peopleQuery.fetchNextPage()
             }}

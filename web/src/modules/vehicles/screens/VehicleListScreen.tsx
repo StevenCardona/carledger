@@ -133,7 +133,8 @@ export function VehicleListScreen() {
         <div className="mt-6 flex justify-center">
           <Button
             variant="outline"
-            disabled={vehiclesQuery.isFetchingNextPage}
+            isLoading={vehiclesQuery.isFetchingNextPage}
+            loadingLabel={t('common.loading')}
             onClick={() => {
               void vehiclesQuery.fetchNextPage()
             }}
