@@ -128,8 +128,8 @@ Values are **font-size / line-height** in pixels, as printed on the board.
 
 - Money and key metrics use the **Number** style.
 - Default currency: **COP**. Format for Colombia (diseño final §6.4): `$1.220.965` (punto de miles, **sin** espacio tras `$`, sin decimales en UI).
-- Mixed lists (expenses + incomes): expense `−$40.965` in normal text color; income `+$28.000` in green. Single-type expense lists: no sign.
-- Never render `$ -125.520` (space after `$` before minus).
+- Mixed lists (expenses + incomes): expense `$40.965` in red, without “−” (D-41); income `+$28.000` in green. Single-type expense lists: no sign.
+- Negative amounts never show a minus: red, plus a word that says what they are (Pérdida, Solo gastos).
 - **Ganancia / Pérdida:** always the word **and** color (green / red); never color alone.
 - Interface copy (glosario, empty states) lives in `docs/carledger-diseno-final.md`, not in this file.
 - Trend lines under metrics use Caption (or Body) with semantic color plus text (↑ ↓ / phrases from the design doc).
@@ -180,10 +180,12 @@ These values are **not printed** on the board. They match the look of the board 
 | **Switch** | Track + thumb; **ON** uses brand primary | Toggles (notifications, preferences) |
 | **Chips** | Pill shape; examples: Todos, Carro, Moto, Camión | Selected = filled primary + white label; unselected = white/outline + secondary text |
 
-**Forms and dialogs (D-40)**
+**Forms and dialogs (D-40, D-41)**
 
 - Required fields carry a red `*`, the rest “(opcional)”; “* Obligatorio” once per form. Required fields first; nothing folded.
 - One column on the phone, two or more on desktop. The title and the save button stay visible; only the fields scroll when they do not fit.
+- Explanations go in the ⓘ beside the label, never under the field; the unit goes in the label (“¿Cuánto echaste? (galones)”). Only errors and live feedback are shown under a field.
+- Spacing: 8px label to field, 24px between fields, 32px dialog padding (24px on the phone). The maintenance and person forms use 20px between rows so they fit without scroll.
 - A dialog that must load something opens at once with a skeleton, and shows the error with “Intentar de nuevo”.
 
 ### 6.3 Cards
@@ -255,7 +257,7 @@ Category color order should stay stable across screens so users learn the mappin
 
 - Row: leading category icon → label (e.g. Combustible) → amount (right) → date (caption)
 - Separators: `color.border.default` or spacing-only (convention)
-- Amounts use body or semibold body; negative / expense styling stays neutral unless the row represents profit/loss
+- Amounts use body or semibold body; what came in is green with “+”, what went out is red without “−” (D-41)
 
 ### 6.8 Navigation
 

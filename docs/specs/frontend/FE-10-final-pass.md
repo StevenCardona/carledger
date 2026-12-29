@@ -53,7 +53,7 @@ To refine with the user before it starts (who the testers are and where).
 **Visual review with the user (2026-12-28, D-40):** fixes from using the running app.
 
 - ⓘ help kept reopening: closing it gave the focus back to the icon, and that focus opened it again. It now opens on hover, keyboard focus or tap, and closes when the mouse leaves.
-- "Sin movimientos" in red with a fuel log saved: personal use without income has no result (KB §10) and Inicio read that as "no movements". Now "Solo gastos", in a neutral colour, on the greeting, the card and the ranking.
+- "Sin movimientos" in red with a fuel log saved: personal use without income has no result (KB §10) and Inicio read that as "no movements". Now "Solo gastos" on the greeting, the card and the ranking.
 - The greeting said "No tienes pendientes" when Pendientes had not loaded; now it says nothing about it.
 - One plate component with the city; `municipalityName` and `service` added to the dashboard, upcoming and people answers.
 - Vehicle card opens the vehicle page; "Verificado" in green; Ayuda all closed; month picker with arrows and a grid; one short line under every figure.
@@ -61,3 +61,15 @@ To refine with the user before it starts (who the testers are and where).
 - Phone: the tabs with a side column were 401 px wide on a 360 px screen; now they fit.
 
 Checked in Chrome at 1536×730 and 360 px with a test user, against the API of this branch: ⓘ in and out four times, Tab, Escape and click; every dialog opened, with no text outside its box and the save button visible; "Registrar mantenimiento" without scroll at 1536×730; empty save flags the required fields; "Guardando…" with a 2.5 s delay; failed requests and their retry. The halves of a card photo still change photo and Enter on the name opens the vehicle. A licence photo and a screen reader were not checked in this pass.
+
+**Second review with the user (2026-12-28, D-41):**
+
+- More space in every dialog, and wider ones, so the forms still fit without scroll at 1536×730.
+- Explanations moved from under the fields to the ⓘ beside the label: fuel, edit vehicle, fixed quota, change amount, maintenance plan, new vehicle ("Más datos") and onboarding.
+- "Registrar tanqueo": the unit is in the label. "Registrar gasto": without the quick concepts.
+- Negative amounts in red without "−"; the total of Historial says "Te costó en diciembre" when more went out than came in.
+- Phone: the "¿Le cambiaron el tablero?" link was cut and long dialog titles touched the close button; both fixed. "Editar datos" scrolled twice; now only its fields scroll.
+
+Checked in Chrome at 1536×730 and 360 px with a test user: every dialog listed, except the new vehicle form and onboarding, not opened in this pass.
+
+**Found, not fixed:** signing in with a one-time test link sometimes returned to /sign-in: the first API calls left before the Clerk token was ready, got a 401, and `ApiProvider` signs out on any 401. Not seen with the normal sign-in form, which was not tested.
