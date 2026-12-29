@@ -102,6 +102,16 @@ Checked in Chrome at 1520 and 360 px with the real page and sample answers of th
 
 Checked in Chrome at 1520 and 360 px with the real screens and sample answers of the API, outside the app. Not checked signed in.
 
+**Sixth review with the user (2026-12-28, D-45):** one component for each thing.
+
+- New in `shared/`: `Badge`, `PersonAvatar`, `IconCircle`, `ListRow`, `DocumentCard`, `DocumentImagesDialog`, `Notice`, `ConfirmDialog`, `useUpcomingTitle` and the month names. They replace the copies on every screen (DESIGN §6.10).
+- Fixed on the way: the tag of a vehicle card said "te debe" for a quota the user owes; the same person had different initials on two screens; the tabs of the vehicle page showed a tiny vertical scroll bar.
+- README with screenshots of the real screens and invented data.
+
+Checked in Chrome at 1440 and 390 px with sample answers of the API, outside the app: Inicio, Mis vehículos, the five tabs of a vehicle, Pendientes, Conductores, a driver and Perfil. Not checked signed in, nor the dialogs to confirm, assign a driver and see a document.
+
+**Proposed, waiting for the user:** one figure card (Inicio and the driver page), one square for the days of a quota, one icon tile, one frame for section cards, one frame for form dialogs, one progress bar.
+
 **Found, not fixed:** a saved "novedad" cannot be corrected or deleted (the API has no route for it).
 
 **Found, not fixed:** signing in with a one-time test link sometimes returned to /sign-in: the first API calls left before the Clerk token was ready, got a 401, and `ApiProvider` signs out on any 401. Not seen with the normal sign-in form, which was not tested.

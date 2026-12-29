@@ -313,6 +313,25 @@ Active item: brand primary. Inactive: secondary text / muted icon.
 
 ---
 
+### 6.10 Shared components (D-45)
+
+Look here before writing a new one. All in `web/src/shared/components/`.
+
+| Component | For | What changes |
+| --- | --- | --- |
+| `Badge` | Any small pill with a word | `tone` (success, warning, destructive, neutral), `icon` |
+| `Figures/StatusBadge` | Vencido, Por vencer, Al día, Sin datos | `status`, `label` for another wording |
+| `PersonAvatar` | Initials of a person | `size` (sm, md, lg, xl) |
+| `IconCircle` | Round icon of a card title or a row | `icon`, colours by `className` |
+| `Figures/MovementIcon` | The same circle, by kind of movement | `category` |
+| `ListRow` | Row of a list inside a card | Title, detail and what goes on the right |
+| `DocumentCard` | A document of a vehicle or a person | Main fact, badge, detail, buttons |
+| `DocumentImagesDialog` | Front and back of a document | Title and the two images |
+| `Notice` | Message inside a form or dialog | `tone` (warning, destructive) |
+| `ConfirmDialog` | "Are you sure?" before ending or removing | Texts and action |
+
+Names of pending items come from `useUpcomingTitle`; month names from `formatMonthName`, `formatPreviousMonthName` and `formatMonthOfDate`.
+
 ## 7. Screen patterns
 
 Compose screens from the components above. Do not invent parallel layouts for the same jobs.
@@ -454,6 +473,7 @@ packages/ui/                 # or apps/web + apps/mobile shared package
 | --- | --- |
 | Visual design board | [`docs/design/design-system.png`](design-system.png) |
 | Living design system (HTML/CSS) | [`docs/design/design-system/index.html`](design-system/index.html) |
+| Screenshots of the app, with invented data (README) | [`docs/design/screenshots/`](screenshots/) |
 | Screen mockups (static HTML/CSS, for review and screenshots) | [`docs/design/wireframes/`](wireframes/) |
 | Product (domain truth) | [`docs/context/knowledge-base/carledger.md`](../context/knowledge-base/carledger.md) |
 | This specification | [`docs/design/DESIGN.md`](DESIGN.md) |
